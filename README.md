@@ -59,6 +59,10 @@ If the site loses the theme or plugins after you switch branches, restart it wit
 | `npm run test:e2e` | Run the Playwright tests against the test site. |
 | `npm run check:plugins` | Run the official Plugin Check against the test site. |
 
+### Who can edit what
+
+Each content type has its own permissions, such as `edit_galerio_works`. On a new site editors have all of them, authors can publish their own items and contributors can draft them and upload files for them. Change this per role and content type at **Settings → Galerio access**, along with which roles can upload files. The choices are stored in the roles themselves, so `wp cap` and plugins such as PublishPress Capabilities see the same thing.
+
 ### The Pods package
 
 `data/pods/galerio.json` defines Galerio's content types and fields. Manage it with Galerio's commands rather than the Pods admin screens:
