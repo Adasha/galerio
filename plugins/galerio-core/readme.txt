@@ -25,7 +25,8 @@ Galerio is in alpha. Expect breaking changes.
 == Changelog ==
 
 = 0.9.0-alpha.1 =
-* Groundwork for moving off Pods: Galerio's own definitions of its content types and taxonomies, not yet in use. Sites keep running on Pods. Pods is no longer a required plugin in WordPress's eyes, so it can be switched off when the time comes; a notice still warns while a site depends on it.
+* Groundwork for moving off Pods: Galerio's own definitions of its content types and taxonomies, in use only once a site is switched to them. Until then it keeps running on Pods. Pods is no longer a required plugin in WordPress's eyes, so it can be switched off when the time comes; a notice still warns while a site depends on it.
+* `wp galerio native switch` moves a site from Pods to native data, once the checks pass, and `wp galerio native rollback` moves it back, keeping changes made in between. `wp galerio native status` says which one a site uses. A notice warns if Pods is switched on again on a site using native data.
 * `wp galerio fields check` also reports where what's registered differs from those definitions, and where a field's role limits do.
 * `wp galerio fields repair` fixes two-way relationships whose sides disagree. It only reports while a site is on Pods.
 * A native Settings → Galerio page and fields in a file's details, for sites on native data. They use the same stored values as Pods' page and fields.

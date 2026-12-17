@@ -71,11 +71,30 @@ class Test_Status_Notice extends Galerio_TestCase {
 	}
 
 	/**
-	 * A site on native data doesn't need Pods, so there's nothing to warn about.
+	 * A site on native data doesn't need Pods, and having both handle the same
+	 * content is worth a warning.
 	 */
-	public function test_no_problem_on_native_data() {
+	public function test_warns_when_pods_is_on_with_native_data() {
+		wp_set_current_user( self::factory()->user->create( array( 'role' => 'administrator' ) ) );
 		add_filter( 'galerio_native_data', '__return_true' );
-		$problem = Galerio\Core\Pods\Status_Notice::problem();
+		$problem = Status_Notice::problem();
+		$notice  = $this->notice();
+		remove_filter( 'galerio_native_data', '__return_true' );
+
+		$this->assertSame( 'both', $problem );
+		$this->assertStringContainsString( 'Deactivate Pods', $notice );
+	}
+
+	/**
+	 * Pods may be there for other things, without any of Galerio's types.
+	 */
+	public function test_quiet_when_pods_is_for_something_else() {
+		global $wpdb;
+
+		add_filter( 'galerio_native_data', '__return_true' );
+		$wpdb->update( $wpdb->posts, array( 'post_type' => 'gone' ), array( 'post_type' => '_pods_pod' ) ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery -- Rolled back after the test.
+		wp_cache_flush();
+		$problem = Status_Notice::problem();
 		remove_filter( 'galerio_native_data', '__return_true' );
 
 		$this->assertSame( '', $problem );
