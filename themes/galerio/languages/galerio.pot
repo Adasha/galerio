@@ -2,120 +2,120 @@
 # This file is distributed under the GNU General Public License v2 or later.
 msgid ""
 msgstr ""
-"Project-Id-Version: Galerio 3.0.0-alpha.6\n"
-"Report-Msgid-Bugs-To: https://wordpress.org/support/theme/galerio\n"
-"Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
-"Language-Team: LANGUAGE <LL@li.org>\n"
-"MIME-Version: 1.0\n"
-"Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"POT-Creation-Date: 2026-10-31T12:41:55+00:00\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Language-Team: LANGUAGE <LL@li.org>\n"
+"Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
+"MIME-Version: 1.0\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
-"X-Generator: WP-CLI 2.12.0\n"
+"POT-Creation-Date: 2026-12-17T21:57:00+00:00\n"
+"Project-Id-Version: Galerio 3.0.0-alpha.12\n"
+"Report-Msgid-Bugs-To: https://wordpress.org/support/theme/galerio\n"
 "X-Domain: galerio\n"
+"X-Generator: WP-CLI 3.0.1\n"
 
 #. Theme Name of the theme
-#: style.css
-#: functions.php:35
+#: style.css:2
+#: functions.php:37
 msgid "Galerio"
 msgstr ""
 
 #. Theme URI of the theme
-#: style.css
+#: style.css:3
 msgid "https://galerio.net"
 msgstr ""
 
 #. Description of the theme
-#: style.css
+#: style.css:6
 msgid "A block theme for artists, galleries, collectives and publishers. It presents creators, works, collections and articles from the Galerio Core plugin, with layouts for each, translatable patterns a child theme can override one at a time, and colour and typography style variations. Requires the Galerio Core plugin."
 msgstr ""
 
 #. Author of the theme
-#: style.css
+#: style.css:4
 msgid "Adasha"
 msgstr ""
 
 #. Author URI of the theme
-#: style.css
+#: style.css:5
 msgid "https://adasha.com"
 msgstr ""
 
-#: functions.php:48
-#: functions.php:54
+#: functions.php:50
+#: functions.php:56
 msgid "Buttons"
 msgstr ""
 
-#: functions.php:60
+#: functions.php:62
 msgid "Keep words whole"
 msgstr ""
 
-#: functions.php:64
+#: functions.php:66
 msgid "Hyphenate"
 msgstr ""
 
-#: functions.php:70
+#: functions.php:72
 msgid "Main Menu"
 msgstr ""
 
-#: functions.php:76
+#: functions.php:78
 msgid "Stays in view"
 msgstr ""
 
-#: functions.php:82
+#: functions.php:84
 msgid "Asides"
 msgstr ""
 
-#: functions.php:86
+#: functions.php:88
 msgid "Image Box"
 msgstr ""
 
 #. translators: %s: A content type's name, such as Work.
-#: functions.php:255
+#: functions.php:257
 #, php-format
 msgid "%s page"
 msgstr ""
 
 #. translators: %s: A content type's name, such as Work.
-#: functions.php:257
+#: functions.php:259
 #, php-format
 msgid "Shows one item of the type %s."
 msgstr ""
 
 #. translators: %s: A content type's plural name, such as Works.
 #. translators: %s: A taxonomy's name, such as Group.
-#: functions.php:261
-#: functions.php:272
+#: functions.php:263
+#: functions.php:274
 #, php-format
 msgid "%s archive"
 msgstr ""
 
 #. translators: %s: A content type's plural name, such as Works.
-#: functions.php:263
+#: functions.php:265
 #, php-format
 msgid "Lists the %s."
 msgstr ""
 
 #. translators: %s: A taxonomy's plural name, such as Groups.
-#: functions.php:274
+#: functions.php:276
 #, php-format
 msgid "Lists the items in one of the %s."
 msgstr ""
 
-#: functions.php:403
+#: functions.php:440
 msgctxt "template part area"
 msgid "Card"
 msgstr ""
 
-#: functions.php:404
+#: functions.php:441
 msgid "How one item looks in a list, such as an archive, a Query Loop or a carousel. Edit a card and every list using it follows."
 msgstr ""
 
-#: patterns/card-article.php
+#: patterns/card-article.php:3
 msgctxt "Pattern title"
 msgid "Article card"
 msgstr ""
 
-#: patterns/card-article.php
+#: patterns/card-article.php:6
 msgctxt "Pattern description"
 msgid "An article in a list: its image beside its categories, title, standfirst, date and authors, stacking when the card is narrow. Edit the template part in the Site Editor, or override parts/card-article.html in a child theme, and every place that uses it follows: archives, Query Loops and Galerio Carousels."
 msgstr ""
@@ -125,12 +125,12 @@ msgstr ""
 msgid "· by "
 msgstr ""
 
-#: patterns/card-collection.php
+#: patterns/card-collection.php:3
 msgctxt "Pattern title"
 msgid "Collection card"
 msgstr ""
 
-#: patterns/card-collection.php
+#: patterns/card-collection.php:6
 msgctxt "Pattern description"
 msgid "The content of the Collection card template part: a collection as a slide like the front page carousel's, with its image filling the card and a caption box holding the title, dates, categories and a button. Edit the template part in the Site Editor, and every place that uses it follows: the collections archive, Query Loops and Galerio Carousels. Its height is 420px unless --galerio-collection-card-height says otherwise."
 msgstr ""
@@ -140,66 +140,66 @@ msgstr ""
 msgid "View {collection}"
 msgstr ""
 
-#: patterns/card-profile.php
+#: patterns/card-profile.php:3
 msgctxt "Pattern title"
 msgid "Profile card"
 msgstr ""
 
-#: patterns/card-profile.php
+#: patterns/card-profile.php:6
 msgctxt "Pattern description"
-msgid "A profile in a list: its portrait, name and groups. Edit the template part in the Site Editor, or override parts/card-profile.html in a child theme, and every place that uses it follows: archives, Query Loops and Galerio Carousels."
+msgid "A profile in a list: its portrait, name, roles and groups. Edit the template part in the Site Editor, or override parts/card-profile.html in a child theme, and every place that uses it follows: archives, Query Loops and Galerio Carousels."
 msgstr ""
 
-#: patterns/card-work.php
+#: patterns/card-work.php:3
 msgctxt "Pattern title"
 msgid "Work card"
 msgstr ""
 
-#: patterns/card-work.php
+#: patterns/card-work.php:6
 msgctxt "Pattern description"
 msgid "A work in a list: its image beside its title, creator, year and mediums, stacking when the card is narrow. Edit the template part in the Site Editor, or override parts/card-work.html in a child theme, and every place that uses it follows: archives, Query Loops and Galerio Carousels."
 msgstr ""
 
-#: patterns/card.php
+#: patterns/card.php:3
 msgctxt "Pattern title"
 msgid "Card"
 msgstr ""
 
-#: patterns/card.php
+#: patterns/card.php:6
 msgctxt "Pattern description"
 msgid "Any item in a list: its image and title. A list using this card shows each item with its own type's card instead (card-work, card-profile and so on) when there is one, so lists that mix types stay consistent. Edit the template part in the Site Editor, or override parts/card.html in a child theme, and every place that uses it follows: archives, Query Loops and Galerio Carousels."
 msgstr ""
 
-#: patterns/collection-layout.php
+#: patterns/collection-layout.php:3
 msgctxt "Pattern title"
 msgid "Collection layout"
 msgstr ""
 
-#: patterns/collection-layout.php
+#: patterns/collection-layout.php:8
 msgctxt "Pattern description"
 msgid "The standard collection page as blocks to rearrange: title, dates, standfirst, images, description, notes, details and related items. A starting point for a collection designed in the editor with the Blank template."
 msgstr ""
 
 #. translators: Heading above the profiles a collection features.
-#: patterns/collection-layout.php:56
-#: patterns/template-single-collection.php:56
+#: patterns/collection-layout.php:60
+#: patterns/template-single-collection.php:60
 msgid "Featuring"
 msgstr ""
 
 #. translators: Heading above the profiles a collection features.
 #. translators: Heading above the profiles an article features.
-#: patterns/collection-layout.php:64
-#: patterns/template-single-article.php:42
-#: patterns/template-single-collection.php:64
+#: patterns/collection-layout.php:68
+#: patterns/template-single-article.php:43
+#: patterns/template-single-collection.php:68
 msgid "Featuring:"
 msgstr ""
 
-#: patterns/footer-credit.php
+#: patterns/footer-credit.php:3
 msgctxt "Pattern title"
 msgid "Footer credit"
 msgstr ""
 
-#: patterns/footer-credit.php
+#: patterns/footer-credit.php:6
 msgctxt "Pattern description"
 msgid "A \"Powered by Galerio\" line for the footer."
 msgstr ""
@@ -210,12 +210,12 @@ msgstr ""
 msgid "Powered by %s"
 msgstr ""
 
-#: patterns/presents.php
+#: patterns/presents.php:3
 msgctxt "Pattern title"
 msgid "Site presents…"
 msgstr ""
 
-#: patterns/presents.php
+#: patterns/presents.php:7
 msgctxt "Pattern description"
 msgid "A line introducing the page as the site's presentation, e.g. \"swansea.art presents…\", for guest collections. It shows the current site title."
 msgstr ""
@@ -225,12 +225,12 @@ msgstr ""
 msgid "presents…"
 msgstr ""
 
-#: patterns/side-menu-layout.php
+#: patterns/side-menu-layout.php:3
 msgctxt "Pattern title"
 msgid "Side menu layout"
 msgstr ""
 
-#: patterns/side-menu-layout.php
+#: patterns/side-menu-layout.php:7
 msgctxt "Pattern description"
 msgid "The site's standard page layout: the site menu in a sticky column on the left, the content and footer on the right. Start new templates from it."
 msgstr ""
@@ -240,12 +240,12 @@ msgstr ""
 msgid "Add this template's content here…"
 msgstr ""
 
-#: patterns/template-404.php
+#: patterns/template-404.php:3
 msgctxt "Pattern title"
 msgid "Page not found"
 msgstr ""
 
-#: patterns/template-404.php
+#: patterns/template-404.php:6
 msgctxt "Pattern description"
 msgid "The message shown when a page is not found. Used by the 404 template; a child theme can override this pattern alone."
 msgstr ""
@@ -269,12 +269,12 @@ msgstr ""
 msgid "home page"
 msgstr ""
 
-#: patterns/template-archive-articles.php
+#: patterns/template-archive-articles.php:3
 msgctxt "Pattern title"
 msgid "Articles archive"
 msgstr ""
 
-#: patterns/template-archive-articles.php
+#: patterns/template-archive-articles.php:6
 msgctxt "Pattern description"
 msgid "The list of articles. Used by the archive-galerio_article template; a child theme can override this pattern alone."
 msgstr ""
@@ -302,22 +302,22 @@ msgstr ""
 msgid "No {articles} yet."
 msgstr ""
 
-#: patterns/template-archive-collections.php
+#: patterns/template-archive-collections.php:3
 msgctxt "Pattern title"
 msgid "Collections archive"
 msgstr ""
 
-#: patterns/template-archive-collections.php
+#: patterns/template-archive-collections.php:6
 msgctxt "Pattern description"
 msgid "The list of collections. Used by the archive-galerio_collection template; a child theme can override this pattern alone."
 msgstr ""
 
-#: patterns/template-archive-profiles.php
+#: patterns/template-archive-profiles.php:3
 msgctxt "Pattern title"
 msgid "Profiles archive"
 msgstr ""
 
-#: patterns/template-archive-profiles.php
+#: patterns/template-archive-profiles.php:6
 msgctxt "Pattern description"
 msgid "The list of creator profiles. Used by the archive-galerio_profile template; a child theme can override this pattern alone."
 msgstr ""
@@ -327,12 +327,12 @@ msgstr ""
 msgid "No {profiles} yet."
 msgstr ""
 
-#: patterns/template-archive-works.php
+#: patterns/template-archive-works.php:3
 msgctxt "Pattern title"
 msgid "Works archive"
 msgstr ""
 
-#: patterns/template-archive-works.php
+#: patterns/template-archive-works.php:6
 msgctxt "Pattern description"
 msgid "The list of works. Used by the archive-galerio_work template; a child theme can override this pattern alone."
 msgstr ""
@@ -342,32 +342,32 @@ msgstr ""
 msgid "No {works} yet."
 msgstr ""
 
-#: patterns/template-blank.php
+#: patterns/template-blank.php:3
 msgctxt "Pattern title"
 msgid "Blank"
 msgstr ""
 
-#: patterns/template-blank.php
+#: patterns/template-blank.php:6
 msgctxt "Pattern description"
 msgid "Only the item's content, with no title or fields, for pages designed entirely in the editor (with their own Page style). Used by the wp-custom-template-blank template; a child theme can override this pattern alone."
 msgstr ""
 
-#: patterns/template-page.php
+#: patterns/template-page.php:3
 msgctxt "Pattern title"
 msgid "Page"
 msgstr ""
 
-#: patterns/template-page.php
+#: patterns/template-page.php:6
 msgctxt "Pattern description"
 msgid "A page's title and content. Used by the page template; a child theme can override this pattern alone."
 msgstr ""
 
-#: patterns/template-search.php
+#: patterns/template-search.php:3
 msgctxt "Pattern title"
 msgid "Search results"
 msgstr ""
 
-#: patterns/template-search.php
+#: patterns/template-search.php:6
 msgctxt "Pattern description"
 msgid "The search form and what it found. Used by the search template; a child theme can override this pattern alone."
 msgstr ""
@@ -381,12 +381,12 @@ msgstr ""
 msgid "Nothing matched your search. Try other words."
 msgstr ""
 
-#: patterns/template-single-article.php
+#: patterns/template-single-article.php:3
 msgctxt "Pattern title"
 msgid "Single article"
 msgstr ""
 
-#: patterns/template-single-article.php
+#: patterns/template-single-article.php:6
 msgctxt "Pattern description"
 msgid "The main content of an article: its title, standfirst, byline, text and related items. Used by the single-galerio_article template; a child theme can override this pattern alone."
 msgstr ""
@@ -401,99 +401,99 @@ msgstr ""
 msgid "By "
 msgstr ""
 
-#: patterns/template-single-collection.php
+#: patterns/template-single-collection.php:3
 msgctxt "Pattern title"
 msgid "Single collection"
 msgstr ""
 
-#: patterns/template-single-collection.php
+#: patterns/template-single-collection.php:6
 msgctxt "Pattern description"
 msgid "The main content of a single collection: its title, dates, standfirst, images, description, notes and related items. Used by the single-galerio_collection template; a child theme can override this pattern alone."
 msgstr ""
 
-#: patterns/template-single-item-collection.php
+#: patterns/template-single-item-collection.php:3
 msgctxt "Pattern title"
 msgid "Single-item collection"
 msgstr ""
 
-#: patterns/template-single-item-collection.php
+#: patterns/template-single-item-collection.php:6
 msgctxt "Pattern description"
 msgid "The main content of a collection presented as a single project. Used by the wp-custom-template-single-item-collection-project template; a child theme can override this pattern alone."
 msgstr ""
 
-#: patterns/template-single-profile.php
+#: patterns/template-single-profile.php:3
 msgctxt "Pattern title"
 msgid "Single profile"
 msgstr ""
 
-#: patterns/template-single-profile.php
+#: patterns/template-single-profile.php:6
 msgctxt "Pattern description"
 msgid "The main content of a creator profile: portrait, name, details, biography and related items. Used by the single-galerio_profile template; a child theme can override this pattern alone."
 msgstr ""
 
 #. translators: Before a year of birth or founding: "born".
-#: patterns/template-single-profile.php:31
+#: patterns/template-single-profile.php:36
 msgid "b. "
 msgstr ""
 
 #. translators: Before a year of death or closing: "died".
-#: patterns/template-single-profile.php:35
+#: patterns/template-single-profile.php:40
 msgid "– d. "
 msgstr ""
 
 #. translators: Heading above the collections a profile is in.
-#: patterns/template-single-profile.php:57
+#: patterns/template-single-profile.php:64
 msgid "Featured in:"
 msgstr ""
 
 #. translators: Keep {works} as it is: it becomes this site's name for works.
-#: patterns/template-single-profile.php:59
+#: patterns/template-single-profile.php:66
 msgid "Featured {works}:"
 msgstr ""
 
 #. translators: Heading above a profile's links.
-#: patterns/template-single-profile.php:62
+#: patterns/template-single-profile.php:71
 msgid "More links:"
 msgstr ""
 
 #. translators: Heading above a profile's works. Keep {works} as it is: it becomes this site's name for works.
-#: patterns/template-single-profile.php:74
+#: patterns/template-single-profile.php:84
 msgid "Featured {works}"
 msgstr ""
 
 #. translators: Heading above the collections a profile is in.
 #. translators: Heading beside the collections a work is in.
-#: patterns/template-single-profile.php:76
-#: patterns/work-details.php:140
+#: patterns/template-single-profile.php:86
+#: patterns/work-details.php:182
 msgid "Featured in"
 msgstr ""
 
-#: patterns/template-single-work.php
+#: patterns/template-single-work.php:3
 msgctxt "Pattern title"
 msgid "Single work"
 msgstr ""
 
-#: patterns/template-single-work.php
+#: patterns/template-single-work.php:6
 msgctxt "Pattern description"
 msgid "The main content of a single work: its definitive image, title, details, description, other images and related items. Used by the single-galerio_work template; a child theme can override this pattern alone."
 msgstr ""
 
 #. translators: Keep {Labels} as it is: it becomes this site's name for its labels.
-#: patterns/template-single-work.php:54
+#: patterns/template-single-work.php:57
 msgid "{Labels}:"
 msgstr ""
 
 #. translators: Keep {Mediums} as it is: it becomes this site's name for its mediums.
-#: patterns/template-single-work.php:66
+#: patterns/template-single-work.php:69
 msgid "{Mediums}:"
 msgstr ""
 
-#: patterns/template-taxonomy-group.php
+#: patterns/template-taxonomy-group.php:3
 msgctxt "Pattern title"
 msgid "Group archive"
 msgstr ""
 
-#: patterns/template-taxonomy-group.php
+#: patterns/template-taxonomy-group.php:6
 msgctxt "Pattern description"
 msgid "The items in a group. Used by the taxonomy-galerio_group template; a child theme can override this pattern alone."
 msgstr ""
@@ -503,12 +503,27 @@ msgstr ""
 msgid "Nothing in this group yet."
 msgstr ""
 
-#: patterns/template-taxonomy.php
+#: patterns/template-taxonomy-role.php:3
+msgctxt "Pattern title"
+msgid "Role archive"
+msgstr ""
+
+#: patterns/template-taxonomy-role.php:6
+msgctxt "Pattern description"
+msgid "The profiles with a role. Used by the taxonomy-galerio_role template; a child theme can override this pattern alone."
+msgstr ""
+
+#. translators: Shown on a role's page when no one has it.
+#: patterns/template-taxonomy-role.php:28
+msgid "No one has this role yet."
+msgstr ""
+
+#: patterns/template-taxonomy.php:3
 msgctxt "Pattern title"
 msgid "Term archive"
 msgstr ""
 
-#: patterns/template-taxonomy.php
+#: patterns/template-taxonomy.php:6
 msgctxt "Pattern description"
 msgid "Everything with one term, such as a medium, label, role or category, whatever its type. Used by the taxonomy template; a child theme can override this pattern alone."
 msgstr ""
@@ -518,24 +533,24 @@ msgstr ""
 msgid "Nothing here yet."
 msgstr ""
 
-#: patterns/top-header-layout.php
+#: patterns/top-header-layout.php:3
 msgctxt "Pattern title"
 msgid "Top header layout"
 msgstr ""
 
-#: patterns/top-header-layout.php
+#: patterns/top-header-layout.php:7
 msgctxt "Pattern description"
 msgid "An alternative page layout: the site title and menu in a bar across the top, the content and footer below. Start new templates from it, or use it in place of the side menu layout."
 msgstr ""
 
-#: patterns/work-details.php
+#: patterns/work-details.php:3
 msgctxt "Pattern title"
 msgid "Work details"
 msgstr ""
 
-#: patterns/work-details.php
+#: patterns/work-details.php:6
 msgctxt "Pattern description"
-msgid "A work's details as a table: medium, style or genre, dimensions, availability and price and the rest, from the work's fields. Rows with nothing in them are hidden. Used by the work template; place it anywhere a work's details are wanted, or override it in a child theme."
+msgid "A work's details as a table: medium, style or genre, dimensions, duration, location, availability and price and the rest, from the work's fields. Rows with nothing in them are hidden. Used by the work template; place it anywhere a work's details are wanted, or override it in a child theme."
 msgstr ""
 
 #. translators: The medium a work is made in, e.g. "Oil on canvas".
@@ -551,33 +566,48 @@ msgstr ""
 msgid "Dimensions"
 msgstr ""
 
-#. translators: Heading beside whether a work is for sale, e.g. "Available" or "Sold".
+#. translators: Heading beside how long a work lasts, such as a film.
 #: patterns/work-details.php:56
+msgid "Duration"
+msgstr ""
+
+#. translators: Heading beside where a work is held.
+#: patterns/work-details.php:70
+msgid "Location"
+msgstr ""
+
+#. translators: Heading beside whether a work is for sale, e.g. "Available" or "Sold".
+#: patterns/work-details.php:84
 msgid "Availability"
 msgstr ""
 
-#: patterns/work-details.php:70
+#: patterns/work-details.php:98
 msgid "Price"
 msgstr ""
 
 #. translators: Heading beside a work's edition, e.g. "Edition of 10, 3 available".
-#: patterns/work-details.php:84
+#: patterns/work-details.php:112
 msgid "Edition"
 msgstr ""
 
 #. translators: Heading beside whether a work is sold framed.
-#: patterns/work-details.php:98
+#: patterns/work-details.php:126
 msgid "Framed"
 msgstr ""
 
 #. translators: Heading beside a work's inventory number, which buyers can quote.
-#: patterns/work-details.php:112
+#: patterns/work-details.php:140
 msgid "Reference"
 msgstr ""
 
 #. translators: Heading beside the dealer or shop selling a work.
-#: patterns/work-details.php:126
+#: patterns/work-details.php:154
 msgid "Available from"
+msgstr ""
+
+#. translators: Heading beside a link to more about a work.
+#: patterns/work-details.php:168
+msgid "Website"
 msgstr ""
 
 #: theme.json
@@ -781,11 +811,6 @@ msgstr ""
 #: theme.json
 msgctxt "Custom template name"
 msgid "Title page"
-msgstr ""
-
-#: theme.json
-msgctxt "Custom template name"
-msgid "Documentation"
 msgstr ""
 
 #: theme.json
