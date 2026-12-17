@@ -23,6 +23,10 @@ Galerio presents creators, works, collections and articles: a page for each, lis
 
 == Changelog ==
 
+= Unreleased =
+* A profile's portrait shows beside its biography, with the text wrapping around it, when the profile's Show portrait is on. It's left out when the banner above already shows the same image, or when Show portraits is off in Settings → Galerio. Pages that also have the portrait placed by hand will show it twice.
+* The editor shows titles as they're typed rather than in capitals, so it's clear whether a name is capitalised properly. Titles on the site keep the theme's style.
+
 = 3.0.0-alpha.11 =
 * Profile pages and profile cards show the profile's Roles, before its Groups.
 * A Role's page lists its profiles, like a Group's page, using the new `galerio/template-taxonomy-role` pattern.
