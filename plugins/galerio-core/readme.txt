@@ -33,6 +33,8 @@ Galerio is in alpha. Expect breaking changes.
 * A native field editor in the pane under the editor, for sites on native data. Sites on Pods keep Pods' fields.
 * Unpublished items can be chosen in relationship fields by people who can edit them, and say so.
 * Fields have a group and a list of roles, matching the editor's boxes and limits today. The REST API refuses edits to a field limited to other roles, and lets people who can edit an item read and save its private fields.
+* Settings → Galerio access chooses what each role can do with each content type (no access, draft, draft and revise, publish, or full), and which roles can upload files. It changes the roles themselves, so it works alongside plugins such as PublishPress Capabilities, and permissions set elsewhere are kept until you choose something else.
+* On a new site, contributors can draft every Galerio content type and authors can publish their own, as with posts. Contributors can also upload files, so they can add images. Sites already running Galerio keep their roles as they are.
 
 = 0.8.2-alpha.1 =
 * `wp galerio fields check` lists `media_intent` and the user's link to a profile as notes rather than problems. They're left out of Galerio for now, and their data stays in the database.
