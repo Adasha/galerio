@@ -2,7 +2,7 @@
 Contributors: adasha
 Tags: carousel, slider, gallery, exhibition, art
 Requires at least: 6.6
-Tested up to: 7.1
+Tested up to: 7.2
 Requires PHP: 7.4
 Stable tag: 0.4.2-alpha.1
 License: GPL-2.0-or-later
