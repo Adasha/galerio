@@ -36,6 +36,8 @@
 <div class="wp-block-column" style="flex-basis:66.66%"><!-- wp:group {"tagName":"article","layout":{"type":"default"}} -->
 <article class="wp-block-group"><!-- wp:galerio/field-display {"key":"collection.description"} /-->
 
+<!-- wp:galerio/field-display {"key":"collection.embeds"} /-->
+
 <!-- wp:galerio/field-display {"key":"collection.notes"} /--></article>
 <!-- /wp:group --></div>
 <!-- /wp:column -->

@@ -139,6 +139,10 @@ final class Reference {
 			$notes[] = 'Private: not shown on the site, in REST or in block bindings.';
 		}
 
+		if ( $field->private_if ) {
+			$notes[] = 'Reads as empty while `' . $field->object . '.' . $field->private_if . '` is on.';
+		}
+
 		if ( $field->value_callback ) {
 			$notes[] = 'Read-only: worked out from other fields.';
 		}

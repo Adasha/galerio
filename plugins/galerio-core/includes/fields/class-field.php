@@ -158,6 +158,15 @@ final class Field {
 	public $public;
 
 	/**
+	 * Name of an on/off field on the same item that keeps this one private:
+	 * while it's on, this field reads as empty except to people editing the
+	 * item. Empty for a field without such a switch.
+	 *
+	 * @var string
+	 */
+	public $private_if;
+
+	/**
 	 * Deprecation notice, or an empty string.
 	 *
 	 * @var string
@@ -215,6 +224,7 @@ final class Field {
 				'inverse'           => '',
 				'options'           => array(),
 				'public'            => true,
+				'private_if'        => '',
 				'deprecated'        => '',
 				'display_callback'  => null,
 				'value_callback'    => null,
@@ -250,6 +260,7 @@ final class Field {
 		$this->inverse           = $args['inverse'];
 		$this->options           = (array) $args['options'];
 		$this->public            = (bool) $args['public'];
+		$this->private_if        = $args['private_if'];
 		$this->deprecated        = $args['deprecated'];
 		$this->display_callback  = $args['display_callback'];
 		$this->value_callback    = $args['value_callback'];

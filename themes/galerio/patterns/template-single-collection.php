@@ -36,6 +36,8 @@
 
 <!-- wp:post-content /-->
 
+<!-- wp:galerio/field-display {"key":"collection.embeds"} /-->
+
 <!-- wp:galerio/field-display {"key":"collection.notes"} /--></article>
 <!-- /wp:group --></div>
 <!-- /wp:column -->

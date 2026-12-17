@@ -238,9 +238,7 @@ final class Catalogue {
 	 * @return mixed
 	 */
 	private static function raw( $key, $post_id ) {
-		$field = galerio_fields()->get( $key );
-
-		return $field->normalise( galerio_fields()->adapter()->get( $field, $post_id ) );
+		return galerio_fields()->stored( galerio_fields()->get( $key ), $post_id );
 	}
 
 	/**

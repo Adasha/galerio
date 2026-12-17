@@ -65,6 +65,8 @@
 
 <!-- wp:galerio/field-display {"key":"profile.works","label":<?php galerio_theme_attr( /* translators: Keep {works} as it is: it becomes this site's name for works. */ __( 'Featured {works}:', 'galerio' ) ); ?>,"layout":"list"} /-->
 
+<!-- wp:galerio/field-display {"key":"profile.related_profiles","label":"{field}:","layout":"list"} /-->
+
 <?php endif; ?>
 <!-- wp:galerio/field-display {"key":"profile.links","label":<?php galerio_theme_attr( /* translators: Heading above a profile's links. */ __( 'More links:', 'galerio' ) ); ?>,"showIf":"show_links"} /--></div>
 <!-- /wp:group --></div>
@@ -86,5 +88,7 @@
 	<?php galerio_related_query( 'profile.authored_articles', '', 1 ); ?>
 
 	<?php galerio_related_query( 'profile.article_mentions', '', 1 ); ?>
+
+	<?php galerio_related_query( 'profile.related_profiles', '', 4 ); ?>
 <?php endif; ?></main>
 <!-- /wp:group -->

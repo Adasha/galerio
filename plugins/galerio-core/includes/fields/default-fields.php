@@ -11,6 +11,7 @@
  * next to each other with the same `unit` stay together in the editor's layout,
  * such as a field and the switch that shows it. `roles`
  * limits who sees and edits it in the editor; administrators always can.
+ * `private_if` names the switch that keeps a field private.
  *
  * @package Galerio\Core
  */
@@ -120,9 +121,19 @@ return array(
 		'label'       => __( 'Related {works}', 'galerio-core' ),
 	),
 	'work.location'                  => array(
-		'description' => __( 'Where the work is currently held.', 'galerio-core' ),
+		'unit'        => 'location',
+		'description' => __( 'Where the work is currently held. Shown on its page unless it\'s kept private.', 'galerio-core' ),
 		'group'       => 'cataloging',
+		'private_if'  => 'location_private',
 		'label'       => __( 'Location', 'galerio-core' ),
+	),
+	'work.location_private'          => array(
+		'unit'        => 'location',
+		'description' => __( 'Leaves the location off the site. People who can edit the work still see it here.', 'galerio-core' ),
+		'group'       => 'cataloging',
+		'type'        => 'boolean',
+		'public'      => false,
+		'label'       => __( 'Keep location private', 'galerio-core' ),
 	),
 	'work.owner'                     => array(
 		'description' => __( 'Private: who owns the work now. Not shown on the site.', 'galerio-core' ),

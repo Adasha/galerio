@@ -40,7 +40,9 @@
 
 <!-- wp:column {"width":"67%","style":{"spacing":{"blockGap":"var:preset|spacing|60"}}} -->
 <div class="wp-block-column" style="flex-basis:67%"><!-- wp:group {"tagName":"article","layout":{"type":"default"}} -->
-<article class="wp-block-group"><!-- wp:post-content /-->
+<article class="wp-block-group"><!-- wp:galerio/field-display {"key":"work.description"} /-->
+
+<!-- wp:post-content /-->
 
 <?php if ( galerio_theme_has_block( 'galerio/gallery' ) ) : ?>
 <!-- wp:galerio/gallery {"field":"work.images","columns":3,"metadata":{"name":"Other images"},"className":"galerio-template-gallery"} /-->

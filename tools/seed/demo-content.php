@@ -269,6 +269,7 @@ function galerio_demo_seed( array $args ) {
 	);
 
 	pods( 'galerio_profile', $profiles['kiln'] )->save( array( 'members' => array( $profiles['ana'] ) ) );
+	pods( 'galerio_profile', $profiles['ana'] )->save( array( 'related_profiles' => array( $profiles['tomos'] ) ) );
 
 	// Works.
 	$work_specs = array(
@@ -282,6 +283,21 @@ function galerio_demo_seed( array $args ) {
 
 	$works  = array();
 	$images = array();
+	// More details for some works, by index.
+	$more = array(
+		0 => array(
+			'website' => array(
+				'url'   => 'https://example.com/low-tide',
+				'label' => 'About Low Tide',
+			),
+		),
+		1 => array(
+			'location'         => 'A private house',
+			'location_private' => 1,
+		),
+		3 => array( 'duration' => 'Slideshow, 4 minutes' ),
+	);
+
 	foreach ( $work_specs as $i => list( $title, $creator, $year, $medium, $category, $dimensions, $medium_term ) ) {
 		$credit   = get_the_title( $profiles[ $creator ] );
 		$image    = galerio_demo_image( $title, 100 + $i, 1600, 1200, $credit );
@@ -289,11 +305,12 @@ function galerio_demo_seed( array $args ) {
 		$images[] = $image;
 		$works[]  = galerio_demo_add(
 			'galerio_work',
-			array(
+			( $more[ $i ] ?? array() ) + array(
 				'post_title'       => $title,
 				'post_content'     => galerio_demo_paragraph( 'A demo work by ' . $credit . '.' )
 					. galerio_demo_image_block( $detail, 'Detail' ),
 				'definitive_title' => $title,
+				'description'      => 'About ' . $title . ': a short description, apart from the main text.',
 				'creator'          => $profiles[ $creator ],
 				'year'             => $year . '-01-01',
 				'definitive_image' => $image,
@@ -361,6 +378,8 @@ function galerio_demo_seed( array $args ) {
 			'post_excerpt' => 'Work from the Kiln Collective.',
 			'post_content' => galerio_demo_paragraph( 'Pieces from the collective\'s wood-fired kiln.' )
 				. galerio_demo_gallery_block( array_slice( $images, 4 ) ),
+			// One of this site's own pages, which embeds without a network request.
+			'embeds'       => array( get_permalink( $works[4] ) ),
 			'profiles'     => array( $profiles['kiln'] ),
 			'works'        => array_slice( $works, 4 ),
 		),
