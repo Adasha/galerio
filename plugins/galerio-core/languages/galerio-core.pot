@@ -2,114 +2,131 @@
 # This file is distributed under the GPL-2.0-or-later.
 msgid ""
 msgstr ""
-"Project-Id-Version: Galerio Core 0.6.1-alpha.1\n"
-"Report-Msgid-Bugs-To: https://wordpress.org/support/plugin/galerio-core\n"
-"Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
-"Language-Team: LANGUAGE <LL@li.org>\n"
-"MIME-Version: 1.0\n"
-"Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"POT-Creation-Date: 2026-10-31T18:36:18+00:00\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Language-Team: LANGUAGE <LL@li.org>\n"
+"Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
+"MIME-Version: 1.0\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
-"X-Generator: WP-CLI 2.12.0\n"
+"POT-Creation-Date: 2026-12-17T21:57:02+00:00\n"
+"Project-Id-Version: Galerio Core 0.9.0-alpha.1\n"
+"Report-Msgid-Bugs-To: https://wordpress.org/support/plugin/galerio-core\n"
 "X-Domain: galerio-core\n"
+"X-Generator: WP-CLI 3.0.1\n"
 
 #. Plugin Name of the plugin
-#: galerio-core.php
+#: galerio-core.php:3
 msgid "Galerio Core"
 msgstr ""
 
 #. Plugin URI of the plugin
-#: galerio-core.php
+#: galerio-core.php:4
 msgid "https://galerio.net"
 msgstr ""
 
 #. Description of the plugin
-#: galerio-core.php
+#: galerio-core.php:5
 msgid "Data layer for Galerio: a field API over creators, works, collections and articles, used by the Galerio theme and blocks."
 msgstr ""
 
 #. Author of the plugin
-#: galerio-core.php
+#: galerio-core.php:9
 msgid "Adam Shailer"
 msgstr ""
 
 #. Author URI of the plugin
-#: galerio-core.php
+#: galerio-core.php:10
 msgid "https://adasha.com"
 msgstr ""
 
 #: includes/aliases/class-names.php:55
+#: includes/types/class-content-types.php:121
 msgid "Work"
 msgstr ""
 
 #: includes/aliases/class-names.php:55
 #: includes/aliases/class-settings-page.php:208
+#: includes/types/class-content-types.php:121
 msgid "Works"
 msgstr ""
 
 #: includes/aliases/class-names.php:56
+#: includes/types/class-content-types.php:110
 msgid "Profile"
 msgstr ""
 
 #: includes/aliases/class-names.php:56
 #: includes/aliases/class-settings-page.php:209
+#: includes/types/class-content-types.php:110
 msgid "Profiles"
 msgstr ""
 
 #: includes/aliases/class-names.php:57
+#: includes/types/class-content-types.php:102
 msgid "Collection"
 msgstr ""
 
 #: includes/aliases/class-names.php:57
 #: includes/aliases/class-settings-page.php:210
+#: includes/types/class-content-types.php:102
 msgid "Collections"
 msgstr ""
 
 #: includes/aliases/class-names.php:58
+#: includes/types/class-content-types.php:94
 msgid "Article"
 msgstr ""
 
 #: includes/aliases/class-names.php:58
 #: includes/aliases/class-settings-page.php:211
+#: includes/types/class-content-types.php:94
 msgid "Articles"
 msgstr ""
 
 #: includes/aliases/class-names.php:59
 #: includes/aliases/class-settings-page.php:214
-#: includes/fields/default-fields.php:53
+#: includes/fields/default-fields.php:84
+#: includes/types/class-content-types.php:199
 #: blocks/archive-filters/index.js:143
 msgid "Medium"
 msgstr ""
 
 #: includes/aliases/class-names.php:59
+#: includes/types/class-content-types.php:199
 msgid "Mediums"
 msgstr ""
 
 #: includes/aliases/class-names.php:60
+#: includes/types/class-content-types.php:192
 msgid "Label"
 msgstr ""
 
 #: includes/aliases/class-names.php:60
 #: includes/aliases/class-settings-page.php:215
+#: includes/types/class-content-types.php:192
 msgid "Labels"
 msgstr ""
 
 #: includes/aliases/class-names.php:61
+#: includes/types/class-content-types.php:185
 msgid "Group"
 msgstr ""
 
 #: includes/aliases/class-names.php:61
 #: includes/aliases/class-settings-page.php:216
+#: includes/types/class-content-types.php:185
 msgid "Groups"
 msgstr ""
 
 #: includes/aliases/class-names.php:62
+#: includes/roles/class-access-page.php:188
+#: includes/types/class-content-types.php:205
 msgid "Role"
 msgstr ""
 
 #: includes/aliases/class-names.php:62
 #: includes/aliases/class-settings-page.php:217
+#: includes/types/class-content-types.php:205
 msgid "Roles"
 msgstr ""
 
@@ -139,6 +156,7 @@ msgid "Collection categories"
 msgstr ""
 
 #: includes/aliases/class-settings-page.php:219
+#: includes/types/class-content-types.php:171
 msgid "Article categories"
 msgstr ""
 
@@ -187,6 +205,8 @@ msgid "Taxonomies"
 msgstr ""
 
 #: includes/aliases/class-settings-page.php:293
+#: build/field-editor.js:2
+#: src/field-editor/index.js:229
 msgid "None"
 msgstr ""
 
@@ -424,7 +444,7 @@ msgid "Author"
 msgstr ""
 
 #: includes/aliases/presets.php:118
-#: includes/fields/default-fields.php:347
+#: includes/fields/default-fields.php:547
 msgid "Authors"
 msgstr ""
 
@@ -458,64 +478,65 @@ msgctxt "URL slug"
 msgid "series-type"
 msgstr ""
 
-#: includes/archives/class-archives.php:184
+#: includes/archives/class-archives.php:185
 msgid "Best match"
 msgstr ""
 
-#: includes/archives/class-archives.php:187
+#: includes/archives/class-archives.php:188
 #: blocks/archive-filters/index.js:149
 msgid "Newest first"
 msgstr ""
 
-#: includes/archives/class-archives.php:188
+#: includes/archives/class-archives.php:189
 msgid "Oldest first"
 msgstr ""
 
-#: includes/archives/class-archives.php:189
+#: includes/archives/class-archives.php:190
 msgid "Title, A to Z"
 msgstr ""
 
-#: includes/archives/class-archives.php:193
+#: includes/archives/class-archives.php:194
 msgid "Year made, latest first"
 msgstr ""
 
-#: includes/archives/class-archives.php:527
+#: includes/archives/class-archives.php:552
 msgid "Nothing matches your search."
 msgstr ""
 
-#: includes/archives/class-archives.php:528
+#: includes/archives/class-archives.php:553
 msgid "Nothing matches these filters."
 msgstr ""
 
-#: includes/archives/class-archives.php:530
+#: includes/archives/class-archives.php:555
 msgid "Show everything"
 msgstr ""
 
-#: includes/archives/class-archives.php:563
+#: includes/archives/class-archives.php:588
 #: blocks/archive-filters/index.js:57
 #: blocks/archive-filters/index.js:138
 msgid "Search"
 msgstr ""
 
-#: includes/archives/class-archives.php:594
+#: includes/archives/class-archives.php:619
 #: blocks/archive-filters/index.js:79
 #: blocks/archive-filters/index.js:148
 msgid "Sort"
 msgstr ""
 
-#: includes/archives/class-archives.php:602
+#: includes/archives/class-archives.php:627
+#: includes/media/class-focal-point-field.php:71
 msgid "Clear"
 msgstr ""
 
-#: includes/archives/class-archives.php:610
+#: includes/archives/class-archives.php:635
 msgid "Filter and sort"
 msgstr ""
 
-#: includes/archives/class-archives.php:612
+#: includes/archives/class-archives.php:637
 msgid "Apply"
 msgstr ""
 
-#: includes/archives/class-archives.php:618
+#: includes/archives/class-archives.php:643
 #: blocks/archive-filters/index.js:68
 #: blocks/archive-filters/index.js:100
 #: blocks/archive-filters/index.js:119
@@ -523,113 +544,112 @@ msgid "Filters"
 msgstr ""
 
 #. translators: %s: how many filters, searches and sorts are in use.
-#: includes/archives/class-archives.php:623
+#: includes/archives/class-archives.php:648
 #, php-format
 msgid "(%s in use)"
 msgid_plural "(%s in use)"
 msgstr[0] ""
 msgstr[1] ""
 
-#: includes/archives/class-archives.php:787
+#: includes/archives/class-archives.php:812
 msgid "Galerio archives show at most"
 msgstr ""
 
-#: includes/archives/class-archives.php:839
+#: includes/archives/class-archives.php:864
 msgid "Items per page on each archive. Leave empty to use “Blog pages show at most”. A grid fills its rows with a number its columns divide, such as 12."
 msgstr ""
 
-#: includes/catalogue/class-catalogue.php:111
+#: includes/catalogue/class-catalogue.php:112
 msgid "Pound sterling (GBP)"
 msgstr ""
 
-#: includes/catalogue/class-catalogue.php:112
+#: includes/catalogue/class-catalogue.php:113
 msgid "Euro (EUR)"
 msgstr ""
 
-#: includes/catalogue/class-catalogue.php:113
+#: includes/catalogue/class-catalogue.php:114
 msgid "US dollar (USD)"
 msgstr ""
 
-#: includes/catalogue/class-catalogue.php:114
+#: includes/catalogue/class-catalogue.php:115
 msgid "Canadian dollar (CAD)"
 msgstr ""
 
-#: includes/catalogue/class-catalogue.php:115
+#: includes/catalogue/class-catalogue.php:116
 msgid "Australian dollar (AUD)"
 msgstr ""
 
-#: includes/catalogue/class-catalogue.php:116
+#: includes/catalogue/class-catalogue.php:117
 msgid "New Zealand dollar (NZD)"
 msgstr ""
 
-#: includes/catalogue/class-catalogue.php:117
+#: includes/catalogue/class-catalogue.php:118
 msgid "Swiss franc (CHF)"
 msgstr ""
 
-#: includes/catalogue/class-catalogue.php:118
+#: includes/catalogue/class-catalogue.php:119
 msgid "Swedish krona (SEK)"
 msgstr ""
 
-#: includes/catalogue/class-catalogue.php:119
+#: includes/catalogue/class-catalogue.php:120
 msgid "Norwegian krone (NOK)"
 msgstr ""
 
-#: includes/catalogue/class-catalogue.php:120
+#: includes/catalogue/class-catalogue.php:121
 msgid "Danish krone (DKK)"
 msgstr ""
 
-#: includes/catalogue/class-catalogue.php:121
+#: includes/catalogue/class-catalogue.php:122
 msgid "Polish złoty (PLN)"
 msgstr ""
 
-#: includes/catalogue/class-catalogue.php:122
+#: includes/catalogue/class-catalogue.php:123
 msgid "Japanese yen (JPY)"
 msgstr ""
 
-#: includes/catalogue/class-catalogue.php:123
+#: includes/catalogue/class-catalogue.php:124
 msgid "Chinese yuan (CNY)"
 msgstr ""
 
-#: includes/catalogue/class-catalogue.php:124
+#: includes/catalogue/class-catalogue.php:125
 msgid "Hong Kong dollar (HKD)"
 msgstr ""
 
-#: includes/catalogue/class-catalogue.php:125
+#: includes/catalogue/class-catalogue.php:126
 msgid "Indian rupee (INR)"
 msgstr ""
 
-#: includes/catalogue/class-catalogue.php:126
+#: includes/catalogue/class-catalogue.php:127
 msgid "South African rand (ZAR)"
 msgstr ""
 
-#: includes/catalogue/class-catalogue.php:223
-#: includes/fields/default-fields.php:108
+#: includes/catalogue/class-catalogue.php:224
+#: includes/fields/default-fields.php:212
 msgid "Price on application"
 msgstr ""
 
 #. translators: %s: how many copies an edition has, e.g. "10".
-#: includes/catalogue/class-catalogue.php:320
+#: includes/catalogue/class-catalogue.php:319
 #, php-format
 msgid "Edition of %s"
 msgstr ""
 
 #. translators: 1: an edition, e.g. "Edition of 10". 2: how many copies are left, e.g. "3".
-#: includes/catalogue/class-catalogue.php:325
+#: includes/catalogue/class-catalogue.php:324
 #, php-format
 msgid "%1$s, %2$s available"
 msgstr ""
 
-#: includes/catalogue/class-catalogue.php:435
-#: includes/fields/default-fields.php:90
+#: includes/catalogue/class-catalogue.php:448
+#: includes/fields/default-fields.php:184
 msgid "Available"
 msgstr ""
 
-#: includes/catalogue/class-catalogue.php:436
-#: includes/fields/default-fields.php:92
+#: includes/catalogue/class-catalogue.php:449
+#: includes/fields/default-fields.php:186
 msgid "Sold"
 msgstr ""
 
-#. translators: Keep {work} as it is: it becomes this site's name for a work, in lower case.
 #: includes/catalogue/class-enquiries.php:128
 msgid "Enquire about this {work}"
 msgstr ""
@@ -666,13 +686,11 @@ msgstr ""
 msgid "Send enquiry"
 msgstr ""
 
-#. translators: 1: a work's title. 2: its inventory number.
 #: includes/catalogue/class-enquiries.php:308
 #, php-format
 msgid "Enquiry: %1$s (%2$s)"
 msgstr ""
 
-#. translators: %s: a work's title.
 #: includes/catalogue/class-enquiries.php:310
 #, php-format
 msgid "Enquiry: %s"
@@ -802,293 +820,587 @@ msgstr ""
 msgid "Galerio field"
 msgstr ""
 
-#: includes/fields/class-display.php:104
+#: includes/fields/class-display.php:117
 #: assets/js/field-bindings.js:135
 msgid "Yes"
 msgstr ""
 
-#: includes/fields/class-display.php:104
+#: includes/fields/class-display.php:117
 #: assets/js/field-bindings.js:136
 msgid "No"
 msgstr ""
 
 #. translators: %s: the site's name for one item of a content type, such as "Work".
-#: includes/fields/class-edit-screen.php:54
+#: includes/fields/class-edit-screen.php:55
 #, php-format
-msgid "%s settings"
+msgid "%s details"
 msgstr ""
 
-#: includes/fields/class-rest.php:83
+#: includes/fields/class-field-editor.php:62
+#: includes/fields/class-registry.php:135
+#: includes/fields/class-registry.php:142
+#: includes/fields/class-registry.php:149
+#: includes/fields/class-registry.php:154
+msgid "Details"
+msgstr ""
+
+#: includes/fields/class-registry.php:136
+#: includes/fields/class-registry.php:158
+msgid "Metadata"
+msgstr ""
+
+#: includes/fields/class-registry.php:137
+#: includes/fields/class-registry.php:144
+#: includes/fields/class-registry.php:151
+#: includes/fields/class-registry.php:155
+msgid "Relationships"
+msgstr ""
+
+#: includes/fields/class-registry.php:138
+msgid "Cataloging"
+msgstr ""
+
+#: includes/fields/class-registry.php:139
+#: includes/fields/class-registry.php:146
+msgid "Sales"
+msgstr ""
+
+#: includes/fields/class-registry.php:143
+#: includes/fields/default-fields.php:335
+msgid "Biography"
+msgstr ""
+
+#: includes/fields/class-registry.php:145
+msgid "External Links"
+msgstr ""
+
+#: includes/fields/class-registry.php:150
+msgid "Content"
+msgstr ""
+
+#: includes/fields/class-rest.php:78
 msgid "Galerio field values."
 msgstr ""
 
 #. translators: %s: field name.
-#: includes/fields/class-rest.php:114
+#: includes/fields/class-rest.php:139
 #, php-format
 msgid "The field %s doesn't exist or can't be saved."
 msgstr ""
 
 #. translators: %s: field name.
-#: includes/fields/class-rest.php:142
+#: includes/fields/class-rest.php:148
+#, php-format
+msgid "You can't edit the field %s."
+msgstr ""
+
+#. translators: %s: field name.
+#: includes/fields/class-rest.php:176
 #, php-format
 msgid "The field %s could not be saved."
 msgstr ""
 
-#: includes/fields/default-fields.php:17
-msgid "Definitive title"
-msgstr ""
-
-#: includes/fields/default-fields.php:22
-msgid "Creator"
+#: includes/fields/default-fields.php:24
+msgid "The definitive name for the work, if one exists, otherwise the post title is used."
 msgstr ""
 
 #: includes/fields/default-fields.php:26
-#: includes/fields/default-fields.php:378
-msgid "Year"
+msgid "Definitive title"
 msgstr ""
 
-#: includes/fields/default-fields.php:30
-msgid "Year to"
+#: includes/fields/default-fields.php:29
+msgid "Connect the profile of the work's creator. Add a new creator profile if one doesn't exist."
 msgstr ""
 
-#: includes/fields/default-fields.php:33
-msgid "Date in words"
+#: includes/fields/default-fields.php:34
+msgid "Creator"
 msgstr ""
 
-#: includes/fields/default-fields.php:37
-msgid "Date as shown"
+#: includes/fields/default-fields.php:38
+msgid "The year the work was completed, or the first year of a range."
 msgstr ""
 
 #: includes/fields/default-fields.php:41
+#: includes/fields/default-fields.php:590
+msgid "Year"
+msgstr ""
+
+#: includes/fields/default-fields.php:45
+msgid "The last year of a range, if the work was made over several years or the date is uncertain. Leave empty for a single year."
+msgstr ""
+
+#: includes/fields/default-fields.php:48
+msgid "Year to"
+msgstr ""
+
+#: includes/fields/default-fields.php:52
+msgid "Overrides how the date is shown, e.g. \"mid-19th century\" or \"600–800 CE\". Leave empty to show the year or range."
+msgstr ""
+
+#: includes/fields/default-fields.php:54
+msgid "Date in words"
+msgstr ""
+
+#: includes/fields/default-fields.php:57
+msgid "The work's single true representation. The featured image falls back to it when empty."
+msgstr ""
+
+#: includes/fields/default-fields.php:60
 msgid "Definitive image"
 msgstr ""
 
-#: includes/fields/default-fields.php:46
-#: includes/fields/default-fields.php:288
-msgid "Images"
-msgstr ""
-
-#: includes/fields/default-fields.php:50
-#: includes/fields/default-fields.php:268
-msgid "Description"
-msgstr ""
-
-#: includes/fields/default-fields.php:56
-msgid "Dimensions"
-msgstr ""
-
-#: includes/fields/default-fields.php:59
-msgid "Duration"
-msgstr ""
-
-#: includes/fields/default-fields.php:62
-#: includes/fields/default-fields.php:271
-msgid "Location"
+#: includes/fields/default-fields.php:63
+msgid "A description for templates to place, apart from the main text."
 msgstr ""
 
 #: includes/fields/default-fields.php:66
-msgid "Current owner"
+#: includes/fields/default-fields.php:455
+msgid "Description"
 msgstr ""
 
-#: includes/fields/default-fields.php:71
-msgid "Valuation"
+#: includes/fields/default-fields.php:69
+msgid "An external website with more about the work."
 msgstr ""
 
-#: includes/fields/default-fields.php:76
-msgid "Valuation date"
-msgstr ""
-
-#: includes/fields/default-fields.php:80
-msgid "Valued by"
-msgstr ""
-
-#: includes/fields/default-fields.php:85
-msgid "Valuation notes"
-msgstr ""
-
-#: includes/fields/default-fields.php:91
-msgid "Reserved"
-msgstr ""
-
-#: includes/fields/default-fields.php:93
-msgid "On loan"
-msgstr ""
-
-#: includes/fields/default-fields.php:94
-msgid "Not for sale"
-msgstr ""
-
-#: includes/fields/default-fields.php:96
-msgid "Availability"
-msgstr ""
-
-#: includes/fields/default-fields.php:100
-msgid "Price"
-msgstr ""
-
-#: includes/fields/default-fields.php:104
-msgid "Price as shown"
-msgstr ""
-
-#: includes/fields/default-fields.php:113
-msgid "Currency"
-msgstr ""
-
-#: includes/fields/default-fields.php:117
-msgid "Edition size"
-msgstr ""
-
-#: includes/fields/default-fields.php:121
-msgid "Editions available"
-msgstr ""
-
-#: includes/fields/default-fields.php:125
-msgid "Framed"
-msgstr ""
-
-#: includes/fields/default-fields.php:128
-msgid "Inventory number"
-msgstr ""
-
-#: includes/fields/default-fields.php:132
-msgid "Available from"
-msgstr ""
-
-#: includes/fields/default-fields.php:136
-#: includes/fields/default-fields.php:283
+#: includes/fields/default-fields.php:72
+#: includes/fields/default-fields.php:449
 msgid "Website"
 msgstr ""
 
+#: includes/fields/default-fields.php:75
+msgid "Additional images of the work."
+msgstr ""
+
+#: includes/fields/default-fields.php:79
+#: includes/fields/default-fields.php:463
+msgid "Images"
+msgstr ""
+
+#: includes/fields/default-fields.php:82
+msgid "Text description of the work medium(s)."
+msgstr ""
+
+#: includes/fields/default-fields.php:87
+msgid "The absolute size of the work, if physical."
+msgstr ""
+
+#: includes/fields/default-fields.php:89
+msgid "Dimensions"
+msgstr ""
+
+#: includes/fields/default-fields.php:92
+msgid "The duration of the work, if relevant."
+msgstr ""
+
+#: includes/fields/default-fields.php:94
+msgid "Duration"
+msgstr ""
+
+#: includes/fields/default-fields.php:97
+msgid "List the collections in which this work has been featured."
+msgstr ""
+
+#: includes/fields/default-fields.php:114
+msgid "Other works that may be related to this one."
+msgstr ""
+
 #. translators: Keep {works} as it is: it becomes this site's name for works.
-#: includes/fields/default-fields.php:155
+#: includes/fields/default-fields.php:121
 msgid "Related {works}"
 msgstr ""
 
-#: includes/fields/default-fields.php:161
-msgid "Portrait"
+#: includes/fields/default-fields.php:125
+msgid "Where the work is currently held. Shown on its page unless it's kept private."
 msgstr ""
 
-#: includes/fields/default-fields.php:165
-msgid "Show portrait"
+#: includes/fields/default-fields.php:128
+#: includes/fields/default-fields.php:428
+msgid "Location"
+msgstr ""
+
+#: includes/fields/default-fields.php:132
+msgid "Leaves the location off the site. People who can edit the work still see it here."
+msgstr ""
+
+#: includes/fields/default-fields.php:136
+msgid "Keep location private"
+msgstr ""
+
+#: includes/fields/default-fields.php:139
+msgid "Private: who owns the work now. Not shown on the site."
+msgstr ""
+
+#: includes/fields/default-fields.php:142
+msgid "Current owner"
+msgstr ""
+
+#: includes/fields/default-fields.php:146
+msgid "Private: the work's value, in the site's currency. Seen by editors and administrators only."
+msgstr ""
+
+#: includes/fields/default-fields.php:151
+msgid "Valuation"
+msgstr ""
+
+#: includes/fields/default-fields.php:155
+msgid "Private: when the work was valued."
+msgstr ""
+
+#: includes/fields/default-fields.php:160
+msgid "Valuation date"
+msgstr ""
+
+#: includes/fields/default-fields.php:164
+msgid "Private: who valued the work."
 msgstr ""
 
 #: includes/fields/default-fields.php:168
-msgid "Nationality"
+msgid "Valued by"
 msgstr ""
 
 #: includes/fields/default-fields.php:172
-msgid "Show nationality"
+msgid "Private: anything else about the valuation, such as its purpose or the documents behind it."
 msgstr ""
 
-#: includes/fields/default-fields.php:176
-msgid "Year of birth or formation"
+#: includes/fields/default-fields.php:177
+msgid "Valuation notes"
 msgstr ""
 
 #: includes/fields/default-fields.php:180
-msgid "Year of death or disbanding"
+msgid "Whether the work can be bought. Leave empty to say nothing. A work in an edition with none left available shows as Sold."
 msgstr ""
 
-#: includes/fields/default-fields.php:184
-msgid "Show lifespan"
+#: includes/fields/default-fields.php:185
+msgid "Reserved"
+msgstr ""
+
+#: includes/fields/default-fields.php:187
+msgid "On loan"
 msgstr ""
 
 #: includes/fields/default-fields.php:188
-msgid "Is a collective"
+msgid "Not for sale"
+msgstr ""
+
+#: includes/fields/default-fields.php:190
+msgid "Availability"
 msgstr ""
 
 #: includes/fields/default-fields.php:194
+msgid "Shown while the work is Available or Reserved, in the work’s currency."
+msgstr ""
+
+#: includes/fields/default-fields.php:197
+msgid "Price"
+msgstr ""
+
+#: includes/fields/default-fields.php:201
+msgid "Leave empty for the site’s currency (Settings → Galerio)."
+msgstr ""
+
+#: includes/fields/default-fields.php:205
+#: includes/settings/class-settings-page.php:96
+msgid "Currency"
+msgstr ""
+
+#: includes/fields/default-fields.php:209
+msgid "Shows “Price on application” instead of the price, which then stays private."
+msgstr ""
+
+#: includes/fields/default-fields.php:216
+msgid "For a work in an edition, such as a print: how many there are. Shown as “Edition of 10”."
+msgstr ""
+
+#: includes/fields/default-fields.php:219
+msgid "Edition size"
+msgstr ""
+
+#: includes/fields/default-fields.php:223
+msgid "How many of the edition are left. At 0 the work shows as Sold."
+msgstr ""
+
+#: includes/fields/default-fields.php:226
+msgid "Editions available"
+msgstr ""
+
+#: includes/fields/default-fields.php:229
+msgid "Whether the work is sold framed."
+msgstr ""
+
+#: includes/fields/default-fields.php:232
+msgid "Framed"
+msgstr ""
+
+#: includes/fields/default-fields.php:235
+msgid "Your reference for the work, shown on its page so buyers can quote it."
+msgstr ""
+
+#: includes/fields/default-fields.php:237
+msgid "Inventory number"
+msgstr ""
+
+#: includes/fields/default-fields.php:240
+msgid "A dealer or shop selling the work. Leave empty to use the creator’s “Represented by”, if any."
+msgstr ""
+
+#: includes/fields/default-fields.php:243
+msgid "Available from"
+msgstr ""
+
+#: includes/fields/default-fields.php:247
+msgid "Date as shown"
+msgstr ""
+
+#: includes/fields/default-fields.php:251
+msgid "Price as shown"
+msgstr ""
+
+#: includes/fields/default-fields.php:259
+msgid "Portrait"
+msgstr ""
+
+#: includes/fields/default-fields.php:263
+msgid "Only valid if enabled site-wide."
+msgstr ""
+
+#: includes/fields/default-fields.php:266
+msgid "Show portrait"
+msgstr ""
+
+#: includes/fields/default-fields.php:271
+msgid "Nationality"
+msgstr ""
+
+#: includes/fields/default-fields.php:278
+#: includes/settings/class-settings-page.php:61
+msgid "Show nationality"
+msgstr ""
+
+#: includes/fields/default-fields.php:282
+msgid "Year of birth of the artist (or year collective was formed)."
+msgstr ""
+
+#: includes/fields/default-fields.php:286
+msgid "Year of birth or formation"
+msgstr ""
+
+#: includes/fields/default-fields.php:290
+msgid "Year of death of the artist (or year collective was disbanded)."
+msgstr ""
+
+#: includes/fields/default-fields.php:294
+msgid "Year of death or disbanding"
+msgstr ""
+
+#: includes/fields/default-fields.php:298
+msgid "Whether to display the year of birth/death (if specified)."
+msgstr ""
+
+#: includes/fields/default-fields.php:302
+msgid "Show lifespan"
+msgstr ""
+
+#: includes/fields/default-fields.php:309
+msgid "Is a collective"
+msgstr ""
+
+#: includes/fields/default-fields.php:319
 msgid "Members"
 msgstr ""
 
-#: includes/fields/default-fields.php:200
+#: includes/fields/default-fields.php:323
+msgid "Collectives this profile belongs to."
+msgstr ""
+
+#: includes/fields/default-fields.php:330
 msgid "Member of"
 msgstr ""
 
-#: includes/fields/default-fields.php:204
-msgid "Biography"
+#: includes/fields/default-fields.php:338
+#: includes/fields/default-fields.php:479
+msgid "Additional content to display at the end, e.g. credits."
 msgstr ""
 
-#: includes/fields/default-fields.php:208
-#: includes/fields/default-fields.php:301
+#: includes/fields/default-fields.php:341
+#: includes/fields/default-fields.php:482
 msgid "Notes"
 msgstr ""
 
-#: includes/fields/default-fields.php:213
+#: includes/fields/default-fields.php:344
+msgid "Awards, prizes etc. Read-only for contributors."
+msgstr ""
+
+#: includes/fields/default-fields.php:348
 msgid "Accolades"
 msgstr ""
 
 #. translators: Keep {articles} as it is: it becomes this site's name for articles.
-#: includes/fields/default-fields.php:232
+#: includes/fields/default-fields.php:376
 msgid "Mentioned in {articles}"
 msgstr ""
 
-#. translators: Keep {articles} as it is: it becomes this site's name for articles.
-#: includes/fields/default-fields.php:239
-msgid "Authored {articles}"
-msgstr ""
-
 #. translators: Keep {profiles} as it is: it becomes this site's name for profiles.
-#: includes/fields/default-fields.php:246
+#: includes/fields/default-fields.php:386
 msgid "Related {profiles}"
 msgstr ""
 
-#: includes/fields/default-fields.php:250
-msgid "Show links"
+#. translators: Keep {articles} as it is: it becomes this site's name for articles.
+#: includes/fields/default-fields.php:396
+msgid "Authored {articles}"
 msgstr ""
 
-#: includes/fields/default-fields.php:255
+#: includes/fields/default-fields.php:400
+msgid "Websites and social media. Display text is optional: recognised services show their name, others their address."
+msgstr ""
+
+#: includes/fields/default-fields.php:404
 msgid "Links"
 msgstr ""
 
-#: includes/fields/default-fields.php:259
+#: includes/fields/default-fields.php:410
+msgid "Show links"
+msgstr ""
+
+#: includes/fields/default-fields.php:413
+msgid "A gallery or dealer that sells this creator’s work. Their available works link to it, unless a work names its own dealer."
+msgstr ""
+
+#: includes/fields/default-fields.php:416
 msgid "Represented by"
 msgstr ""
 
-#: includes/fields/default-fields.php:264
-#: includes/fields/default-fields.php:341
+#: includes/fields/default-fields.php:421
+#: includes/fields/default-fields.php:536
+msgid "A short line below the title that draws the reader in, like a subtitle. Shown only when set."
+msgstr ""
+
+#: includes/fields/default-fields.php:423
+#: includes/fields/default-fields.php:538
 msgid "Standfirst"
 msgstr ""
 
-#: includes/fields/default-fields.php:275
+#: includes/fields/default-fields.php:426
+msgid "Where the collection is located."
+msgstr ""
+
+#: includes/fields/default-fields.php:432
+msgid "When the collection opened."
+msgstr ""
+
+#: includes/fields/default-fields.php:435
 msgid "Start date"
 msgstr ""
 
-#: includes/fields/default-fields.php:279
+#: includes/fields/default-fields.php:439
+msgid "When the collection closed."
+msgstr ""
+
+#: includes/fields/default-fields.php:442
 msgid "End date"
 msgstr ""
 
-#: includes/fields/default-fields.php:292
+#: includes/fields/default-fields.php:445
+msgid "An external website for the collection. Tick \"offline\" when the site no longer exists."
+msgstr ""
+
+#: includes/fields/default-fields.php:452
+msgid "Describe the collection in as much detail as you like."
+msgstr ""
+
+#: includes/fields/default-fields.php:459
+msgid "Images the collection page lays out as a gallery, in this order. Leave empty to show only the main text."
+msgstr ""
+
+#: includes/fields/default-fields.php:467
+msgid "Randomise the order of images?"
+msgstr ""
+
+#: includes/fields/default-fields.php:470
 msgid "Shuffle images"
 msgstr ""
 
-#: includes/fields/default-fields.php:297
+#: includes/fields/default-fields.php:476
 msgid "Embeds"
 msgstr ""
 
-#: includes/fields/default-fields.php:313
+#: includes/fields/default-fields.php:493
+msgid "Profiles of the people who curated or helped put the collection together."
+msgstr ""
+
+#: includes/fields/default-fields.php:498
 msgid "Curators"
 msgstr ""
 
-#: includes/fields/default-fields.php:317
+#: includes/fields/default-fields.php:501
+msgid "Contributors without profile pages, one per line."
+msgstr ""
+
+#: includes/fields/default-fields.php:504
 msgid "Other contributors"
 msgstr ""
 
+#: includes/fields/default-fields.php:507
+msgid "List of works featured in this collection."
+msgstr ""
+
+#: includes/fields/default-fields.php:516
+msgid "List of articles referrng to this collection."
+msgstr ""
+
 #. translators: Keep {collections} as it is: it becomes this site's name for collections.
-#: includes/fields/default-fields.php:336
+#: includes/fields/default-fields.php:531
 msgid "Related {collections}"
 msgstr ""
 
+#: includes/fields/default-fields.php:541
+msgid "The author(s) of the article, if different from the page creator."
+msgstr ""
+
+#: includes/fields/default-fields.php:550
+msgid "Profiles featured in this article."
+msgstr ""
+
+#: includes/fields/default-fields.php:559
+msgid "Works featured in this article."
+msgstr ""
+
+#: includes/fields/default-fields.php:568
+msgid "Collections featured in this article."
+msgstr ""
+
 #. translators: Keep {articles} as it is: it becomes this site's name for articles.
-#: includes/fields/default-fields.php:372
+#: includes/fields/default-fields.php:583
 msgid "Related {articles}"
 msgstr ""
 
-#: includes/fields/default-fields.php:381
+#: includes/fields/default-fields.php:593
+msgid "Who made it, for a creator without a profile."
+msgstr ""
+
+#: includes/fields/default-fields.php:595
 msgid "Credit"
 msgstr ""
 
-#: includes/fields/default-fields.php:384
+#: includes/fields/default-fields.php:599
 msgid "Copyright"
+msgstr ""
+
+#: includes/media/class-focal-point-field.php:65
+msgid "Across"
+msgstr ""
+
+#: includes/media/class-focal-point-field.php:68
+#: build/field-editor.js:1
+#: src/field-editor/ordered-list.js:67
+msgid "Down"
+msgstr ""
+
+#: includes/media/class-focal-point-field.php:75
+msgid "Focal point"
+msgstr ""
+
+#: includes/media/class-focal-point-field.php:78
+msgid "Click the image where it should stay in view when it’s cropped, as in cards, covers and carousels. It holds wherever the image is shown. Left empty, it’s centred, or a little above the middle as a profile’s image."
 msgstr ""
 
 #: includes/pods/class-podsfield-galerio-link.php:54
@@ -1108,6 +1420,8 @@ msgid "Ask whether the site is offline"
 msgstr ""
 
 #: includes/pods/class-podsfield-galerio-link.php:226
+#: build/field-editor.js:1
+#: src/field-editor/link-field.js:51
 msgid "URL"
 msgstr ""
 
@@ -1120,27 +1434,122 @@ msgid "Site is offline"
 msgstr ""
 
 #: includes/pods/class-podsfield-galerio-link.php:229
+#: build/field-editor.js:1
+#: build/field-editor.js:2
+#: src/field-editor/index.js:120
+#: src/field-editor/link-field.js:85
+#: src/field-editor/ordered-list.js:81
 msgid "Remove"
 msgstr ""
 
 #: includes/pods/class-podsfield-galerio-link.php:230
+#: build/field-editor.js:1
+#: src/field-editor/link-field.js:96
 msgid "Add link"
 msgstr ""
 
 #. translators: %s: link to the Plugins screen.
-#: includes/pods/class-status-notice.php:66
+#: includes/pods/class-status-notice.php:75
 #, php-format
 msgid "Galerio Core needs the Pods plugin to read works, profiles and collections. Install and activate Pods on the %s screen."
 msgstr ""
 
-#: includes/pods/class-status-notice.php:67
+#: includes/pods/class-status-notice.php:76
+#: includes/pods/class-status-notice.php:88
 msgid "Plugins"
 msgstr ""
 
 #. translators: %s: the WP-CLI command.
-#: includes/pods/class-status-notice.php:72
+#: includes/pods/class-status-notice.php:81
 #, php-format
 msgid "Galerio’s content types aren’t set up yet. Import the Galerio Pods package with %s."
+msgstr ""
+
+#. translators: %s: link to the Plugins screen.
+#: includes/pods/class-status-notice.php:87
+#, php-format
+msgid "This site no longer uses Pods for Galerio’s content, but Pods is active, so changes to linked items may be saved wrongly. Deactivate Pods on the %s screen."
+msgstr ""
+
+#: includes/roles/class-access-page.php:52
+#: includes/roles/class-access-page.php:53
+msgid "Galerio access"
+msgstr ""
+
+#: includes/roles/class-access-page.php:67
+msgid "No access"
+msgstr ""
+
+#: includes/roles/class-access-page.php:67
+msgid "They can’t add or edit any."
+msgstr ""
+
+#: includes/roles/class-access-page.php:68
+msgid "Draft"
+msgstr ""
+
+#: includes/roles/class-access-page.php:68
+msgid "They write their own and submit them for review. Once published, they can’t change them."
+msgstr ""
+
+#: includes/roles/class-access-page.php:69
+msgid "Draft and revise"
+msgstr ""
+
+#: includes/roles/class-access-page.php:69
+msgid "As Draft, and they can still change their own once someone has published them. Changes show on the site straight away."
+msgstr ""
+
+#: includes/roles/class-access-page.php:70
+msgid "Publish"
+msgstr ""
+
+#: includes/roles/class-access-page.php:70
+msgid "They write, publish, change and delete their own."
+msgstr ""
+
+#: includes/roles/class-access-page.php:71
+msgid "Full"
+msgstr ""
+
+#: includes/roles/class-access-page.php:71
+msgid "They publish, change and delete anyone’s, including private ones."
+msgstr ""
+
+#: includes/roles/class-access-page.php:92
+msgid "Sorry, you are not allowed to change who can use Galerio’s content."
+msgstr ""
+
+#: includes/roles/class-access-page.php:160
+msgid "Access saved."
+msgstr ""
+
+#: includes/roles/class-access-page.php:168
+msgid "Choose what each role can do with each content type. Administrators always have full access."
+msgstr ""
+
+#: includes/roles/class-access-page.php:192
+#: includes/roles/class-access-page.php:204
+#: includes/roles/class-access-page.php:207
+#: includes/roles/class-access-page.php:220
+msgid "Upload files"
+msgstr ""
+
+#: includes/roles/class-access-page.php:214
+msgid "What the choices mean"
+msgstr ""
+
+#: includes/roles/class-access-page.php:219
+#: includes/roles/class-access-page.php:239
+msgid "Custom"
+msgstr ""
+
+#: includes/roles/class-access-page.php:219
+msgid "A mix of permissions set elsewhere, such as in another plugin. It’s kept unless you choose something else."
+msgstr ""
+
+#: includes/roles/class-access-page.php:220
+msgid "Without it, a role can’t add images, including in image fields. It applies to the whole site, not only to Galerio."
 msgstr ""
 
 #: includes/schema/class-schema-org.php:63
@@ -1208,6 +1617,299 @@ msgstr ""
 
 #: includes/schema/class-schema-org.php:491
 msgid "Automatic"
+msgstr ""
+
+#: includes/settings/class-settings-page.php:47
+msgid "Global settings"
+msgstr ""
+
+#: includes/settings/class-settings-page.php:50
+msgid "Show featured images"
+msgstr ""
+
+#: includes/settings/class-settings-page.php:51
+msgid "When off, an item’s own page leaves out its featured image, such as the banner at the top of profiles and articles. Cards, archives and carousels still show featured images."
+msgstr ""
+
+#: includes/settings/class-settings-page.php:58
+msgid "Profile settings"
+msgstr ""
+
+#: includes/settings/class-settings-page.php:62
+msgid "When off, no profile page shows a nationality, whatever the profile’s own “Show nationality” says. The field stays in the editor and can still be used directly."
+msgstr ""
+
+#: includes/settings/class-settings-page.php:67
+msgid "Show birth/death fields"
+msgstr ""
+
+#: includes/settings/class-settings-page.php:68
+msgid "When off, no profile page shows years of birth or death, whatever the profile’s own “Show lifespan” says. The fields stay in the editor and can still be used directly."
+msgstr ""
+
+#: includes/settings/class-settings-page.php:73
+msgid "Show portraits"
+msgstr ""
+
+#: includes/settings/class-settings-page.php:74
+msgid "When off, profile pages leave out the portrait, whatever the profile’s own “Show portrait” says, including a portrait standing in for the featured image. Cards still show it. The field stays in the editor and can still be used directly."
+msgstr ""
+
+#: includes/settings/class-settings-page.php:79
+msgid "Show collective fields"
+msgstr ""
+
+#: includes/settings/class-settings-page.php:80
+msgid "When off, profile pages leave out “Is a collective”, “Members” and “Member of”. The fields stay in the editor and can still be used directly."
+msgstr ""
+
+#: includes/settings/class-settings-page.php:87
+#: includes/settings/class-settings-page.php:90
+msgid "Catalogue"
+msgstr ""
+
+#: includes/settings/class-settings-page.php:91
+msgid "When on, works can show whether they’re for sale, their price, edition and dealer, and who represents each creator. Off for sites that only show work."
+msgstr ""
+
+#: includes/settings/class-settings-page.php:97
+msgid "The currency prices are in, unless a work chooses its own. Valuations are in it too."
+msgstr ""
+
+#: includes/settings/class-settings-page.php:102
+msgid "Enquiries email"
+msgstr ""
+
+#: includes/settings/class-settings-page.php:103
+msgid "Where enquiries about available works are sent. Leave empty for the site’s administration email. A work sold through a dealer links to them instead, and nothing is kept on the site."
+msgstr ""
+
+#: includes/settings/class-settings-page.php:174
+msgid "Galerio settings"
+msgstr ""
+
+#: includes/settings/class-settings-page.php:175
+msgid "Galerio"
+msgstr ""
+
+#: includes/settings/class-settings-page.php:198
+msgid "On"
+msgstr ""
+
+#: includes/types/class-content-types.php:114
+msgid "Profile page for creators."
+msgstr ""
+
+#: includes/types/class-content-types.php:171
+msgid "Article category"
+msgstr ""
+
+#: includes/types/class-content-types.php:173
+msgid "The kind of article, such as Interview, Review or Opinion."
+msgstr ""
+
+#: includes/types/class-content-types.php:178
+msgid "Collection Category"
+msgstr ""
+
+#: includes/types/class-content-types.php:178
+msgid "Collection Categories"
+msgstr ""
+
+#: includes/types/class-content-types.php:180
+msgid "Category taxonomy for Galerio Collections."
+msgstr ""
+
+#: includes/types/class-content-types.php:187
+msgid "Groups of which the profile owner is a member."
+msgstr ""
+
+#: includes/types/class-content-types.php:194
+msgid "Labels to define and categorise works & collections."
+msgstr ""
+
+#: includes/types/class-content-types.php:201
+msgid "Materials and processes used to create works."
+msgstr ""
+
+#: includes/types/class-content-types.php:260
+#: includes/types/class-content-types.php:261
+#: includes/types/class-content-types.php:311
+#, php-format
+msgid "Add New %s"
+msgstr ""
+
+#: includes/types/class-content-types.php:262
+#: includes/types/class-content-types.php:308
+#, php-format
+msgid "Edit %s"
+msgstr ""
+
+#: includes/types/class-content-types.php:263
+#, php-format
+msgid "New %s"
+msgstr ""
+
+#: includes/types/class-content-types.php:264
+#: includes/types/class-content-types.php:265
+#: includes/types/class-content-types.php:309
+#, php-format
+msgid "View %s"
+msgstr ""
+
+#: includes/types/class-content-types.php:266
+#: includes/types/class-content-types.php:303
+#, php-format
+msgid "Search %s"
+msgstr ""
+
+#: includes/types/class-content-types.php:267
+#, php-format
+msgid "No %s Found"
+msgstr ""
+
+#: includes/types/class-content-types.php:268
+#, php-format
+msgid "No %s Found in Trash"
+msgstr ""
+
+#: includes/types/class-content-types.php:269
+#: includes/types/class-content-types.php:307
+#, php-format
+msgid "Parent %s:"
+msgstr ""
+
+#: includes/types/class-content-types.php:270
+#: includes/types/class-content-types.php:305
+#, php-format
+msgid "All %s"
+msgstr ""
+
+#: includes/types/class-content-types.php:271
+#, php-format
+msgid "%s Archives"
+msgstr ""
+
+#: includes/types/class-content-types.php:272
+#, php-format
+msgid "%s Attributes"
+msgstr ""
+
+#: includes/types/class-content-types.php:273
+#, php-format
+msgid "Insert into %s"
+msgstr ""
+
+#: includes/types/class-content-types.php:274
+#, php-format
+msgid "Uploaded to this %s"
+msgstr ""
+
+#: includes/types/class-content-types.php:275
+#, php-format
+msgid "Filter %s lists"
+msgstr ""
+
+#: includes/types/class-content-types.php:276
+#: includes/types/class-content-types.php:319
+#, php-format
+msgid "%s navigation"
+msgstr ""
+
+#: includes/types/class-content-types.php:277
+#: includes/types/class-content-types.php:320
+#, php-format
+msgid "%s list"
+msgstr ""
+
+#: includes/types/class-content-types.php:278
+#, php-format
+msgid "%s published"
+msgstr ""
+
+#: includes/types/class-content-types.php:279
+#, php-format
+msgid "%s published privately"
+msgstr ""
+
+#: includes/types/class-content-types.php:280
+#, php-format
+msgid "%s reverted to draft"
+msgstr ""
+
+#: includes/types/class-content-types.php:281
+#, php-format
+msgid "%s trashed."
+msgstr ""
+
+#: includes/types/class-content-types.php:282
+#, php-format
+msgid "%s scheduled"
+msgstr ""
+
+#: includes/types/class-content-types.php:283
+#, php-format
+msgid "%s updated"
+msgstr ""
+
+#: includes/types/class-content-types.php:284
+#, php-format
+msgid "%s Link"
+msgstr ""
+
+#: includes/types/class-content-types.php:285
+#, php-format
+msgid "A link to a %s."
+msgstr ""
+
+#: includes/types/class-content-types.php:304
+#, php-format
+msgid "Popular %s"
+msgstr ""
+
+#: includes/types/class-content-types.php:306
+#, php-format
+msgid "Parent %s"
+msgstr ""
+
+#: includes/types/class-content-types.php:310
+#, php-format
+msgid "Update %s"
+msgstr ""
+
+#: includes/types/class-content-types.php:312
+#, php-format
+msgid "New %s Name"
+msgstr ""
+
+#: includes/types/class-content-types.php:313
+#, php-format
+msgid "Separate %s with commas"
+msgstr ""
+
+#: includes/types/class-content-types.php:314
+#, php-format
+msgid "Add or remove %s"
+msgstr ""
+
+#: includes/types/class-content-types.php:315
+#, php-format
+msgid "Choose from the most used %s"
+msgstr ""
+
+#: includes/types/class-content-types.php:316
+#, php-format
+msgid "No %s found."
+msgstr ""
+
+#: includes/types/class-content-types.php:317
+#, php-format
+msgid "No %s"
+msgstr ""
+
+#: includes/types/class-content-types.php:318
+#, php-format
+msgid "Filter by %s"
 msgstr ""
 
 #. translators: %s: an image list field's name, such as "Images".
@@ -1459,6 +2161,73 @@ msgstr ""
 #: blocks/field-display/index.js:187
 #, js-format
 msgid "%s is empty, so this block is hidden."
+msgstr ""
+
+#: build/field-editor.js:1
+#: src/field-editor/ordered-list.js:55
+msgid "Up"
+msgstr ""
+
+#: build/field-editor.js:1
+#: src/field-editor/image-field.js:69
+msgid "Choose images"
+msgstr ""
+
+#: build/field-editor.js:1
+#: src/field-editor/image-field.js:73
+msgid "Replace image"
+msgstr ""
+
+#: build/field-editor.js:1
+#: src/field-editor/image-field.js:74
+msgid "Choose image"
+msgstr ""
+
+#: build/field-editor.js:1
+#: src/field-editor/link-field.js:59
+msgid "Display text"
+msgstr ""
+
+#: build/field-editor.js:1
+#: src/field-editor/link-field.js:66
+msgid "Offline"
+msgstr ""
+
+#: build/field-editor.js:1
+#: src/field-editor/relation-field.js:24
+msgid "(no title)"
+msgstr ""
+
+#: build/field-editor.js:1
+#: src/field-editor/relation-field.js:26
+msgid "draft"
+msgstr ""
+
+#: build/field-editor.js:1
+#: src/field-editor/relation-field.js:27
+msgid "pending"
+msgstr ""
+
+#: build/field-editor.js:1
+#: src/field-editor/relation-field.js:28
+msgid "scheduled"
+msgstr ""
+
+#: build/field-editor.js:1
+#: src/field-editor/relation-field.js:29
+msgid "private"
+msgstr ""
+
+#. translators: 1: item's title, 2: its status, such as "draft".
+#: build/field-editor.js:2
+#: src/field-editor/relation-field.js:38
+#, js-format
+msgid "%1$s (%2$s)"
+msgstr ""
+
+#: build/field-editor.js:2
+#: src/field-editor/index.js:129
+msgid "Add another"
 msgstr ""
 
 #: blocks/archive-filters/block.json

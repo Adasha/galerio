@@ -2,40 +2,40 @@
 # This file is distributed under the GPL-2.0-or-later.
 msgid ""
 msgstr ""
-"Project-Id-Version: Galerio Blocks 0.4.0-alpha.1\n"
-"Report-Msgid-Bugs-To: https://wordpress.org/support/plugin/galerio-blocks\n"
-"Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
-"Language-Team: LANGUAGE <LL@li.org>\n"
-"MIME-Version: 1.0\n"
-"Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"POT-Creation-Date: 2026-10-31T12:41:58+00:00\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Language-Team: LANGUAGE <LL@li.org>\n"
+"Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
+"MIME-Version: 1.0\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
-"X-Generator: WP-CLI 2.12.0\n"
+"POT-Creation-Date: 2026-12-17T21:57:04+00:00\n"
+"Project-Id-Version: Galerio Blocks 0.4.2-alpha.1\n"
+"Report-Msgid-Bugs-To: https://wordpress.org/support/plugin/galerio-blocks\n"
 "X-Domain: galerio-blocks\n"
+"X-Generator: WP-CLI 3.0.1\n"
 
 #. Plugin Name of the plugin
-#: galerio-blocks.php
+#: galerio-blocks.php:3
 msgid "Galerio Blocks"
 msgstr ""
 
 #. Plugin URI of the plugin
-#: galerio-blocks.php
+#: galerio-blocks.php:4
 msgid "https://galerio.net"
 msgstr ""
 
 #. Description of the plugin
-#: galerio-blocks.php
+#: galerio-blocks.php:5
 msgid "Blocks for galleries, artists and publishers: a carousel, a gallery, exhibition dates and related items, for exhibitions, works and creators."
 msgstr ""
 
 #. Author of the plugin
-#: galerio-blocks.php
+#: galerio-blocks.php:9
 msgid "Adam Shailer"
 msgstr ""
 
 #. Author URI of the plugin
-#: galerio-blocks.php
+#: galerio-blocks.php:10
 msgid "https://adasha.com"
 msgstr ""
 
@@ -66,7 +66,7 @@ msgid "Carousel"
 msgstr ""
 
 #: includes/class-carousel-block.php:152
-#: includes/class-carousel-block.php:451
+#: includes/class-carousel-block.php:452
 msgid "Pause the carousel"
 msgstr ""
 
@@ -74,54 +74,54 @@ msgstr ""
 msgid "Choose a slide"
 msgstr ""
 
-#: includes/class-carousel-block.php:380
+#: includes/class-carousel-block.php:381
 msgid "Previous slide"
 msgstr ""
 
-#: includes/class-carousel-block.php:382
+#: includes/class-carousel-block.php:383
 msgid "Next slide"
 msgstr ""
 
-#: includes/class-carousel-block.php:446
+#: includes/class-carousel-block.php:447
 msgid "slide"
 msgstr ""
 
 #. translators: %d: slide number.
-#: includes/class-carousel-block.php:448
+#: includes/class-carousel-block.php:449
 #, php-format
 msgid "Go to slide %d"
 msgstr ""
 
 #. translators: 1: slide number, 2: number of slides.
 #. translators: 1: image number, 2: number of images.
-#: includes/class-carousel-block.php:450
+#: includes/class-carousel-block.php:451
 #: includes/class-gallery-block.php:206
 #, php-format
 msgid "%1$d of %2$d"
 msgstr ""
 
-#: includes/class-carousel-block.php:452
+#: includes/class-carousel-block.php:453
 msgid "Play the carousel"
 msgstr ""
 
 #. translators: %s: the date an exhibition opens.
 #: includes/class-exhibition-dates-block.php:89
 #: build/exhibition-dates/index.js:2
-#, php-format,js-format
+#, js-format,php-format
 msgid "From %s"
 msgstr ""
 
 #. translators: %s: the date an exhibition closes.
 #: includes/class-exhibition-dates-block.php:94
 #: build/exhibition-dates/index.js:3
-#, php-format,js-format
+#, js-format,php-format
 msgid "Until %s"
 msgstr ""
 
 #. translators: 1: opening date, 2: closing date.
 #: includes/class-exhibition-dates-block.php:100
 #: build/exhibition-dates/index.js:3
-#, php-format,js-format
+#, js-format,php-format
 msgid "%1$s – %2$s"
 msgstr ""
 
@@ -140,7 +140,7 @@ msgstr ""
 #. translators: 1: opening day, 2: closing date, in the same month.
 #: includes/class-exhibition-dates-block.php:109
 #: build/exhibition-dates/index.js:5
-#, php-format,js-format
+#, js-format,php-format
 msgid "%1$s–%2$s"
 msgstr ""
 
