@@ -42,6 +42,8 @@
 <!-- /wp:heading --></div>
 <!-- /wp:group -->
 
+<!-- wp:galerio/field-display {"key":"profile.portrait","showIf":"show_portrait","className":"galerio-portrait"} /-->
+
 <!-- wp:galerio/field-display {"key":"profile.bio"} /-->
 
 <!-- wp:galerio/field-display {"key":"profile.notes"} /--></article>

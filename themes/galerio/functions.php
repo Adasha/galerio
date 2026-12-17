@@ -12,6 +12,8 @@ add_action( 'init', 'galerio_register_scripts' );
 add_filter( 'render_block_core/cover', 'galerio_mark_imageless_cover', 10, 3 );
 add_filter( 'render_block_core/column', 'galerio_stays_in_view_script', 10, 2 );
 add_filter( 'render_block_galerio/gallery', 'galerio_skip_template_gallery', 10, 3 );
+add_filter( 'render_block_galerio/field-display', 'galerio_skip_repeated_portrait', 10, 3 );
+add_filter( 'block_editor_settings_all', 'galerio_editor_title_as_typed' );
 add_filter( 'default_wp_template_part_areas', 'galerio_template_part_areas' );
 add_filter( 'render_block_data', 'galerio_card_for_item' );
 add_filter( 'render_block_data', 'galerio_lightbox_linked_image' );
@@ -388,6 +390,41 @@ function galerio_skip_template_gallery( $content, $block, $instance ) {
 	}
 
 	return $content;
+}
+
+/**
+ * Leave out the portrait beside a profile's biography (the block with the
+ * galerio-portrait class) when the banner above already shows that image.
+ *
+ * @param string   $content  Rendered portrait.
+ * @param array    $block    Parsed block.
+ * @param WP_Block $instance Block instance.
+ * @return string
+ */
+function galerio_skip_repeated_portrait( $content, $block, $instance ) {
+	if ( '' === $content || empty( $block['attrs']['className'] ) || ! in_array( 'galerio-portrait', explode( ' ', $block['attrs']['className'] ), true ) ) {
+		return $content;
+	}
+
+	$post_id = isset( $instance->context['postId'] ) ? (int) $instance->context['postId'] : (int) get_the_ID();
+	$banner  = \Galerio\Core\Settings\Features::enabled( 'show_featured_images' ) ? (int) get_post_thumbnail_id( $post_id ) : 0;
+
+	return $banner && (int) galerio_get_field( 'profile.portrait', $post_id ) === $banner ? '' : $content;
+}
+
+/**
+ * Show titles in the editor as they're typed. The theme puts them in capitals
+ * on the site, which would hide whether a name was capitalised properly.
+ *
+ * @param array $settings Editor settings.
+ * @return array
+ */
+function galerio_editor_title_as_typed( $settings ) {
+	$settings['styles'][] = array(
+		'css' => '.editor-post-title, .wp-block-post-title[contenteditable="true"] { text-transform: none; }',
+	);
+
+	return $settings;
 }
 
 /**
