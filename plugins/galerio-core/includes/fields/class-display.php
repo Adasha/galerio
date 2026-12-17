@@ -100,6 +100,8 @@ final class Display {
 
 			case 'embed':
 				$embed = wp_oembed_get( $value );
+				// Embeds of WordPress pages stay hidden without WordPress's script.
+				$embed = $embed ? wp_maybe_enqueue_oembed_host_js( $embed ) : '';
 				return $embed ? $embed : sprintf( '<a href="%1$s">%1$s</a>', esc_url( $value ) );
 
 			case 'date':

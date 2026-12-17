@@ -251,14 +251,41 @@ final class Registry {
 	}
 
 	/**
-	 * Read a field's raw value.
+	 * Read a field's value as stored, for editing: before privacy switches,
+	 * features or filters change what the site shows.
+	 *
+	 * @param Field $field     Field.
+	 * @param int   $object_id Post ID.
+	 * @return mixed
+	 */
+	public function stored( Field $field, $object_id ) {
+		return $this->adapter->is_available()
+			? $field->normalise( $this->adapter->get( $field, $object_id ) )
+			: $field->empty_value();
+	}
+
+	/**
+	 * Whether a field's privacy switch is on for an item.
+	 *
+	 * @param Field $field     Field.
+	 * @param int   $object_id Post ID.
+	 * @return bool
+	 */
+	private function kept_private( Field $field, $object_id ) {
+		$switch = $field->private_if ? $this->get( $field->object . '.' . $field->private_if ) : null;
+
+		return $switch && $this->stored( $switch, $object_id );
+	}
+
+	/**
+	 * Read a field's raw value, as the site shows it.
 	 *
 	 * @param Field $field     Field.
 	 * @param int   $object_id Post ID.
 	 * @return mixed
 	 */
 	public function value( Field $field, $object_id ) {
-		if ( ! $this->adapter->is_available() ) {
+		if ( ! $this->adapter->is_available() || $this->kept_private( $field, $object_id ) ) {
 			return $field->empty_value();
 		}
 

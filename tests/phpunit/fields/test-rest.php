@@ -113,6 +113,34 @@ class Test_Rest extends Galerio_TestCase {
 	}
 
 	/**
+	 * A location kept private is left out everywhere the site shows it, and
+	 * stays there for people editing the work.
+	 */
+	public function test_private_location() {
+		$fields = array(
+			'location'         => 'A private house',
+			'location_private' => true,
+		);
+		$id     = $this->create_work( $fields )->get_data()['id'];
+
+		$this->assertSame( '', galerio_get_field( 'work.location', $id ) );
+		$this->assertSame( '', galerio_get_field( 'work.location', $id, 'display' ) );
+		$this->assertSame( '', $this->read_work( $id, 'view' )['location'] );
+
+		$editing = $this->read_work( $id, 'edit' );
+		$this->assertSame( 'A private house', $editing['location'] );
+		$this->assertTrue( $editing['location_private'] );
+
+		wp_set_current_user( 0 );
+		$public = $this->read_work( $id, 'view' );
+		$this->assertSame( '', $public['location'] );
+		$this->assertArrayNotHasKey( 'location_private', $public );
+
+		galerio_fields()->save( galerio_fields()->get( 'work.location_private' ), $id, false );
+		$this->assertSame( 'A private house', galerio_get_field( 'work.location', $id ) );
+	}
+
+	/**
 	 * A field limited to other roles can't be read or saved by this user.
 	 */
 	public function test_roles_limit_fields() {

@@ -2634,7 +2634,7 @@
                             "type": "text",
                             "default_empty_fields": "0",
                             "default_evaluate_tags": "0",
-                            "description": "Where the work is currently held.",
+                            "description": "Where the work is currently held. Shown on its page unless it's kept private.",
                             "enable_conditional_logic": "0",
                             "repeatable": "0",
                             "repeatable_format": "default",
@@ -2646,6 +2646,23 @@
                             "text_allowed_html_tags": "strong em a ul ol li b i",
                             "text_max_length": "255",
                             "weight": 0
+                        },
+                        {
+                            "name": "location_private",
+                            "id": 129,
+                            "label": "Keep location private",
+                            "type": "boolean",
+                            "boolean_format_type": "checkbox",
+                            "boolean_no_label": "No",
+                            "boolean_yes_label": "Yes",
+                            "description": "Leaves the location off the site. People who can edit the work still see it here.",
+                            "repeatable": "0",
+                            "repeatable_format": "default",
+                            "required": "0",
+                            "rest_pick_depth": "1",
+                            "rest_pick_response": "array",
+                            "roles_allowed": "administrator",
+                            "weight": 1
                         },
                         {
                             "name": "owner",
@@ -2665,7 +2682,7 @@
                             "roles_allowed": "administrator",
                             "text_allowed_html_tags": "strong em a ul ol li b i",
                             "text_max_length": "255",
-                            "weight": 1
+                            "weight": 2
                         },
                         {
                             "name": "valuation",
@@ -2685,7 +2702,7 @@
                                 "administrator",
                                 "editor"
                             ],
-                            "weight": 2
+                            "weight": 3
                         },
                         {
                             "name": "valuation_date",
@@ -2704,7 +2721,7 @@
                                 "administrator",
                                 "editor"
                             ],
-                            "weight": 3
+                            "weight": 4
                         },
                         {
                             "name": "valued_by",
@@ -2720,7 +2737,7 @@
                                 "editor"
                             ],
                             "text_max_length": "255",
-                            "weight": 4
+                            "weight": 5
                         },
                         {
                             "name": "valuation_notes",
@@ -2736,7 +2753,7 @@
                                 "administrator",
                                 "editor"
                             ],
-                            "weight": 5
+                            "weight": 6
                         }
                     ]
                 },

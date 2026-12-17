@@ -24,6 +24,8 @@ Galerio presents creators, works, collections and articles: a page for each, lis
 == Changelog ==
 
 = Unreleased =
+* A work's Description shows on its page, above the main text, as a collection's does. A work page customised in the Site Editor keeps its own copy; add a Field block for the description there by hand.
+* A work's details include its duration, location and website, a profile's page lists its related profiles, and a collection's embeds show below its main text. Each shows only when filled in. **Locations already entered on works will start to show**: to keep one off the site, turn on Keep location private (needs Galerio Core 0.9.0). Pages customised in the Site Editor need these added by hand.
 * A profile's portrait shows beside its biography, with the text wrapping around it, when the profile's Show portrait is on. It's left out when the banner above already shows the same image, or when Show portraits is off in Settings → Galerio. Pages that also have the portrait placed by hand will show it twice.
 * The editor shows titles as they're typed rather than in capitals, so it's clear whether a name is capitalised properly. Titles on the site keep the theme's style.
 

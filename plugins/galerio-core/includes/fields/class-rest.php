@@ -12,7 +12,8 @@ defined( 'ABSPATH' ) || exit;
 /**
  * Adds a `galerio_fields` property to each Galerio post type's REST
  * responses, holding the raw values of its public fields. The block editor
- * reads it for binding previews. Sending the property back with a create or
+ * reads it for binding previews and the field editor, so people editing an
+ * item get values as stored, even those the site hides. Sending the property back with a create or
  * update request saves the fields it names, through the field registry, so it
  * works whichever storage the fields use. Fields worked out from others can't
  * be saved.
@@ -58,9 +59,14 @@ final class Rest {
 						$editing = 'edit' === $request['context'] && current_user_can( 'edit_post', $data['id'] );
 						$values  = array();
 						foreach ( $fields as $field ) {
+							$own = $editing && $field->can_edit();
 							// Private fields are only for the editor.
-							if ( $field->public || ( $editing && $field->can_edit() ) ) {
-								$values[ $field->name ] = self::visible_value( $field, galerio_fields()->value( $field, $data['id'] ), $data['id'] );
+							if ( $field->public || $own ) {
+								$value = $own && ! $field->value_callback
+									? galerio_fields()->stored( $field, $data['id'] )
+									: galerio_fields()->value( $field, $data['id'] );
+
+								$values[ $field->name ] = self::visible_value( $field, $value, $data['id'] );
 							}
 						}
 						return (object) $values;

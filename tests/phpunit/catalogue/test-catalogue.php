@@ -142,6 +142,12 @@ class Test_Catalogue extends Galerio_TestCase {
 		$response = rest_do_request( new WP_REST_Request( 'GET', "/wp/v2/galerio_work/$work" ) );
 		$this->assertNull( ( (array) $response->get_data()['galerio_fields'] )['price'] );
 
+		// The field editor needs the price as stored.
+		wp_set_current_user( self::factory()->user->create( array( 'role' => 'administrator' ) ) );
+		$request = new WP_REST_Request( 'GET', "/wp/v2/galerio_work/$work" );
+		$request->set_param( 'context', 'edit' );
+		$this->assertSame( 5000.0, ( (array) rest_do_request( $request )->get_data()['galerio_fields'] )['price'] );
+
 		$without_price = $this->work(
 			array(
 				'availability'         => 'available',

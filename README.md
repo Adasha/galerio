@@ -168,7 +168,8 @@ Every field templates, blocks and code can use, by content type. Keys work in `g
 | `work.collections` | Collections | Relationship to collections (list) |  |
 | `work.articles` | Articles | Relationship to articles (list) |  |
 | `work.related_works` | Related works | Relationship to works (list) |  |
-| `work.location` | Location | Text |  |
+| `work.location` | Location | Text | Reads as empty while `work.location_private` is on. |
+| `work.location_private` | Keep location private | On/off | Private: not shown on the site, in REST or in block bindings. |
 | `work.owner` | Current owner | Text | Private: not shown on the site, in REST or in block bindings. |
 | `work.valuation` | Valuation | Number | Private: not shown on the site, in REST or in block bindings. |
 | `work.valuation_date` | Valuation date | Date | Private: not shown on the site, in REST or in block bindings. |

@@ -108,7 +108,18 @@ test.describe( 'Field details', () => {
 			await afterContent( main.locator( '.galerio-comma-after' ) )
 		).toBe( '","' );
 		await expect( main ).toContainText( 'Oil on canvas' );
+		// The description, then the main text.
+		await expect( main.locator( 'article' ).first() ).toContainText(
+			/About Low Tide, Rhossili: a short description.*A demo work by Ana Morgan\./s
+		);
 		await expect( main ).toContainText( '120 × 90 cm' );
+		const details = main.locator( 'div.galerio-details' );
+		await expect( details ).toContainText( "Artist's studio" );
+		await expect(
+			details.getByRole( 'link', { name: 'About Low Tide' } )
+		).toBeVisible();
+		// Nothing was entered, so there's no row.
+		await expect( details.getByText( 'Duration' ) ).toBeHidden();
 		await expect(
 			main.getByRole( 'link', { name: 'Shorelines', exact: true } )
 		).toBeVisible();
@@ -118,6 +129,26 @@ test.describe( 'Field details', () => {
 		).toBeVisible();
 		await expect(
 			main.getByRole( 'heading', { name: 'In conversation: Shorelines' } )
+		).toBeVisible();
+	} );
+
+	test( 'a work shows its duration, and not a location kept private', async ( {
+		page,
+	} ) => {
+		const details = page.locator( 'main div.galerio-details' );
+		await page.goto( '/work/copperworks-ii/' );
+		await expect( details ).toContainText( 'Slideshow, 4 minutes' );
+
+		await page.goto( '/work/bracelet-bay-at-dusk/' );
+		await expect( details ).toContainText( 'Acrylic on board' );
+		await expect( details.getByText( 'Location' ) ).toBeHidden();
+		expect( await page.content() ).not.toContain( 'A private house' );
+	} );
+
+	test( 'a collection page shows its embeds', async ( { page } ) => {
+		await page.goto( '/collection/studio-ceramics/' );
+		await expect(
+			page.locator( 'main article iframe.wp-embedded-content' )
 		).toBeVisible();
 	} );
 
@@ -132,6 +163,12 @@ test.describe( 'Field details', () => {
 		await expect( main ).toContainText( 'Member of:' );
 		await expect(
 			main.getByRole( 'link', { name: 'Instagram' } )
+		).toBeVisible();
+		await expect(
+			main.getByRole( 'heading', { name: 'Related profiles' } )
+		).toBeVisible();
+		await expect(
+			main.getByRole( 'heading', { name: 'Tomos Price' } )
 		).toBeVisible();
 	} );
 

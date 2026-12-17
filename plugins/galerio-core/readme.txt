@@ -34,6 +34,8 @@ Galerio is in alpha. Expect breaking changes.
 * Unpublished items can be chosen in relationship fields by people who can edit them, and say so.
 * Fields have a group and a list of roles, matching the editor's boxes and limits today. The REST API refuses edits to a field limited to other roles, and lets people who can edit an item read and save its private fields.
 * Settings → Galerio access chooses what each role can do with each content type (no access, draft, draft and revise, publish, or full), and which roles can upload files. It changes the roles themselves, so it works alongside plugins such as PublishPress Capabilities, and permissions set elsewhere are kept until you choose something else.
+* A work's location can be kept private, with Keep location private beside it. It's then left off the site, its feeds and the public REST API, and people who can edit the work still see it. On a site using Pods, import the Pods package again to get the new field.
+* The field editor and REST API give people editing an item its values as stored. A price on application, for example, showed as empty in the native field editor.
 * On a new site, contributors can draft every Galerio content type and authors can publish their own, as with posts. Contributors can also upload files, so they can add images. Sites already running Galerio keep their roles as they are.
 
 = 0.8.2-alpha.1 =

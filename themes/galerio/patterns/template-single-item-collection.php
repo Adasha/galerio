@@ -15,6 +15,8 @@
 <div class="wp-block-columns"><!-- wp:column {"width":"75%"} -->
 <div class="wp-block-column" style="flex-basis:75%"><!-- wp:post-content /-->
 
+<!-- wp:galerio/field-display {"key":"collection.embeds"} /-->
+
 <?php if ( galerio_theme_has_block( 'galerio/gallery' ) ) : ?>
 <!-- wp:galerio/gallery {"field":"collection.images","layout":"linear","metadata":{"name":"Images"},"className":"galerio-template-gallery"} /-->
 <?php else : ?>
