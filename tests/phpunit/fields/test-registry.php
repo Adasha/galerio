@@ -221,6 +221,23 @@ class Test_Registry extends Galerio_TestCase {
 	}
 
 	/**
+	 * Script tags never survive in an html field. WordPress 7.2 and later drop
+	 * the script's contents too; earlier versions leave them as plain text.
+	 */
+	public function test_save_removes_script_tags() {
+		$field    = galerio_fields()->get( 'work.description' );
+		$registry = $this->registry();
+		$work     = self::factory()->post->create( array( 'post_type' => 'galerio_work' ) );
+
+		$registry->save( $field, $work, '<p>A <strong>bold</strong> work.<script>alert(1)</script></p>' );
+		$saved = $registry->adapter()->get( $field, $work );
+
+		$this->assertStringStartsWith( '<p>A <strong>bold</strong> work.', $saved );
+		$this->assertStringNotContainsStringIgnoringCase( '<script', $saved );
+		$this->assertStringNotContainsStringIgnoringCase( '</script', $saved );
+	}
+
+	/**
 	 * Data for test_save_sanitises.
 	 *
 	 * @return array[]
@@ -228,7 +245,7 @@ class Test_Registry extends Galerio_TestCase {
 	public function data_sanitise() {
 		return array(
 			'text loses markup'   => array( 'work.medium', "Oil <b>on</b>\ncanvas", 'Oil on canvas' ),
-			'html keeps markup'   => array( 'work.description', '<p>A <strong>bold</strong> work.<script>alert(1)</script></p>', '<p>A <strong>bold</strong> work.alert(1)</p>' ),
+			'html keeps markup'   => array( 'work.description', '<p onclick="alert(1)">A <strong>bold</strong> work.</p>', '<p>A <strong>bold</strong> work.</p>' ),
 			'unsafe link removed' => array( 'work.website', array( 'url' => 'javascript:alert(1)' ), null ),
 			'link label cleaned'  => array(
 				'work.website',

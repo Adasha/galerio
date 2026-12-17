@@ -74,9 +74,8 @@ test.describe( 'Focal point', () => {
 		await editor.openDocumentSettingsSidebar();
 
 		await page
-			.locator( '.editor-post-featured-image' )
-			.getByRole( 'button' )
-			.first()
+			.getByRole( 'region', { name: 'Editor settings' } )
+			.getByRole( 'button', { name: 'Set featured image' } )
 			.click();
 
 		const modal = page.locator( '.media-modal' ).last();
