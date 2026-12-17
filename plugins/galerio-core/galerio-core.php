@@ -57,6 +57,7 @@ require_once GALERIO_CORE_DIR . 'includes/pods/field-types.php';
 require_once GALERIO_CORE_DIR . 'includes/pods/class-package.php';
 require_once GALERIO_CORE_DIR . 'includes/pods/class-importer.php';
 require_once GALERIO_CORE_DIR . 'includes/pods/class-status-notice.php';
+require_once GALERIO_CORE_DIR . 'includes/pods/class-link-store.php';
 require_once GALERIO_CORE_DIR . 'includes/aliases/class-aliases.php';
 require_once GALERIO_CORE_DIR . 'includes/aliases/class-names.php';
 require_once GALERIO_CORE_DIR . 'includes/aliases/class-settings-page.php';
@@ -116,6 +117,9 @@ if ( defined( 'WP_CLI' ) && WP_CLI ) {
 
 	require_once GALERIO_CORE_DIR . 'includes/cli/class-fields-command.php';
 	WP_CLI::add_command( 'galerio fields', Galerio\Core\CLI\Fields_Command::class );
+
+	require_once GALERIO_CORE_DIR . 'includes/cli/class-native-command.php';
+	WP_CLI::add_command( 'galerio native', Galerio\Core\CLI\Native_Command::class );
 
 	require_once GALERIO_CORE_DIR . 'includes/cli/class-terms-command.php';
 	WP_CLI::add_command( 'galerio terms', Galerio\Core\CLI\Terms_Command::class );

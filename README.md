@@ -121,6 +121,18 @@ Raw values are normalised by type: strings for text, `Y-m-d` for dates, integers
 
 `wp galerio fields repair` fixes two-way relationships whose sides disagree, which can happen when plugins write post meta directly. A link only one side has is added to the other, a link to something that no longer exists is removed, and a single-item field such as a work's creator wins over a list that disagrees with it. `--dry-run` shows what would change. While a site is on Pods it only reports, as Pods keeps its own table of these links.
 
+### Moving off Pods
+
+Galerio can define its content types and store its fields without Pods. A site stays on Pods until it's switched, and both store values in the same place, so no content is converted.
+
+| Command | What it does |
+| --- | --- |
+| `wp galerio native status` | Show whether the site uses Pods or native data. |
+| `wp galerio native switch` | Check the site, then turn native data on and deactivate Pods. It stops if the checks find a problem; `--force` goes ahead anyway. `--dry-run` only checks. |
+| `wp galerio native rollback` | Go back to Pods, keeping changes made on native data. Pods' own copies of relationship and image lists are brought up to date first. `--dry-run` shows how many are out of date. |
+
+Back up the database first (`wp db export`), and clear any page cache afterwards. Leave Pods installed but inactive, and don't reset its data, while you might still want to go back.
+
 Links (a profile's `links`, and the `website` of works and collections) use Galerio's own Link field type in Pods. Each link has optional display text. Without it, links to recognised services (Instagram, YouTube, Bluesky and others; extend the list with the `galerio_link_services` filter) show the service's name, and other links show their address.
 
 A work without a featured image uses its `definitive_image` as one, so core blocks such as Post Featured Image show it.
