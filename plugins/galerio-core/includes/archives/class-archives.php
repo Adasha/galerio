@@ -7,6 +7,7 @@
 
 namespace Galerio\Core\Archives;
 
+use Galerio\Core\Fields\Date_Words;
 use Galerio\Core\Catalogue\Catalogue;
 use Galerio\Core\Fields\Registry;
 use WP_Block;
@@ -409,7 +410,8 @@ final class Archives {
 	/**
 	 * Put works in order of the year they were made, those without one last
 	 * whichever way round. Years are stored as "1887-01-01", or
-	 * "-0664-01-01" for 664 BCE, and zeros for none.
+	 * "-0664-01-01" for 664 BCE, and zeros for none. A work dated only in words
+	 * goes by the start of the period they cover (see Date_Words).
 	 *
 	 * @param string   $orderby ORDER BY clause.
 	 * @param WP_Query $query   Query.
@@ -424,9 +426,14 @@ final class Archives {
 			return $orderby;
 		}
 
+		// The first number in what's stored is the year.
 		$year = $wpdb->prepare(
-			"(SELECT MAX(NULLIF(IF(LEFT(galerio_y.meta_value, 1) = '-', -CAST(SUBSTRING(galerio_y.meta_value, 2, 4) AS SIGNED), CAST(LEFT(galerio_y.meta_value, 4) AS SIGNED)), 0)) FROM {$wpdb->postmeta} galerio_y WHERE galerio_y.post_id = {$wpdb->posts}.ID AND galerio_y.meta_key = %s)",
-			galerio_fields()->get( 'work.year' )->source
+			"COALESCE(
+				(SELECT MAX(NULLIF(CAST(galerio_y.meta_value AS SIGNED), 0)) FROM {$wpdb->postmeta} galerio_y WHERE galerio_y.post_id = {$wpdb->posts}.ID AND galerio_y.meta_key = %s),
+				(SELECT MAX(NULLIF(CAST(galerio_y.meta_value AS SIGNED), 0)) FROM {$wpdb->postmeta} galerio_y WHERE galerio_y.post_id = {$wpdb->posts}.ID AND galerio_y.meta_key = %s)
+			)",
+			galerio_fields()->get( 'work.year' )->source,
+			Date_Words::META
 		);
 
 		return "$year IS NULL, $year $order" . ( '' === trim( $orderby ) ? '' : ", $orderby" );

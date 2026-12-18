@@ -157,6 +157,41 @@ class Test_Archives extends Galerio_TestCase {
 	}
 
 	/**
+	 * Works dated only in words are placed by the period they cover, and a
+	 * year comes before the words.
+	 */
+	public function test_sorting_by_words() {
+		$save = function ( $title, $values ) {
+			$id = self::factory()->post->create(
+				array(
+					'post_type'   => 'galerio_work',
+					'post_status' => 'publish',
+					'post_title'  => $title,
+				)
+			);
+
+			foreach ( $values as $name => $value ) {
+				galerio_fields()->save( galerio_fields()->get( "work.$name" ), $id, $value );
+			}
+
+			return $id;
+		};
+
+		$save( 'Nineteenth', array( 'date_text' => 'mid-19th century' ) );
+		$save( 'Eighteenth', array( 'date_text' => '18th century' ) );
+		$save(
+			'Both',
+			array(
+				'year'      => 1750,
+				'date_text' => '17th century',
+			)
+		);
+
+		$this->assertSame( array( 'Eighteenth', 'Both', 'Nineteenth', 'Clay', 'Brass', 'Ash' ), $this->visit( array( 'sort' => 'year_oldest' ) ) );
+		$this->assertSame( array( 'Brass', 'Clay', 'Nineteenth', 'Both', 'Eighteenth', 'Ash' ), $this->visit( array( 'sort' => 'year' ) ) );
+	}
+
+	/**
 	 * Sort labels say what they go by: when an item was added, except for
 	 * articles, whose date is their own.
 	 */

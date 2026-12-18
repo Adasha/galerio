@@ -343,6 +343,36 @@ test.describe( 'Field editor', () => {
 		} );
 	} );
 
+	test( 'says how a date in words is sorted', async ( {
+		admin,
+		page,
+		requestUtils,
+	} ) => {
+		await requestUtils.resetPreferences();
+		await admin.createNewPost( { postType: 'galerio_work' } );
+
+		const fields = page.locator( '#galerio-field-editor' );
+		await fields
+			.getByRole( 'button', { name: 'Add a range or a date in words' } )
+			.click();
+		const words = fields.getByRole( 'textbox', { name: 'Date in words' } );
+
+		await words.fill( '17th century' );
+		await expect(
+			fields.getByText( 'Sorted as 1601–1700.' )
+		).toBeVisible();
+
+		await words.fill( 'some time ago' );
+		await expect(
+			fields.getByText( 'Galerio can’t tell when this is' )
+		).toBeVisible();
+
+		await fields
+			.getByRole( 'textbox', { name: 'Year', exact: true } )
+			.fill( '1650' );
+		await expect( fields.getByText( 'Sorted by its Year.' ) ).toBeVisible();
+	} );
+
 	test( 'keeps a filled field in sight when it stops applying', async ( {
 		admin,
 		page,

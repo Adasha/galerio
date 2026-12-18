@@ -361,3 +361,13 @@
 		color: #cc1818;
 	}
 }
+
+.galerio-field-date-note {
+	color: #50575e;
+	font-size: 12px;
+	margin: 8px 0 0;
+
+	&:empty {
+		margin: 0;
+	}
+}
