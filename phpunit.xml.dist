@@ -17,6 +17,7 @@
 			<directory suffix=".php">plugins/galerio-core/includes</directory>
 			<directory suffix=".php">plugins/galerio-blocks/includes</directory>
 			<directory suffix=".php">plugins/galerio-media/includes</directory>
+			<directory suffix=".php">plugins/galerio-review/includes</directory>
 		</include>
 	</coverage>
 </phpunit>

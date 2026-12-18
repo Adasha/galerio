@@ -18,7 +18,8 @@ define( 'DB_HOST', getenv( 'WORDPRESS_DB_HOST' ) ? getenv( 'WORDPRESS_DB_HOST' )
 define( 'DB_CHARSET', 'utf8mb4' );
 define( 'DB_COLLATE', '' );
 
-$table_prefix = 'wptests_';
+// Parts of the suite running side by side each have tables of their own (tools/test-php.sh).
+$table_prefix = 'wptests_' . ( getenv( 'GALERIO_TESTS_PART' ) ? (int) getenv( 'GALERIO_TESTS_PART' ) . '_' : '' );
 
 define( 'ABSPATH', '/var/www/html/' );
 define( 'WP_DEFAULT_THEME', 'default' );

@@ -15,6 +15,7 @@
 	"mappings": {
 		"wp-content/galerio-data": "./data",
 		"wp-content/galerio-tools": "./tools",
+		"wp-content/plugins/galerio-review": "./plugins/galerio-review",
 		"wp-content/mu-plugins": "./tools/mu-plugins",
 		"wp-content/galerio-repo": "."
 	},

@@ -1,0 +1,95 @@
+# Copyright (C) 2026 Adam Shailer
+# This file is distributed under the GPL-2.0-or-later.
+msgid ""
+msgstr ""
+"Content-Transfer-Encoding: 8bit\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Language-Team: LANGUAGE <LL@li.org>\n"
+"Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
+"MIME-Version: 1.0\n"
+"PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
+"POT-Creation-Date: 2026-12-18T20:37:48+00:00\n"
+"Project-Id-Version: Galerio Review 0.1.0-alpha.1\n"
+"Report-Msgid-Bugs-To: https://wordpress.org/support/plugin/galerio-review\n"
+"X-Domain: galerio-review\n"
+"X-Generator: WP-CLI 3.0.1\n"
+
+#. Plugin Name of the plugin
+#: galerio-review.php:3
+msgid "Galerio Review"
+msgstr ""
+
+#. Plugin URI of the plugin
+#: galerio-review.php:4
+msgid "https://galerio.net"
+msgstr ""
+
+#. Description of the plugin
+#: galerio-review.php:5
+msgid "Holds changes to published works, profiles, collections and articles until an editor approves them, for people who can edit but not publish, and lets editors flag published items for review."
+msgstr ""
+
+#. Author of the plugin
+#: galerio-review.php:10
+msgid "Adam Shailer"
+msgstr ""
+
+#. Author URI of the plugin
+#: galerio-review.php:11
+msgid "https://adasha.com"
+msgstr ""
+
+#: includes/class-access.php:159
+msgid "As Draft, and they can still change their own once someone has published them. Changes wait until someone approves them."
+msgstr ""
+
+#: includes/class-changes.php:67
+msgid "Held changes"
+msgstr ""
+
+#: includes/class-changes.php:123
+msgid "Only published items have changes held for review."
+msgstr ""
+
+#. translators: %s: field name.
+#: includes/class-changes.php:259
+#, php-format
+msgid "You can’t edit the field %s."
+msgstr ""
+
+#: includes/class-changes.php:387
+msgid "Nothing has been changed yet."
+msgstr ""
+
+#: includes/class-changes.php:470
+msgid "The published item is in the bin. Restore it first."
+msgstr ""
+
+#: includes/class-changes.php:474
+msgid "This change has been edited since you opened it. Look at it again before approving it."
+msgstr ""
+
+#: includes/class-changes.php:483
+msgid "Someone has changed the same parts of the published item since this change was started."
+msgstr ""
+
+#: includes/class-changes.php:575
+msgid "This change isn’t waiting for review."
+msgstr ""
+
+#: includes/class-changes.php:603
+#: includes/class-flags.php:108
+msgid "Sorry, you are not allowed to do that."
+msgstr ""
+
+#: includes/class-changes.php:612
+msgid "Something couldn’t be saved. Please try again."
+msgstr ""
+
+#: includes/class-flags.php:42
+msgid "Only published items can be flagged."
+msgstr ""
+
+#: includes/class-plugin.php:59
+msgid "Galerio Review isn’t holding any changes: it needs the latest Galerio Core, on a site that no longer stores Galerio’s data with Pods."
+msgstr ""

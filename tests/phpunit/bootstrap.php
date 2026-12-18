@@ -1,7 +1,8 @@
 <?php
 /**
  * PHPUnit bootstrap: loads the WordPress test suite with Pods, Galerio Core,
- * Galerio Blocks (whose blocks need `npm run build` first) and Galerio Media.
+ * Galerio Blocks (whose blocks need `npm run build` first), Galerio Media and
+ * Galerio Review, which only its own tests switch on.
  *
  * Run through `npm run test:php`, which executes inside the wp-env test
  * environment where the WordPress test library is mounted at /wordpress-phpunit.
@@ -34,6 +35,7 @@ tests_add_filter(
 		require $repo . '/plugins/galerio-core/galerio-core.php';
 		require $repo . '/plugins/galerio-blocks/galerio-blocks.php';
 		require $repo . '/plugins/galerio-media/galerio-media.php';
+		require $repo . '/plugins/galerio-review/galerio-review.php';
 	}
 );
 
