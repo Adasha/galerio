@@ -30,6 +30,18 @@ test.describe( 'Archive filters', () => {
 			page.locator( '.wp-block-galerio-archive-filters__count' )
 		).toHaveText( '(1 in use)' );
 
+		// Going back to the default isn't clearing: the panel stays open.
+		await Promise.all( [
+			page.waitForURL( /\?sort=$/ ),
+			page
+				.locator( '#galerio-archive-sort' )
+				.selectOption( { label: 'Recently added' } ),
+		] );
+		await expect( panel ).toHaveAttribute( 'open', '' );
+		await expect(
+			page.locator( '.wp-block-galerio-archive-filters__count' )
+		).toBeHidden();
+
 		const first = await page
 			.locator( '.wp-block-post-template > li' )
 			.first()
@@ -50,5 +62,6 @@ test.describe( 'Archive filters', () => {
 
 		await page.getByRole( 'link', { name: 'Clear' } ).click();
 		await expect( page ).toHaveURL( /\/works\/$/ );
+		await expect( panel ).not.toHaveAttribute( 'open', '' );
 	} );
 } );

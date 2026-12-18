@@ -76,6 +76,7 @@ final class Archives {
 		add_action( 'pre_get_posts', array( __CLASS__, 'query' ) );
 		add_filter( 'posts_search', array( __CLASS__, 'search_sql' ), 10, 2 );
 		add_filter( 'posts_orderby', array( __CLASS__, 'tiebreak' ), 10, 2 );
+		add_filter( 'posts_orderby', array( __CLASS__, 'year_order' ), 11, 2 );
 		add_filter( 'wp_robots', array( __CLASS__, 'robots' ) );
 		add_filter( 'render_block_core/query-no-results', array( __CLASS__, 'no_results' ), 10, 3 );
 		add_action( 'admin_init', array( __CLASS__, 'register_settings' ) );
@@ -174,8 +175,23 @@ final class Archives {
 	}
 
 	/**
+	 * The post type a term page lists, when its taxonomy has just one.
+	 *
+	 * @return string Post type, or empty.
+	 */
+	private static function term_page_type() {
+		$term     = get_queried_object();
+		$taxonomy = $term instanceof \WP_Term ? get_taxonomy( $term->taxonomy ) : false;
+
+		return $taxonomy && 1 === count( $taxonomy->object_type ) ? (string) reset( $taxonomy->object_type ) : '';
+	}
+
+	/**
 	 * The orders an archive can be sorted in: key => label. The first is the
-	 * default: best match while searching, else newest.
+	 * default: best match while searching, else the last added.
+	 *
+	 * Dates are when an item was added to the site, which only articles call
+	 * their own, so other types' labels say so.
 	 *
 	 * @param string $post_type Post type, or empty for a term page.
 	 * @param bool   $searching Whether the archive is being searched.
@@ -184,14 +200,25 @@ final class Archives {
 	public static function sorts( $post_type, $searching = false ) {
 		$sorts = $searching ? array( 'relevance' => __( 'Best match', 'galerio-core' ) ) : array();
 
-		$sorts += array(
-			'newest' => __( 'Newest first', 'galerio-core' ),
-			'oldest' => __( 'Oldest first', 'galerio-core' ),
-			'title'  => __( 'Title, A to Z', 'galerio-core' ),
-		);
+		$only = $post_type ? $post_type : self::term_page_type();
+
+		$sorts += 'galerio_article' === $only
+			? array(
+				'newest' => __( 'Newest first', 'galerio-core' ),
+				'oldest' => __( 'Oldest first', 'galerio-core' ),
+			)
+			: array(
+				'newest' => __( 'Recently added', 'galerio-core' ),
+				'oldest' => __( 'First added', 'galerio-core' ),
+			);
+
+		$sorts['title'] = 'galerio_profile' === $only
+			? __( 'Name, A to Z', 'galerio-core' )
+			: __( 'Title, A to Z', 'galerio-core' );
 
 		if ( 'galerio_work' === $post_type ) {
-			$sorts['year'] = __( 'Year made, latest first', 'galerio-core' );
+			$sorts['year_oldest'] = __( 'Year made, oldest to newest', 'galerio-core' );
+			$sorts['year']        = __( 'Year made, newest to oldest', 'galerio-core' );
 		}
 
 		/**
@@ -246,6 +273,20 @@ final class Archives {
 	 */
 	private static function active( array $current ) {
 		return count( $current['terms'] ) + ( '' !== $current['search'] ? 1 : 0 ) + ( '' !== $current['sort'] ? 1 : 0 );
+	}
+
+	/**
+	 * Whether the filters were used to get to this page, even if every one is
+	 * back at its default, as in "?sort=".
+	 *
+	 * @param string $post_type Post type, or empty for a term page.
+	 * @return bool
+	 */
+	private static function used( $post_type ) {
+		$keys = $post_type ? array_keys( self::filters( $post_type ) ) : array();
+
+		// phpcs:ignore WordPress.Security.NonceVerification.Recommended -- Read-only filters in the address.
+		return (bool) array_intersect( array_merge( $keys, array( self::SEARCH, self::SORT ) ), array_keys( $_GET ) );
 	}
 
 	/**
@@ -321,29 +362,11 @@ final class Archives {
 				break;
 
 			case 'year':
-				// Works without a year come last rather than being left out.
-				$key = galerio_fields()->get( 'work.year' )->source;
-				$query->set(
-					'meta_query',
-					array(
-						'relation'     => 'OR',
-						'galerio_year' => array(
-							'key'     => $key,
-							'compare' => 'EXISTS',
-						),
-						array(
-							'key'     => $key,
-							'compare' => 'NOT EXISTS',
-						),
-					)
-				);
-				$query->set(
-					'orderby',
-					array(
-						'galerio_year' => 'DESC',
-						'date'         => 'DESC',
-					)
-				);
+			case 'year_oldest':
+				// Works with the same year or none are in the default order.
+				$query->set( 'orderby', 'date' );
+				$query->set( 'order', 'DESC' );
+				$query->set( 'galerio_year_order', 'year' === $current['sort'] ? 'DESC' : 'ASC' );
 				break;
 
 			default:
@@ -381,6 +404,31 @@ final class Archives {
 		$direction = false !== stripos( $orderby, ' ASC' ) && false === stripos( $orderby, ' DESC' ) ? 'ASC' : 'DESC';
 
 		return ( '' === trim( $orderby ) ? '' : $orderby . ', ' ) . "$wpdb->posts.ID $direction";
+	}
+
+	/**
+	 * Put works in order of the year they were made, those without one last
+	 * whichever way round. Years are stored as "1887-01-01", or zeros for none.
+	 *
+	 * @param string   $orderby ORDER BY clause.
+	 * @param WP_Query $query   Query.
+	 * @return string
+	 */
+	public static function year_order( $orderby, $query ) {
+		global $wpdb;
+
+		$order = $query->get( 'galerio_year_order' );
+
+		if ( ! in_array( $order, array( 'ASC', 'DESC' ), true ) ) {
+			return $orderby;
+		}
+
+		$year = $wpdb->prepare(
+			"(SELECT MAX(NULLIF(CAST(LEFT(galerio_y.meta_value, 4) AS UNSIGNED), 0)) FROM {$wpdb->postmeta} galerio_y WHERE galerio_y.post_id = {$wpdb->posts}.ID AND galerio_y.meta_key = %s)",
+			galerio_fields()->get( 'work.year' )->source
+		);
+
+		return "$year IS NULL, $year $order" . ( '' === trim( $orderby ) ? '' : ", $orderby" );
 	}
 
 	/**
@@ -514,7 +562,7 @@ final class Archives {
 			return $robots;
 		}
 
-		if ( self::active( self::current( self::archive_type( $wp_query ) ) ) ) {
+		if ( self::used( self::archive_type( $wp_query ) ) ) {
 			$robots['noindex'] = true;
 			$robots['follow']  = true;
 		}
@@ -649,10 +697,11 @@ final class Archives {
 				)
 				: '';
 
-			// Open while something is chosen, so the visitor sees what.
+			// Open once the filters are used, until they're cleared, so the
+			// visitor sees what's chosen and can choose again.
 			$form = sprintf(
 				'<details class="wp-block-galerio-archive-filters__toggle"%1$s><summary class="wp-block-galerio-archive-filters__summary">%2$s%3$s</summary>%4$s</details>',
-				$active ? ' open' : '',
+				self::used( $post_type ) ? ' open' : '',
 				esc_html( $label ),
 				$count,
 				$form
@@ -741,8 +790,9 @@ final class Archives {
 
 	/**
 	 * The block's script and styles. The script applies a dropdown's choice
-	 * as soon as it's made and leaves defaults out of the address; without
-	 * it, the Apply button does. A search is sent with its own button or
+	 * as soon as it's made and leaves defaults out of the address, but for one
+	 * when there's nothing else, which keeps the panel open; without it, the
+	 * Apply button does. A search is sent with its own button or
 	 * Enter.
 	 */
 	private static function assets() {
@@ -757,9 +807,13 @@ final class Archives {
 			'document.querySelectorAll( ".wp-block-galerio-archive-filters__form" ).forEach( function ( form ) {
 				form.classList.add( "is-live" );
 				var send = function () {
-					form.querySelectorAll( "select, input[type=search]" ).forEach( function ( field ) {
+					var fields = Array.from( form.querySelectorAll( "select, input[type=search]" ) );
+					fields.forEach( function ( field ) {
 						field.disabled = "" === field.value.trim();
 					} );
+					if ( fields.every( function ( field ) { return field.disabled; } ) ) {
+						fields[ fields.length - 1 ].disabled = false;
+					}
 				};
 				form.addEventListener( "submit", send );
 				form.addEventListener( "change", function ( event ) {
