@@ -31,7 +31,7 @@ final class Rest {
 			add_filter(
 				"rest_pre_insert_{$post_type}",
 				function ( $prepared, $request ) use ( $object ) {
-					$error = self::validate( galerio_fields()->all( $object ), $request['galerio_fields'] ?? array() );
+					$error = self::validate( galerio_fields()->all( $object ), $request['galerio_fields'] ?? array(), (int) $request['id'] );
 					return $error ? $error : $prepared;
 				},
 				10,
@@ -123,15 +123,16 @@ final class Rest {
 	 *
 	 * @param Field[] $fields Fields of the post's object.
 	 * @param mixed   $values Field values by name.
+	 * @param int     $id     Item being saved, or 0 for a new one.
 	 * @return \WP_Error|null Null when the request is fine.
 	 */
-	private static function validate( array $fields, $values ) {
+	private static function validate( array $fields, $values, $id ) {
 		$by_name = array();
 		foreach ( $fields as $field ) {
 			$by_name[ $field->name ] = $field;
 		}
 
-		foreach ( array_keys( (array) $values ) as $name ) {
+		foreach ( (array) $values as $name => $value ) {
 			if ( ! isset( $by_name[ $name ] ) || $by_name[ $name ]->value_callback ) {
 				return new \WP_Error(
 					'galerio_unsaveable_field',
@@ -149,9 +150,54 @@ final class Rest {
 					array( 'status' => rest_authorization_required_code() )
 				);
 			}
+
+			$taken = self::taken( $by_name[ $name ], $value, $id );
+
+			if ( $taken ) {
+				return new \WP_Error(
+					'galerio_taken_item',
+					sprintf(
+						/* translators: 1: title of an item, 2: field name. */
+						__( '“%1$s” can’t be added to %2$s: it belongs to another item, and you can’t edit it.', 'galerio-core' ),
+						current_user_can( 'read_post', $taken ) ? get_the_title( $taken ) : "#$taken",
+						$by_name[ $name ]->label
+					),
+					array( 'status' => rest_authorization_required_code() )
+				);
+			}
 		}
 
 		return null;
+	}
+
+	/**
+	 * An item that saving a list would take from another item, when the current
+	 * user can't edit it. A work has one creator, so adding it to a profile's
+	 * works changes the work itself.
+	 *
+	 * @param Field $field Field being saved.
+	 * @param mixed $value New value.
+	 * @param int   $id    Item being saved, or 0 for a new one.
+	 * @return int Item ID, or 0 when there's none.
+	 */
+	private static function taken( Field $field, $value, $id ) {
+		$inverse = 'relation' === $field->type && $field->inverse ? galerio_fields()->get( $field->inverse ) : null;
+
+		if ( ! $inverse || $inverse->multiple ) {
+			return 0;
+		}
+
+		$held = $id ? (array) galerio_fields()->stored( $field, $id ) : array();
+
+		foreach ( array_diff( (array) $field->normalise( $value ), $held ) as $target ) {
+			$holder = galerio_fields()->stored( $inverse, $target );
+
+			if ( $holder && $holder !== $id && get_post( $holder ) && ! current_user_can( 'edit_post', $target ) ) {
+				return $target;
+			}
+		}
+
+		return 0;
 	}
 
 	/**

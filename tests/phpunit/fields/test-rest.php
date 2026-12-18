@@ -167,4 +167,61 @@ class Test_Rest extends Galerio_TestCase {
 
 		$this->assertSame( 403, rest_get_server()->dispatch( $request )->get_status() );
 	}
+
+	/**
+	 * Listing a work on a profile makes that profile its creator, so someone who
+	 * can't edit the work can't take it from the creator it has. They can still
+	 * save the works already listed, leave one out, and add their own.
+	 */
+	public function test_works_are_not_taken_from_their_creator() {
+		$author  = self::factory()->user->create( array( 'role' => 'author' ) );
+		$make    = function ( $type, $user ) {
+			return self::factory()->post->create(
+				array(
+					'post_type'   => $type,
+					'post_author' => $user,
+				)
+			);
+		};
+		$save    = function ( $profile, $works ) {
+			$request = new WP_REST_Request( 'POST', '/wp/v2/galerio_profile' . ( $profile ? "/$profile" : '' ) );
+			$request->set_body_params(
+				array(
+					'title'          => 'Changed',
+					'galerio_fields' => array( 'works' => $works ),
+				)
+			);
+
+			return rest_do_request( $request );
+		};
+		$creator = galerio_fields()->get( 'work.creator' );
+		$owner   = $make( 'galerio_profile', 1 );
+		$mine    = $make( 'galerio_profile', $author );
+		$theirs  = $make( 'galerio_work', 1 );
+		$listed  = $make( 'galerio_work', 1 );
+		$own     = $make( 'galerio_work', $author );
+		galerio_fields()->save( $creator, $theirs, $owner );
+		galerio_fields()->save( $creator, $listed, $mine );
+		galerio_fields()->save( $creator, $own, $owner );
+
+		wp_set_current_user( $author );
+		$this->assertFalse( current_user_can( 'edit_post', $theirs ) );
+
+		foreach ( array( $mine, 0 ) as $profile ) {
+			$response = $save( $profile, array( $theirs ) );
+			$this->assertSame( 403, $response->get_status() );
+			$this->assertSame( 'galerio_taken_item', $response->as_error()->get_error_code() );
+		}
+
+		$this->assertSame( $owner, galerio_fields()->stored( $creator, $theirs ) );
+		$this->assertNotSame( 'Changed', get_the_title( $mine ) );
+
+		$this->assertSame( 200, $save( $mine, array( $listed, $own ) )->get_status() );
+		$this->assertSame( $mine, galerio_fields()->stored( $creator, $own ) );
+		$this->assertSame( 200, $save( $mine, array( $own ) )->get_status() );
+
+		wp_set_current_user( self::factory()->user->create( array( 'role' => 'editor' ) ) );
+		$this->assertSame( 200, $save( $mine, array( $own, $theirs ) )->get_status() );
+		$this->assertSame( $mine, galerio_fields()->stored( $creator, $theirs ) );
+	}
 }
