@@ -4,7 +4,7 @@ Tags: gallery, art, artist, exhibition, portfolio
 Requires at least: 6.6
 Tested up to: 7.2
 Requires PHP: 7.4
-Stable tag: 0.11.0-alpha.1
+Stable tag: 0.12.0-alpha.1
 License: GPL-2.0-or-later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -24,7 +24,7 @@ Galerio is in alpha. Expect breaking changes.
 
 == Changelog ==
 
-= Unreleased =
+= 0.12.0-alpha.1 =
 * Archives say what their sort orders go by. "Newest first" and "Oldest first" are now "Recently added" and "First added", as they go by when an item was added to the site, except on articles. Artists sort by "Name, A to Z".
 * Works can be sorted by the year they were made from oldest to newest, as well as newest to oldest. Works without a year come last either way.
 * Years can be before the common era, on sites using native data: type "664 BCE" in the editor. They show as "664–525 BCE" and sort before later years. In code and the REST API they're negative numbers.
