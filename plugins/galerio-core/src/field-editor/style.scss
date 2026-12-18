@@ -280,6 +280,11 @@
 	white-space: nowrap;
 }
 
+// Its frame is see-through, which shows in a tinted unit.
+.galerio-field-relation .components-combobox-control__suggestions-container {
+	background: #fff;
+}
+
 .galerio-field-relation__items,
 .galerio-field-image__items {
 	list-style: none;

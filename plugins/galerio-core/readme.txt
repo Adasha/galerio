@@ -4,7 +4,7 @@ Tags: gallery, art, artist, exhibition, portfolio
 Requires at least: 6.6
 Tested up to: 7.2
 Requires PHP: 7.4
-Stable tag: 0.10.0-alpha.1
+Stable tag: 0.11.0-alpha.1
 License: GPL-2.0-or-later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -24,7 +24,7 @@ Galerio is in alpha. Expect breaking changes.
 
 == Changelog ==
 
-= Unreleased =
+= 0.11.0-alpha.1 =
 * The native field editor shows fields when they apply. A work's price fields appear once it's Available or Reserved, Editions available once there's an edition size, and a profile's Members once it's a collective. A range of years or a date in words waits behind a button. A field with something in it is always shown.
 * Closed sections say what's in them. Private fields are named there, but their values aren't shown.
 * Help text opens from a button next to each field's label.

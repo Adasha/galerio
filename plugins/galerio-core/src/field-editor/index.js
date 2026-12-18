@@ -401,7 +401,7 @@ function Item( { field, value, isPrivate, onChange } ) {
 					<Button
 						className="galerio-field-editor__help"
 						icon="editor-help"
-						iconSize={ 16 }
+						iconSize={ 20 }
 						aria-expanded={ helpOpen }
 						aria-label={ sprintf(
 							/* translators: %s: a field's name, such as "Year". */
