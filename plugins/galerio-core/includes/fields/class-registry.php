@@ -132,26 +132,27 @@ final class Registry {
 
 		$standard = array(
 			'work'       => array(
-				'details'       => __( 'Details', 'galerio-core' ),
-				'metadata'      => __( 'Metadata', 'galerio-core' ),
+				'details'       => __( 'About', 'galerio-core' ),
+				'images'        => __( 'Images', 'galerio-core' ),
+				'description'   => __( 'Description and link', 'galerio-core' ),
 				'relationships' => __( 'Relationships', 'galerio-core' ),
 				'cataloging'    => __( 'Cataloging', 'galerio-core' ),
 				'sales'         => __( 'Sales', 'galerio-core' ),
 			),
 			'profile'    => array(
-				'details'        => __( 'Details', 'galerio-core' ),
-				'biography'      => __( 'Biography', 'galerio-core' ),
+				'details'        => __( 'About', 'galerio-core' ),
+				'biography'      => __( 'Biography and accolades', 'galerio-core' ),
 				'relationships'  => __( 'Relationships', 'galerio-core' ),
 				'external_links' => __( 'External Links', 'galerio-core' ),
 				'sales'          => __( 'Sales', 'galerio-core' ),
 			),
 			'collection' => array(
-				'details'       => __( 'Details', 'galerio-core' ),
+				'details'       => __( 'About', 'galerio-core' ),
 				'content'       => __( 'Content', 'galerio-core' ),
 				'relationships' => __( 'Relationships', 'galerio-core' ),
 			),
 			'article'    => array(
-				'details'       => __( 'Details', 'galerio-core' ),
+				'details'       => __( 'About', 'galerio-core' ),
 				'relationships' => __( 'Relationships', 'galerio-core' ),
 			),
 			'attachment' => array(
@@ -172,6 +173,39 @@ final class Registry {
 		 * @param string                $object_name Object name.
 		 */
 		return apply_filters( 'galerio_field_groups', $groups, $object_name );
+	}
+
+	/**
+	 * Headings for units of fields that need one in the editor. A unit without
+	 * a heading, such as a field and its switch, speaks for itself.
+	 *
+	 * @param string $object_name Object name.
+	 * @return array<string, string> Headings by unit name.
+	 */
+	public function units( $object_name ) {
+		$standard = array(
+			'work'       => array(
+				'date'      => __( 'Date', 'galerio-core' ),
+				'valuation' => __( 'Valuation', 'galerio-core' ),
+				'price'     => __( 'Price', 'galerio-core' ),
+				'editions'  => __( 'Edition', 'galerio-core' ),
+			),
+			'profile'    => array(
+				'lifespan'   => __( 'Lifespan', 'galerio-core' ),
+				'collective' => __( 'Collective', 'galerio-core' ),
+			),
+			'collection' => array(
+				'dates' => __( 'Dates', 'galerio-core' ),
+			),
+		);
+
+		/**
+		 * Filters the headings of an object's units of fields, in the editor.
+		 *
+		 * @param array<string, string> $units       Headings by unit name.
+		 * @param string                $object_name Object name.
+		 */
+		return apply_filters( 'galerio_field_units', $standard[ $object_name ] ?? array(), $object_name );
 	}
 
 	/**

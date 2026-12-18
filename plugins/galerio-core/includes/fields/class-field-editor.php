@@ -115,6 +115,9 @@ final class Field_Editor {
 						'statuses'    => $field->target ? self::statuses( Registry::OBJECTS[ $field->target ] ) : array(),
 						'options'     => $field->options,
 						'asksOffline' => $field->asks_offline,
+						// A switch decides what others show, so it isn't marked itself.
+						'private'     => ! $field->public && 'boolean' !== $field->type,
+						'privateIf'   => $field->private_if,
 					);
 				}
 			}
@@ -152,6 +155,11 @@ final class Field_Editor {
 		wp_enqueue_script( 'galerio-field-editor', GALERIO_CORE_URL . 'build/field-editor.js', $asset['dependencies'], $asset['version'], true );
 		wp_enqueue_style( 'galerio-field-editor', GALERIO_CORE_URL . 'build/style-field-editor.css', array( 'wp-components' ), $asset['version'] );
 		wp_set_script_translations( 'galerio-field-editor', 'galerio-core', GALERIO_CORE_DIR . 'languages' );
-		wp_add_inline_script( 'galerio-field-editor', 'window.galerioFieldEditor = ' . wp_json_encode( array( 'groups' => self::groups( $object_name ) ) ) . ';', 'before' );
+
+		$data = array(
+			'groups' => self::groups( $object_name ),
+			'units'  => (object) galerio_fields()->units( $object_name ),
+		);
+		wp_add_inline_script( 'galerio-field-editor', 'window.galerioFieldEditor = ' . wp_json_encode( $data ) . ';', 'before' );
 	}
 }

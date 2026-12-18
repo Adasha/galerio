@@ -264,7 +264,8 @@ class Test_Pods_Package extends WP_UnitTestCase {
 	}
 
 	/**
-	 * Each field's group and roles are the package's.
+	 * Each field's group and roles are the package's, apart from groups the
+	 * native editor splits up.
 	 */
 	public function test_groups_and_roles_match() {
 		$objects = array(
@@ -277,6 +278,15 @@ class Test_Pods_Package extends WP_UnitTestCase {
 		$names   = array(
 			'work_meta_group' => 'metadata',
 			'media_metadata'  => 'metadata',
+		);
+		$moved   = array(
+			'work.definitive_image' => 'images',
+			'work.images'           => 'images',
+			'work.description'      => 'description',
+			'work.website'          => 'description',
+			'work.medium'           => 'details',
+			'work.dimensions'       => 'details',
+			'work.duration'         => 'details',
 		);
 
 		foreach ( self::$package['pods'] as $pod ) {
@@ -299,7 +309,8 @@ class Test_Pods_Package extends WP_UnitTestCase {
 					$roles = isset( $field['restrict_role'] ) && '1' === $field['restrict_role'] ? array_values( array_diff( (array) $field['roles_allowed'], array( 'moderator' ) ) ) : array();
 					sort( $roles );
 
-					$expected[ $object . '.' . $field['name'] ] = array( $name, $roles );
+					$key              = $object . '.' . $field['name'];
+					$expected[ $key ] = array( $moved[ $key ] ?? $name, $roles );
 				}
 			}
 

@@ -83,6 +83,11 @@ test.describe( 'Field editor', () => {
 			fields.getByText( 'Published Painter', { exact: true } )
 		).toBeVisible();
 
+		const sections = fields.getByRole( 'navigation', { name: 'Sections' } );
+		await sections
+			.getByRole( 'button', { name: 'Description and link' } )
+			.click();
+
 		// A link.
 		await fields
 			.getByRole( 'textbox', { name: 'URL' } )
@@ -96,7 +101,7 @@ test.describe( 'Field editor', () => {
 		await page.keyboard.type( 'Second paragraph.' );
 
 		// A draft can be chosen, and says so.
-		await fields.getByRole( 'button', { name: 'Relationships' } ).click();
+		await sections.getByRole( 'button', { name: 'Relationships' } ).click();
 		await fields
 			.getByRole( 'combobox', { name: 'Collections' } )
 			.fill( 'Unfinished' );
@@ -173,6 +178,56 @@ test.describe( 'Field editor', () => {
 		} );
 	} );
 
+	test( 'jumps to sections and marks private fields', async ( {
+		admin,
+		page,
+		requestUtils,
+	} ) => {
+		// Which sections are open is remembered, so start from the default.
+		await requestUtils.resetPreferences();
+		await admin.createNewPost( { postType: 'galerio_work' } );
+
+		const fields = page.locator( '#galerio-field-editor' );
+		const link = fields
+			.getByRole( 'navigation', { name: 'Sections' } )
+			.getByRole( 'button', { name: 'Cataloging' } );
+		await expect(
+			fields.getByRole( 'textbox', { name: 'Current owner' } )
+		).toBeHidden();
+
+		await link.click();
+		await expect( link ).toHaveAttribute( 'aria-current', 'true' );
+		await expect(
+			fields.getByRole( 'textbox', { name: 'Current owner' } )
+		).toBeInViewport();
+		await expect( fields.getByText( 'Cataloging' ).last() ).toBeFocused();
+
+		// Its link only ever opens a section: the heading closes it.
+		await link.click();
+		await expect(
+			fields.getByRole( 'textbox', { name: 'Current owner' } )
+		).toBeVisible();
+
+		// The location is marked once it's kept private.
+		const location = fields
+			.locator( '.galerio-field-editor__field' )
+			.filter( { has: page.getByLabel( 'Location', { exact: true } ) } );
+		await expect(
+			location.getByText( 'Private', { exact: true } )
+		).toBeHidden();
+		await fields
+			.getByRole( 'checkbox', { name: 'Keep location private' } )
+			.click();
+		await expect(
+			location.getByText( 'Private', { exact: true } )
+		).toBeVisible();
+
+		// Units are named groups.
+		await expect(
+			fields.getByRole( 'group', { name: 'Valuation' } )
+		).toBeVisible();
+	} );
+
 	test( 'chooses images from the Media Library', async ( {
 		admin,
 		page,
@@ -185,6 +240,10 @@ test.describe( 'Field editor', () => {
 
 		const fields = page.locator( '#galerio-field-editor' );
 
+		await fields
+			.getByRole( 'navigation', { name: 'Sections' } )
+			.getByRole( 'button', { name: 'Images' } )
+			.click();
 		await fields
 			.locator( '.galerio-field-image' )
 			.first()

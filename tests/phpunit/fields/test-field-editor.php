@@ -41,7 +41,7 @@ class Test_Field_Editor extends Galerio_TestCase {
 
 		$groups = Field_Editor::groups( 'work' );
 
-		$this->assertSame( array( 'details', 'metadata', 'relationships', 'cataloging' ), wp_list_pluck( $groups, 'name' ) );
+		$this->assertSame( array( 'details', 'images', 'description', 'relationships', 'cataloging' ), wp_list_pluck( $groups, 'name' ) );
 		$this->assertSame( 'definitive_title', $groups[0]['fields'][0]['name'] );
 		$this->assertNotContains( 'date_label', $this->visible( 'work', 'administrator' ) );
 	}
@@ -108,5 +108,36 @@ class Test_Field_Editor extends Galerio_TestCase {
 		$names = wp_list_pluck( Field_Editor::groups( 'profile' )[0]['fields'], 'name' );
 
 		$this->assertSame( array_search( 'nationality', $names, true ) + 1, array_search( 'show_nationality', $names, true ) );
+	}
+
+	/**
+	 * Private fields say so, but not the switches that make others private.
+	 */
+	public function test_private_fields() {
+		wp_set_current_user( self::factory()->user->create( array( 'role' => 'administrator' ) ) );
+
+		$fields = array();
+
+		foreach ( Field_Editor::groups( 'work' ) as $group ) {
+			$fields += array_column( $group['fields'], null, 'name' );
+		}
+
+		$this->assertTrue( $fields['owner']['private'] );
+		$this->assertFalse( $fields['year']['private'] );
+		$this->assertFalse( $fields['location_private']['private'] );
+		$this->assertSame( 'location_private', $fields['location']['privateIf'] );
+	}
+
+	/**
+	 * Every unit with a heading has fields in the editor.
+	 */
+	public function test_unit_headings() {
+		foreach ( array( 'work', 'profile', 'collection', 'article' ) as $object_name ) {
+			$used = wp_list_pluck( galerio_fields()->all( $object_name ), 'unit' );
+
+			foreach ( array_keys( galerio_fields()->units( $object_name ) ) as $unit ) {
+				$this->assertContains( $unit, $used, $object_name );
+			}
+		}
 	}
 }
