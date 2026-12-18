@@ -8,6 +8,7 @@
 namespace Galerio\Core\Feeds;
 
 use Galerio\Core\Aliases\Names;
+use Galerio\Core\Fields\Dates;
 use WP_HTML_Tag_Processor;
 use WP_Post;
 use WP_Query;
@@ -396,11 +397,15 @@ final class Feeds {
 
 		if ( ! $died ) {
 			// The field's own label, which suits people and collectives: "Born/Formed".
-			return array( Names::expand( galerio_fields()->get( 'profile.year_of_birth' )->label ), esc_html( (string) $born ) );
+			return array( Names::expand( galerio_fields()->get( 'profile.year_of_birth' )->label ), esc_html( Dates::year( $born ) ) );
 		}
 
-		/* translators: 1: year of birth or forming, 2: year of death or disbanding. */
-		$text = sprintf( __( '%1$s–%2$s', 'galerio-core' ), $born ? $born : '?', $died );
+		if ( $born < 0 && $died > $born ) {
+			$text = Dates::range( $born, $died );
+		} else {
+			/* translators: 1: year of birth or forming, 2: year of death or disbanding. */
+			$text = sprintf( __( '%1$s–%2$s', 'galerio-core' ), $born ? Dates::year( $born ) : '?', Dates::year( $died ) );
+		}
 
 		return array( __( 'Years', 'galerio-core' ), esc_html( $text ) );
 	}

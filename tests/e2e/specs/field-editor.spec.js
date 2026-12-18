@@ -72,7 +72,7 @@ test.describe( 'Field editor', () => {
 			.getByRole( 'textbox', { name: 'Definitive title' } )
 			.fill( 'A "quoted" title' );
 		await fields
-			.getByRole( 'spinbutton', { name: 'Year', exact: true } )
+			.getByRole( 'textbox', { name: 'Year', exact: true } )
 			.fill( '1984' );
 
 		// A relationship, by search.
@@ -237,11 +237,11 @@ test.describe( 'Field editor', () => {
 		await admin.createNewPost( { postType: 'galerio_work' } );
 
 		const fields = page.locator( '#galerio-field-editor' );
-		const year = fields.getByRole( 'spinbutton', {
+		const year = fields.getByRole( 'textbox', {
 			name: 'Year',
 			exact: true,
 		} );
-		const yearTo = fields.getByRole( 'spinbutton', { name: 'Year to' } );
+		const yearTo = fields.getByRole( 'textbox', { name: 'Year to' } );
 
 		// A range waits for its button, which hands over to it.
 		await expect( year ).toBeVisible();
@@ -289,6 +289,58 @@ test.describe( 'Field editor', () => {
 			fields.getByText( 'Current owner', { exact: true } )
 		).toBeVisible();
 		await expect( fields ).not.toContainText( 'A Secret Collector' );
+	} );
+
+	test( 'takes years BCE, and says when it isn’t a year', async ( {
+		admin,
+		page,
+		requestUtils,
+	} ) => {
+		await requestUtils.resetPreferences();
+		await admin.createNewPost( {
+			postType: 'galerio_work',
+			title: 'An ancient work',
+		} );
+
+		const fields = page.locator( '#galerio-field-editor' );
+		const year = fields.getByRole( 'textbox', {
+			name: 'Year',
+			exact: true,
+		} );
+		const edited = () =>
+			page.evaluate(
+				() =>
+					window.wp.data
+						.select( 'core/editor' )
+						.getEditedPostAttribute( 'galerio_fields' ).year
+			);
+
+		await year.pressSequentially( '664 bc' );
+		await year.press( 'Tab' );
+		await expect( year ).toHaveValue( '664 BCE' );
+		expect( await edited() ).toBe( -664 );
+
+		// What isn't a year says so and leaves the last one alone.
+		await year.fill( 'ancient' );
+		await year.press( 'Tab' );
+		await expect( year ).toHaveAccessibleDescription( /isn’t a year/ );
+		expect( await edited() ).toBe( -664 );
+
+		await year.fill( '664 BCE' );
+		await page.getByRole( 'button', { name: 'Save draft' } ).click();
+		await expect(
+			page.getByRole( 'button', { name: 'Dismiss this notice' } ).first()
+		).toBeVisible();
+
+		const id = new URL( page.url() ).searchParams.get( 'post' );
+		await page.reload();
+		await expect( year ).toHaveValue( '664 BCE' );
+
+		await requestUtils.rest( {
+			method: 'DELETE',
+			path: `/wp/v2/galerio_work/${ id }`,
+			params: { force: true },
+		} );
 	} );
 
 	test( 'keeps a filled field in sight when it stops applying', async ( {

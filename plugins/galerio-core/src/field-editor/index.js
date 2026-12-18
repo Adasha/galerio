@@ -29,6 +29,7 @@ import LinkField from './link-field';
 import RelationField from './relation-field';
 import SectionNav, { sectionId } from './section-nav';
 import { shownFields, summarize } from './values';
+import YearField from './year-field';
 import './style.scss';
 
 const PREFERENCES = 'galerio/field-editor';
@@ -200,8 +201,16 @@ function Field( { field, value, onChange } ) {
 				/>
 			);
 
-		case 'number':
 		case 'year':
+			return (
+				<YearField
+					field={ field }
+					value={ value }
+					onChange={ onChange }
+				/>
+			);
+
+		case 'number':
 			return (
 				<TextControl
 					{ ...common }

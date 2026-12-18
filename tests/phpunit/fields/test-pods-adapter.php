@@ -42,4 +42,17 @@ class Test_Pods_Adapter extends Galerio_Adapter_Contract_TestCase {
 		$this->assertSame( 2018, $this->adapter->get( $this->field( 'work.year' ), $id ) );
 		$this->assertSame( $profile, $this->adapter->get( $this->field( 'work.creator' ), $id ) );
 	}
+
+	/**
+	 * Pods can't hold years BCE, so they're refused rather than mangled.
+	 */
+	public function test_refuses_years_bce() {
+		$work  = self::factory()->post->create( array( 'post_type' => 'galerio_work' ) );
+		$field = $this->field( 'work.year' );
+
+		$this->adapter->set( $field, $work, 1900 );
+
+		$this->assertFalse( $this->adapter->set( $field, $work, -664 ) );
+		$this->assertSame( 1900, $this->adapter->get( $field, $work ) );
+	}
 }

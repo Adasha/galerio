@@ -45,6 +45,18 @@ class Test_Meta_Adapter extends Galerio_Adapter_Contract_TestCase {
 	}
 
 	/**
+	 * Years BCE are stored with four digits, and come back negative.
+	 */
+	public function test_years_bce() {
+		$work  = self::factory()->post->create( array( 'post_type' => 'galerio_work' ) );
+		$field = $this->field( 'work.year' );
+
+		$this->assertTrue( $this->adapter->set( $field, $work, -664 ) );
+		$this->assertSame( array( '-0664-01-01' ), $this->rows( $work, $field->source ) );
+		$this->assertSame( -664, $this->adapter->get( $field, $work ) );
+	}
+
+	/**
 	 * The stored rows of a field, straight from the table.
 	 *
 	 * @param int    $id  Post.

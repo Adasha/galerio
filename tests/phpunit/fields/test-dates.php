@@ -5,6 +5,7 @@
  * @package Galerio\Tests
  */
 
+use Galerio\Core\Fields\Meta_Adapter;
 use Galerio\Core\Schema\Schema_Org;
 
 /**
@@ -15,12 +16,54 @@ use Galerio\Core\Schema\Schema_Org;
 class Test_Dates extends Galerio_TestCase {
 
 	/**
+	 * The fields' usual storage, while a test uses native data.
+	 *
+	 * @var \Galerio\Core\Fields\Adapter|null
+	 */
+	private $usual;
+
+	/**
+	 * Store fields as a site on native data does, as Pods can't hold years BCE.
+	 *
+	 * @param \Galerio\Core\Fields\Adapter $adapter Storage.
+	 */
+	private function store_in( $adapter ) {
+		$property = new ReflectionProperty( galerio_fields(), 'adapter' );
+		$property->setAccessible( true );
+		$property->setValue( galerio_fields(), $adapter );
+	}
+
+	/**
+	 * Put the usual storage back.
+	 */
+	public function tear_down() {
+		if ( $this->usual ) {
+			$this->store_in( $this->usual );
+			$this->usual = null;
+			pods_no_conflict_off( 'post' );
+		}
+
+		parent::tear_down();
+	}
+
+	/**
 	 * Create a work with the given date fields.
 	 *
 	 * @param array $values Field name => value, without the "work." prefix.
 	 * @return int Work ID.
 	 */
 	private function work( array $values ) {
+		if ( ! $this->usual && array_filter(
+			$values,
+			function ( $value ) {
+				return is_int( $value ) && $value < 0;
+			}
+		) ) {
+			$this->usual = galerio_fields()->adapter();
+			$this->store_in( new Meta_Adapter() );
+			pods_no_conflict_on( 'post' );
+		}
+
 		$fields = galerio_fields();
 		$work   = self::factory()->post->create(
 			array(
@@ -83,6 +126,35 @@ class Test_Dates extends Galerio_TestCase {
 				'mid-19th century',
 			),
 			'words alone'              => array( array( 'date_text' => '664–525 BCE' ), '664–525 BCE' ),
+			'a year BCE'               => array( array( 'year' => -664 ), '664 BCE' ),
+			'a range BCE'              => array(
+				array(
+					'year'    => -664,
+					'year_to' => -525,
+				),
+				'664–525 BCE',
+			),
+			'a range across the eras'  => array(
+				array(
+					'year'    => -50,
+					'year_to' => 20,
+				),
+				'50 BCE–20 CE',
+			),
+			'a BCE range ending first' => array(
+				array(
+					'year'    => -525,
+					'year_to' => -664,
+				),
+				'525 BCE',
+			),
+			'a BCE year and no end'    => array(
+				array(
+					'year'    => -525,
+					'year_to' => null,
+				),
+				'525 BCE',
+			),
 			'early years in full'      => array(
 				array(
 					'year'    => 1,
@@ -135,6 +207,19 @@ class Test_Dates extends Galerio_TestCase {
 		$one   = Schema_Org::data( get_post( $this->work( array( 'year' => 1830 ) ) ) );
 		$words = Schema_Org::data( get_post( $this->work( array( 'date_text' => 'mid-19th century' ) ) ) );
 
+		$bce = Schema_Org::data(
+			get_post(
+				$this->work(
+					array(
+						'year'    => -664,
+						'year_to' => -1,
+					)
+				)
+			)
+		);
+
+		// ISO 8601 has a year 0, which is 1 BCE.
+		$this->assertSame( '-0663/0000', $bce['dateCreated'] );
 		$this->assertSame( '1830/1832', $range['dateCreated'] );
 		$this->assertSame( '1830', $one['dateCreated'] );
 		$this->assertArrayNotHasKey( 'dateCreated', $words );

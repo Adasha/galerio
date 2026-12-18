@@ -291,7 +291,8 @@ final class Bindings {
 				if ( 'date' === $field->type ) {
 					return $first;
 				}
-				return 'year' === $field->type ? sprintf( '%04d-01-01', $first ) : null;
+				// HTML's datetime has no years BCE.
+				return 'year' === $field->type && $first > 0 ? Dates::row( $first ) : null;
 
 			case 'text':
 				// Button text sits inside a link, so it must not contain links itself.

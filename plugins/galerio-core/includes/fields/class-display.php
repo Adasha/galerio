@@ -108,7 +108,7 @@ final class Display {
 				return esc_html( mysql2date( get_option( 'date_format' ), $value ) );
 
 			case 'year':
-				return esc_html( (string) $value );
+				return esc_html( Dates::year( $value ) );
 
 			case 'number':
 				return esc_html( number_format_i18n( $value, floor( $value ) === $value ? 0 : 2 ) );
