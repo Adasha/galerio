@@ -24,6 +24,9 @@ Galerio is in alpha. Expect breaking changes.
 
 == Changelog ==
 
+= Unreleased =
+* For plugins: `galerio_fields()->sanitize()` cleans a field's value without saving it, and the `galerio_access_levels` filter rewords the levels on Settings → Galerio access. Galerio Review needs both.
+
 = 0.12.0-alpha.1 =
 * Archives say what their sort orders go by. "Newest first" and "Oldest first" are now "Recently added" and "First added", as they go by when an item was added to the site, except on articles. Artists sort by "Name, A to Z".
 * Works can be sorted by the year they were made from oldest to newest, as well as newest to oldest. Works without a year come last either way.

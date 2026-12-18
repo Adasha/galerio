@@ -15,6 +15,7 @@ Galerio has a demo/dev site at <https://galerio.net>, where the latest versions 
 | `themes/galerio-child-starter` | A starter child theme with its own colours, fonts, footer pattern and a top header layout. Its README explains how to make your own Galerio child. |
 | `plugins/galerio-core` | Data layer and tools, including the Pods package importer. |
 | `plugins/galerio-media` | Media Library folders (shared and per person, with a FileBird import) and uploads private to the people who made them. |
+| `plugins/galerio-review` | Holds changes to published items until an editor approves them, for people who can edit but not publish, and flags published items for review. In progress: no screens yet. |
 | `plugins/galerio-blocks` | Galerio's blocks: Carousel, Gallery and Exhibition Dates, plus Query Loop variations and a Related items setting for Query Loops. Sources are in `src/`, compiled into `build/` by `npm run build`. |
 | `data/pods/galerio.json` | The Pods package defining Galerio's content types and fields. |
 | `tools/` | Development scripts: demo content seeding, a Composer wrapper, and must-use plugins mounted into the wp-env sites only (`tools/mu-plugins`). |
@@ -56,6 +57,7 @@ If the site loses the theme or plugins after you switch branches, restart it wit
 | `npm run lint:php:fix` | Fix what PHPCS can fix automatically. |
 | `npm run env:test:start` then `npm run seed:test` | Start and seed a separate test site (port 8889). |
 | `npm run test:php` | Run the PHPUnit tests in the test site. They use their own `wptests_` tables, so the site's content is untouched. Pass PHPUnit options after `--`, e.g. `npm run test:php -- --filter Test_Registry`. |
+| `npm run test:php:parts` | Run the whole PHPUnit suite faster, in four parts side by side. |
 | `npm run test:e2e` | Run the Playwright tests against the test site. |
 | `npm run check:plugins` | Run the official Plugin Check against the test site. |
 

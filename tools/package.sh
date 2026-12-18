@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 #
 # Build installable zips of the theme, the child theme starter, the galerio.net and swansea.art child themes, Galerio Core,
-# Galerio Blocks, Galerio Media and the one-off Galerio Migrate plugin into dist/, named <slug>-<version>.zip, each with a <slug>/ folder
+# Galerio Blocks, Galerio Media, Galerio Review and the one-off Galerio Migrate plugin into dist/, named <slug>-<version>.zip, each with a <slug>/ folder
 # inside, ready for Plugins/Themes → Add New → Upload.
 #
 # The version comes from each package's header. The script stops if a
@@ -93,6 +93,14 @@ media_version="$(header "$media/galerio-media.php" Version)"
 grep -q "define( 'GALERIO_MEDIA_VERSION', '$media_version' );" "$media/galerio-media.php" || fail "galerio-media: GALERIO_MEDIA_VERSION doesn't match the plugin header."
 [ -f "$media/languages/galerio-media.pot" ] || fail "galerio-media: languages/galerio-media.pot is missing. Run: npm run i18n:pot"
 build "$media" galerio-media "$media_version"
+
+# Galerio Review.
+review="$repo/plugins/galerio-review"
+review_version="$(header "$review/galerio-review.php" Version)"
+[ "$review_version" = "$(header "$review/readme.txt" 'Stable tag')" ] || fail "galerio-review: plugin header and readme Stable tag differ."
+grep -q "define( 'GALERIO_REVIEW_VERSION', '$review_version' );" "$review/galerio-review.php" || fail "galerio-review: GALERIO_REVIEW_VERSION doesn't match the plugin header."
+[ -f "$review/languages/galerio-review.pot" ] || fail "galerio-review: languages/galerio-review.pot is missing. Run: npm run i18n:pot"
+build "$review" galerio-review "$review_version"
 
 # Galerio Migrate, with the Pods package it migrates to.
 migrate="$repo/plugins/galerio-migrate"

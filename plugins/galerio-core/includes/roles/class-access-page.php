@@ -63,13 +63,21 @@ final class Access_Page {
 	 * @return array<string, string[]> Name and explanation of each.
 	 */
 	private static function levels() {
-		return array(
+		$levels = array(
 			'none'    => array( __( 'No access', 'galerio-core' ), __( 'They can’t add or edit any.', 'galerio-core' ) ),
 			'draft'   => array( __( 'Draft', 'galerio-core' ), __( 'They write their own and submit them for review. Once published, they can’t change them.', 'galerio-core' ) ),
 			'revise'  => array( __( 'Draft and revise', 'galerio-core' ), __( 'As Draft, and they can still change their own once someone has published them. Changes show on the site straight away.', 'galerio-core' ) ),
 			'publish' => array( __( 'Publish', 'galerio-core' ), __( 'They write, publish, change and delete their own.', 'galerio-core' ) ),
 			'all'     => array( __( 'Full', 'galerio-core' ), __( 'They publish, change and delete anyone’s, including private ones.', 'galerio-core' ) ),
 		);
+
+		/**
+		 * Filters how the levels of access are worded, for plugins that change
+		 * what a level means.
+		 *
+		 * @param array<string, string[]> $levels Name and explanation of each.
+		 */
+		return apply_filters( 'galerio_access_levels', $levels );
 	}
 
 	/**

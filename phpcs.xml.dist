@@ -6,6 +6,7 @@
 	<file>./plugins/galerio-core</file>
 	<file>./plugins/galerio-media</file>
 	<file>./plugins/galerio-migrate</file>
+	<file>./plugins/galerio-review</file>
 	<file>./themes/galerio</file>
 	<file>./themes/galerio-child-starter</file>
 	<file>./themes/galerio-net</file>
@@ -35,6 +36,7 @@
 				<element value="galerio-blocks"/>
 				<element value="galerio-core"/>
 				<element value="galerio-media"/>
+				<element value="galerio-review"/>
 				<element value="galerio-child-starter"/>
 				<element value="galerio-net"/>
 				<element value="swansea-art"/>

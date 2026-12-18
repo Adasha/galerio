@@ -338,19 +338,13 @@ final class Registry {
 	}
 
 	/**
-	 * Sanitise and save a field's value. Fields worked out from others can't
-	 * be saved.
+	 * Clean a value before it's stored, whoever sent it.
 	 *
-	 * @param Field $field     Field.
-	 * @param int   $object_id Post ID.
-	 * @param mixed $value     Value.
-	 * @return bool
+	 * @param Field $field Field.
+	 * @param mixed $value Value.
+	 * @return mixed Normalised value.
 	 */
-	public function save( Field $field, $object_id, $value ) {
-		if ( $field->value_callback ) {
-			return false;
-		}
-
+	public function sanitize( Field $field, $value ) {
 		if ( $field->sanitize_callback ) {
 			$value = call_user_func( $field->sanitize_callback, $value, $field );
 		}
@@ -369,11 +363,24 @@ final class Registry {
 			$value = is_array( $value ) ? array_map( $sanitizers[ $field->type ], $value ) : call_user_func( $sanitizers[ $field->type ], (string) $value );
 		}
 
-		if ( ! $this->adapter->is_available() ) {
+		return $field->normalise( $value );
+	}
+
+	/**
+	 * Sanitise and save a field's value. Fields worked out from others can't
+	 * be saved.
+	 *
+	 * @param Field $field     Field.
+	 * @param int   $object_id Post ID.
+	 * @param mixed $value     Value.
+	 * @return bool
+	 */
+	public function save( Field $field, $object_id, $value ) {
+		if ( $field->value_callback || ! $this->adapter->is_available() ) {
 			return false;
 		}
 
-		return $this->adapter->set( $field, $object_id, $field->normalise( $value ) );
+		return $this->adapter->set( $field, $object_id, $this->sanitize( $field, $value ) );
 	}
 
 	/**

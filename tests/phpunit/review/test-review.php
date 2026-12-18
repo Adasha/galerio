@@ -1,0 +1,671 @@
+<?php
+/**
+ * Galerio Review tests.
+ *
+ * @package Galerio\Tests
+ */
+
+use Galerio\Core\Fields\Meta_Adapter;
+use Galerio\Core\Fields\Relations;
+use Galerio\Core\Roles\Type_Capabilities;
+use Galerio\Review\Access;
+use Galerio\Review\Changes;
+use Galerio\Review\Flags;
+use Galerio\Review\Plugin;
+
+/**
+ * Changes to published items are held until approved, and published items can
+ * be flagged. Runs on native data, with Pods' meta handling out of the way.
+ *
+ * @covers \Galerio\Review\Access
+ * @covers \Galerio\Review\Changes
+ * @covers \Galerio\Review\Flags
+ * @covers \Galerio\Review\Parts
+ */
+class Test_Review extends Galerio_TestCase {
+
+	/**
+	 * The registry's own adapter, to put back.
+	 *
+	 * @var Galerio\Core\Fields\Adapter
+	 */
+	private $adapter;
+
+	/**
+	 * Someone who can edit published profiles, works and collections but not publish.
+	 *
+	 * @var int
+	 */
+	private $student;
+
+	/**
+	 * Someone who can do everything with the types.
+	 *
+	 * @var int
+	 */
+	private $editor;
+
+	/**
+	 * The student's published profile.
+	 *
+	 * @var int
+	 */
+	private $profile;
+
+	/**
+	 * Switch the plugin on and make the people and the profile.
+	 */
+	public function set_up() {
+		parent::set_up();
+		pods_no_conflict_on( 'post' );
+		$this->adapter = $this->swap_adapter( new Meta_Adapter() );
+
+		Plugin::init();
+		Changes::register();
+
+		foreach ( array( 'galerio_profile', 'galerio_work', 'galerio_collection' ) as $type ) {
+			Type_Capabilities::set_level( get_role( 'contributor' ), $type, 'revise' );
+		}
+
+		$this->student = self::factory()->user->create( array( 'role' => 'contributor' ) );
+		$this->editor  = self::factory()->user->create( array( 'role' => 'editor' ) );
+		$this->profile = $this->item( 'galerio_profile', array( 'post_title' => 'Ana' ) );
+	}
+
+	/**
+	 * Put everything back.
+	 */
+	public function tear_down() {
+		$this->swap_adapter( $this->adapter );
+		pods_no_conflict_off( 'post' );
+		unregister_post_type( Changes::TYPE );
+		parent::tear_down();
+	}
+
+	/**
+	 * Change what the shared registry reads and writes through.
+	 *
+	 * @param Galerio\Core\Fields\Adapter $adapter Adapter.
+	 * @return Galerio\Core\Fields\Adapter The one before.
+	 */
+	private function swap_adapter( $adapter ) {
+		$property = new ReflectionProperty( galerio_fields(), 'adapter' );
+		$property->setAccessible( true );
+		$before = $property->getValue( galerio_fields() );
+		$property->setValue( galerio_fields(), $adapter );
+
+		return $before;
+	}
+
+	/**
+	 * Make an item, by the student and published unless told otherwise.
+	 *
+	 * @param string $type Post type.
+	 * @param array  $args Post arguments.
+	 * @return int
+	 */
+	private function item( $type, array $args = array() ) {
+		return self::factory()->post->create(
+			$args + array(
+				'post_type'    => $type,
+				'post_author'  => $this->student,
+				'post_status'  => 'publish',
+				'post_content' => 'As published.',
+				'post_excerpt' => '',
+			)
+		);
+	}
+
+	/**
+	 * Start a change as the student.
+	 *
+	 * @param int $id Item.
+	 * @return int Change.
+	 */
+	private function start( $id ) {
+		wp_set_current_user( $this->student );
+		$change = Changes::start( $id );
+		$this->assertIsInt( $change );
+
+		return $change;
+	}
+
+	/**
+	 * Submit a change as the student, and approve it as the editor.
+	 *
+	 * @param int   $change  Change.
+	 * @param array $options Options.
+	 * @return true|WP_Error
+	 */
+	private function submit_and_approve( $change, array $options = array() ) {
+		wp_set_current_user( $this->student );
+		$this->assertTrue( Changes::submit( $change ) );
+		wp_set_current_user( $this->editor );
+
+		return Changes::approve( $change, $options );
+	}
+
+	/**
+	 * Save a field, as the site itself.
+	 *
+	 * @param string $key   Field.
+	 * @param int    $id    Item.
+	 * @param mixed  $value Value.
+	 */
+	private function save( $key, $id, $value ) {
+		$this->assertTrue( galerio_fields()->save( galerio_fields()->get( $key ), $id, $value ) );
+	}
+
+	/**
+	 * A field as stored.
+	 *
+	 * @param string $key Field.
+	 * @param int    $id  Item.
+	 * @return mixed
+	 */
+	private function stored( $key, $id ) {
+		return galerio_fields()->stored( galerio_fields()->get( $key ), $id );
+	}
+
+	/**
+	 * Send a REST request.
+	 *
+	 * @param string $method HTTP method.
+	 * @param string $path   Path.
+	 * @param array  $body   Body.
+	 * @return int Response status.
+	 */
+	private function rest( $method, $path, array $body = array() ) {
+		$request = new WP_REST_Request( $method, $path );
+		$request->set_body_params( $body );
+
+		return rest_do_request( $request )->get_status();
+	}
+
+	/**
+	 * The error code of a result.
+	 *
+	 * @param mixed $result Result.
+	 * @return string
+	 */
+	private function code( $result ) {
+		return is_wp_error( $result ) ? $result->get_error_code() : '';
+	}
+
+	/**
+	 * A student can't change, unpublish or delete their published profile, by
+	 * any route that asks WordPress, but still works on unpublished ones.
+	 */
+	public function test_published_items_are_locked() {
+		$draft    = $this->item( 'galerio_profile', array( 'post_status' => 'draft' ) );
+		$revision = wp_save_post_revision( $this->profile );
+		$path     = "/wp/v2/galerio_profile/{$this->profile}";
+		wp_set_current_user( $this->student );
+
+		foreach ( array( 'edit_post', 'delete_post' ) as $cap ) {
+			$this->assertFalse( current_user_can( $cap, $this->profile ), $cap );
+			$this->assertTrue( current_user_can( $cap, $draft ), $cap );
+		}
+
+		$this->assertTrue( current_user_can( 'read_post', $this->profile ) );
+		$this->assertNotEmpty( $revision );
+		$this->assertFalse( current_user_can( 'edit_post', $revision ) );
+
+		$this->assertSame( 403, $this->rest( 'POST', $path, array( 'content' => 'Changed.' ) ) );
+		$this->assertSame( 403, $this->rest( 'POST', $path, array( 'status' => 'draft' ) ) );
+		$this->assertSame( 403, $this->rest( 'POST', "$path/autosaves", array( 'content' => 'Changed.' ) ) );
+		$this->assertSame( 403, $this->rest( 'DELETE', $path ) );
+		$this->assertSame( 'publish', get_post_status( $this->profile ) );
+		$this->assertSame( 'As published.', get_post( $this->profile )->post_content );
+	}
+
+	/**
+	 * Scheduled items are locked too, as they publish themselves.
+	 */
+	public function test_scheduled_items_are_locked() {
+		$future = $this->item(
+			'galerio_work',
+			array(
+				'post_status' => 'future',
+				'post_date'   => gmdate( 'Y-m-d H:i:s', time() + WEEK_IN_SECONDS ),
+			)
+		);
+
+		$this->assertFalse( user_can( $this->student, 'edit_post', $future ) );
+	}
+
+	/**
+	 * People who publish aren't held, and other content isn't touched.
+	 */
+	public function test_others_are_not_held() {
+		$post = $this->item( 'post' );
+		get_role( 'contributor' )->add_cap( 'edit_published_posts' );
+		$can = user_can( $this->student, 'edit_post', $post );
+		get_role( 'contributor' )->remove_cap( 'edit_published_posts' );
+
+		$this->assertTrue( $can );
+		$this->assertTrue( user_can( $this->editor, 'edit_post', $this->profile ) );
+	}
+
+	/**
+	 * Each item has one change, shared by those who could edit the item and
+	 * closed to everyone else.
+	 */
+	public function test_one_change_per_item() {
+		$change = $this->start( $this->profile );
+		$this->assertSame( $change, Changes::start( $this->profile ) );
+		$this->assertTrue( current_user_can( 'edit_post', $change ) );
+
+		wp_set_current_user( $this->editor );
+		$this->assertSame( $change, Changes::start( $this->profile ) );
+
+		$stranger = self::factory()->user->create( array( 'role' => 'contributor' ) );
+		wp_set_current_user( $stranger );
+		$this->assertSame( 'galerio_review_forbidden', $this->code( Changes::start( $this->profile ) ) );
+		$this->assertFalse( current_user_can( 'edit_post', $change ) );
+		$this->assertFalse( current_user_can( 'read_post', $change ) );
+	}
+
+	/**
+	 * Only published items have changes.
+	 */
+	public function test_drafts_have_no_changes() {
+		wp_set_current_user( $this->student );
+		$draft = $this->item( 'galerio_profile', array( 'post_status' => 'draft' ) );
+
+		$this->assertSame( 'galerio_review_not_published', $this->code( Changes::start( $draft ) ) );
+	}
+
+	/**
+	 * A change reaches the site on approval, and not before.
+	 */
+	public function test_approval_publishes_the_change() {
+		$change = $this->start( $this->profile );
+		wp_update_post(
+			array(
+				'ID'           => $change,
+				'post_content' => 'A new "paragraph" \\\\ here.',
+			)
+		);
+		$this->assertTrue( Changes::save_fields( $change, array( 'bio' => '<p>New bio</p>' ) ) );
+
+		$this->assertSame( 'As published.', get_post( $this->profile )->post_content );
+		$this->assertSame( '', $this->stored( 'profile.bio', $this->profile ) );
+		$this->assertSame( array( 'content', 'field:bio' ), array_keys( Changes::differences( $change ) ) );
+
+		$this->assertTrue( $this->submit_and_approve( $change ) );
+
+		$live = get_post( $this->profile );
+		$this->assertSame( 'A new "paragraph" \\ here.', $live->post_content );
+		$this->assertSame( 'Ana', $live->post_title );
+		$this->assertSame( 'publish', $live->post_status );
+		$this->assertSame( $this->student, (int) $live->post_author );
+		$this->assertSame( '<p>New bio</p>', $this->stored( 'profile.bio', $this->profile ) );
+		$this->assertNull( get_post( $change ) );
+	}
+
+	/**
+	 * Students can't approve their own changes, and a change must be submitted.
+	 */
+	public function test_who_approves_and_when() {
+		$change = $this->start( $this->profile );
+		$this->assertSame( 'galerio_review_nothing_changed', $this->code( Changes::submit( $change ) ) );
+
+		Changes::save_fields( $change, array( 'bio' => 'New' ) );
+
+		wp_set_current_user( $this->editor );
+		$this->assertSame( 'galerio_review_not_submitted', $this->code( Changes::approve( $change ) ) );
+
+		wp_set_current_user( $this->student );
+		Changes::submit( $change );
+		$this->assertSame( 'galerio_review_forbidden', $this->code( Changes::approve( $change ) ) );
+		$this->assertSame( 'galerio_review_forbidden', $this->code( Changes::send_back( $change ) ) );
+	}
+
+	/**
+	 * Editing others' items without publishing doesn't make a reviewer: their
+	 * own changes are held.
+	 */
+	public function test_editing_others_is_not_reviewing() {
+		$author = self::factory()->user->create( array( 'role' => 'author' ) );
+		Type_Capabilities::set_level( get_role( 'author' ), 'galerio_collection', 'revise' );
+		get_role( 'author' )->add_cap( 'edit_others_galerio_collections' );
+		$show = $this->item( 'galerio_collection', array( 'post_author' => $this->editor ) );
+
+		$this->assertFalse( user_can( $author, 'edit_post', $show ) );
+		$this->assertFalse( Access::can_review( $author, 'galerio_collection' ) );
+		$this->assertTrue( Access::can_change( $author, $show ) );
+	}
+
+	/**
+	 * A held link to another item reaches that item's list only on approval,
+	 * and doesn't disturb what else is in it.
+	 */
+	public function test_held_links_stay_out_of_other_items() {
+		$show  = $this->item( 'galerio_collection', array( 'post_author' => $this->editor ) );
+		$other = $this->item( 'galerio_work' );
+		$work  = $this->item( 'galerio_work' );
+		$this->save( 'collection.works', $show, array( $other ) );
+
+		$change = $this->start( $work );
+		$this->assertTrue( Changes::save_fields( $change, array( 'collections' => array( $show ) ) ) );
+		wp_set_current_user( $this->student );
+		$this->assertTrue( Changes::submit( $change ) );
+
+		$this->assertSame( array( $other ), $this->stored( 'collection.works', $show ) );
+		$this->assertSame( array(), Relations::audit() );
+
+		wp_set_current_user( $this->editor );
+		$this->assertTrue( Changes::approve( $change ) );
+
+		$this->assertSame( array( $other, $work ), $this->stored( 'collection.works', $show ) );
+		$this->assertSame( array( $show ), $this->stored( 'work.collections', $work ) );
+		$this->assertSame( array(), Relations::audit() );
+	}
+
+	/**
+	 * Starting and dropping a change leaves the lists an item is in alone.
+	 * This is what went wrong with PublishPress Revisions and Pods.
+	 */
+	public function test_starting_and_discarding_leave_lists_alone() {
+		$show     = $this->item( 'galerio_collection' );
+		$exhibits = array( $this->profile, $this->item( 'galerio_profile' ), $this->item( 'galerio_profile' ) );
+		$this->save( 'collection.profiles', $show, $exhibits );
+
+		$change = $this->start( $this->profile );
+		$this->assertSame( $exhibits, $this->stored( 'collection.profiles', $show ) );
+
+		$this->assertTrue( Changes::discard( $change ) );
+		$this->assertNull( Changes::find( $this->profile ) );
+		wp_delete_post( $change, true );
+		$this->assertSame( $exhibits, $this->stored( 'collection.profiles', $show ) );
+		$this->assertSame( array( $show ), $this->stored( 'profile.collections', $this->profile ) );
+	}
+
+	/**
+	 * Links that others add or remove while a change waits are kept.
+	 */
+	public function test_lists_are_merged() {
+		$work = $this->item( 'galerio_work' );
+		$a    = $this->item( 'galerio_collection' );
+		$b    = $this->item( 'galerio_collection' );
+		$c    = $this->item( 'galerio_collection' );
+		$d    = $this->item( 'galerio_collection' );
+		$this->save( 'work.collections', $work, array( $a, $b ) );
+
+		$change = $this->start( $work );
+		Changes::save_fields( $change, array( 'collections' => array( $c, $b, $a ) ) );
+
+		// Meanwhile someone takes the work out of one and adds it to another.
+		$this->save( 'work.collections', $work, array( $a, $d ) );
+
+		$this->assertFalse( Changes::differences( $change )['field:collections']['conflict'] );
+		$this->assertTrue( $this->submit_and_approve( $change ) );
+		$this->assertSame( array( $c, $a, $d ), $this->stored( 'work.collections', $work ) );
+		$this->assertSame( array(), Relations::audit() );
+	}
+
+	/**
+	 * What the student didn't change is never written, so edits made to the
+	 * item meanwhile survive.
+	 */
+	public function test_other_edits_survive() {
+		$change = $this->start( $this->profile );
+		Changes::save_fields( $change, array( 'bio' => 'New' ) );
+
+		wp_update_post(
+			array(
+				'ID'           => $this->profile,
+				'post_content' => 'Edited meanwhile.',
+			)
+		);
+		$this->save( 'profile.year_of_birth', $this->profile, 1970 );
+
+		$this->assertTrue( $this->submit_and_approve( $change ) );
+		$this->assertSame( 'Edited meanwhile.', get_post( $this->profile )->post_content );
+		$this->assertSame( 1970, $this->stored( 'profile.year_of_birth', $this->profile ) );
+	}
+
+	/**
+	 * Approval stops when someone has changed the same thing, writing nothing,
+	 * until the reviewer says to overwrite it.
+	 */
+	public function test_conflicts_stop_approval() {
+		$change = $this->start( $this->profile );
+		Changes::save_fields(
+			$change,
+			array(
+				'bio'   => 'Student',
+				'links' => array( array( 'url' => 'https://example.com' ) ),
+			)
+		);
+		$this->save( 'profile.bio', $this->profile, 'Editor' );
+
+		$result = $this->submit_and_approve( $change );
+		$this->assertSame( 'galerio_review_conflict', $this->code( $result ) );
+		$this->assertSame( array( 'field:bio' ), $result->get_error_data()['parts'] );
+		$this->assertSame( 'Editor', $this->stored( 'profile.bio', $this->profile ) );
+		$this->assertSame( array(), $this->stored( 'profile.links', $this->profile ) );
+
+		$this->assertTrue( Changes::approve( $change, array( 'overwrite' => true ) ) );
+		$this->assertSame( 'Student', $this->stored( 'profile.bio', $this->profile ) );
+	}
+
+	/**
+	 * A reviewer approves what they saw, not what was saved since.
+	 */
+	public function test_approval_is_of_what_was_seen() {
+		$change = $this->start( $this->profile );
+		Changes::save_fields( $change, array( 'bio' => 'Seen' ) );
+		Changes::submit( $change );
+		$seen = Changes::version( $change );
+
+		Changes::save_fields( $change, array( 'bio' => 'Slipped in' ) );
+
+		wp_set_current_user( $this->editor );
+		$this->assertSame( 'galerio_review_changed_since', $this->code( Changes::approve( $change, array( 'version' => $seen ) ) ) );
+		$this->assertTrue( Changes::approve( $change, array( 'version' => Changes::version( $change ) ) ) );
+	}
+
+	/**
+	 * What a student may not write themselves isn't lost from the published
+	 * item when they change something else.
+	 */
+	public function test_markup_a_student_cannot_write_survives() {
+		$embed = '<p>Film</p><iframe src="https://example.com/film"></iframe>';
+		wp_set_current_user( self::factory()->user->create( array( 'role' => 'administrator' ) ) );
+		kses_remove_filters();
+		$profile = $this->item(
+			'galerio_profile',
+			array(
+				'post_title'   => 'Smith & Co',
+				'post_content' => $embed,
+			)
+		);
+
+		$change = $this->start( $profile );
+		kses_init_filters();
+		$this->assertSame( $embed, get_post( $change )->post_content );
+
+		// Saving anything filters all the texts.
+		wp_update_post(
+			array(
+				'ID'           => $change,
+				'post_excerpt' => 'New excerpt',
+			)
+		);
+		$this->assertStringNotContainsString( '<iframe', get_post( $change )->post_content );
+		$this->assertSame( array( 'excerpt' ), array_keys( Changes::differences( $change ) ) );
+
+		$this->assertTrue( Changes::submit( $change ) );
+		kses_remove_filters();
+		wp_set_current_user( $this->editor );
+		$this->assertTrue( Changes::approve( $change ) );
+
+		$this->assertSame( $embed, get_post( $profile )->post_content );
+		$this->assertSame( 'Smith & Co', get_post( $profile )->post_title );
+		$this->assertSame( 'New excerpt', get_post( $profile )->post_excerpt );
+	}
+
+	/**
+	 * The featured image, terms and editor settings are held as well, and a
+	 * page's own CSS, which students can't write, isn't lost on the way.
+	 */
+	public function test_image_terms_and_settings() {
+		$show  = $this->item( 'galerio_collection' );
+		$image = self::factory()->attachment->create();
+		$old   = self::factory()->term->create( array( 'taxonomy' => 'galerio_medium' ) );
+		$new   = self::factory()->term->create( array( 'taxonomy' => 'galerio_medium' ) );
+		$added = self::factory()->term->create( array( 'taxonomy' => 'galerio_medium' ) );
+		$style = array(
+			'fonts'  => array(),
+			'colors' => array(),
+			'css'    => 'body { color: red }',
+		);
+		wp_set_object_terms( $show, array( $old ), 'galerio_medium' );
+		wp_set_current_user( $this->editor );
+		// The test suite forgets registered meta between tests.
+		Galerio\Core\Styles\Page_Style::register_meta();
+		$key = Galerio\Core\Styles\Page_Style::META;
+		update_post_meta( $show, $key, $style );
+		$before = get_post_meta( $show, $key, true );
+		$this->assertNotEmpty( $before['css'] );
+
+		$change = $this->start( $show );
+		$this->assertSame( $before, get_post_meta( $change, $key, true ) );
+		$this->assertSame( array(), Changes::differences( $change ) );
+
+		set_post_thumbnail( $change, $image );
+		update_post_meta( $change, '_thumbnail_id', $image );
+		wp_set_object_terms( $change, array( $new ), 'galerio_medium' );
+		wp_set_object_terms( $show, array( $old, $added ), 'galerio_medium' );
+		$this->assertSame( array( 'thumbnail', 'terms:galerio_medium' ), array_keys( Changes::differences( $change ) ) );
+
+		$this->assertTrue( $this->submit_and_approve( $change ) );
+		$this->assertSame( $image, (int) get_post_thumbnail_id( $show ) );
+		$this->assertEqualSets( array( $new, $added ), wp_get_object_terms( $show, 'galerio_medium', array( 'fields' => 'ids' ) ) );
+		$this->assertSame( $before, get_post_meta( $show, $key, true ) );
+		$this->assertSame( array(), wp_get_object_terms( $change, 'galerio_medium', array( 'fields' => 'ids' ) ) );
+	}
+
+	/**
+	 * Fields limited to other roles can't be changed, and one bad field saves
+	 * nothing. Setting a field back undoes its change.
+	 */
+	public function test_field_limits() {
+		$change = $this->start( $this->profile );
+
+		$this->assertSame(
+			'galerio_forbidden_field',
+			$this->code(
+				Changes::save_fields(
+					$change,
+					array(
+						'bio'           => 'New',
+						'year_of_birth' => 1900,
+					)
+				)
+			)
+		);
+		$this->assertSame( array(), Changes::differences( $change ) );
+
+		$this->assertTrue( Changes::save_fields( $change, array( 'bio' => '<script>x</script>New' ) ) );
+		$this->assertStringNotContainsString( '<script', Changes::differences( $change )['field:bio']['proposed'] );
+
+		Changes::save_fields( $change, array( 'bio' => '' ) );
+		$this->assertSame( array(), Changes::differences( $change ) );
+	}
+
+	/**
+	 * Items deleted while a change waits aren't linked to.
+	 */
+	public function test_deleted_targets_are_dropped() {
+		$work   = $this->item( 'galerio_work' );
+		$show   = $this->item( 'galerio_collection' );
+		$gone   = $this->item( 'galerio_collection' );
+		$change = $this->start( $work );
+		Changes::save_fields( $change, array( 'collections' => array( $gone, $show ) ) );
+		wp_delete_post( $gone, true );
+
+		$this->assertTrue( $this->submit_and_approve( $change ) );
+		$this->assertSame( array( $show ), $this->stored( 'work.collections', $work ) );
+	}
+
+	/**
+	 * A change sent back can be edited and submitted again, which clears the note.
+	 */
+	public function test_sending_back() {
+		$change = $this->start( $this->profile );
+		Changes::save_fields( $change, array( 'bio' => 'Short' ) );
+		Changes::submit( $change );
+
+		wp_set_current_user( $this->editor );
+		$this->assertTrue( Changes::send_back( $change, 'A bit "short"' ) );
+		$this->assertSame( 'draft', get_post_status( $change ) );
+		$this->assertSame( 'A bit "short"', get_post_meta( $change, Changes::NOTE, true )['note'] );
+
+		wp_set_current_user( $this->student );
+		$this->assertSame( $change, Changes::start( $this->profile ) );
+		$this->assertTrue( Changes::submit( $change ) );
+		$this->assertSame( '', get_post_meta( $change, Changes::NOTE, true ) );
+	}
+
+	/**
+	 * Deleting an item deletes its change, and nothing public lists changes.
+	 */
+	public function test_changes_are_hidden_and_go_with_the_item() {
+		$change = $this->start( $this->profile );
+
+		$this->assertFalse( is_post_type_viewable( Changes::TYPE ) );
+		$this->assertNotContains( $change, get_posts( array( 'post_type' => 'any', 'post_status' => 'any', 'fields' => 'ids', 'numberposts' => -1 ) ) ); // phpcs:ignore WordPress.Arrays.ArrayDeclarationSpacing.AssociativeArrayFound
+
+		wp_delete_post( $this->profile, true );
+		$this->assertNull( get_post( $change ) );
+	}
+
+	/**
+	 * Flagging leaves an item published, and only reviewers do it.
+	 */
+	public function test_flags() {
+		wp_set_current_user( $this->student );
+		$this->assertSame( 'galerio_review_forbidden', $this->code( Flags::raise( $this->profile ) ) );
+
+		wp_set_current_user( $this->editor );
+		$draft = $this->item( 'galerio_profile', array( 'post_status' => 'draft' ) );
+		$this->assertSame( 'galerio_review_not_published', $this->code( Flags::raise( $draft ) ) );
+
+		$this->assertTrue( Flags::raise( $this->profile, 'Check the "dates"' ) );
+		$this->assertSame( 'publish', get_post_status( $this->profile ) );
+		$this->assertSame( 'Check the "dates"', Flags::get( $this->profile )['note'] );
+
+		wp_set_current_user( $this->student );
+		$this->assertNotNull( Flags::get( $this->profile ) );
+		$this->assertSame( 'galerio_review_forbidden', $this->code( Flags::clear( $this->profile ) ) );
+
+		wp_set_current_user( 0 );
+		$this->assertNull( Flags::get( $this->profile ) );
+
+		wp_set_current_user( $this->editor );
+		Flags::raise( $this->profile, 'Between us', false );
+		wp_set_current_user( $this->student );
+		$this->assertNull( Flags::get( $this->profile ) );
+
+		wp_set_current_user( $this->editor );
+		$this->assertTrue( Flags::clear( $this->profile ) );
+		$this->assertNull( Flags::get( $this->profile ) );
+	}
+
+	/**
+	 * Approving the fix can clear the flag.
+	 */
+	public function test_approving_can_clear_the_flag() {
+		wp_set_current_user( $this->editor );
+		Flags::raise( $this->profile, 'Bio, please' );
+
+		$change = $this->start( $this->profile );
+		Changes::save_fields( $change, array( 'bio' => 'Here' ) );
+
+		$this->assertTrue( $this->submit_and_approve( $change, array( 'clear_flag' => true ) ) );
+		$this->assertNull( Flags::get( $this->profile ) );
+	}
+}
