@@ -14,7 +14,7 @@ defined( 'ABSPATH' ) || exit;
  *
  * Values are stored as Pods stores them, so a site can move between the two
  * with nothing to convert: one row per value in list order, dates as "Y-m-d",
- * years as "Y-01-01", booleans as 1 or 0 and links as JSON.
+ * years as "Y-01-01" (see Dates), booleans as 1 or 0 and links as JSON.
  */
 final class Meta_Adapter implements Adapter {
 
@@ -113,6 +113,6 @@ final class Meta_Adapter implements Adapter {
 			return array();
 		}
 
-		return array( 'year' === $field->type ? sprintf( '%04d-01-01', $value ) : (string) $value );
+		return array( 'year' === $field->type ? Dates::row( $value ) : (string) $value );
 	}
 }

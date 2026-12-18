@@ -38,7 +38,7 @@ function galerio_fields() {
  * Get a field's value for a post.
  *
  * Raw values are normalised by type: strings for text, "Y-m-d" for dates,
- * integers for years, booleans, and post IDs for images and relations. Fields
+ * integers for years (negative for BCE), booleans, and post IDs for images and relations. Fields
  * that hold several values return lists. Display values are escaped HTML.
  *
  * @param string           $key     Field key, e.g. "work.year", or a bare name such as "year" for the post's own type.

@@ -316,9 +316,8 @@ def fetch(met_id):
 	raise SystemExit(f'Could not fetch Met object {met_id}')
 
 
-# Numeric years are given only where the Met's date states them. Vague or BCE
-# dates ("mid-19th century", "664–525 BCE") stay as words, which the year
-# fields can't hold. key => (year, year to, show the Met's wording as well).
+# Numeric years are given only where the Met's date states them, negative for
+# BCE. Vague dates ("mid-19th century") stay as words. key => (year, year to, show the Met's wording as well).
 DATES = {
 	'aristotle-with-a-bust-of-homer': (1653, None, False),
 	'young-woman-with-a-water-pitcher': (1662, None, True),
@@ -365,7 +364,7 @@ DATES = {
 	'vessel-with-mythological-scene': (600, 800, True),
 	'chiefs-blanket': (1865, None, True),
 	'kaitaka-aronui': (None, None, True),
-	'cat-statuette': (None, None, True),
+	'cat-statuette': (-664, -525, False),
 	'table-lamp': (1895, 1898, True),
 	'vessel-with-women-and-goats': (1887, 1889, True),
 }

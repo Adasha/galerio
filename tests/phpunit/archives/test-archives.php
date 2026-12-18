@@ -126,6 +126,8 @@ class Test_Archives extends Galerio_TestCase {
 		$key = galerio_fields()->get( 'work.year' )->source;
 
 		foreach ( array(
+			'Older' => '-0664-01-01',
+			'Old'   => '-0525-01-01',
 			'Early' => '0900-01-01',
 			'Zeros' => '0000-00-00',
 			'Empty' => '',
@@ -143,15 +145,15 @@ class Test_Archives extends Galerio_TestCase {
 		}
 
 		$oldest = $this->visit( array( 'sort' => 'year_oldest' ) );
-		$this->assertSame( array( 'Early', 'Clay', 'Brass' ), array_slice( $oldest, 0, 3 ) );
-		$this->assertSame( array( 'Ash', 'Empty', 'Zeros' ), array_slice( $oldest, 3 ) );
+		$this->assertSame( array( 'Older', 'Old', 'Early', 'Clay', 'Brass' ), array_slice( $oldest, 0, 5 ) );
+		$this->assertSame( array( 'Ash', 'Empty', 'Zeros' ), array_slice( $oldest, 5 ) );
 
 		$newest = $this->visit( array( 'sort' => 'year' ) );
-		$this->assertSame( array( 'Brass', 'Clay', 'Early', 'Ash', 'Empty', 'Zeros' ), $newest );
+		$this->assertSame( array( 'Brass', 'Clay', 'Early', 'Old', 'Older', 'Ash', 'Empty', 'Zeros' ), $newest );
 
 		update_option( Archives::PER_PAGE_OPTION, array( 'galerio_work' => 2 ) );
-		$this->assertSame( array( 'Early', 'Clay' ), $this->visit( array( 'sort' => 'year_oldest' ) ) );
-		$this->assertSame( 3, $GLOBALS['wp_query']->max_num_pages );
+		$this->assertSame( array( 'Older', 'Old' ), $this->visit( array( 'sort' => 'year_oldest' ) ) );
+		$this->assertSame( 4, $GLOBALS['wp_query']->max_num_pages );
 	}
 
 	/**

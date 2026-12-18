@@ -7,6 +7,7 @@
 
 namespace Galerio\Core\Schema;
 
+use Galerio\Core\Fields\Dates;
 use WP_Post;
 use WP_Term;
 
@@ -238,7 +239,7 @@ final class Schema_Org {
 			'url'         => get_permalink( $post ),
 			'image'       => self::image( get_post_thumbnail_id( $post ) ),
 			'creator'     => $creator ? self::reference( $creator ) : null,
-			'dateCreated' => $year ? $year . ( $year_to > $year ? '/' . $year_to : '' ) : null,
+			'dateCreated' => $year ? Dates::iso( $year ) . ( $year_to && $year_to > $year ? '/' . Dates::iso( $year_to ) : '' ) : null,
 			'description' => self::summary( galerio_get_field( 'work.description', $post ) ),
 			'keywords'    => is_array( $labels ) && $labels ? implode( ', ', $labels ) : null,
 			'genre'       => is_array( $mediums ) && $mediums ? implode( ', ', $mediums ) : null,
@@ -301,8 +302,8 @@ final class Schema_Org {
 				$born  = galerio_get_field( 'profile.year_of_birth', $post );
 				$died  = galerio_get_field( 'profile.year_of_death', $post );
 				$data += array(
-					'birthDate' => $born ? (string) $born : null,
-					'deathDate' => $died ? (string) $died : null,
+					'birthDate' => $born ? Dates::iso( $born ) : null,
+					'deathDate' => $died ? Dates::iso( $died ) : null,
 				);
 			}
 		}

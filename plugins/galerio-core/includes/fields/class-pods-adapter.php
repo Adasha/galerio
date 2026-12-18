@@ -66,7 +66,12 @@ final class Pods_Adapter implements Adapter {
 		}
 
 		if ( 'year' === $field->type ) {
-			$value = $value ? sprintf( '%04d-01-01', $value ) : '';
+			// Pods' date fields can't hold years BCE.
+			if ( $value < 0 ) {
+				return false;
+			}
+
+			$value = $value ? Dates::row( $value ) : '';
 		} elseif ( 'boolean' === $field->type ) {
 			$value = $value ? 1 : 0;
 		} elseif ( 'number' === $field->type ) {

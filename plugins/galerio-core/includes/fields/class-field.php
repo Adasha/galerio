@@ -353,7 +353,7 @@ final class Field {
 	/**
 	 * Coerce a value to the field's canonical raw form.
 	 *
-	 * Text types become strings, dates "Y-m-d", years integers, numbers floats, booleans
+	 * Text types become strings, dates "Y-m-d", years integers (negative for BCE), numbers floats, booleans
 	 * booleans, IDs positive integers and links arrays of url, label and
 	 * offline. Choices must be one of the field's options. Multiple fields
 	 * become lists.
@@ -414,8 +414,13 @@ final class Field {
 				if ( null === $value || '' === $value || false === $value ) {
 					return null;
 				}
-				$year = (int) substr( (string) $value, 0, 4 );
-				return $year > 0 ? $year : null;
+				// "1887", "1887-01-01", and before the common era "-664", "-0664-01-01" or "664 BCE".
+				if ( ! is_scalar( $value ) || ! preg_match( '/^\s*(-?)(\d{1,4})(?:\s*(BCE?)\b)?/i', (string) $value, $parts ) ) {
+					return null;
+				}
+				$year = (int) $parts[2];
+				$year = $parts[1] || ! empty( $parts[3] ) ? -$year : $year;
+				return 0 !== $year ? $year : null;
 
 			case 'number':
 				if ( ! is_scalar( $value ) || ! is_numeric( trim( (string) $value ) ) ) {

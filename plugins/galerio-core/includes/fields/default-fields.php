@@ -38,7 +38,7 @@ return array(
 	),
 	'work.year'                      => array(
 		'unit'        => 'date',
-		'description' => __( 'The year it was completed, or the first year of a range.', 'galerio-core' ),
+		'description' => __( 'The year it was completed, or the first year of a range. Before the common era, write e.g. 664 BCE.', 'galerio-core' ),
 		'group'       => 'details',
 		'type'        => 'year',
 		'label'       => __( 'Year', 'galerio-core' ),

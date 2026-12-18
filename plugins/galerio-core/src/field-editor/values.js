@@ -5,6 +5,8 @@
 import { __, sprintf } from '@wordpress/i18n';
 import { dateI18n, getSettings } from '@wordpress/date';
 
+import { yearText } from './year-field';
+
 /**
  * Whether a field has something in it.
  *
@@ -87,7 +89,9 @@ function summarizeField( field, value ) {
 		short = field.options[ value ] ?? value;
 	} else if ( 'date' === field.type ) {
 		short = dateI18n( getSettings().formats.date, value );
-	} else if ( [ 'text', 'number', 'year' ].includes( field.type ) ) {
+	} else if ( 'year' === field.type ) {
+		short = yearText( value );
+	} else if ( [ 'text', 'number' ].includes( field.type ) ) {
 		short = value;
 	}
 
