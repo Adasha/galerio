@@ -11,8 +11,6 @@ set -euo pipefail
 cd "$(dirname "$0")/.."
 
 parts=4
-logs="$(mktemp -d)"
-trap 'rm -rf "$logs"' EXIT
 
 declare -a names sizes
 for ((i = 1; i <= parts; i++)); do
@@ -35,24 +33,7 @@ while read -r size file; do
 	sizes[to]=$((sizes[to] + size))
 done < <(find tests/phpunit -name 'test-*.php' -printf '%s %p\n' | sort -k1,1nr -k2)
 
-pids=()
-for ((i = 1; i <= parts; i++)); do
-	npx wp-env --config=.wp-env.test.json run cli --env-cwd=wp-content/galerio-repo \
-		env "GALERIO_TESTS_PART=$i" vendor/bin/phpunit --do-not-cache-result --filter "^(${names[i]})::" \
-		>"$logs/$i" 2>&1 &
-	pids[i]=$!
-done
-
-failed=0
-for ((i = 1; i <= parts; i++)); do
-	if wait "${pids[i]}"; then
-		echo "Part $i: $(grep -E '^(OK|Tests:|Time:)' "$logs/$i" | tr '\n' ' ')"
-	else
-		failed=1
-		echo "Part $i failed:"
-		sed -n '/^PHPUnit/,$p' "$logs/$i"
-		[ -s "$logs/$i" ] && tail -5 "$logs/$i"
-	fi
-done
-
-exit "$failed"
+# One wp-env command starts every part inside the container: several at once
+# overwrite each other's record of the site, which then has to be restarted.
+npx wp-env --config=.wp-env.test.json run cli --env-cwd=wp-content/galerio-repo \
+	bash tools/test-php-parts.sh "${names[@]}"
