@@ -228,6 +228,95 @@ test.describe( 'Field editor', () => {
 		).toBeVisible();
 	} );
 
+	test( 'shows fields when they apply, and what closed sections hold', async ( {
+		admin,
+		page,
+		requestUtils,
+	} ) => {
+		await requestUtils.resetPreferences();
+		await admin.createNewPost( { postType: 'galerio_work' } );
+
+		const fields = page.locator( '#galerio-field-editor' );
+		const year = fields.getByRole( 'spinbutton', {
+			name: 'Year',
+			exact: true,
+		} );
+		const yearTo = fields.getByRole( 'spinbutton', { name: 'Year to' } );
+
+		// A range waits for its button, which hands over to it.
+		await expect( year ).toBeVisible();
+		await expect( yearTo ).toBeHidden();
+		await fields
+			.getByRole( 'button', { name: 'Add a range or a date in words' } )
+			.click();
+		await expect( yearTo ).toBeFocused();
+
+		// Help opens from its button.
+		const help = fields.getByRole( 'button', {
+			name: 'Help: Year',
+			exact: true,
+		} );
+		await expect( year ).toHaveAccessibleDescription( '' );
+		await help.click();
+		await expect( help ).toHaveAttribute( 'aria-expanded', 'true' );
+		await expect( year ).toHaveAccessibleDescription( /first year/ );
+
+		// A closed section says what's in it.
+		await year.fill( '1984' );
+		const about = fields.getByRole( 'button', {
+			name: 'About',
+			exact: true,
+			expanded: true,
+		} );
+		await about.click();
+		await expect( fields.getByText( 'Year: 1984' ) ).toBeVisible();
+		await expect(
+			fields.getByText( 'Nothing added yet' ).first()
+		).toBeVisible();
+
+		// A private value stays out of the summary.
+		await fields
+			.getByRole( 'navigation', { name: 'Sections' } )
+			.getByRole( 'button', { name: 'Cataloging' } )
+			.click();
+		await fields
+			.getByRole( 'textbox', { name: 'Current owner' } )
+			.fill( 'A Secret Collector' );
+		await fields
+			.getByRole( 'button', { name: 'Cataloging', expanded: true } )
+			.click();
+		await expect(
+			fields.getByText( 'Current owner', { exact: true } )
+		).toBeVisible();
+		await expect( fields ).not.toContainText( 'A Secret Collector' );
+	} );
+
+	test( 'keeps a filled field in sight when it stops applying', async ( {
+		admin,
+		page,
+		requestUtils,
+	} ) => {
+		await requestUtils.resetPreferences();
+		await admin.createNewPost( { postType: 'galerio_profile' } );
+
+		const fields = page.locator( '#galerio-field-editor' );
+		const collective = fields.getByRole( 'checkbox', {
+			name: 'Is a collective',
+		} );
+		const members = fields.getByRole( 'combobox', { name: 'Members' } );
+
+		await expect( collective ).toBeVisible();
+		await expect( members ).toBeHidden();
+		await collective.click();
+		await members.fill( 'Published' );
+		await page.getByRole( 'option', { name: 'Published Painter' } ).click();
+
+		await collective.click();
+		await expect( members ).toBeVisible();
+		await fields.getByRole( 'button', { name: /^Remove/ } ).click();
+		await expect( members ).toBeHidden();
+	} );
+
 	test( 'chooses images from the Media Library', async ( {
 		admin,
 		page,

@@ -151,6 +151,14 @@ final class Field {
 	public $options;
 
 	/**
+	 * For choices, what the editor calls choosing nothing, when "None" would
+	 * mislead.
+	 *
+	 * @var string
+	 */
+	public $empty_label;
+
+	/**
 	 * Whether the field is readable through the REST API and block bindings.
 	 *
 	 * @var bool
@@ -165,6 +173,24 @@ final class Field {
 	 * @var string
 	 */
 	public $private_if;
+
+	/**
+	 * When the editor shows the field: names of other fields on the item, each
+	 * with the values it's wanted for, or true for any value. A field that has
+	 * a value is always shown. Empty for a field that's always wanted.
+	 *
+	 * @var array<string, true|string[]>
+	 */
+	public $show_if;
+
+	/**
+	 * For a field few items need, the text of the button that shows it in the
+	 * editor. Fields next to each other in a unit share one button. A field
+	 * that has a value is always shown.
+	 *
+	 * @var string
+	 */
+	public $reveal;
 
 	/**
 	 * Deprecation notice, or an empty string.
@@ -223,8 +249,11 @@ final class Field {
 				'target'            => '',
 				'inverse'           => '',
 				'options'           => array(),
+				'empty_label'       => '',
 				'public'            => true,
 				'private_if'        => '',
+				'show_if'           => array(),
+				'reveal'            => '',
 				'deprecated'        => '',
 				'display_callback'  => null,
 				'value_callback'    => null,
@@ -259,8 +288,11 @@ final class Field {
 		$this->target            = $args['target'];
 		$this->inverse           = $args['inverse'];
 		$this->options           = (array) $args['options'];
+		$this->empty_label       = $args['empty_label'];
 		$this->public            = (bool) $args['public'];
 		$this->private_if        = $args['private_if'];
+		$this->show_if           = (array) $args['show_if'];
+		$this->reveal            = $args['reveal'];
 		$this->deprecated        = $args['deprecated'];
 		$this->display_callback  = $args['display_callback'];
 		$this->value_callback    = $args['value_callback'];

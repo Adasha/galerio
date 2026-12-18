@@ -12,7 +12,8 @@
  * such as a field and the switch that shows it. Some units have a heading, in
  * Registry::units(). `roles`
  * limits who sees and edits it in the editor; administrators always can.
- * `private_if` names the switch that keeps a field private.
+ * `private_if` names the switch that keeps a field private. `show_if` and
+ * `reveal` keep a field out of the way until it's wanted, unless it has a value.
  *
  * @package Galerio\Core
  */
@@ -47,12 +48,14 @@ return array(
 		'description' => __( 'The last year of a range, if it was made over several years or the date is uncertain. Leave empty for a single year.', 'galerio-core' ),
 		'group'       => 'details',
 		'type'        => 'year',
+		'reveal'      => __( 'Add a range or a date in words', 'galerio-core' ),
 		'label'       => __( 'Year to', 'galerio-core' ),
 	),
 	'work.date_text'                 => array(
 		'unit'        => 'date',
 		'description' => __( 'Overrides how the date is shown, e.g. "mid-19th century" or "600–800 CE". Leave empty to show the year or range.', 'galerio-core' ),
 		'group'       => 'details',
+		'reveal'      => __( 'Add a range or a date in words', 'galerio-core' ),
 		'label'       => __( 'Date in words', 'galerio-core' ),
 	),
 	'work.medium'                    => array(
@@ -189,7 +192,7 @@ return array(
 	),
 	'work.availability'              => array(
 		/* translators: Keep {work} as it is: it becomes this site's name for works. */
-		'description' => __( 'Whether the {work} can be bought. Leave empty to say nothing. An edition with none left available shows as Sold.', 'galerio-core' ),
+		'description' => __( 'Whether the {work} can be bought. Leave empty to say nothing. Price fields appear for Available and Reserved. An edition with none left available shows as Sold.', 'galerio-core' ),
 		'group'       => 'sales',
 		'type'        => 'choice',
 		'options'     => array(
@@ -207,6 +210,7 @@ return array(
 		'description' => __( 'Shown while the {work} is Available or Reserved.', 'galerio-core' ),
 		'group'       => 'sales',
 		'type'        => 'number',
+		'show_if'     => array( 'availability' => \Galerio\Core\Catalogue\Catalogue::FOR_SALE ),
 		'label'       => __( 'Price', 'galerio-core' ),
 	),
 	'work.currency'                  => array(
@@ -215,6 +219,8 @@ return array(
 		'group'       => 'sales',
 		'type'        => 'choice',
 		'options'     => \Galerio\Core\Catalogue\Catalogue::currencies(),
+		'empty_label' => __( 'The site’s currency', 'galerio-core' ),
+		'show_if'     => array( 'availability' => \Galerio\Core\Catalogue\Catalogue::FOR_SALE ),
 		'label'       => __( 'Currency', 'galerio-core' ),
 	),
 	'work.price_on_application'      => array(
@@ -222,6 +228,7 @@ return array(
 		'description' => __( 'Shows “Price on application” instead of the price, which then stays private.', 'galerio-core' ),
 		'group'       => 'sales',
 		'type'        => 'boolean',
+		'show_if'     => array( 'availability' => \Galerio\Core\Catalogue\Catalogue::FOR_SALE ),
 		'label'       => __( 'Price on application', 'galerio-core' ),
 	),
 	'work.edition_size'              => array(
@@ -237,6 +244,7 @@ return array(
 		'description' => __( 'How many of the edition are left. At 0 the {work} shows as Sold.', 'galerio-core' ),
 		'group'       => 'sales',
 		'type'        => 'number',
+		'show_if'     => array( 'edition_size' => true ),
 		'label'       => __( 'Editions available', 'galerio-core' ),
 	),
 	'work.framed'                    => array(
@@ -333,6 +341,7 @@ return array(
 		'target'   => 'profile',
 		'inverse'  => 'profile.member_of',
 		'multiple' => true,
+		'show_if'  => array( 'is_collective' => true ),
 		'label'    => __( 'Members', 'galerio-core' ),
 	),
 	'profile.member_of'              => array(

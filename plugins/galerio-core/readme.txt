@@ -24,6 +24,13 @@ Galerio is in alpha. Expect breaking changes.
 
 == Changelog ==
 
+= Unreleased =
+* The native field editor shows fields when they apply. A work's price fields appear once it's Available or Reserved, Editions available once there's an edition size, and a profile's Members once it's a collective. A range of years or a date in words waits behind a button. A field with something in it is always shown.
+* Closed sections say what's in them. Private fields are named there, but their values aren't shown.
+* Help text opens from a button next to each field's label.
+* Formatted text boxes start shorter and grow with the text.
+* New `show_if`, `reveal` and `empty_label` arguments for `galerio_fields()->register()`.
+
 = 0.10.0-alpha.1 =
 * The native field editor is easier to find your way around. Links to its sections stay at the top of the pane: choosing one opens the section and goes to it. Sections are separate cards with larger headings, and fields that belong together, such as a price and its currency, have a heading and background of their own.
 * A work's fields are in shorter sections: Details is split into About, Images, and Description and link, and Metadata's fields are now in About.

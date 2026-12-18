@@ -163,16 +163,87 @@
 	position: relative;
 }
 
+// What goes next to a field's label, over the control's own: its help button,
+// after the width of the label, and its private mark at the end.
+.galerio-field-editor__extras {
+	align-items: center;
+	display: flex;
+	// The components' own font, so the label's copy is as wide as the label.
+	font-family: -apple-system, system-ui, "Segoe UI", Roboto, Oxygen-Sans, Ubuntu, Cantarell, "Helvetica Neue", sans-serif;
+	font-size: 12px;
+	font-weight: 500;
+	gap: 4px;
+	height: 17px;
+	inset: 0 0 auto;
+	line-height: 1.4;
+	pointer-events: none;
+	position: absolute;
+	z-index: 1;
+
+	&::before {
+		content: attr(data-label) / "";
+		overflow: hidden;
+		visibility: hidden;
+		white-space: nowrap;
+	}
+
+	.is-switch > &::before {
+		font-size: 13px;
+		font-weight: 400;
+		// The switch, and the gap after it.
+		padding-inline-start: 40px;
+	}
+}
+
+.galerio-field-editor__field.has-help {
+
+	.components-base-control__label,
+	.components-input-control__label,
+	.components-toggle-control__label,
+	.galerio-field-list__label {
+		padding-inline-end: 28px;
+	}
+}
+
+.galerio-field-editor__help.components-button {
+	color: #50575e;
+	flex: none;
+	height: 24px;
+	min-width: 24px;
+	padding: 0;
+	pointer-events: auto;
+	width: 24px;
+
+	&[aria-expanded="true"] {
+		color: var(--wp-admin-theme-color, #3858e9);
+	}
+}
+
 .galerio-field-editor__private {
 	align-items: center;
 	color: #50575e;
 	display: flex;
-	font-size: 12px;
+	flex: none;
+	font-weight: 400;
 	gap: 2px;
-	inset-block-start: 0;
-	inset-inline-end: 0;
-	line-height: 1.4;
-	position: absolute;
+	margin-inline-start: auto;
+}
+
+.galerio-field-editor__reveal.components-button {
+	align-self: center;
+	justify-self: start;
+}
+
+.galerio-field-editor__summary {
+	color: #50575e;
+	flex: 1;
+	font-size: 13px;
+	font-weight: 400;
+	margin-inline: 16px 24px;
+	min-width: 0;
+	overflow: hidden;
+	text-overflow: ellipsis;
+	white-space: nowrap;
 }
 
 .galerio-field-list {
@@ -270,4 +341,7 @@
 
 .galerio-field-html {
 	width: 100%;
+	field-sizing: content;
+	max-height: 400px;
+	min-height: 100px;
 }
