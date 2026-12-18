@@ -129,6 +129,78 @@ class Test_Field_Editor extends Galerio_TestCase {
 	}
 
 	/**
+	 * Fields wait only for fields of their own group that the user has too.
+	 */
+	public function test_conditions() {
+		update_option( 'galerio_settings_catalogue', '1' );
+
+		foreach ( array( 'administrator', 'contributor' ) as $role ) {
+			wp_set_current_user( self::factory()->user->create( array( 'role' => $role ) ) );
+
+			foreach ( array( 'work', 'profile', 'collection', 'article' ) as $object_name ) {
+				foreach ( Field_Editor::groups( $object_name ) as $group ) {
+					$names = wp_list_pluck( $group['fields'], 'name' );
+
+					foreach ( $group['fields'] as $field ) {
+						$this->assertSame( array(), array_diff( array_keys( (array) $field['showIf'] ), $names ), "$object_name: {$field['name']}" );
+					}
+				}
+			}
+		}
+
+		wp_set_current_user( self::factory()->user->create( array( 'role' => 'administrator' ) ) );
+		$fields = array();
+
+		foreach ( Field_Editor::groups( 'work' ) as $group ) {
+			$fields += array_column( $group['fields'], null, 'name' );
+		}
+
+		delete_option( 'galerio_settings_catalogue' );
+
+		$this->assertSame( array( 'availability' => array( 'available', 'reserved' ) ), (array) $fields['price']['showIf'] );
+		$this->assertSame( array( 'edition_size' => true ), (array) $fields['editions_available']['showIf'] );
+		$this->assertNotEmpty( $fields['year_to']['reveal'] );
+		$this->assertSame( '', $fields['year']['reveal'] );
+	}
+
+	/**
+	 * A condition on a field the user can't edit is left out, as the editor
+	 * couldn't tell whether it's met.
+	 */
+	public function test_condition_on_a_field_out_of_reach() {
+		galerio_fields()->register(
+			'article.test_waiting',
+			array(
+				'group'   => 'details',
+				'show_if' => array( 'test_limited' => true ),
+			)
+		);
+		galerio_fields()->register(
+			'article.test_limited',
+			array(
+				'group' => 'details',
+				'roles' => array( 'editor' ),
+			)
+		);
+
+		$conditions = function ( $role ) {
+			wp_set_current_user( self::factory()->user->create( array( 'role' => $role ) ) );
+			$fields = array_column( Field_Editor::groups( 'article' )[0]['fields'], null, 'name' );
+
+			return (array) $fields['test_waiting']['showIf'];
+		};
+
+		$editor      = $conditions( 'editor' );
+		$contributor = $conditions( 'contributor' );
+
+		galerio_fields()->unregister( 'article.test_waiting' );
+		galerio_fields()->unregister( 'article.test_limited' );
+
+		$this->assertSame( array( 'test_limited' => true ), $editor );
+		$this->assertSame( array(), $contributor );
+	}
+
+	/**
 	 * Every unit with a heading has fields in the editor.
 	 */
 	public function test_unit_headings() {

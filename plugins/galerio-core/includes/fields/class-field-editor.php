@@ -91,6 +91,27 @@ final class Field_Editor {
 	}
 
 	/**
+	 * What a field waits for before it's shown, leaving out fields the current
+	 * user can't edit, as the editor doesn't have their values.
+	 *
+	 * @param Field $field Field.
+	 * @return array<string, true|string[]> Wanted values by field name.
+	 */
+	private static function show_if( $field ) {
+		$conditions = array();
+
+		foreach ( $field->show_if as $name => $wanted ) {
+			$other = galerio_fields()->get( "{$field->object}.$name" );
+
+			if ( $other && $other->can_edit() ) {
+				$conditions[ $name ] = $wanted;
+			}
+		}
+
+		return $conditions;
+	}
+
+	/**
 	 * The groups and fields a user can edit on an object.
 	 *
 	 * @param string $object_name Object name.
@@ -114,10 +135,13 @@ final class Field_Editor {
 						'target'      => $field->target ? Registry::OBJECTS[ $field->target ] : '',
 						'statuses'    => $field->target ? self::statuses( Registry::OBJECTS[ $field->target ] ) : array(),
 						'options'     => $field->options,
+						'emptyLabel'  => $field->empty_label,
 						'asksOffline' => $field->asks_offline,
 						// A switch decides what others show, so it isn't marked itself.
 						'private'     => ! $field->public && 'boolean' !== $field->type,
 						'privateIf'   => $field->private_if,
+						'showIf'      => (object) self::show_if( $field ),
+						'reveal'      => $field->reveal,
 					);
 				}
 			}

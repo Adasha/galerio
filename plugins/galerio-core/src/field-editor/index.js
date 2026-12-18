@@ -6,7 +6,7 @@
  * holding only the fields that changed, so they're saved with the item, count
  * towards its unsaved changes, and never touch fields this person can't edit.
  */
-import { __ } from '@wordpress/i18n';
+import { __, sprintf } from '@wordpress/i18n';
 import {
 	Button,
 	Icon,
@@ -20,7 +20,7 @@ import { store as coreStore } from '@wordpress/core-data';
 import { dispatch, useDispatch, useSelect } from '@wordpress/data';
 import domReady from '@wordpress/dom-ready';
 import { store as editorStore } from '@wordpress/editor';
-import { createRoot } from '@wordpress/element';
+import { createRoot, useEffect, useRef, useState } from '@wordpress/element';
 import { store as preferencesStore } from '@wordpress/preferences';
 
 import HtmlField from './html-field';
@@ -28,6 +28,7 @@ import ImageField from './image-field';
 import LinkField from './link-field';
 import RelationField from './relation-field';
 import SectionNav, { sectionId } from './section-nav';
+import { shownFields, summarize } from './values';
 import './style.scss';
 
 const PREFERENCES = 'galerio/field-editor';
@@ -43,7 +44,7 @@ setDefaults( PREFERENCES, { openGroups: [ 'details' ] } );
 /**
  * The current item's field values and a way to change them.
  *
- * @return {Object} Values by field name, and setValue( name, value ).
+ * @return {Object} Values by field name, those last saved, and setValue( name, value ).
  */
 function useFields() {
 	const { type, id, saved, edits } = useSelect( ( select ) => {
@@ -66,6 +67,7 @@ function useFields() {
 
 	return {
 		values: { ...saved, ...edits },
+		saved,
 		setValue( name, value ) {
 			editEntityRecord( 'postType', type, id, {
 				galerio_fields: { ...edits, [ name ]: value },
@@ -227,7 +229,12 @@ function Field( { field, value, onChange } ) {
 					{ ...common }
 					value={ value ?? '' }
 					options={ [
-						{ value: '', label: __( 'None', 'galerio-core' ) },
+						{
+							value: '',
+							label:
+								field.emptyLabel ||
+								__( 'None', 'galerio-core' ),
+						},
 						...Object.entries( field.options ).map(
 							( [ option, label ] ) => ( {
 								value: option,
@@ -360,21 +367,106 @@ function unitClass( unit, heading ) {
 }
 
 /**
- * A unit of fields, as a named set when it has a heading.
+ * A field in the pane, with its help behind a button next to its label.
+ *
+ * @param {Object}   props           Props.
+ * @param {Object}   props.field     Field definition.
+ * @param {*}        props.value     Value.
+ * @param {boolean}  props.isPrivate Whether to mark it private.
+ * @param {Function} props.onChange  Called with the new value.
+ * @return {Element} The field.
+ */
+function Item( { field, value, isPrivate, onChange } ) {
+	const [ helpOpen, setHelpOpen ] = useState( false );
+
+	return (
+		<div
+			className={ [
+				'galerio-field-editor__field',
+				isWide( field ) || isSwitch( field ) ? 'is-full' : '',
+				isSwitch( field ) ? 'is-switch' : '',
+				field.reveal ? 'is-optional' : '',
+				field.description ? 'has-help' : '',
+			]
+				.filter( Boolean )
+				.join( ' ' ) }
+		>
+			{ /* The control draws its own label, so its text is repeated here,
+			     unseen, to place the button after it. */ }
+			<div
+				className="galerio-field-editor__extras"
+				data-label={ field.label }
+			>
+				{ field.description && (
+					<Button
+						className="galerio-field-editor__help"
+						icon="editor-help"
+						iconSize={ 16 }
+						aria-expanded={ helpOpen }
+						aria-label={ sprintf(
+							/* translators: %s: a field's name, such as "Year". */
+							__( 'Help: %s', 'galerio-core' ),
+							field.label
+						) }
+						onClick={ () => setHelpOpen( ! helpOpen ) }
+					/>
+				) }
+				{ isPrivate && (
+					<span className="galerio-field-editor__private">
+						<Icon icon="lock" size={ 16 } />
+						{ __( 'Private', 'galerio-core' ) }
+					</span>
+				) }
+			</div>
+			<Field
+				field={
+					helpOpen ? field : { ...field, description: undefined }
+				}
+				value={ value }
+				onChange={ onChange }
+			/>
+		</div>
+	);
+}
+
+/**
+ * A unit of fields, as a named set when it has a heading. Fields that don't
+ * apply to the item are left out, and ones few items need wait for a button.
  *
  * @param {Object}   props          Props.
  * @param {Object[]} props.unit     Fields of the unit.
  * @param {Object}   props.values   The item's values by field name.
+ * @param {Object}   props.saved    Its values when last saved.
  * @param {Function} props.setValue Called with a field's name and new value.
- * @return {Element} The unit.
+ * @return {Element|null} The unit, if any of it applies.
  */
-function Unit( { unit, values, setValue } ) {
+function Unit( { unit, values, saved, setValue } ) {
+	const [ revealed, setRevealed ] = useState( false );
+	const element = useRef();
 	const heading = window.galerioFieldEditor.units[ unit[ 0 ].unit ];
 	const headingId = `galerio-unit-${ unit[ 0 ].unit }`;
+	const shown = shownFields( unit, values, saved, revealed );
+	const optional = unit.filter(
+		( field ) => field.reveal && ! shown.includes( field )
+	);
+
+	// The button goes once it's used, so move on to what it showed.
+	useEffect( () => {
+		if ( revealed ) {
+			element.current
+				?.querySelector( '.is-optional :is(input, select, textarea)' )
+				?.focus();
+		}
+	}, [ revealed ] );
+
+	if ( ! shown.length && ! optional.length ) {
+		return null;
+	}
 
 	return (
 		<div
-			className={ unitClass( unit, heading ) }
+			ref={ element }
+			className={ unitClass( shown, heading ) }
 			role={ heading ? 'group' : undefined }
 			aria-labelledby={ heading ? headingId : undefined }
 		>
@@ -383,28 +475,24 @@ function Unit( { unit, values, setValue } ) {
 					{ heading }
 				</h3>
 			) }
-			{ unit.map( ( field ) => (
-				<div
+			{ shown.map( ( field ) => (
+				<Item
 					key={ field.name }
-					className={
-						isWide( field ) || isSwitch( field )
-							? 'galerio-field-editor__field is-full'
-							: 'galerio-field-editor__field'
-					}
-				>
-					<Field
-						field={ field }
-						value={ values[ field.name ] }
-						onChange={ ( next ) => setValue( field.name, next ) }
-					/>
-					{ ( field.private || !! values[ field.privateIf ] ) && (
-						<span className="galerio-field-editor__private">
-							<Icon icon="lock" size={ 16 } />
-							{ __( 'Private', 'galerio-core' ) }
-						</span>
-					) }
-				</div>
+					field={ field }
+					value={ values[ field.name ] }
+					isPrivate={ field.private || !! values[ field.privateIf ] }
+					onChange={ ( next ) => setValue( field.name, next ) }
+				/>
 			) ) }
+			{ optional.length > 0 && (
+				<Button
+					className="galerio-field-editor__reveal"
+					variant="link"
+					onClick={ () => setRevealed( true ) }
+				>
+					{ optional[ 0 ].reveal }
+				</Button>
+			) }
 		</div>
 	);
 }
@@ -415,7 +503,7 @@ function Unit( { unit, values, setValue } ) {
  * @return {Element} The panels.
  */
 function FieldEditor() {
-	const { values, setValue } = useFields();
+	const { values, saved, setValue } = useFields();
 	const openGroups = useSelect(
 		( select ) =>
 			select( preferencesStore ).get( PREFERENCES, 'openGroups' ),
@@ -438,30 +526,56 @@ function FieldEditor() {
 					onOpen={ ( name ) => setOpen( name, true ) }
 				/>
 			) }
-			{ groups.map( ( group ) => (
-				<div
-					key={ group.name }
-					id={ sectionId( group.name ) }
-					className="galerio-field-editor__section"
-				>
-					<PanelBody
-						title={ group.label }
-						opened={ openGroups.includes( group.name ) }
-						onToggle={ ( open ) => setOpen( group.name, open ) }
+			{ groups.map( ( group ) => {
+				const isOpen = openGroups.includes( group.name );
+				const summaryId = `${ sectionId( group.name ) }-summary`;
+
+				return (
+					<div
+						key={ group.name }
+						id={ sectionId( group.name ) }
+						className="galerio-field-editor__section"
 					>
-						<div className="galerio-field-editor__grid">
-							{ toUnits( group.fields ).map( ( unit ) => (
-								<Unit
-									key={ unit[ 0 ].name }
-									unit={ unit }
-									values={ values }
-									setValue={ setValue }
-								/>
-							) ) }
-						</div>
-					</PanelBody>
-				</div>
-			) ) }
+						<PanelBody
+							title={
+								isOpen ? (
+									group.label
+								) : (
+									<>
+										<span>{ group.label }</span>
+										<span
+											id={ summaryId }
+											className="galerio-field-editor__summary"
+											aria-hidden="true"
+										>
+											{ summarize( group, values ) }
+										</span>
+									</>
+								)
+							}
+							buttonProps={ {
+								'aria-describedby': isOpen
+									? undefined
+									: summaryId,
+							} }
+							opened={ isOpen }
+							onToggle={ ( open ) => setOpen( group.name, open ) }
+						>
+							<div className="galerio-field-editor__grid">
+								{ toUnits( group.fields ).map( ( unit ) => (
+									<Unit
+										key={ unit[ 0 ].name }
+										unit={ unit }
+										values={ values }
+										saved={ saved }
+										setValue={ setValue }
+									/>
+								) ) }
+							</div>
+						</PanelBody>
+					</div>
+				);
+			} ) }
 		</div>
 	);
 }

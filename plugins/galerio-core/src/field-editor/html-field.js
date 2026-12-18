@@ -57,6 +57,10 @@ export default function HtmlField( { field, value, onChange } ) {
 				mediaButtons: true,
 				tinymce: {
 					wpautop: true,
+					// Short to start with, growing with the text up to a point.
+					wp_autoresize_on: true,
+					autoresize_min_height: 100,
+					autoresize_max_height: 400,
 					toolbar1:
 						'formatselect,bold,italic,bullist,numlist,blockquote,link,unlink,undo,redo',
 					setup( editor ) {
@@ -115,7 +119,7 @@ export default function HtmlField( { field, value, onChange } ) {
 			<textarea
 				id={ id }
 				ref={ textarea }
-				rows={ 8 }
+				rows={ 5 }
 				className="galerio-field-html"
 				defaultValue={ value ?? '' }
 			/>
