@@ -53,7 +53,8 @@ return array(
 	),
 	'work.date_text'                 => array(
 		'unit'        => 'date',
-		'description' => __( 'Overrides how the date is shown, e.g. "mid-19th century" or "600–800 CE". Leave empty to show the year or range.', 'galerio-core' ),
+		/* translators: Keep {work} as it is: it becomes this site's name for works. */
+		'description' => __( 'Overrides how the date is shown, e.g. "mid-19th century" or "600–800 CE". Leave empty to show the year or range. Without a Year, it also places the {work} when sorting by year.', 'galerio-core' ),
 		'group'       => 'details',
 		'reveal'      => __( 'Add a range or a date in words', 'galerio-core' ),
 		'label'       => __( 'Date in words', 'galerio-core' ),

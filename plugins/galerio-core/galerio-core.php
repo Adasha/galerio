@@ -44,6 +44,7 @@ require_once GALERIO_CORE_DIR . 'includes/fields/class-relations.php';
 require_once GALERIO_CORE_DIR . 'includes/fields/class-registry.php';
 require_once GALERIO_CORE_DIR . 'includes/fields/class-display.php';
 require_once GALERIO_CORE_DIR . 'includes/fields/class-dates.php';
+require_once GALERIO_CORE_DIR . 'includes/fields/class-date-words.php';
 require_once GALERIO_CORE_DIR . 'includes/fields/class-rest.php';
 require_once GALERIO_CORE_DIR . 'includes/fields/class-bindings.php';
 require_once GALERIO_CORE_DIR . 'includes/fields/class-featured-image.php';
@@ -89,6 +90,7 @@ add_action(
 
 Galerio\Core\Types\Content_Types::init();
 Galerio\Core\Fields\Rest::init();
+Galerio\Core\Fields\Date_Words::init();
 Galerio\Core\Fields\Bindings::init();
 Galerio\Core\Fields\Featured_Image::init();
 Galerio\Core\Fields\Field_Block::init();

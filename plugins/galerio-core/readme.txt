@@ -28,6 +28,7 @@ Galerio is in alpha. Expect breaking changes.
 * Archives say what their sort orders go by. "Newest first" and "Oldest first" are now "Recently added" and "First added", as they go by when an item was added to the site, except on articles. Artists sort by "Name, A to Z".
 * Works can be sorted by the year they were made from oldest to newest, as well as newest to oldest. Works without a year come last either way.
 * Years can be before the common era, on sites using native data: type "664 BCE" in the editor. They show as "664–525 BCE" and sort before later years. In code and the REST API they're negative numbers.
+* Works dated only in words, such as "mid-19th century", are sorted by year too, by the start of the period the words cover. The editor says how it reads them. Pages still show the words as written. English is understood; the new `galerio_date_period` filter can add other languages.
 * Fixed: an archive's Filters panel closed when a choice went back to its default, such as Recently added. It now stays open until the filters are cleared.
 
 = 0.11.0-alpha.1 =

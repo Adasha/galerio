@@ -23,6 +23,7 @@ import { store as editorStore } from '@wordpress/editor';
 import { createRoot, useEffect, useRef, useState } from '@wordpress/element';
 import { store as preferencesStore } from '@wordpress/preferences';
 
+import DateNote from './date-note';
 import HtmlField from './html-field';
 import ImageField from './image-field';
 import LinkField from './link-field';
@@ -383,9 +384,10 @@ function unitClass( unit, heading ) {
  * @param {*}        props.value     Value.
  * @param {boolean}  props.isPrivate Whether to mark it private.
  * @param {Function} props.onChange  Called with the new value.
+ * @param {Element}  props.children  Anything to add under it.
  * @return {Element} The field.
  */
-function Item( { field, value, isPrivate, onChange } ) {
+function Item( { field, value, isPrivate, onChange, children } ) {
 	const [ helpOpen, setHelpOpen ] = useState( false );
 
 	return (
@@ -434,6 +436,7 @@ function Item( { field, value, isPrivate, onChange } ) {
 				value={ value }
 				onChange={ onChange }
 			/>
+			{ children }
 		</div>
 	);
 }
@@ -491,7 +494,14 @@ function Unit( { unit, values, saved, setValue } ) {
 					value={ values[ field.name ] }
 					isPrivate={ field.private || !! values[ field.privateIf ] }
 					onChange={ ( next ) => setValue( field.name, next ) }
-				/>
+				>
+					{ 'date_text' === field.name && (
+						<DateNote
+							words={ values.date_text }
+							year={ values.year }
+						/>
+					) }
+				</Item>
 			) ) }
 			{ optional.length > 0 && (
 				<Button
