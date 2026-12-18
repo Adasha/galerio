@@ -146,7 +146,7 @@
 					attributes.showSort &&
 						preview(
 							__( 'Sort', 'galerio-core' ),
-							__( 'Newest first', 'galerio-core' )
+							__( 'Recently added', 'galerio-core' )
 						)
 				)
 			)

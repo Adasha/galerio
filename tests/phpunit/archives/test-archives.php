@@ -106,6 +106,7 @@ class Test_Archives extends Galerio_TestCase {
 		$this->assertSame( array( 'Clay', 'Brass', 'Ash' ), $this->visit( array( 'sort' => 'oldest' ) ) );
 		$this->assertSame( array( 'Ash', 'Brass', 'Clay' ), $this->visit( array( 'sort' => 'title' ) ) );
 		$this->assertSame( array( 'Brass', 'Clay', 'Ash' ), $this->visit( array( 'sort' => 'year' ) ) );
+		$this->assertSame( array( 'Clay', 'Brass', 'Ash' ), $this->visit( array( 'sort' => 'year_oldest' ) ) );
 		$this->assertSame(
 			array( 'Clay', 'Ash' ),
 			$this->visit(
@@ -115,6 +116,70 @@ class Test_Archives extends Galerio_TestCase {
 				)
 			)
 		);
+	}
+
+	/**
+	 * Works without a year are last either way, however that's stored and
+	 * whatever else they have stored, and early years sort as numbers.
+	 */
+	public function test_sorting_by_year() {
+		$key = galerio_fields()->get( 'work.year' )->source;
+
+		foreach ( array(
+			'Early' => '0900-01-01',
+			'Zeros' => '0000-00-00',
+			'Empty' => '',
+		) as $title => $year ) {
+			$id = self::factory()->post->create(
+				array(
+					'post_type'   => 'galerio_work',
+					'post_status' => 'publish',
+					'post_title'  => $title,
+					'post_date'   => '2025-01-01 10:00:00',
+				)
+			);
+			add_post_meta( $id, 'aaa_unrelated', '9999' );
+			add_post_meta( $id, $key, $year );
+		}
+
+		$oldest = $this->visit( array( 'sort' => 'year_oldest' ) );
+		$this->assertSame( array( 'Early', 'Clay', 'Brass' ), array_slice( $oldest, 0, 3 ) );
+		$this->assertSame( array( 'Ash', 'Empty', 'Zeros' ), array_slice( $oldest, 3 ) );
+
+		$newest = $this->visit( array( 'sort' => 'year' ) );
+		$this->assertSame( array( 'Brass', 'Clay', 'Early', 'Ash', 'Empty', 'Zeros' ), $newest );
+
+		update_option( Archives::PER_PAGE_OPTION, array( 'galerio_work' => 2 ) );
+		$this->assertSame( array( 'Early', 'Clay' ), $this->visit( array( 'sort' => 'year_oldest' ) ) );
+		$this->assertSame( 3, $GLOBALS['wp_query']->max_num_pages );
+	}
+
+	/**
+	 * Sort labels say what they go by: when an item was added, except for
+	 * articles, whose date is their own.
+	 */
+	public function test_sort_labels() {
+		$this->assertSame(
+			array(
+				'newest'      => 'Recently added',
+				'oldest'      => 'First added',
+				'title'       => 'Title, A to Z',
+				'year_oldest' => 'Year made, oldest to newest',
+				'year'        => 'Year made, newest to oldest',
+			),
+			Archives::sorts( 'galerio_work' )
+		);
+		$this->assertSame( 'Name, A to Z', Archives::sorts( 'galerio_profile' )['title'] );
+		$this->assertSame( 'Newest first', Archives::sorts( 'galerio_article' )['newest'] );
+		$this->assertArrayNotHasKey( 'year', Archives::sorts( 'galerio_collection' ) );
+
+		// A term page goes by what its taxonomy is for.
+		$this->go_to( get_term_link( 'ceramics', 'galerio_medium' ) );
+		$this->assertSame( 'Recently added', Archives::sorts( '' )['newest'] );
+
+		$news = self::factory()->term->create( array( 'taxonomy' => 'galerio_article_category' ) );
+		$this->go_to( get_term_link( $news, 'galerio_article_category' ) );
+		$this->assertSame( 'Newest first', Archives::sorts( '' )['newest'] );
 	}
 
 	/**
@@ -200,6 +265,13 @@ class Test_Archives extends Galerio_TestCase {
 		$this->visit();
 		$html = do_blocks( '<!-- wp:galerio/archive-filters /-->' );
 		$this->assertStringContainsString( '<details class="wp-block-galerio-archive-filters__toggle">', $html, 'Closed with nothing in use.' );
+
+		// Back at the defaults, it stays open for another choice.
+		$this->visit( array( 'sort' => '' ) );
+		$html = do_blocks( '<!-- wp:galerio/archive-filters /-->' );
+		$this->assertStringContainsString( '<details class="wp-block-galerio-archive-filters__toggle" open>', $html );
+		$this->assertStringNotContainsString( 'in use)', $html );
+		$this->assertTrue( Archives::robots( array() )['noindex'] );
 		$this->assertStringContainsString( '>Filters</summary>', $html );
 		$this->assertStringNotContainsString( '<details', do_blocks( '<!-- wp:galerio/archive-filters {"collapsible":false} /-->' ) );
 		$this->assertStringContainsString( '>Narrow</summary>', do_blocks( '<!-- wp:galerio/archive-filters {"label":"Narrow"} /-->' ) );

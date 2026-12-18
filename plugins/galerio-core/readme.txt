@@ -24,6 +24,11 @@ Galerio is in alpha. Expect breaking changes.
 
 == Changelog ==
 
+= Unreleased =
+* Archives say what their sort orders go by. "Newest first" and "Oldest first" are now "Recently added" and "First added", as they go by when an item was added to the site, except on articles. Artists sort by "Name, A to Z".
+* Works can be sorted by the year they were made from oldest to newest, as well as newest to oldest. Works without a year come last either way.
+* Fixed: an archive's Filters panel closed when a choice went back to its default, such as Recently added. It now stays open until the filters are cleared.
+
 = 0.11.0-alpha.1 =
 * The native field editor shows fields when they apply. A work's price fields appear once it's Available or Reserved, Editions available once there's an edition size, and a profile's Members once it's a collective. A range of years or a date in words waits behind a button. A field with something in it is always shown.
 * Closed sections say what's in them. Private fields are named there, but their values aren't shown.
