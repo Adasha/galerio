@@ -4,7 +4,7 @@ Tags: gallery, art, artist, exhibition, portfolio
 Requires at least: 6.6
 Tested up to: 7.2
 Requires PHP: 7.4
-Stable tag: 0.9.0-alpha.1
+Stable tag: 0.10.0-alpha.1
 License: GPL-2.0-or-later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -24,7 +24,7 @@ Galerio is in alpha. Expect breaking changes.
 
 == Changelog ==
 
-= Unreleased =
+= 0.10.0-alpha.1 =
 * The native field editor is easier to find your way around. Links to its sections stay at the top of the pane: choosing one opens the section and goes to it. Sections are separate cards with larger headings, and fields that belong together, such as a price and its currency, have a heading and background of their own.
 * A work's fields are in shorter sections: Details is split into About, Images, and Description and link, and Metadata's fields are now in About.
 * Private fields are marked Private, including a work's location while it's kept private.
