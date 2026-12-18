@@ -9,7 +9,8 @@
  * Fields are listed in the order the editor shows them. A field's `group` is
  * its box in the editor, and fields without one aren't edited there. Fields
  * next to each other with the same `unit` stay together in the editor's layout,
- * such as a field and the switch that shows it. `roles`
+ * such as a field and the switch that shows it. Some units have a heading, in
+ * Registry::units(). `roles`
  * limits who sees and edits it in the editor; administrators always can.
  * `private_if` names the switch that keeps a field private.
  *
@@ -21,12 +22,13 @@ defined( 'ABSPATH' ) || exit;
 return array(
 	// Works.
 	'work.definitive_title'          => array(
-		'description' => __( 'The definitive name for the work, if one exists, otherwise the post title is used.', 'galerio-core' ),
+		'description' => __( 'The definitive name, if there is one. Leave empty to use the title above.', 'galerio-core' ),
 		'group'       => 'details',
 		'label'       => __( 'Definitive title', 'galerio-core' ),
 	),
 	'work.creator'                   => array(
-		'description' => __( 'Connect the profile of the work\'s creator. Add a new creator profile if one doesn\'t exist.', 'galerio-core' ),
+		/* translators: Keep {Profiles} as it is: it becomes this site's name for profiles. */
+		'description' => __( 'Who made it. If they aren\'t listed, add them under {Profiles} first.', 'galerio-core' ),
 		'group'       => 'details',
 		'type'        => 'relation',
 		'target'      => 'profile',
@@ -35,14 +37,14 @@ return array(
 	),
 	'work.year'                      => array(
 		'unit'        => 'date',
-		'description' => __( 'The year the work was completed, or the first year of a range.', 'galerio-core' ),
+		'description' => __( 'The year it was completed, or the first year of a range.', 'galerio-core' ),
 		'group'       => 'details',
 		'type'        => 'year',
 		'label'       => __( 'Year', 'galerio-core' ),
 	),
 	'work.year_to'                   => array(
 		'unit'        => 'date',
-		'description' => __( 'The last year of a range, if the work was made over several years or the date is uncertain. Leave empty for a single year.', 'galerio-core' ),
+		'description' => __( 'The last year of a range, if it was made over several years or the date is uncertain. Leave empty for a single year.', 'galerio-core' ),
 		'group'       => 'details',
 		'type'        => 'year',
 		'label'       => __( 'Year to', 'galerio-core' ),
@@ -53,48 +55,51 @@ return array(
 		'group'       => 'details',
 		'label'       => __( 'Date in words', 'galerio-core' ),
 	),
-	'work.definitive_image'          => array(
-		'description' => __( 'The work\'s single true representation. The featured image falls back to it when empty.', 'galerio-core' ),
+	'work.medium'                    => array(
+		'description' => __( 'What it is made of, in words, e.g. "Oil on canvas".', 'galerio-core' ),
 		'group'       => 'details',
+		'label'       => __( 'Medium', 'galerio-core' ),
+	),
+	'work.dimensions'                => array(
+		'description' => __( 'The actual size, if physical.', 'galerio-core' ),
+		'group'       => 'details',
+		'label'       => __( 'Dimensions', 'galerio-core' ),
+	),
+	'work.duration'                  => array(
+		'description' => __( 'How long it lasts, if relevant.', 'galerio-core' ),
+		'group'       => 'details',
+		'label'       => __( 'Duration', 'galerio-core' ),
+	),
+	'work.definitive_image'          => array(
+		'description' => __( 'The single true representation. The featured image falls back to it when empty.', 'galerio-core' ),
+		'group'       => 'images',
 		'type'        => 'image',
 		'label'       => __( 'Definitive image', 'galerio-core' ),
 	),
-	'work.description'               => array(
-		'description' => __( 'A description for templates to place, apart from the main text.', 'galerio-core' ),
-		'group'       => 'details',
-		'type'        => 'html',
-		'label'       => __( 'Description', 'galerio-core' ),
-	),
-	'work.website'                   => array(
-		'description' => __( 'An external website with more about the work.', 'galerio-core' ),
-		'group'       => 'details',
-		'type'        => 'link',
-		'label'       => __( 'Website', 'galerio-core' ),
-	),
 	'work.images'                    => array(
-		'description' => __( 'Additional images of the work.', 'galerio-core' ),
-		'group'       => 'details',
+		/* translators: Keep {work} as it is: it becomes this site's name for works. */
+		'description' => __( 'Additional images of the {work}.', 'galerio-core' ),
+		'group'       => 'images',
 		'type'        => 'image',
 		'multiple'    => true,
 		'label'       => __( 'Images', 'galerio-core' ),
 	),
-	'work.medium'                    => array(
-		'description' => __( 'Text description of the work medium(s).', 'galerio-core' ),
-		'group'       => 'metadata',
-		'label'       => __( 'Medium', 'galerio-core' ),
+	'work.description'               => array(
+		'description' => __( 'A description for templates to place, apart from the main text.', 'galerio-core' ),
+		'group'       => 'description',
+		'type'        => 'html',
+		'label'       => __( 'Description', 'galerio-core' ),
 	),
-	'work.dimensions'                => array(
-		'description' => __( 'The absolute size of the work, if physical.', 'galerio-core' ),
-		'group'       => 'metadata',
-		'label'       => __( 'Dimensions', 'galerio-core' ),
-	),
-	'work.duration'                  => array(
-		'description' => __( 'The duration of the work, if relevant.', 'galerio-core' ),
-		'group'       => 'metadata',
-		'label'       => __( 'Duration', 'galerio-core' ),
+	'work.website'                   => array(
+		/* translators: Keep {work} as it is: it becomes this site's name for works. */
+		'description' => __( 'An external website with more about the {work}.', 'galerio-core' ),
+		'group'       => 'description',
+		'type'        => 'link',
+		'label'       => __( 'Website', 'galerio-core' ),
 	),
 	'work.collections'               => array(
-		'description' => __( 'List the collections in which this work has been featured.', 'galerio-core' ),
+		/* translators: Keep {Collections} and {work} as they are: they become this site's names for collections and works. */
+		'description' => __( '{Collections} that have featured this {work}.', 'galerio-core' ),
 		'group'       => 'relationships',
 		'type'        => 'relation',
 		'target'      => 'collection',
@@ -111,7 +116,8 @@ return array(
 		'label'    => '{Articles}',
 	),
 	'work.related_works'             => array(
-		'description' => __( 'Other works that may be related to this one.', 'galerio-core' ),
+		/* translators: Keep {works} as it is: it becomes this site's name for works. */
+		'description' => __( 'Other {works} that may be related to this one.', 'galerio-core' ),
 		'group'       => 'relationships',
 		'type'        => 'relation',
 		'target'      => 'work',
@@ -122,28 +128,31 @@ return array(
 	),
 	'work.location'                  => array(
 		'unit'        => 'location',
-		'description' => __( 'Where the work is currently held. Shown on its page unless it\'s kept private.', 'galerio-core' ),
+		/* translators: Keep {work} as it is: it becomes this site's name for works. */
+		'description' => __( 'Where the {work} is currently held. Shown on its page unless it\'s kept private.', 'galerio-core' ),
 		'group'       => 'cataloging',
 		'private_if'  => 'location_private',
 		'label'       => __( 'Location', 'galerio-core' ),
 	),
 	'work.location_private'          => array(
 		'unit'        => 'location',
-		'description' => __( 'Leaves the location off the site. People who can edit the work still see it here.', 'galerio-core' ),
+		/* translators: Keep {work} as it is: it becomes this site's name for works. */
+		'description' => __( 'Leaves the location off the site. People who can edit the {work} still see it here.', 'galerio-core' ),
 		'group'       => 'cataloging',
 		'type'        => 'boolean',
 		'public'      => false,
 		'label'       => __( 'Keep location private', 'galerio-core' ),
 	),
 	'work.owner'                     => array(
-		'description' => __( 'Private: who owns the work now. Not shown on the site.', 'galerio-core' ),
+		/* translators: Keep {work} as it is: it becomes this site's name for works. */
+		'description' => __( 'Who owns the {work} now. Not shown on the site.', 'galerio-core' ),
 		'group'       => 'cataloging',
 		'public'      => false,
 		'label'       => __( 'Current owner', 'galerio-core' ),
 	),
 	'work.valuation'                 => array(
 		'unit'        => 'valuation',
-		'description' => __( 'Private: the work\'s value, in the site\'s currency. Seen by editors and administrators only.', 'galerio-core' ),
+		'description' => __( 'In the site\'s currency. Seen by editors and administrators only.', 'galerio-core' ),
 		'group'       => 'cataloging',
 		'roles'       => array( 'administrator', 'editor' ),
 		'type'        => 'number',
@@ -152,7 +161,8 @@ return array(
 	),
 	'work.valuation_date'            => array(
 		'unit'        => 'valuation',
-		'description' => __( 'Private: when the work was valued.', 'galerio-core' ),
+		/* translators: Keep {work} as it is: it becomes this site's name for works. */
+		'description' => __( 'When the {work} was valued.', 'galerio-core' ),
 		'group'       => 'cataloging',
 		'roles'       => array( 'administrator', 'editor' ),
 		'type'        => 'date',
@@ -161,7 +171,8 @@ return array(
 	),
 	'work.valued_by'                 => array(
 		'unit'        => 'valuation',
-		'description' => __( 'Private: who valued the work.', 'galerio-core' ),
+		/* translators: Keep {work} as it is: it becomes this site's name for works. */
+		'description' => __( 'Who valued the {work}.', 'galerio-core' ),
 		'group'       => 'cataloging',
 		'roles'       => array( 'administrator', 'editor' ),
 		'public'      => false,
@@ -169,7 +180,7 @@ return array(
 	),
 	'work.valuation_notes'           => array(
 		'unit'        => 'valuation',
-		'description' => __( 'Private: anything else about the valuation, such as its purpose or the documents behind it.', 'galerio-core' ),
+		'description' => __( 'Anything else about the valuation, such as its purpose or the documents behind it.', 'galerio-core' ),
 		'group'       => 'cataloging',
 		'roles'       => array( 'administrator', 'editor' ),
 		'type'        => 'textarea',
@@ -177,7 +188,8 @@ return array(
 		'label'       => __( 'Valuation notes', 'galerio-core' ),
 	),
 	'work.availability'              => array(
-		'description' => __( 'Whether the work can be bought. Leave empty to say nothing. A work in an edition with none left available shows as Sold.', 'galerio-core' ),
+		/* translators: Keep {work} as it is: it becomes this site's name for works. */
+		'description' => __( 'Whether the {work} can be bought. Leave empty to say nothing. An edition with none left available shows as Sold.', 'galerio-core' ),
 		'group'       => 'sales',
 		'type'        => 'choice',
 		'options'     => array(
@@ -191,7 +203,8 @@ return array(
 	),
 	'work.price'                     => array(
 		'unit'        => 'price',
-		'description' => __( 'Shown while the work is Available or Reserved, in the work’s currency.', 'galerio-core' ),
+		/* translators: Keep {work} as it is: it becomes this site's name for works. */
+		'description' => __( 'Shown while the {work} is Available or Reserved.', 'galerio-core' ),
 		'group'       => 'sales',
 		'type'        => 'number',
 		'label'       => __( 'Price', 'galerio-core' ),
@@ -213,31 +226,35 @@ return array(
 	),
 	'work.edition_size'              => array(
 		'unit'        => 'editions',
-		'description' => __( 'For a work in an edition, such as a print: how many there are. Shown as “Edition of 10”.', 'galerio-core' ),
+		'description' => __( 'For an edition, such as a print: how many there are. Shown as “Edition of 10”.', 'galerio-core' ),
 		'group'       => 'sales',
 		'type'        => 'number',
 		'label'       => __( 'Edition size', 'galerio-core' ),
 	),
 	'work.editions_available'        => array(
 		'unit'        => 'editions',
-		'description' => __( 'How many of the edition are left. At 0 the work shows as Sold.', 'galerio-core' ),
+		/* translators: Keep {work} as it is: it becomes this site's name for works. */
+		'description' => __( 'How many of the edition are left. At 0 the {work} shows as Sold.', 'galerio-core' ),
 		'group'       => 'sales',
 		'type'        => 'number',
 		'label'       => __( 'Editions available', 'galerio-core' ),
 	),
 	'work.framed'                    => array(
-		'description' => __( 'Whether the work is sold framed.', 'galerio-core' ),
+		/* translators: Keep {work} as it is: it becomes this site's name for works. */
+		'description' => __( 'Whether the {work} is sold framed.', 'galerio-core' ),
 		'group'       => 'sales',
 		'type'        => 'boolean',
 		'label'       => __( 'Framed', 'galerio-core' ),
 	),
 	'work.inventory_number'          => array(
-		'description' => __( 'Your reference for the work, shown on its page so buyers can quote it.', 'galerio-core' ),
+		/* translators: Keep {work} as it is: it becomes this site's name for works. */
+		'description' => __( 'Your reference for the {work}, shown on its page so buyers can quote it.', 'galerio-core' ),
 		'group'       => 'sales',
 		'label'       => __( 'Inventory number', 'galerio-core' ),
 	),
 	'work.available_from'            => array(
-		'description' => __( 'A dealer or shop selling the work. Leave empty to use the creator’s “Represented by”, if any.', 'galerio-core' ),
+		/* translators: Keep {work} as it is: it becomes this site's name for works. */
+		'description' => __( 'A dealer or shop selling the {work}. Leave empty to use the creator’s “Represented by”, if any.', 'galerio-core' ),
 		'group'       => 'sales',
 		'type'        => 'link',
 		'label'       => __( 'Available from', 'galerio-core' ),
@@ -320,7 +337,8 @@ return array(
 	),
 	'profile.member_of'              => array(
 		'unit'        => 'collective',
-		'description' => __( 'Collectives this profile belongs to.', 'galerio-core' ),
+		/* translators: Keep {profile} as it is: it becomes this site's name for profiles. */
+		'description' => __( 'Collectives this {profile} belongs to.', 'galerio-core' ),
 		'group'       => 'details',
 		'roles'       => array( 'administrator', 'editor', 'author' ),
 		'type'        => 'relation',
@@ -410,7 +428,8 @@ return array(
 		'label' => __( 'Show links', 'galerio-core' ),
 	),
 	'profile.represented_by'         => array(
-		'description' => __( 'A gallery or dealer that sells this creator’s work. Their available works link to it, unless a work names its own dealer.', 'galerio-core' ),
+		/* translators: Keep {works} as it is: it becomes this site's name for works. */
+		'description' => __( 'A gallery or dealer that sells this creator’s work. Their available {works} link to it, unless one names its own dealer.', 'galerio-core' ),
 		'group'       => 'sales',
 		'type'        => 'link',
 		'label'       => __( 'Represented by', 'galerio-core' ),
@@ -423,40 +442,45 @@ return array(
 		'label'       => __( 'Standfirst', 'galerio-core' ),
 	),
 	'collection.location'            => array(
-		'description' => __( 'Where the collection is located.', 'galerio-core' ),
+		/* translators: Keep {collection} as it is: it becomes this site's name for collections. */
+		'description' => __( 'Where the {collection} is located.', 'galerio-core' ),
 		'group'       => 'details',
 		'label'       => __( 'Location', 'galerio-core' ),
 	),
 	'collection.start_date'          => array(
 		'unit'        => 'dates',
-		'description' => __( 'When the collection opened.', 'galerio-core' ),
+		/* translators: Keep {collection} as it is: it becomes this site's name for collections. */
+		'description' => __( 'When the {collection} opens or opened.', 'galerio-core' ),
 		'group'       => 'details',
 		'type'        => 'date',
 		'label'       => __( 'Start date', 'galerio-core' ),
 	),
 	'collection.end_date'            => array(
 		'unit'        => 'dates',
-		'description' => __( 'When the collection closed.', 'galerio-core' ),
+		/* translators: Keep {collection} as it is: it becomes this site's name for collections. */
+		'description' => __( 'When the {collection} closes or closed.', 'galerio-core' ),
 		'group'       => 'details',
 		'type'        => 'date',
 		'label'       => __( 'End date', 'galerio-core' ),
 	),
 	'collection.website'             => array(
-		'description'  => __( 'An external website for the collection. Tick "offline" when the site no longer exists.', 'galerio-core' ),
+		/* translators: Keep {collection} as it is: it becomes this site's name for collections. */
+		'description'  => __( 'An external website for the {collection}. Switch on "Offline" when the site no longer exists.', 'galerio-core' ),
 		'asks_offline' => true,
 		'group'        => 'details',
 		'type'         => 'link',
 		'label'        => __( 'Website', 'galerio-core' ),
 	),
 	'collection.description'         => array(
-		'description' => __( 'Describe the collection in as much detail as you like.', 'galerio-core' ),
+		/* translators: Keep {collection} as it is: it becomes this site's name for collections. */
+		'description' => __( 'Describe the {collection} in as much detail as you like.', 'galerio-core' ),
 		'group'       => 'content',
 		'type'        => 'html',
 		'label'       => __( 'Description', 'galerio-core' ),
 	),
 	'collection.images'              => array(
 		'unit'        => 'images',
-		'description' => __( 'Images the collection page lays out as a gallery, in this order. Leave empty to show only the main text.', 'galerio-core' ),
+		'description' => __( 'Images the page lays out as a gallery, in this order. Leave empty to show only the main text.', 'galerio-core' ),
 		'group'       => 'content',
 		'type'        => 'image',
 		'multiple'    => true,
@@ -490,7 +514,8 @@ return array(
 		'label'    => '{Profiles}',
 	),
 	'collection.curators'            => array(
-		'description' => __( 'Profiles of the people who curated or helped put the collection together.', 'galerio-core' ),
+		/* translators: Keep {collection} as it is: it becomes this site's name for collections. */
+		'description' => __( 'The people who curated or helped put the {collection} together.', 'galerio-core' ),
 		'group'       => 'relationships',
 		'type'        => 'relation',
 		'target'      => 'profile',
@@ -498,13 +523,14 @@ return array(
 		'label'       => __( 'Curators', 'galerio-core' ),
 	),
 	'collection.other_contributors'  => array(
-		'description' => __( 'Contributors without profile pages, one per line.', 'galerio-core' ),
+		'description' => __( 'Contributors without a page of their own, one per line.', 'galerio-core' ),
 		'group'       => 'relationships',
 		'multiple'    => true,
 		'label'       => __( 'Other contributors', 'galerio-core' ),
 	),
 	'collection.works'               => array(
-		'description' => __( 'List of works featured in this collection.', 'galerio-core' ),
+		/* translators: Keep {Works} and {collection} as they are: they become this site's names for works and collections. */
+		'description' => __( '{Works} featured in this {collection}.', 'galerio-core' ),
 		'group'       => 'relationships',
 		'type'        => 'relation',
 		'target'      => 'work',
@@ -513,7 +539,8 @@ return array(
 		'label'       => '{Works}',
 	),
 	'collection.articles'            => array(
-		'description' => __( 'List of articles referrng to this collection.', 'galerio-core' ),
+		/* translators: Keep {Articles} and {collection} as they are: they become this site's names for articles and collections. */
+		'description' => __( '{Articles} that mention this {collection}.', 'galerio-core' ),
 		'group'       => 'relationships',
 		'type'        => 'relation',
 		'target'      => 'article',
@@ -538,7 +565,8 @@ return array(
 		'label'       => __( 'Standfirst', 'galerio-core' ),
 	),
 	'article.authors'                => array(
-		'description' => __( 'The author(s) of the article, if different from the page creator.', 'galerio-core' ),
+		/* translators: Keep {article} as it is: it becomes this site's name for articles. */
+		'description' => __( 'Who wrote the {article}, if different from the person adding it here.', 'galerio-core' ),
 		'group'       => 'details',
 		'type'        => 'relation',
 		'target'      => 'profile',
@@ -547,7 +575,8 @@ return array(
 		'label'       => __( 'Authors', 'galerio-core' ),
 	),
 	'article.profiles'               => array(
-		'description' => __( 'Profiles featured in this article.', 'galerio-core' ),
+		/* translators: Keep {Profiles} and {article} as they are: they become this site's names for profiles and articles. */
+		'description' => __( '{Profiles} featured in this {article}.', 'galerio-core' ),
 		'group'       => 'relationships',
 		'type'        => 'relation',
 		'target'      => 'profile',
@@ -556,7 +585,8 @@ return array(
 		'label'       => '{Profiles}',
 	),
 	'article.works'                  => array(
-		'description' => __( 'Works featured in this article.', 'galerio-core' ),
+		/* translators: Keep {Works} and {article} as they are: they become this site's names for works and articles. */
+		'description' => __( '{Works} featured in this {article}.', 'galerio-core' ),
 		'group'       => 'relationships',
 		'type'        => 'relation',
 		'target'      => 'work',
@@ -565,7 +595,8 @@ return array(
 		'label'       => '{Works}',
 	),
 	'article.collections'            => array(
-		'description' => __( 'Collections featured in this article.', 'galerio-core' ),
+		/* translators: Keep {Collections} and {article} as they are: they become this site's names for collections and articles. */
+		'description' => __( '{Collections} featured in this {article}.', 'galerio-core' ),
 		'group'       => 'relationships',
 		'type'        => 'relation',
 		'target'      => 'collection',

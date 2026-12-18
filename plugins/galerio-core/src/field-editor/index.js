@@ -9,7 +9,7 @@
 import { __ } from '@wordpress/i18n';
 import {
 	Button,
-	Panel,
+	Icon,
 	PanelBody,
 	SelectControl,
 	TextControl,
@@ -27,6 +27,7 @@ import HtmlField from './html-field';
 import ImageField from './image-field';
 import LinkField from './link-field';
 import RelationField from './relation-field';
+import SectionNav, { sectionId } from './section-nav';
 import './style.scss';
 
 const PREFERENCES = 'galerio/field-editor';
@@ -337,37 +338,75 @@ function toUnits( fields ) {
 }
 
 /**
- * The columns a unit takes: one for each short field side by side, at most
- * three. A unit with a wide field takes the whole row.
+ * A unit's class. A unit with a heading, a wide field or several short fields
+ * takes the whole row, and its fields line up with the columns around it.
  *
- * @param {Object[]} unit Fields of the unit.
- * @return {Object} Number of columns inside it, and its class.
+ * @param {Object[]} unit    Fields of the unit.
+ * @param {string}   heading Its heading, if any.
+ * @return {string} Class.
  */
-function unitLayout( unit ) {
-	const columns = Math.min(
-		3,
-		Math.max(
-			1,
-			unit.filter( ( field ) => ! isWide( field ) && ! isSwitch( field ) )
-				.length
-		)
+function unitClass( unit, heading ) {
+	const short = unit.filter(
+		( field ) => ! isWide( field ) && ! isSwitch( field )
 	);
 
-	return {
-		columns,
-		className: [
-			'galerio-field-editor__unit',
-			`has-${ columns }-columns`,
-			unit.some( isWide ) ? 'is-wide' : '',
-			unit.some(
-				( field ) => 'image' === field.type && ! isWide( field )
-			)
-				? 'has-image'
-				: '',
-		]
-			.filter( Boolean )
-			.join( ' ' ),
-	};
+	return [
+		'galerio-field-editor__unit',
+		heading || short.length > 1 || unit.some( isWide ) ? 'is-row' : '',
+		heading ? 'has-heading' : '',
+	]
+		.filter( Boolean )
+		.join( ' ' );
+}
+
+/**
+ * A unit of fields, as a named set when it has a heading.
+ *
+ * @param {Object}   props          Props.
+ * @param {Object[]} props.unit     Fields of the unit.
+ * @param {Object}   props.values   The item's values by field name.
+ * @param {Function} props.setValue Called with a field's name and new value.
+ * @return {Element} The unit.
+ */
+function Unit( { unit, values, setValue } ) {
+	const heading = window.galerioFieldEditor.units[ unit[ 0 ].unit ];
+	const headingId = `galerio-unit-${ unit[ 0 ].unit }`;
+
+	return (
+		<div
+			className={ unitClass( unit, heading ) }
+			role={ heading ? 'group' : undefined }
+			aria-labelledby={ heading ? headingId : undefined }
+		>
+			{ heading && (
+				<h3 id={ headingId } className="galerio-field-editor__heading">
+					{ heading }
+				</h3>
+			) }
+			{ unit.map( ( field ) => (
+				<div
+					key={ field.name }
+					className={
+						isWide( field ) || isSwitch( field )
+							? 'galerio-field-editor__field is-full'
+							: 'galerio-field-editor__field'
+					}
+				>
+					<Field
+						field={ field }
+						value={ values[ field.name ] }
+						onChange={ ( next ) => setValue( field.name, next ) }
+					/>
+					{ ( field.private || !! values[ field.privateIf ] ) && (
+						<span className="galerio-field-editor__private">
+							<Icon icon="lock" size={ 16 } />
+							{ __( 'Private', 'galerio-core' ) }
+						</span>
+					) }
+				</div>
+			) ) }
+		</div>
+	);
 }
 
 /**
@@ -383,56 +422,47 @@ function FieldEditor() {
 		[]
 	);
 	const { set } = useDispatch( preferencesStore );
+	const { groups } = window.galerioFieldEditor;
+
+	const setOpen = ( name, open ) =>
+		set( PREFERENCES, 'openGroups', [
+			...openGroups.filter( ( other ) => other !== name ),
+			...( open ? [ name ] : [] ),
+		] );
 
 	return (
-		<Panel className="galerio-field-editor">
-			{ window.galerioFieldEditor.groups.map( ( group ) => (
-				<PanelBody
+		<div className="galerio-field-editor">
+			{ groups.length > 1 && (
+				<SectionNav
+					groups={ groups }
+					onOpen={ ( name ) => setOpen( name, true ) }
+				/>
+			) }
+			{ groups.map( ( group ) => (
+				<div
 					key={ group.name }
-					title={ group.label }
-					opened={ openGroups.includes( group.name ) }
-					onToggle={ () =>
-						set(
-							PREFERENCES,
-							'openGroups',
-							openGroups.includes( group.name )
-								? openGroups.filter(
-										( name ) => name !== group.name
-									)
-								: [ ...openGroups, group.name ]
-						)
-					}
+					id={ sectionId( group.name ) }
+					className="galerio-field-editor__section"
 				>
-					<div className="galerio-field-editor__grid">
-						{ toUnits( group.fields ).map( ( unit ) => (
-							<div
-								key={ unit[ 0 ].name }
-								className={ unitLayout( unit ).className }
-							>
-								{ unit.map( ( field ) => (
-									<div
-										key={ field.name }
-										className={
-											isWide( field ) || isSwitch( field )
-												? 'galerio-field-editor__field is-full'
-												: 'galerio-field-editor__field'
-										}
-									>
-										<Field
-											field={ field }
-											value={ values[ field.name ] }
-											onChange={ ( next ) =>
-												setValue( field.name, next )
-											}
-										/>
-									</div>
-								) ) }
-							</div>
-						) ) }
-					</div>
-				</PanelBody>
+					<PanelBody
+						title={ group.label }
+						opened={ openGroups.includes( group.name ) }
+						onToggle={ ( open ) => setOpen( group.name, open ) }
+					>
+						<div className="galerio-field-editor__grid">
+							{ toUnits( group.fields ).map( ( unit ) => (
+								<Unit
+									key={ unit[ 0 ].name }
+									unit={ unit }
+									values={ values }
+									setValue={ setValue }
+								/>
+							) ) }
+						</div>
+					</PanelBody>
+				</div>
 			) ) }
-		</Panel>
+		</div>
 	);
 }
 

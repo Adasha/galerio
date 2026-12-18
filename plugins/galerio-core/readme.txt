@@ -24,6 +24,13 @@ Galerio is in alpha. Expect breaking changes.
 
 == Changelog ==
 
+= Unreleased =
+* The native field editor is easier to find your way around. Links to its sections stay at the top of the pane: choosing one opens the section and goes to it. Sections are separate cards with larger headings, and fields that belong together, such as a price and its currency, have a heading and background of their own.
+* A work's fields are in shorter sections: Details is split into About, Images, and Description and link, and Metadata's fields are now in About.
+* Private fields are marked Private, including a work's location while it's kept private.
+* Fields' help text uses the site's own names for its content types, and is shorter in places.
+* New `galerio_field_units` filter, for the headings of fields shown together.
+
 = 0.9.0-alpha.1 =
 * Groundwork for moving off Pods: Galerio's own definitions of its content types and taxonomies, in use only once a site is switched to them. Until then it keeps running on Pods. Pods is no longer a required plugin in WordPress's eyes, so it can be switched off when the time comes; a notice still warns while a site depends on it.
 * `wp galerio native switch` moves a site from Pods to native data, once the checks pass, and `wp galerio native rollback` moves it back, keeping changes made in between. `wp galerio native status` says which one a site uses. A notice warns if Pods is switched on again on a site using native data.

@@ -14,90 +14,165 @@
 	}
 }
 
-.galerio-field-editor {
-	border: 0;
-}
+// Three levels, each plainly different: a section is a white card with a
+// large heading, a unit inside it is tinted with a small heading, and labels
+// are light.
+#galerio-fields {
+	--galerio-nav-height: 48px;
 
-// WordPress's meta box styles would otherwise move the panels' headings.
-#galerio-fields .components-panel__body-title {
-	font-size: 13px;
-	margin: 0;
-	padding: 0;
-}
+	.components-panel__body {
+		background: #fff;
+		border: 1px solid #ddd;
+		border-radius: 4px;
+		padding: 0;
+	}
 
-#galerio-fields .components-panel__body.is-opened > .components-panel__body-title {
-	margin: -16px -16px 16px;
+	// WordPress's meta box styles would otherwise move the sections' headings.
+	.components-panel__body-title {
+		border-radius: 4px;
+		font-size: inherit;
+		margin: 0;
+		padding: 0;
+	}
+
+	.is-opened > .components-panel__body-title {
+		background: #fff;
+		border-bottom: 1px solid #ddd;
+		border-radius: 4px 4px 0 0;
+		position: sticky;
+		top: var(--galerio-nav-height);
+		z-index: 2;
+	}
+
+	.components-panel__body-toggle {
+		font-size: 16px;
+		font-weight: 600;
+		padding-inline-start: 24px;
+	}
+
+	.galerio-field-editor__heading {
+		font-size: 13px;
+		font-weight: 600;
+		grid-column: 1 / -1;
+		line-height: 1.4;
+		margin: 0;
+		padding: 0;
+	}
+
+	.components-base-control__label,
+	.components-input-control__label,
+	.galerio-field-list__label {
+		color: #50575e;
+		// Some controls set their size and weight through variables, inline.
+		font-size: 12px !important;
+		font-weight: 500 !important;
+		line-height: 1.4;
+		text-transform: none;
+	}
 }
 
 // The pane can be resized, so the layout follows its width rather than the
-// window's. Each unit is one cell: a field stays with the switches that belong
-// to it, and short fields of a unit sit side by side inside it.
+// window's.
 .galerio-field-editor {
+	background: #f0f0f1;
 	container-type: inline-size;
+	padding: 0 16px 16px;
 }
 
+.galerio-field-editor__nav {
+	align-items: center;
+	background: #f0f0f1;
+	box-sizing: border-box;
+	display: flex;
+	gap: 4px;
+	height: var(--galerio-nav-height);
+	overflow-x: auto;
+	position: sticky;
+	top: 0;
+	z-index: 3;
+
+	.components-button {
+		flex: none;
+
+		&[aria-current] {
+			background: #fff;
+			box-shadow: inset 0 -2px 0 var(--wp-admin-theme-color, #3858e9);
+			font-weight: 600;
+		}
+
+		&:focus-visible {
+			box-shadow: inset 0 0 0 2px var(--wp-admin-theme-color, #3858e9);
+		}
+	}
+}
+
+.galerio-field-editor__section {
+	scroll-margin-top: var(--galerio-nav-height);
+
+	+ .galerio-field-editor__section {
+		margin-top: 12px;
+	}
+}
+
+// Each unit is one cell, or a row with the same columns as the grid around it,
+// so fields line up from row to row.
 .galerio-field-editor__grid,
 .galerio-field-editor__unit {
 	align-items: start;
 	display: grid;
+	gap: 16px 24px;
 	grid-template-columns: minmax(0, 1fr);
 }
 
 .galerio-field-editor__grid {
 	gap: 24px;
 	max-width: 1120px;
+	padding: 24px;
 }
 
-.galerio-field-editor__unit {
-	gap: 12px 16px;
+.galerio-field-editor__unit.is-row,
+.galerio-field-editor__field.is-full {
+	grid-column: 1 / -1;
+}
+
+// The tint reaches past the fields, which stay in line with the rest.
+.galerio-field-editor__unit.has-heading {
+	background: #f6f7f7;
+	border-radius: 4px;
+	margin-inline: -12px;
+	padding: 12px;
 }
 
 @container (min-width: 640px) {
 
-	.galerio-field-editor__grid {
+	.galerio-field-editor__grid,
+	.galerio-field-editor__unit.is-row {
 		grid-template-columns: repeat(2, minmax(0, 1fr));
-	}
-
-	.galerio-field-editor__unit.has-2-columns {
-		grid-template-columns: repeat(2, minmax(0, 1fr));
-	}
-
-	.galerio-field-editor__unit.has-2-columns,
-	.galerio-field-editor__unit.has-3-columns {
-		grid-column: span 2;
-	}
-
-	.galerio-field-editor__unit.has-3-columns {
-		grid-template-columns: repeat(3, minmax(0, 1fr));
 	}
 }
 
 @container (min-width: 960px) {
 
-	.galerio-field-editor__grid {
+	.galerio-field-editor__grid,
+	.galerio-field-editor__unit.is-row {
 		grid-template-columns: repeat(3, minmax(0, 1fr));
 	}
-
-	.galerio-field-editor__unit.has-3-columns {
-		grid-column: span 3;
-	}
-
-	// A single image is tall, so other units sit beside it rather than below.
-	.galerio-field-editor__grid {
-		grid-auto-flow: dense;
-	}
-
-	.galerio-field-editor__unit.has-image {
-		grid-row: span 3;
-	}
 }
 
-.galerio-field-editor__unit.is-wide {
-	grid-column: 1 / -1;
+.galerio-field-editor__field {
+	position: relative;
 }
 
-.galerio-field-editor__field.is-full {
-	grid-column: 1 / -1;
+.galerio-field-editor__private {
+	align-items: center;
+	color: #50575e;
+	display: flex;
+	font-size: 12px;
+	gap: 2px;
+	inset-block-start: 0;
+	inset-inline-end: 0;
+	line-height: 1.4;
+	position: absolute;
 }
 
 .galerio-field-list {
@@ -107,12 +182,8 @@
 }
 
 .galerio-field-list__label {
-	font-size: 11px;
-	font-weight: 500;
-	line-height: 1.4;
 	margin-bottom: 8px;
 	padding: 0;
-	text-transform: uppercase;
 }
 
 .galerio-field-list__row {

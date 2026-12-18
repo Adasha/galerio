@@ -158,13 +158,13 @@ Every field templates, blocks and code can use, by content type. Keys work in `g
 | `work.year` | Year | Year |  |
 | `work.year_to` | Year to | Year |  |
 | `work.date_text` | Date in words | Text |  |
-| `work.definitive_image` | Definitive image | Image |  |
-| `work.description` | Description | Formatted text |  |
-| `work.website` | Website | Link |  |
-| `work.images` | Images | Image (list) |  |
 | `work.medium` | Medium | Text |  |
 | `work.dimensions` | Dimensions | Text |  |
 | `work.duration` | Duration | Text |  |
+| `work.definitive_image` | Definitive image | Image |  |
+| `work.images` | Images | Image (list) |  |
+| `work.description` | Description | Formatted text |  |
+| `work.website` | Website | Link |  |
 | `work.collections` | Collections | Relationship to collections (list) |  |
 | `work.articles` | Articles | Relationship to articles (list) |  |
 | `work.related_works` | Related works | Relationship to works (list) |  |
