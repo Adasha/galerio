@@ -28,6 +28,12 @@ New items that were submitted and changes to published ones wait in one list. Ne
 
 People who approve changes can also flag an item that's already published, with a note, without taking it off the site. The flag is listed on the Review screen until someone marks the item as checked. Its author sees the flag and note in their list and the editor, unless the reviewer chooses otherwise; visitors never do. Approving a change can clear the flag too.
 
+An item's flag page shows what changed since the item was last checked, or since it was first flagged if nobody has checked it, with Galerio's fields included. Any of those parts can be put back, as far as the reviewer could edit them, and links are put back on both items. Marking the item as checked keeps its new version to compare with next time. What reviewers change themselves, and changes they approve, count as checked. Changes to an item's address, author, date, order and template aren't shown.
+
+= Automatic flags =
+
+For sites that check things after they're published. With "Flag automatically" on, in Settings → Galerio, an item is flagged whenever someone who can publish but not edit others' items publishes or changes their own: roles set to "Publish" in Settings → Galerio access. Off by default. Only reviewers see these flags, unless one of them adds a note for the author, which is kept beside the reason for the flag.
+
 Needs Galerio Core, on a site that no longer stores Galerio's data with Pods.
 
 Galerio is in alpha. Expect breaking changes.
@@ -39,4 +45,6 @@ Galerio is in alpha. Expect breaking changes.
 * Held changes open in the editor, with the item's fields, terms, images and page style. An item's usual Edit links lead to its change for people whose changes are held, and the admin's lists say how a change stands.
 * A Review screen lists new items and changes waiting for approval, for everyone who can publish and edit others' items. Each can be approved, or sent back with a note that its author sees in the editor. Changes are shown beside what's published, with a warning when someone else has changed the same thing.
 * Published items can be flagged from the admin's lists, and flags are listed on the Review screen.
+* An optional setting flags items automatically when people who publish only their own publish or change them.
+* A flagged item's page shows what changed since it was last checked, and can put it back, Galerio's fields included.
 * There are no emails and no previews of changes yet, so this isn't ready for use.

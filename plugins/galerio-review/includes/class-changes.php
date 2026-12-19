@@ -580,7 +580,7 @@ final class Changes {
 	 * @param array<string, mixed> $parts Values by part.
 	 * @return true|WP_Error
 	 */
-	private static function write( WP_Post $item, array $parts ) {
+	public static function write( WP_Post $item, array $parts ) {
 		$columns = array( 'ID' => $item->ID );
 
 		foreach ( array_intersect_key( $parts, Parts::COLUMNS ) as $part => $value ) {

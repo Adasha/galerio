@@ -41,6 +41,7 @@ final class Plugin {
 		Lists::init();
 		Submissions::init();
 		Screen::init();
+		Auto_Flag::init();
 	}
 
 	/**
