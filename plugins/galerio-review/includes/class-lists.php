@@ -55,7 +55,7 @@ final class Lists {
 	 */
 	public static function row_actions( $actions, $post ) {
 		if ( ! self::through_change( $post ) ) {
-			return $actions;
+			return self::put_after_edit( $actions, self::review_actions( $post ) );
 		}
 
 		$edit = sprintf(
@@ -70,6 +70,62 @@ final class Lists {
 	}
 
 	/**
+	 * Add links to an item's row: Review first, as it's what's wanted, and the
+	 * rest before View.
+	 *
+	 * @param array<string, string> $actions Links.
+	 * @param array<string, string> $added   Links to add.
+	 * @return array<string, string>
+	 */
+	private static function put_after_edit( array $actions, array $added ) {
+		$first = array_intersect_key( $added, array( 'galerio_review' => 0 ) );
+		$view  = array_intersect_key( $actions, array( 'view' => 0 ) );
+
+		return $first + array_diff_key( $actions, $view ) + $added + $view;
+	}
+
+	/**
+	 * Links to review an item that's waiting, or has a change that is, and to
+	 * flag a published one.
+	 *
+	 * @param WP_Post $post Item.
+	 * @return array<string, string>
+	 */
+	private static function review_actions( WP_Post $post ) {
+		if ( ! Access::can_review( get_current_user_id(), $post->post_type ) ) {
+			return array();
+		}
+
+		$actions = array();
+
+		if ( in_array( $post->post_status, Flags::STATUSES, true ) ) {
+			$actions['galerio_flag'] = sprintf(
+				'<a href="%1$s" aria-label="%2$s">%3$s</a>',
+				esc_url( Screen::flag_url( $post->ID ) ),
+				/* translators: %s: an item's title. */
+				esc_attr( sprintf( Flags::get( $post->ID ) ? __( 'See the flag on “%s”', 'galerio-review' ) : __( 'Flag “%s” for review', 'galerio-review' ), get_the_title( $post ) ) ),
+				Flags::get( $post->ID ) ? esc_html__( 'See flag', 'galerio-review' ) : esc_html__( 'Flag', 'galerio-review' )
+			);
+		}
+
+		$waiting = 'pending' === $post->post_status ? $post : Changes::find( $post->ID );
+
+		if ( ! $waiting || 'pending' !== $waiting->post_status ) {
+			return $actions;
+		}
+
+		return array(
+			'galerio_review' => sprintf(
+				'<a href="%1$s" aria-label="%2$s">%3$s</a>',
+				esc_url( Screen::url( $waiting->ID ) ),
+				/* translators: %s: an item's title. */
+				esc_attr( sprintf( __( 'Review “%s”', 'galerio-review' ), get_the_title( $post ) ) ),
+				esc_html__( 'Review', 'galerio-review' )
+			),
+		) + $actions;
+	}
+
+	/**
 	 * Say that an item has a change, to those who can work on it. One that
 	 * nobody has altered yet isn't worth mentioning.
 	 *
@@ -78,6 +134,15 @@ final class Lists {
 	 * @return array<string, string>
 	 */
 	public static function states( $states, $post ) {
+		if ( 'draft' === $post->post_status && in_array( $post->post_type, Aliases::TYPES, true ) && current_user_can( 'edit_post', $post->ID ) && get_post_meta( $post->ID, Changes::NOTE, true ) ) {
+			$states['galerio_change'] = __( 'Sent back', 'galerio-review' );
+		}
+
+		// Shown to reviewers, and to its author when the reviewer chose to.
+		if ( in_array( $post->post_status, Flags::STATUSES, true ) && Flags::get( $post->ID ) ) {
+			$states['galerio_flag'] = __( 'Flagged', 'galerio-review' );
+		}
+
 		if ( ! in_array( $post->post_type, Aliases::TYPES, true ) || ! in_array( $post->post_status, Access::LIVE, true ) || ! Access::can_change( get_current_user_id(), $post->ID ) ) {
 			return $states;
 		}

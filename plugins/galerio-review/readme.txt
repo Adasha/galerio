@@ -20,9 +20,13 @@ Approving writes only what was changed. Links and terms added to the published i
 
 Who this applies to follows from Settings → Galerio access: roles set to "Draft and revise".
 
+= The Review screen =
+
+New items that were submitted and changes to published ones wait in one list. New items stay WordPress's own pending posts, so they can still be published from the editor. The menu item is left out on sites where no role needs review and nothing is waiting or flagged.
+
 = Flags =
 
-People who approve changes can also flag an item that's already published, with a note, without taking it off the site.
+People who approve changes can also flag an item that's already published, with a note, without taking it off the site. The flag is listed on the Review screen until someone marks the item as checked. Its author sees the flag and note in their list and the editor, unless the reviewer chooses otherwise; visitors never do. Approving a change can clear the flag too.
 
 Needs Galerio Core, on a site that no longer stores Galerio's data with Pods.
 
@@ -33,4 +37,6 @@ Galerio is in alpha. Expect breaking changes.
 = 0.1.0-alpha.1 =
 * Held changes and flags: storage and permissions.
 * Held changes open in the editor, with the item's fields, terms, images and page style. An item's usual Edit links lead to its change for people whose changes are held, and the admin's lists say how a change stands.
-* There's no screen for approving changes or for flags yet, so this isn't ready for use.
+* A Review screen lists new items and changes waiting for approval, for everyone who can publish and edit others' items. Each can be approved, or sent back with a note that its author sees in the editor. Changes are shown beside what's published, with a warning when someone else has changed the same thing.
+* Published items can be flagged from the admin's lists, and flags are listed on the Review screen.
+* There are no emails and no previews of changes yet, so this isn't ready for use.

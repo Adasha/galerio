@@ -261,4 +261,154 @@ test.describe( 'Review', () => {
 		expect( item.galerio_fields.definitive_title ).toBe( 'Live title' );
 		expect( item.status ).toBe( 'publish' );
 	} );
+
+	test( 'lets a reviewer send back and approve', async ( {
+		browser,
+		baseURL,
+		requestUtils,
+	} ) => {
+		const screen = '/wp-admin/admin.php?page=galerio-review';
+		const admin = await browser.newPage( {
+			baseURL,
+			storageState: process.env.STORAGE_STATE_PATH,
+		} );
+		const submit = async () => {
+			const button = page.getByRole( 'button', {
+				name: 'Submit for Review',
+			} );
+			await button.click();
+			await page
+				.getByRole( 'region', { name: 'Editor publish' } )
+				.getByRole( 'button', { name: 'Submit for Review' } )
+				.click();
+			await expect(
+				page.getByText( 'Pending Review' ).first()
+			).toBeVisible();
+			await inQueue();
+		};
+		const inQueue = () =>
+			expect
+				.poll( async () => {
+					await admin.goto( screen );
+					return admin
+						.getByRole( 'link', { name: 'Reviewed Work' } )
+						.count();
+				} )
+				.toBe( 1 );
+		const title = page
+			.locator( '#galerio-field-editor' )
+			.getByRole( 'textbox', { name: 'Definitive title' } );
+
+		// A change, sent back with a note and submitted again.
+		await page.goto( `/wp-admin/post.php?post=${ work.id }&action=edit` );
+		await title.fill( 'Better title' );
+		await submit();
+
+		await admin.getByRole( 'link', { name: 'Reviewed Work' } ).click();
+		const part = admin.locator( '.galerio-review-part' );
+		await expect( part ).toHaveCount( 1 );
+		await expect( part ).toContainText( 'Definitive title' );
+		await expect( part.locator( 'ins' ) ).toContainText( 'Better' );
+		await admin.getByLabel( 'What needs doing' ).fill( 'Check “spelling”' );
+		await admin.getByRole( 'button', { name: 'Send back' } ).click();
+		await expect( admin.getByText( 'Sent back.' ) ).toBeVisible();
+
+		await page.goto( `/wp-admin/post.php?post=${ work.id }&action=edit` );
+		await expect(
+			page
+				.getByRole( 'region', { name: 'Editor content' } )
+				.getByText( 'Check “spelling”' )
+		).toBeVisible();
+		await expect( title ).toHaveValue( 'Better title' );
+		await title.fill( 'Best title' );
+		await submit();
+
+		await admin.getByRole( 'link', { name: 'Reviewed Work' } ).click();
+		await admin.getByRole( 'button', { name: 'Approve changes' } ).click();
+		await expect( admin.getByText( 'Changes approved.' ) ).toBeVisible();
+
+		let item = await requestUtils.rest( {
+			path: `/wp/v2/galerio_work/${ work.id }`,
+		} );
+		expect( item.galerio_fields.definitive_title ).toBe( 'Best title' );
+		expect( item.status ).toBe( 'publish' );
+
+		// A new work, in the same list.
+		const fresh = await requestUtils.rest( {
+			method: 'POST',
+			path: '/wp/v2/galerio_work',
+			data: {
+				title: 'Brand New Work',
+				status: 'pending',
+				author: student.id,
+				content: '<p>Fresh.</p>',
+			},
+		} );
+		await admin.goto( screen );
+		await admin.getByRole( 'link', { name: 'Brand New Work' } ).click();
+		await expect( admin.getByText( 'Fresh.' ) ).toBeVisible();
+		await admin
+			.getByRole( 'button', { name: 'Approve and publish' } )
+			.click();
+		await expect( admin.getByText( 'Published.' ) ).toBeVisible();
+		item = await requestUtils.rest( {
+			path: `/wp/v2/galerio_work/${ fresh.id }`,
+		} );
+		expect( item.status ).toBe( 'publish' );
+		await requestUtils.rest( {
+			method: 'DELETE',
+			path: `/wp/v2/galerio_work/${ fresh.id }`,
+			params: { force: true },
+		} );
+
+		// Students have no such screen.
+		await expect(
+			page.locator( '#adminmenu' ).getByText( 'Review', { exact: true } )
+		).toHaveCount( 0 );
+		const refused = await page.goto( screen );
+		expect( refused.ok() ).toBe( false );
+
+		await admin.close();
+	} );
+
+	test( 'flags a published work until it’s checked', async ( {
+		browser,
+		baseURL,
+	} ) => {
+		const admin = await browser.newPage( {
+			baseURL,
+			storageState: process.env.STORAGE_STATE_PATH,
+		} );
+		const row = admin.locator( `#post-${ work.id }` );
+
+		await admin.goto( '/wp-admin/edit.php?post_type=galerio_work' );
+		await row.hover();
+		await row
+			.getByRole( 'link', { name: 'Flag “Reviewed Work” for review' } )
+			.click();
+		await admin
+			.getByLabel( 'What needs attention' )
+			.fill( 'Is the year right?' );
+		await admin.getByRole( 'button', { name: 'Flag it' } ).click();
+		await expect( admin.getByText( 'Is the year right?' ) ).toBeVisible();
+
+		// Its author sees why, where they'd fix it, and it's still on the site.
+		await page.goto( `/wp-admin/post.php?post=${ work.id }&action=edit` );
+		await expect(
+			page
+				.getByRole( 'region', { name: 'Editor content' } )
+				.getByText( 'Is the year right?' )
+		).toBeVisible();
+		const live = await page.goto( work.link );
+		expect( live.status() ).toBe( 200 );
+		await expect( page.getByText( 'Is the year right?' ) ).toHaveCount( 0 );
+
+		await admin.getByRole( 'link', { name: 'Reviewed Work' } ).click();
+		await admin.getByRole( 'button', { name: 'Mark as checked' } ).click();
+		await expect( admin.getByText( 'Marked as checked' ) ).toBeVisible();
+		await expect(
+			admin.getByRole( 'link', { name: 'Reviewed Work' } )
+		).toHaveCount( 0 );
+		await admin.close();
+	} );
 } );

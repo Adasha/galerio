@@ -7,6 +7,7 @@
 
 namespace Galerio\Review;
 
+use Galerio\Core\Aliases\Aliases;
 use WP_Post;
 
 defined( 'ABSPATH' ) || exit;
@@ -117,14 +118,23 @@ final class Editor {
 	}
 
 	/**
-	 * Load the editor's script on a change.
+	 * Load the editor's script on a change, and on an item sent back or flagged.
 	 */
 	public static function assets() {
 		$screen = function_exists( 'get_current_screen' ) ? get_current_screen() : null;
 		$change = get_post();
-		$item   = $screen && Changes::TYPE === $screen->post_type && $change ? Changes::item( $change->ID ) : null;
 
-		if ( ! $item ) {
+		if ( ! $screen || 'post' !== $screen->base || ! $change ) {
+			return;
+		}
+
+		// An item itself needs nothing from here unless it was sent back or flagged.
+		$is_change = Changes::TYPE === $change->post_type;
+		$sent_back = self::sent_back( $change->ID );
+		$item      = $is_change ? Changes::item( $change->ID ) : $change;
+		$flag      = $item && in_array( $item->post_type, Aliases::TYPES, true ) ? self::flag( $item ) : null;
+
+		if ( ! $item || ( ! $is_change && ! $flag && ( ! $sent_back || ! in_array( $item->post_type, Aliases::TYPES, true ) ) ) ) {
 			return;
 		}
 
@@ -141,11 +151,14 @@ final class Editor {
 			'galerio-review-editor',
 			'window.galerioReviewEditor = ' . wp_json_encode(
 				array(
+					'isChange' => $is_change,
 					'type'     => Changes::TYPE,
 					'itemType' => $item->post_type,
 					'title'    => html_entity_decode( wp_strip_all_tags( get_the_title( $item ) ), ENT_QUOTES, get_bloginfo( 'charset' ) ),
-					'url'      => 'publish' === $item->post_status ? get_permalink( $item ) : '',
-					'sentBack' => self::sent_back( $change->ID ),
+					'url'      => $is_change && 'publish' === $item->post_status ? get_permalink( $item ) : '',
+					'review'   => $is_change && Access::can_review( get_current_user_id(), $item->post_type ) ? Screen::url( $change->ID ) : '',
+					'sentBack' => $sent_back,
+					'flag'     => $flag,
 				)
 			) . ';',
 			'before'
@@ -153,9 +166,9 @@ final class Editor {
 	}
 
 	/**
-	 * The reviewer's note on a change they sent back.
+	 * The reviewer's note on a change or new item they sent back.
 	 *
-	 * @param int $change_id Change.
+	 * @param int $change_id Change or new item.
 	 * @return array{name: string, note: string}|null
 	 */
 	private static function sent_back( $change_id ) {
@@ -170,6 +183,28 @@ final class Editor {
 		return array(
 			'name' => $reviewer ? $reviewer->display_name : '',
 			'note' => $note['note'],
+		);
+	}
+
+	/**
+	 * An item's flag, as the current user may see it.
+	 *
+	 * @param WP_Post $item Item.
+	 * @return array{name: string, note: string, url: string}|null
+	 */
+	private static function flag( WP_Post $item ) {
+		$flag = in_array( $item->post_status, Flags::STATUSES, true ) ? Flags::get( $item->ID ) : null;
+
+		if ( ! $flag ) {
+			return null;
+		}
+
+		$reviewer = get_userdata( $flag['user'] );
+
+		return array(
+			'name' => $reviewer ? $reviewer->display_name : '',
+			'note' => $flag['note'],
+			'url'  => Access::can_review( get_current_user_id(), $item->post_type ) ? Screen::flag_url( $item->ID ) : '',
 		);
 	}
 

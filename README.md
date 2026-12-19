@@ -15,7 +15,7 @@ Galerio has a demo/dev site at <https://galerio.net>, where the latest versions 
 | `themes/galerio-child-starter` | A starter child theme with its own colours, fonts, footer pattern and a top header layout. Its README explains how to make your own Galerio child. |
 | `plugins/galerio-core` | Data layer and tools, including the Pods package importer. |
 | `plugins/galerio-media` | Media Library folders (shared and per person, with a FileBird import) and uploads private to the people who made them. |
-| `plugins/galerio-review` | Holds changes to published items until an editor approves them, for people who can edit but not publish, and flags published items for review. In progress: changes can be made and submitted, but there’s no screen for approving them yet. |
+| `plugins/galerio-review` | Holds changes to published items until an editor approves them, for people who can edit but not publish, and flags published items for review. In progress: new items and changes can be submitted and reviewed, and published items flagged, but there are no emails or previews of changes yet. |
 | `plugins/galerio-blocks` | Galerio's blocks: Carousel, Gallery and Exhibition Dates, plus Query Loop variations and a Related items setting for Query Loops. Sources are in `src/`, compiled into `build/` by `npm run build`. |
 | `data/pods/galerio.json` | The Pods package defining Galerio's content types and fields. |
 | `tools/` | Development scripts: demo content seeding, a Composer wrapper, and must-use plugins mounted into the wp-env sites only (`tools/mu-plugins`). |

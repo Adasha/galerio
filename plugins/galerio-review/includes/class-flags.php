@@ -24,6 +24,11 @@ final class Flags {
 	const META = '_galerio_review_flag';
 
 	/**
+	 * Statuses of items that can be flagged.
+	 */
+	const STATUSES = array( 'publish', 'future', 'private' );
+
+	/**
 	 * Flag an item, replacing any flag it has.
 	 *
 	 * @param int    $post_id    Item.
@@ -38,7 +43,7 @@ final class Flags {
 			return $error;
 		}
 
-		if ( ! in_array( get_post_status( $post_id ), array( 'publish', 'future', 'private' ), true ) ) {
+		if ( ! in_array( get_post_status( $post_id ), self::STATUSES, true ) ) {
 			return new WP_Error( 'galerio_review_not_published', __( 'Only published items can be flagged.', 'galerio-review' ), array( 'status' => 400 ) );
 		}
 
@@ -76,6 +81,38 @@ final class Flags {
 		$owner = $user && (int) get_post_field( 'post_author', $post_id ) === $user;
 
 		return Access::can_review( $user, get_post_type( $post_id ) ) || ( $owner && $flag['tell_owner'] ) ? $flag : null;
+	}
+
+	/**
+	 * Flagged items of the types the current user reviews, longest flagged first.
+	 *
+	 * @return \WP_Post[]
+	 */
+	public static function all() {
+		$types = Queue::types();
+
+		if ( ! $types ) {
+			return array();
+		}
+
+		$posts = get_posts(
+			array(
+				'post_type'        => $types,
+				'post_status'      => self::STATUSES,
+				'meta_key'         => self::META, // phpcs:ignore WordPress.DB.SlowDBQuery.slow_db_query_meta_key -- Flags are few, and only reviewers' admin pages ask.
+				'numberposts'      => -1,
+				'suppress_filters' => true,
+			)
+		);
+
+		usort(
+			$posts,
+			function ( $a, $b ) {
+				return get_post_meta( $a->ID, self::META, true )['time'] <=> get_post_meta( $b->ID, self::META, true )['time'];
+			}
+		);
+
+		return $posts;
 	}
 
 	/**

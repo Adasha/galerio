@@ -39,6 +39,8 @@ final class Plugin {
 		Rest::init();
 		Editor::init();
 		Lists::init();
+		Submissions::init();
+		Screen::init();
 	}
 
 	/**
