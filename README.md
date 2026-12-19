@@ -15,7 +15,7 @@ Status: alpha. Breaking changes are possible.
 | [`galerio-blocks`](plugins/galerio-blocks) | Carousel, Gallery and Exhibition Dates blocks, and Query Loop variations. |
 | [`galerio-media`](plugins/galerio-media) | Media Library folders and private uploads. |
 | [`galerio-review`](plugins/galerio-review) | Approval of changes to published items. Not available on sites still [using Pods](docs/pods.md). |
-| [`galerio`](themes/galerio) | Block theme. Requires `galerio-core`. |
+| [`galerio`](themes/galerio) | Block theme. Requires `galerio-core` and `galerio-blocks`. |
 | [`galerio-child-starter`](themes/galerio-child-starter) | Starter child theme. |
 
 Requires WordPress 6.6 and PHP 7.4 or later.

@@ -1,6 +1,6 @@
 # Galerio Child Starter
 
-A starting point for a Galerio child theme. Requires the Galerio theme and the Galerio Core plugin.
+A starting point for a Galerio child theme. Requires the Galerio theme, and the Galerio Core and Galerio Blocks plugins.
 
 It changes four things:
 

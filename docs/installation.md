@@ -1,6 +1,6 @@
 # Installation
 
-Requires WordPress 6.6 and PHP 7.4 or later. No other plugin is required.
+Requires WordPress 6.6 and PHP 7.4 or later. No third-party plugin is required.
 
 1. Build the zips from a clone of this repository. They are written to `dist/`.
 
@@ -10,8 +10,9 @@ Requires WordPress 6.6 and PHP 7.4 or later. No other plugin is required.
    ```
 
 2. Install and activate `galerio-core`. It adds the content types and fields.
-3. Install and activate the `galerio` theme, or a child theme with `galerio` installed as its parent.
-4. Optional: install `galerio-blocks`, `galerio-media` and `galerio-review`.
+3. Install and activate `galerio-blocks`. The `galerio` theme requires it. With another theme it is optional.
+4. Install and activate the `galerio` theme, or a child theme with `galerio` installed as its parent.
+5. Optional: install `galerio-media` and `galerio-review`.
 
 Sites set up on the Pods plugin before Galerio Core 0.14.0 still need it until [moved to native data](pods.md#moving-to-native-data).
 
