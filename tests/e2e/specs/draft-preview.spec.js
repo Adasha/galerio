@@ -112,4 +112,88 @@ test.describe( 'Linked drafts', () => {
 		).toBeVisible();
 		await expect( panel ).not.toContainText( 'A finished work' );
 	} );
+
+	test( 'leave the list once published in another tab', async ( {
+		admin,
+		page,
+		requestUtils,
+	} ) => {
+		const create = ( title ) =>
+			requestUtils.rest( {
+				method: 'POST',
+				path: '/wp/v2/galerio_work',
+				data: { title, status: 'draft' },
+			} );
+		const publish = ( { id } ) =>
+			requestUtils.rest( {
+				method: 'POST',
+				path: `/wp/v2/galerio_work/${ id }`,
+				data: { status: 'publish' },
+			} );
+		// Tabs never go to the background in a headless browser.
+		const comeBack = () =>
+			page.evaluate( () =>
+				document.dispatchEvent( new Event( 'visibilitychange' ) )
+			);
+
+		const first = await create( 'First to publish' );
+		const second = await create( 'Second to publish' );
+		const show = await requestUtils.rest( {
+			method: 'POST',
+			path: '/wp/v2/galerio_collection',
+			data: {
+				title: 'Published in stages',
+				status: 'draft',
+				galerio_fields: { works: [ first.id, second.id ] },
+			},
+		} );
+		ids.galerio_work.push( first.id, second.id );
+		ids.galerio_collection.push( show.id );
+
+		await admin.editPost( show.id );
+		const fields = page.locator( '#galerio-field-editor' );
+		await fields
+			.getByRole( 'navigation', { name: 'Sections' } )
+			.getByRole( 'button', { name: 'Relationships' } )
+			.click();
+		await expect(
+			fields.getByText( 'First to publish (draft)' )
+		).toBeVisible();
+
+		await page
+			.getByRole( 'region', { name: 'Editor top bar' } )
+			.getByRole( 'button', { name: 'Publish', exact: true } )
+			.click();
+		const panel = page.getByRole( 'region', { name: 'Editor publish' } );
+		const listed = panel.locator( '.galerio-unpublished-links a' );
+		await expect( listed ).toHaveCount( 2 );
+
+		await publish( first );
+		await comeBack();
+		await expect( listed ).toHaveCount( 1 );
+		await expect( listed ).toContainText( 'Second to publish (draft)' );
+		await expect(
+			fields.getByText( 'First to publish', { exact: true } )
+		).toBeVisible();
+
+		await publish( second );
+		await comeBack();
+		await expect(
+			panel.getByRole( 'button', { name: 'Linked items not published' } )
+		).toHaveCount( 0 );
+		await expect(
+			fields.getByText( 'Second to publish', { exact: true } )
+		).toBeVisible();
+
+		// Nothing left to check, so coming back asks for nothing.
+		const requests = [];
+		page.on( 'request', ( request ) => {
+			if ( request.url().includes( 'galerio_work' ) ) {
+				requests.push( request.url() );
+			}
+		} );
+		await comeBack();
+		await page.waitForTimeout( 500 );
+		expect( requests ).toEqual( [] );
+	} );
 } );

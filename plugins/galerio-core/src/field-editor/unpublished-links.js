@@ -11,6 +11,7 @@ import { addQueryArgs } from '@wordpress/url';
 
 import { itemLabel } from './relation-field';
 import useFields from './use-fields';
+import useRefreshOnReturn from './use-refresh-on-return';
 
 /**
  * The panel, when there's something to say.
@@ -34,23 +35,29 @@ export default function UnpublishedLinks() {
 				...new Set( [ ...( targets[ target ] ?? [] ), ...ids ] ),
 			];
 		} );
-	const key = JSON.stringify( targets );
+	const queries = Object.entries( targets )
+		.filter( ( [ , ids ] ) => ids.length )
+		.map( ( [ type, ids ] ) => [
+			'postType',
+			type,
+			{
+				status: [ 'draft', 'pending', 'future', 'private' ],
+				_fields: 'id,title,status',
+				include: ids,
+				per_page: 100,
+			},
+		] );
+	const key = JSON.stringify( queries );
 
 	const items = useSelect(
 		( select ) =>
-			Object.entries( JSON.parse( key ) ).map( ( [ type, ids ] ) =>
-				ids.length
-					? select( coreStore ).getEntityRecords( 'postType', type, {
-							status: [ 'draft', 'pending', 'future', 'private' ],
-							_fields: 'id,title,status',
-							include: ids,
-							per_page: 100,
-						} )
-					: null
+			JSON.parse( key ).map( ( args ) =>
+				select( coreStore ).getEntityRecords( ...args )
 			),
 		[ key ]
 	);
 	const unpublished = items.flatMap( ( found ) => found ?? [] );
+	useRefreshOnReturn( queries.filter( ( args, i ) => items[ i ]?.length ) );
 
 	if ( ! unpublished.length ) {
 		return null;

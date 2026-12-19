@@ -11,6 +11,7 @@ import { useState } from '@wordpress/element';
 import { decodeEntities } from '@wordpress/html-entities';
 
 import OrderedList from './ordered-list';
+import useRefreshOnReturn from './use-refresh-on-return';
 
 /**
  * An item's name, with its status unless it's published.
@@ -57,13 +58,19 @@ export default function RelationField( { field, value, onChange } ) {
 	const [ search, setSearch ] = useState( '' );
 	const debouncedSearch = useDebounce( setSearch, 300 );
 
+	const shared = {
+		status: field.statuses,
+		_fields: 'id,title,status',
+	};
+	const chosenQuery = [
+		'postType',
+		field.target,
+		{ ...shared, include: ids, per_page: 100 },
+	];
+
 	const { found, chosen } = useSelect(
 		( select ) => {
 			const { getEntityRecords } = select( coreStore );
-			const shared = {
-				status: field.statuses,
-				_fields: 'id,title,status',
-			};
 
 			return {
 				found: getEntityRecords( 'postType', field.target, {
@@ -71,16 +78,17 @@ export default function RelationField( { field, value, onChange } ) {
 					search,
 					per_page: 20,
 				} ),
-				chosen: ids.length
-					? getEntityRecords( 'postType', field.target, {
-							...shared,
-							include: ids,
-							per_page: 100,
-						} )
-					: [],
+				chosen: ids.length ? getEntityRecords( ...chosenQuery ) : [],
 			};
 		},
 		[ field.target, field.statuses, search, ids.join() ]
+	);
+
+	// Only unpublished items say what they are, so only they can go out of date.
+	useRefreshOnReturn(
+		chosen?.some( ( { status } ) => 'publish' !== status )
+			? [ chosenQuery ]
+			: []
 	);
 
 	const labels = {};
