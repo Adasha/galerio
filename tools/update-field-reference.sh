@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 #
-# Regenerate the field reference in README.md from the field registry, using
+# Regenerate the field reference in docs/field-reference.md from the field registry, using
 # the test site, which keeps the default type names (the development site may
 # rename them). A PHPUnit test checks that the two agree.
 #
@@ -15,17 +15,17 @@ node -e '
 	const fs = require( "fs" );
 	const start = "<!-- field-reference:start -->";
 	const end = "<!-- field-reference:end -->";
-	const readme = fs.readFileSync( "README.md", "utf8" );
-	const from = readme.indexOf( start );
-	const to = readme.indexOf( end );
+	const doc = fs.readFileSync( "docs/field-reference.md", "utf8" );
+	const from = doc.indexOf( start );
+	const to = doc.indexOf( end );
 	if ( from < 0 || to < from ) {
-		console.error( "README.md has no field reference markers." );
+		console.error( "docs/field-reference.md has no field reference markers." );
 		process.exit( 1 );
 	}
 	const reference = process.env.REFERENCE.trim();
 	fs.writeFileSync(
-		"README.md",
-		readme.slice( 0, from + start.length ) + "\n\n" + reference + "\n\n" + readme.slice( to )
+		"docs/field-reference.md",
+		doc.slice( 0, from + start.length ) + "\n\n" + reference + "\n\n" + doc.slice( to )
 	);
-	console.log( "Updated the field reference in README.md." );
+	console.log( "Updated the field reference in docs/field-reference.md." );
 '

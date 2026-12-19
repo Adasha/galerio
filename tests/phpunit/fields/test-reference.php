@@ -8,28 +8,28 @@
 use Galerio\Core\Fields\Reference;
 
 /**
- * The README's field reference, generated from the registry.
+ * The field reference in docs/, generated from the registry.
  *
  * @covers \Galerio\Core\Fields\Reference
  */
 class Test_Reference extends Galerio_TestCase {
 
 	/**
-	 * The README's field reference matches the registry.
+	 * The field reference in docs/ matches the registry.
 	 *
 	 * Run `npm run docs:fields` to regenerate it after changing fields.
 	 */
-	public function test_readme_is_up_to_date() {
+	public function test_document_is_up_to_date() {
 		// phpcs:ignore WordPress.WP.AlternativeFunctions.file_get_contents_file_get_contents -- Local file.
-		$readme = file_get_contents( dirname( __DIR__, 3 ) . '/README.md' );
+		$document = file_get_contents( dirname( __DIR__, 3 ) . '/docs/field-reference.md' );
 
-		$this->assertMatchesRegularExpression( '/<!-- field-reference:start -->\s*(.*?)\s*<!-- field-reference:end -->/s', $readme );
-		preg_match( '/<!-- field-reference:start -->\s*(.*?)\s*<!-- field-reference:end -->/s', $readme, $section );
+		$this->assertMatchesRegularExpression( '/<!-- field-reference:start -->\s*(.*?)\s*<!-- field-reference:end -->/s', $document );
+		preg_match( '/<!-- field-reference:start -->\s*(.*?)\s*<!-- field-reference:end -->/s', $document, $section );
 
 		$this->assertSame(
 			trim( Reference::markdown( galerio_fields() ) ),
 			trim( $section[1] ),
-			'The README field reference is out of date. Run: npm run docs:fields'
+			'docs/field-reference.md is out of date. Run: npm run docs:fields'
 		);
 	}
 
