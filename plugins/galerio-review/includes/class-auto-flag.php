@@ -101,7 +101,7 @@ final class Auto_Flag {
 		return self::enabled()
 			&& $user_id
 			&& (int) $post->post_author === $user_id
-			&& user_can( $user_id, $type->cap->publish_posts )
+			&& Access::can_publish( $user_id, $post->post_type )
 			&& ! user_can( $user_id, $type->cap->edit_others_posts );
 	}
 
