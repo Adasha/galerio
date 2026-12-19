@@ -14,7 +14,7 @@
 
 	const { addFilter } = wp.hooks;
 	const { registerPlugin } = wp.plugins;
-	const { useDispatch, useSelect } = wp.data;
+	const { dispatch, select: read, useDispatch, useSelect } = wp.data;
 	const { useEffect } = wp.element;
 	const { __, sprintf } = wp.i18n;
 
@@ -142,6 +142,28 @@
 	}
 
 	/**
+	 * Save what's been edited, and show the change on the item's page in a new
+	 * tab. The tab is opened first, as browsers block one opened later.
+	 */
+	async function preview() {
+		const tab = window.open( '', '_blank' );
+		const editor = read( 'core/editor' );
+
+		if ( editor.isEditedPostDirty() ) {
+			await dispatch( 'core/editor' ).savePost();
+
+			if ( editor.didPostSaveRequestFail() ) {
+				tab?.close();
+				return;
+			}
+		}
+
+		if ( tab ) {
+			tab.location = data.preview;
+		}
+	}
+
+	/**
 	 * Keeps the notice in step with the change.
 	 *
 	 * @return {null} Nothing of its own.
@@ -184,6 +206,10 @@
 							),
 							url: data.review,
 						},
+					data.preview && {
+						label: __( 'Preview changes', 'galerio-review' ),
+						onClick: preview,
+					},
 					data.url && {
 						label: __( 'View what’s published', 'galerio-review' ),
 						url: data.url,

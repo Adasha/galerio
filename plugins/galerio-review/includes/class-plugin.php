@@ -8,6 +8,7 @@
 namespace Galerio\Review;
 
 use Galerio\Core\Fields\Edit_Screen;
+use Galerio\Core\Fields\Meta_Adapter;
 use Galerio\Core\Types\Content_Types;
 
 defined( 'ABSPATH' ) || exit;
@@ -42,6 +43,8 @@ final class Plugin {
 		Submissions::init();
 		Screen::init();
 		Auto_Flag::init();
+		Preview::init();
+		Emails::init();
 	}
 
 	/**
@@ -50,7 +53,7 @@ final class Plugin {
 	 * @return bool
 	 */
 	private static function ready() {
-		return class_exists( Content_Types::class ) && method_exists( Edit_Screen::class, 'edited_type' ) && Content_Types::active();
+		return class_exists( Content_Types::class ) && method_exists( Edit_Screen::class, 'edited_type' ) && is_callable( array( Meta_Adapter::class, 'rows' ) ) && Content_Types::active();
 	}
 
 	/**

@@ -38,6 +38,8 @@ require_once GALERIO_REVIEW_DIR . 'includes/class-submissions.php';
 require_once GALERIO_REVIEW_DIR . 'includes/class-checked.php';
 require_once GALERIO_REVIEW_DIR . 'includes/class-auto-flag.php';
 require_once GALERIO_REVIEW_DIR . 'includes/class-queue.php';
+require_once GALERIO_REVIEW_DIR . 'includes/class-emails.php';
+require_once GALERIO_REVIEW_DIR . 'includes/class-preview.php';
 require_once GALERIO_REVIEW_DIR . 'includes/class-view.php';
 require_once GALERIO_REVIEW_DIR . 'includes/class-screen.php';
 require_once GALERIO_REVIEW_DIR . 'includes/class-rest.php';

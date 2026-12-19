@@ -89,6 +89,7 @@ final class Submissions {
 
 		if ( true === $result ) {
 			Changes::save_note( $post_id, $note );
+			Emails::sent_back( $post_id, $note );
 		}
 
 		return $result;

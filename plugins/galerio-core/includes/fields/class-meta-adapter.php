@@ -96,7 +96,7 @@ final class Meta_Adapter implements Adapter {
 	 * @param mixed $value Normalised value.
 	 * @return string[]
 	 */
-	private static function rows( Field $field, $value ) {
+	public static function rows( Field $field, $value ) {
 		if ( 'link' === $field->type ) {
 			return $value ? array( wp_json_encode( $value ) ) : array();
 		}

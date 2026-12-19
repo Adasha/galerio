@@ -8,7 +8,7 @@ msgstr ""
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "MIME-Version: 1.0\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
-"POT-Creation-Date: 2026-12-19T13:23:16+00:00\n"
+"POT-Creation-Date: 2026-12-19T14:09:24+00:00\n"
 "Project-Id-Version: Galerio Review 0.1.0-alpha.1\n"
 "Report-Msgid-Bugs-To: https://wordpress.org/support/plugin/galerio-review\n"
 "X-Domain: galerio-review\n"
@@ -39,7 +39,7 @@ msgstr ""
 msgid "https://adasha.com"
 msgstr ""
 
-#: includes/class-access.php:183
+#: includes/class-access.php:192
 msgid "As Draft, and they can still change their own once someone has published them. Changes wait until someone approves them."
 msgstr ""
 
@@ -84,30 +84,30 @@ msgstr ""
 msgid "Nothing has been changed yet."
 msgstr ""
 
-#: includes/class-changes.php:539
+#: includes/class-changes.php:540
 msgid "The published item is in the bin. Restore it first."
 msgstr ""
 
-#: includes/class-changes.php:543
+#: includes/class-changes.php:544
 msgid "This change has been edited since you opened it. Look at it again before approving it."
 msgstr ""
 
-#: includes/class-changes.php:552
+#: includes/class-changes.php:553
 msgid "Someone has changed the same parts of the published item since this change was started."
 msgstr ""
 
-#: includes/class-changes.php:644
+#: includes/class-changes.php:648
 msgid "This change isn’t waiting for review."
 msgstr ""
 
-#: includes/class-changes.php:672
+#: includes/class-changes.php:676
 #: includes/class-checked.php:177
-#: includes/class-flags.php:227
-#: includes/class-submissions.php:118
+#: includes/class-flags.php:244
+#: includes/class-submissions.php:119
 msgid "Sorry, you are not allowed to do that."
 msgstr ""
 
-#: includes/class-changes.php:681
+#: includes/class-changes.php:685
 msgid "Something couldn’t be saved. Please try again."
 msgstr ""
 
@@ -127,6 +127,110 @@ msgstr ""
 #: includes/class-editor.php:100
 #, php-format
 msgid "%s changes"
+msgstr ""
+
+#: includes/class-emails.php:54
+msgid "Submissions email"
+msgstr ""
+
+#: includes/class-emails.php:65
+msgid "Who to tell when a new item or changes are submitted for review. Leave empty for no emails: the Review menu shows how many are waiting either way. People are always emailed when their own work is approved or sent back, or flagged with the box to tell them ticked."
+msgstr ""
+
+#: includes/class-emails.php:109
+#, php-format
+msgid "%1$s submitted changes to “%2$s”."
+msgstr ""
+
+#: includes/class-emails.php:111
+#, php-format
+msgid "%1$s submitted “%2$s” (%3$s: new)."
+msgstr ""
+
+#. translators: %s: an item's title.
+#: includes/class-emails.php:116
+#, php-format
+msgid "Waiting for review: %s"
+msgstr ""
+
+#: includes/class-emails.php:117
+msgid "Review it here:"
+msgstr ""
+
+#: includes/class-emails.php:144
+#, php-format
+msgid "Your changes to “%s” were approved. They’ll be on the site when it’s published:"
+msgstr ""
+
+#: includes/class-emails.php:146
+#, php-format
+msgid "Your changes to “%s” were approved, and are on the site now:"
+msgstr ""
+
+#: includes/class-emails.php:150
+#, php-format
+msgid "“%s” was approved. It’s scheduled, and will be on the site here:"
+msgstr ""
+
+#: includes/class-emails.php:152
+#, php-format
+msgid "“%s” was approved, and is on the site now:"
+msgstr ""
+
+#. translators: %s: an item's title.
+#: includes/class-emails.php:157
+#, php-format
+msgid "Approved: %s"
+msgstr ""
+
+#: includes/class-emails.php:183
+#, php-format
+msgid "%1$s sent back your changes to “%2$s”. What’s published hasn’t changed."
+msgstr ""
+
+#: includes/class-emails.php:185
+#, php-format
+msgid "%1$s sent back “%2$s”."
+msgstr ""
+
+#. translators: %s: an item's title.
+#: includes/class-emails.php:189
+#, php-format
+msgid "Sent back: %s"
+msgstr ""
+
+#: includes/class-emails.php:193
+#: includes/class-emails.php:222
+msgid "Their note:"
+msgstr ""
+
+#: includes/class-emails.php:194
+msgid "Edit it here, and submit it again when it’s ready:"
+msgstr ""
+
+#. translators: %s: an item's title.
+#: includes/class-emails.php:217
+#, php-format
+msgid "Needs a look: %s"
+msgstr ""
+
+#. translators: 1: a person's name. 2: an item's title.
+#: includes/class-emails.php:221
+#, php-format
+msgid "%1$s flagged “%2$s” as needing a look. It’s still on the site, and visitors don’t see the flag."
+msgstr ""
+
+#: includes/class-emails.php:225
+msgid "Edit it here:"
+msgstr ""
+
+#: includes/class-emails.php:226
+msgid "See it here:"
+msgstr ""
+
+#: includes/class-emails.php:268
+#: includes/class-screen.php:640
+msgid "(no title)"
 msgstr ""
 
 #: includes/class-flags.php:48
@@ -197,8 +301,43 @@ msgstr ""
 msgid "Changes discarded. What’s published hasn’t changed."
 msgstr ""
 
-#: includes/class-plugin.php:65
+#: includes/class-plugin.php:68
 msgid "Galerio Review isn’t holding any changes: it needs the latest Galerio Core, on a site that no longer stores Galerio’s data with Pods."
+msgstr ""
+
+#: includes/class-preview.php:103
+msgid "These changes have been approved or discarded, so there’s nothing to preview."
+msgstr ""
+
+#: includes/class-preview.php:107
+msgid "Sorry, you are not allowed to preview these changes."
+msgstr ""
+
+#: includes/class-preview.php:256
+#: assets/js/editor.js:203
+msgid "Review these changes"
+msgstr ""
+
+#: includes/class-preview.php:259
+#: includes/class-screen.php:425
+#: includes/class-screen.php:716
+msgid "Open in the editor"
+msgstr ""
+
+#: includes/class-preview.php:262
+#: includes/class-screen.php:424
+#: includes/class-screen.php:712
+#: assets/js/editor.js:214
+msgid "View what’s published"
+msgstr ""
+
+#: includes/class-preview.php:265
+#: includes/class-screen.php:714
+msgid "Preview"
+msgstr ""
+
+#: includes/class-preview.php:266
+msgid "This is a preview. Visitors don’t see these changes until they’re approved."
 msgstr ""
 
 #: includes/class-rest.php:68
@@ -296,17 +435,6 @@ msgstr ""
 msgid "Flagging marks this as needing a look. It stays on the site, and visitors don’t see the flag."
 msgstr ""
 
-#: includes/class-screen.php:424
-#: includes/class-screen.php:709
-#: assets/js/editor.js:188
-msgid "View what’s published"
-msgstr ""
-
-#: includes/class-screen.php:425
-#: includes/class-screen.php:713
-msgid "Open in the editor"
-msgstr ""
-
 #: includes/class-screen.php:432
 msgid "What needs attention"
 msgstr ""
@@ -314,7 +442,7 @@ msgstr ""
 #. translators: %s: a person's name.
 #: includes/class-screen.php:439
 #, php-format
-msgid "Show the flag and note to its author, %s"
+msgid "Tell its author, %s, by email and in the editor"
 msgstr ""
 
 #: includes/class-screen.php:444
@@ -361,7 +489,7 @@ msgid "Nothing has changed."
 msgstr ""
 
 #: includes/class-screen.php:500
-#: includes/class-screen.php:741
+#: includes/class-screen.php:744
 msgid "You can’t see this field, as it’s limited to other roles."
 msgstr ""
 
@@ -431,10 +559,6 @@ msgstr ""
 msgid "That isn’t waiting for review any more."
 msgstr ""
 
-#: includes/class-screen.php:640
-msgid "(no title)"
-msgstr ""
-
 #: includes/class-screen.php:655
 #, php-format
 msgid "%s: changes"
@@ -461,59 +585,60 @@ msgstr ""
 msgid "no note"
 msgstr ""
 
-#: includes/class-screen.php:711
-msgid "Preview"
-msgstr ""
-
-#: includes/class-screen.php:731
-msgid "What would change"
+#: includes/class-screen.php:709
+#: assets/js/editor.js:210
+msgid "Preview changes"
 msgstr ""
 
 #: includes/class-screen.php:734
+msgid "What would change"
+msgstr ""
+
+#: includes/class-screen.php:737
 msgid "Nothing: it’s the same as what’s published."
 msgstr ""
 
-#: includes/class-screen.php:749
+#: includes/class-screen.php:752
 msgid "Someone has changed this on the site since. It’s now:"
 msgstr ""
 
-#: includes/class-screen.php:752
+#: includes/class-screen.php:755
 msgid "Others have changed this list too. Approving keeps both, giving:"
 msgstr ""
 
-#: includes/class-screen.php:768
+#: includes/class-screen.php:771
 msgid "What’s in it"
 msgstr ""
 
-#: includes/class-screen.php:800
+#: includes/class-screen.php:803
 msgid "Approve"
 msgstr ""
 
-#: includes/class-screen.php:802
+#: includes/class-screen.php:805
 msgid "Replace what others have changed since, marked in red above"
 msgstr ""
 
-#: includes/class-screen.php:805
+#: includes/class-screen.php:808
 msgid "These changes deal with the flag, so clear it"
 msgstr ""
 
-#: includes/class-screen.php:808
+#: includes/class-screen.php:811
 msgid "Approve changes"
 msgstr ""
 
-#: includes/class-screen.php:808
+#: includes/class-screen.php:811
 msgid "Approve and publish"
 msgstr ""
 
-#: includes/class-screen.php:814
+#: includes/class-screen.php:817
 msgid "Or send it back"
 msgstr ""
 
-#: includes/class-screen.php:816
+#: includes/class-screen.php:819
 msgid "What needs doing"
 msgstr ""
 
-#: includes/class-screen.php:819
+#: includes/class-screen.php:822
 msgid "Send back"
 msgstr ""
 
@@ -521,7 +646,7 @@ msgstr ""
 msgid "This has been edited since you opened it. Look at it again before approving it."
 msgstr ""
 
-#: includes/class-submissions.php:123
+#: includes/class-submissions.php:124
 msgid "This isn’t waiting for review any more."
 msgstr ""
 
@@ -622,20 +747,16 @@ msgstr ""
 msgid "You’re editing a copy of “%s”. Submit your changes when they’re ready: what’s published stays as it is until someone approves them."
 msgstr ""
 
-#: assets/js/editor.js:181
-msgid "Review these changes"
-msgstr ""
-
 #. translators: %s: a person's name.
-#: assets/js/editor.js:211
+#: assets/js/editor.js:237
 #, js-format
 msgid "%s flagged this as needing a look."
 msgstr ""
 
-#: assets/js/editor.js:217
+#: assets/js/editor.js:243
 msgid "This is flagged as needing a look."
 msgstr ""
 
-#: assets/js/editor.js:223
+#: assets/js/editor.js:249
 msgid "See the flag"
 msgstr ""

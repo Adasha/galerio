@@ -156,6 +156,7 @@ final class Editor {
 					'itemType' => $item->post_type,
 					'title'    => html_entity_decode( wp_strip_all_tags( get_the_title( $item ) ), ENT_QUOTES, get_bloginfo( 'charset' ) ),
 					'url'      => $is_change && 'publish' === $item->post_status ? get_permalink( $item ) : '',
+					'preview'  => $is_change ? Preview::url( $change->ID ) : '',
 					'review'   => $is_change && Access::can_review( get_current_user_id(), $item->post_type ) ? Screen::url( $change->ID ) : '',
 					'sentBack' => $sent_back,
 					'flag'     => $flag,

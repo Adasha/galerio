@@ -191,6 +191,34 @@ test.describe( 'Review', () => {
 			settings.getByRole( 'checkbox', { name: 'Review test medium' } )
 		).toBeChecked();
 
+		// They can see it on the work's own page, with what they typed last.
+		await title.fill( 'Previewed title' );
+		const popup = page.waitForEvent( 'popup' );
+		await notices
+			.getByRole( 'button', { name: 'Preview changes' } )
+			.click();
+		const preview = await popup;
+		await preview.waitForURL( /galerio_preview=/ );
+		await expect( preview.getByText( 'This is a preview.' ) ).toBeVisible();
+		await expect(
+			preview.getByText( 'As published. And changed.' )
+		).toBeVisible();
+		await expect(
+			preview.getByText( 'Previewed title' ).first()
+		).toBeVisible();
+
+		// Visitors can't, even with the address.
+		const visitor = await browser.newPage( {
+			baseURL,
+			storageState: { cookies: [], origins: [] },
+		} );
+		await visitor.goto( preview.url() );
+		await expect( visitor ).toHaveURL( /wp-login\.php/ );
+		await visitor.goto( work.link );
+		await expect( visitor.getByText( 'And changed.' ) ).toHaveCount( 0 );
+		await visitor.close();
+		await preview.close();
+
 		let item = await live();
 		expect( item.galerio_fields.definitive_title ).toBe( 'Live title' );
 		expect( item.content.raw ).not.toContain( 'And changed' );
