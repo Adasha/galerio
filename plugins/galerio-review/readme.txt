@@ -49,7 +49,7 @@ Galerio is in alpha. Expect breaking changes.
 == Changelog ==
 
 = 0.1.0-alpha.1 =
-* Held changes and flags: storage and permissions.
+* Changes to published items are held until someone approves them, for people who can edit published items but not publish. This goes by the permissions people hold, so it also works beside PublishPress Capabilities.
 * Held changes open in the editor, with the item's fields, terms, images and page style. An item's usual Edit links lead to its change for people whose changes are held, and the admin's lists say how a change stands.
 * A Review screen lists new items and changes waiting for approval, for everyone who can publish and edit others' items. Each can be approved, or sent back with a note that its author sees in the editor. Changes are shown beside what's published, with a warning when someone else has changed the same thing.
 * Published items can be flagged from the admin's lists, and flags are listed on the Review screen.

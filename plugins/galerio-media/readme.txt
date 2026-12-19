@@ -4,7 +4,7 @@ Tags: media library, folders, filebird, uploads, gallery
 Requires at least: 6.6
 Tested up to: 7.2
 Requires PHP: 7.4
-Stable tag: 0.2.0-alpha.1
+Stable tag: 0.2.1-alpha.1
 License: GPL-2.0-or-later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -37,6 +37,9 @@ Settings → Media has a switch for WordPress's own option that gives each uploa
 Galerio is in alpha. Expect breaking changes.
 
 == Changelog ==
+
+= 0.2.1-alpha.1 =
+* Help text in Settings → Media is shorter.
 
 = 0.2.0-alpha.1 =
 * The folder tree in the Media Library's list view too: click a folder to filter the list, drag rows onto folders, and upload into the open folder with "Add Media File".
