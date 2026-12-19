@@ -1,0 +1,472 @@
+<?php
+/**
+ * The Review screen.
+ *
+ * @package Galerio\Review
+ */
+
+namespace Galerio\Review;
+
+use WP_Error;
+use WP_Post;
+
+defined( 'ABSPATH' ) || exit;
+
+/**
+ * One place in the admin for everything waiting: a list of new items and
+ * changes, and a page for each with the same two choices, to approve it or to
+ * send it back with a note.
+ *
+ * Only people who review see it, and only on sites where a role's work needs
+ * review or something is waiting.
+ */
+final class Screen {
+
+	/**
+	 * Slug of the screen.
+	 */
+	const SLUG = 'galerio-review';
+
+	/**
+	 * Rows on a page of the list.
+	 */
+	const PER_PAGE = 50;
+
+	/**
+	 * Why the last decision failed.
+	 *
+	 * @var WP_Error|null
+	 */
+	private static $error = null;
+
+	/**
+	 * Hook into WordPress.
+	 */
+	public static function init() {
+		add_action( 'admin_menu', array( __CLASS__, 'add_page' ) );
+		add_filter( 'removable_query_args', array( __CLASS__, 'removable' ) );
+	}
+
+	/**
+	 * Add the screen to the menu, with how many are waiting.
+	 */
+	public static function add_page() {
+		if ( ! Queue::types() ) {
+			return;
+		}
+
+		$count = count( Queue::waiting() );
+
+		if ( ! $count && ! Queue::in_use() ) {
+			return;
+		}
+
+		$bubble = $count
+			? sprintf(
+				' <span class="awaiting-mod"><span aria-hidden="true">%1$s</span><span class="screen-reader-text">%2$s</span></span>',
+				esc_html( number_format_i18n( $count ) ),
+				/* translators: %s: number of items. */
+				esc_html( sprintf( _n( '%s waiting', '%s waiting', $count, 'galerio-review' ), number_format_i18n( $count ) ) )
+			)
+			: '';
+
+		// Registered only for reviewers, so the permission itself can be a common one.
+		$hook = add_menu_page(
+			__( 'Review', 'galerio-review' ),
+			__( 'Review', 'galerio-review' ) . $bubble,
+			'read',
+			self::SLUG,
+			array( __CLASS__, 'render' ),
+			'dashicons-yes-alt',
+			25.1
+		);
+
+		add_action( "load-$hook", array( __CLASS__, 'handle' ) );
+		add_action( "admin_print_styles-$hook", array( __CLASS__, 'styles' ) );
+	}
+
+	/**
+	 * The screen's address, or that of one waiting item's page.
+	 *
+	 * @param int $post_id New item or change.
+	 * @return string
+	 */
+	public static function url( $post_id = 0 ) {
+		$url = admin_url( 'admin.php?page=' . self::SLUG );
+
+		return $post_id ? add_query_arg( 'review', $post_id, $url ) : $url;
+	}
+
+	/**
+	 * Let WordPress tidy messages out of the address.
+	 *
+	 * @param string[] $args Query arguments.
+	 * @return string[]
+	 */
+	public static function removable( $args ) {
+		$args[] = 'reviewed';
+
+		return $args;
+	}
+
+	/**
+	 * The new item or change the address asks for, if it's waiting and the
+	 * current user reviews it.
+	 *
+	 * @return WP_Post|null
+	 */
+	private static function requested() {
+		// phpcs:ignore WordPress.Security.NonceVerification.Recommended -- Only chooses what to show.
+		$id = isset( $_GET['review'] ) && is_scalar( $_GET['review'] ) ? absint( $_GET['review'] ) : 0;
+
+		foreach ( $id ? Queue::waiting() : array() as $post ) {
+			if ( $post->ID === $id ) {
+				return $post;
+			}
+		}
+
+		return null;
+	}
+
+	/**
+	 * Carry out a decision.
+	 */
+	public static function handle() {
+		$post = self::requested();
+
+		if ( ! $post || ! isset( $_POST['decision'] ) ) {
+			return;
+		}
+
+		check_admin_referer( self::SLUG . '-' . $post->ID );
+
+		$decision  = sanitize_key( $_POST['decision'] );
+		$note      = isset( $_POST['note'] ) && is_string( $_POST['note'] ) ? sanitize_textarea_field( wp_unslash( $_POST['note'] ) ) : '';
+		$version   = isset( $_POST['version'] ) ? sanitize_key( $_POST['version'] ) : '';
+		$is_change = Changes::TYPE === $post->post_type;
+
+		if ( 'approve' === $decision ) {
+			$result = $is_change
+				? Changes::approve(
+					$post->ID,
+					array(
+						'version'   => $version,
+						'overwrite' => ! empty( $_POST['overwrite'] ),
+					)
+				)
+				: Submissions::approve( $post->ID, $version );
+			$done   = $is_change ? 'changes' : 'new';
+		} elseif ( 'send_back' === $decision ) {
+			$result = $is_change ? Changes::send_back( $post->ID, $note ) : Submissions::send_back( $post->ID, $note );
+			$done   = 'sent_back';
+		} else {
+			return;
+		}
+
+		if ( is_wp_error( $result ) ) {
+			self::$error = $result;
+			return;
+		}
+
+		wp_safe_redirect( add_query_arg( 'reviewed', $done, self::url() ) );
+		exit;
+	}
+
+	/**
+	 * Styles of the screen.
+	 */
+	public static function styles() {
+		wp_register_style( self::SLUG, false, array(), GALERIO_REVIEW_VERSION );
+		wp_enqueue_style( self::SLUG );
+		wp_add_inline_style(
+			self::SLUG,
+			'.galerio-review-part { background: #fff; border: 1px solid #c3c4c7; margin: 0 0 16px; padding: 0 16px 16px; max-width: 1100px; box-sizing: border-box; overflow-wrap: anywhere; }
+			.galerio-review-part.is-conflict { border-left: 4px solid #d63638; }
+			.galerio-review-two { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 280px), 1fr)); gap: 16px; }
+			.galerio-review-part img { max-width: 100%; height: auto; }
+			.galerio-review-part pre { white-space: pre-wrap; }
+			.galerio-review-entries { list-style: disc; margin-left: 20px; }
+			.galerio-review-decide { max-width: 1100px; }
+			.galerio-review-decide textarea { display: block; width: 100%; max-width: 600px; }
+			.galerio-review-decide fieldset { margin: 24px 0; }
+			.galerio-review-decide legend { font-size: 1.1em; font-weight: 600; margin-bottom: 8px; }'
+		);
+	}
+
+	/**
+	 * Print the screen.
+	 */
+	public static function render() {
+		$post = self::requested();
+
+		echo '<div class="wrap">';
+
+		if ( $post ) {
+			self::render_one( $post );
+		} else {
+			self::render_list();
+		}
+
+		echo '</div>';
+	}
+
+	/**
+	 * Print the list.
+	 */
+	private static function render_list() {
+		echo '<h1>' . esc_html__( 'Review', 'galerio-review' ) . '</h1>';
+
+		self::render_message();
+
+		$waiting = Queue::waiting();
+
+		if ( ! $waiting ) {
+			echo '<p>' . esc_html__( 'Nothing is waiting for review.', 'galerio-review' ) . '</p>';
+			return;
+		}
+
+		$pages = (int) ceil( count( $waiting ) / self::PER_PAGE );
+		// phpcs:ignore WordPress.Security.NonceVerification.Recommended -- Only chooses the page.
+		$page = min( $pages, max( 1, isset( $_GET['paged'] ) && is_scalar( $_GET['paged'] ) ? absint( $_GET['paged'] ) : 1 ) );
+		$rows = array_slice( $waiting, ( $page - 1 ) * self::PER_PAGE, self::PER_PAGE );
+		?>
+		<table class="wp-list-table widefat striped table-view-list">
+			<thead>
+				<tr>
+					<th scope="col" class="column-primary"><?php esc_html_e( 'Title', 'galerio-review' ); ?></th>
+					<th scope="col"><?php esc_html_e( 'What it is', 'galerio-review' ); ?></th>
+					<th scope="col"><?php esc_html_e( 'From', 'galerio-review' ); ?></th>
+					<th scope="col"><?php esc_html_e( 'Waiting', 'galerio-review' ); ?></th>
+				</tr>
+			</thead>
+			<tbody>
+				<?php foreach ( $rows as $post ) : ?>
+					<tr>
+						<td class="column-primary"><strong><a class="row-title" href="<?php echo esc_url( self::url( $post->ID ) ); ?>"><?php echo esc_html( self::title( $post ) ); ?></a></strong></td>
+						<td data-colname="<?php esc_attr_e( 'What it is', 'galerio-review' ); ?>"><?php echo esc_html( self::kind( $post ) ); ?></td>
+						<td data-colname="<?php esc_attr_e( 'From', 'galerio-review' ); ?>"><?php echo esc_html( get_the_author_meta( 'display_name', $post->post_author ) ); ?></td>
+						<td data-colname="<?php esc_attr_e( 'Waiting', 'galerio-review' ); ?>"><?php echo esc_html( human_time_diff( get_post_timestamp( $post, 'modified' ) ) ); ?></td>
+					</tr>
+				<?php endforeach; ?>
+			</tbody>
+		</table>
+		<?php
+		if ( $pages > 1 ) {
+			$links = paginate_links(
+				array(
+					'base'    => add_query_arg( 'paged', '%#%', self::url() ),
+					'format'  => '',
+					'current' => $page,
+					'total'   => $pages,
+				)
+			);
+			echo '<p class="galerio-review-pages">' . wp_kses_post( $links ) . '</p>';
+		}
+	}
+
+	/**
+	 * Say what became of the last decision.
+	 */
+	private static function render_message() {
+		// phpcs:disable WordPress.Security.NonceVerification.Recommended -- Only shows a message.
+		$done     = isset( $_GET['reviewed'] ) ? sanitize_key( $_GET['reviewed'] ) : '';
+		$gone     = isset( $_GET['review'] );
+		$messages = array(
+			'new'       => __( 'Published.', 'galerio-review' ),
+			'changes'   => __( 'Changes approved. They’re on the site now.', 'galerio-review' ),
+			'sent_back' => __( 'Sent back. They’ll see your note when they next edit it.', 'galerio-review' ),
+		);
+		// phpcs:enable WordPress.Security.NonceVerification.Recommended
+
+		if ( isset( $messages[ $done ] ) ) {
+			wp_admin_notice(
+				esc_html( $messages[ $done ] ),
+				array(
+					'type'        => 'success',
+					'dismissible' => true,
+				)
+			);
+		} elseif ( $gone ) {
+			wp_admin_notice( esc_html__( 'That isn’t waiting for review any more.', 'galerio-review' ), array( 'type' => 'info' ) );
+		}
+	}
+
+	/**
+	 * A waiting post's title: the published item's, for a change.
+	 *
+	 * @param WP_Post $post New item or change.
+	 * @return string
+	 */
+	private static function title( WP_Post $post ) {
+		$title = html_entity_decode( wp_strip_all_tags( get_the_title( Queue::item( $post ) ) ), ENT_QUOTES, 'UTF-8' );
+
+		return '' === $title ? __( '(no title)', 'galerio-review' ) : $title;
+	}
+
+	/**
+	 * What a waiting post is, such as "New work" or "Changes to a work".
+	 *
+	 * @param WP_Post $post New item or change.
+	 * @return string
+	 */
+	private static function kind( WP_Post $post ) {
+		$name = get_post_type_object( Queue::item( $post )->post_type )->labels->singular_name;
+
+		return sprintf(
+			Changes::TYPE === $post->post_type
+				/* translators: %s: the site's name for one item of a content type, such as "Work". */
+				? __( '%s: changes', 'galerio-review' )
+				/* translators: %s: the site's name for one item of a content type, such as "Work". */
+				: __( '%s: new', 'galerio-review' ),
+			$name
+		);
+	}
+
+	/**
+	 * Print one waiting item's page.
+	 *
+	 * @param WP_Post $post New item or change.
+	 */
+	private static function render_one( WP_Post $post ) {
+		$is_change   = Changes::TYPE === $post->post_type;
+		$item        = Queue::item( $post );
+		$differences = $is_change ? Changes::differences( $post->ID ) : array();
+		$conflicts   = array_filter( wp_list_pluck( $differences, 'conflict' ) );
+		$editor      = wp_check_post_lock( $post->ID );
+
+		echo '<p><a href="' . esc_url( self::url() ) . '">' . esc_html__( '← Everything waiting', 'galerio-review' ) . '</a></p>';
+		echo '<h1>' . esc_html( self::title( $post ) ) . '</h1>';
+		echo '<p>' . esc_html(
+			sprintf(
+				/* translators: 1: what it is, such as "Work: new". 2: a person's name. 3: a length of time, such as "2 days". */
+				__( '%1$s. From %2$s, last edited %3$s ago.', 'galerio-review' ),
+				self::kind( $post ),
+				get_the_author_meta( 'display_name', $post->post_author ),
+				human_time_diff( get_post_timestamp( $post, 'modified' ) )
+			)
+		) . '</p>';
+
+		if ( self::$error ) {
+			wp_admin_notice( esc_html( self::$error->get_error_message() ), array( 'type' => 'error' ) );
+		}
+
+		if ( $editor ) {
+			$person = get_userdata( $editor );
+			/* translators: %s: a person's name. */
+			wp_admin_notice( esc_html( sprintf( __( '%s has this open in the editor now, and may be changing it.', 'galerio-review' ), $person ? $person->display_name : '' ) ), array( 'type' => 'warning' ) );
+		}
+
+		echo '<p>';
+		if ( $is_change && 'publish' === $item->post_status ) {
+			echo '<a class="button" href="' . esc_url( get_permalink( $item ) ) . '">' . esc_html__( 'View what’s published', 'galerio-review' ) . '</a> ';
+		} elseif ( ! $is_change ) {
+			echo '<a class="button" href="' . esc_url( get_preview_post_link( $item ) ) . '">' . esc_html__( 'Preview', 'galerio-review' ) . '</a> ';
+		}
+		echo '<a class="button" href="' . esc_url( Editor::url( $post->ID ) ) . '">' . esc_html__( 'Open in the editor', 'galerio-review' ) . '</a></p>';
+
+		if ( $is_change ) {
+			self::render_differences( $differences, $item->post_type );
+		} else {
+			self::render_parts( Submissions::parts( $item ), $item->post_type );
+		}
+
+		self::render_form( $post, $conflicts, ! $is_change || $differences );
+	}
+
+	/**
+	 * Print what a change changes.
+	 *
+	 * @param array[] $differences Differences, from Changes::differences().
+	 * @param string  $post_type   Type of the item.
+	 */
+	private static function render_differences( array $differences, $post_type ) {
+		echo '<h2>' . esc_html__( 'What would change', 'galerio-review' ) . '</h2>';
+
+		if ( ! $differences ) {
+			echo '<p>' . esc_html__( 'Nothing: it’s the same as what’s published.', 'galerio-review' ) . '</p>';
+		}
+
+		foreach ( $differences as $part => $difference ) {
+			printf( '<section class="galerio-review-part%1$s"><h3>%2$s</h3>', $difference['conflict'] ? ' is-conflict' : '', esc_html( View::label( $part, $post_type ) ) );
+
+			if ( ! View::can_see( $part, $post_type ) ) {
+				echo '<p>' . esc_html__( 'You can’t see this field, as it’s limited to other roles.', 'galerio-review' ) . '</p></section>';
+				continue;
+			}
+
+			// phpcs:disable WordPress.Security.EscapeOutput.OutputNotEscaped -- View escapes what it draws.
+			echo View::difference( $part, $post_type, $difference['base'], $difference['proposed'] );
+
+			if ( $difference['conflict'] ) {
+				echo '<p><strong>' . esc_html__( 'Someone has changed this on the site since. It’s now:', 'galerio-review' ) . '</strong></p>';
+				echo View::value( $part, $post_type, $difference['live'] );
+			} elseif ( ! Parts::same( $part, $difference['result'], $difference['proposed'] ) ) {
+				echo '<p>' . esc_html__( 'Others have changed this list too. Approving keeps both, giving:', 'galerio-review' ) . '</p>';
+				echo View::value( $part, $post_type, $difference['result'] );
+			}
+			// phpcs:enable WordPress.Security.EscapeOutput.OutputNotEscaped
+
+			echo '</section>';
+		}
+	}
+
+	/**
+	 * Print what's in a new item.
+	 *
+	 * @param array<string, mixed> $parts     Values by part.
+	 * @param string               $post_type Type of the item.
+	 */
+	private static function render_parts( array $parts, $post_type ) {
+		echo '<h2>' . esc_html__( 'What’s in it', 'galerio-review' ) . '</h2>';
+
+		foreach ( $parts as $part => $value ) {
+			if ( View::is_empty( $value ) || ! View::can_see( $part, $post_type ) ) {
+				continue;
+			}
+
+			// phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- View escapes what it draws.
+			printf( '<section class="galerio-review-part"><h3>%1$s</h3>%2$s</section>', esc_html( View::label( $part, $post_type ) ), View::value( $part, $post_type, $value ) );
+		}
+	}
+
+	/**
+	 * Print the choices.
+	 *
+	 * @param WP_Post $post       New item or change.
+	 * @param array   $conflicts  Parts someone else has changed too.
+	 * @param bool    $approvable Whether there's anything to approve.
+	 */
+	private static function render_form( WP_Post $post, array $conflicts, $approvable ) {
+		$is_change = Changes::TYPE === $post->post_type;
+		$version   = $is_change ? Changes::version( $post->ID ) : Submissions::version( $post );
+		// phpcs:ignore WordPress.Security.NonceVerification.Missing -- Shown again after an error.
+		$note = self::$error && isset( $_POST['note'] ) && is_string( $_POST['note'] ) ? sanitize_textarea_field( wp_unslash( $_POST['note'] ) ) : '';
+		?>
+		<form class="galerio-review-decide" method="post" action="<?php echo esc_url( self::url( $post->ID ) ); ?>">
+			<?php wp_nonce_field( self::SLUG . '-' . $post->ID ); ?>
+			<input type="hidden" name="version" value="<?php echo esc_attr( $version ); ?>">
+
+			<?php if ( $approvable ) : ?>
+				<fieldset>
+					<legend><?php esc_html_e( 'Approve', 'galerio-review' ); ?></legend>
+					<?php if ( $conflicts ) : ?>
+						<p><label><input type="checkbox" name="overwrite" value="1"> <?php esc_html_e( 'Replace what others have changed since, marked in red above', 'galerio-review' ); ?></label></p>
+					<?php endif; ?>
+					<button class="button button-primary" name="decision" value="approve">
+						<?php echo esc_html( $is_change ? __( 'Approve changes', 'galerio-review' ) : __( 'Approve and publish', 'galerio-review' ) ); ?>
+					</button>
+				</fieldset>
+			<?php endif; ?>
+
+			<fieldset>
+				<legend><?php esc_html_e( 'Or send it back', 'galerio-review' ); ?></legend>
+				<p>
+					<label for="galerio-review-note"><?php esc_html_e( 'What needs doing', 'galerio-review' ); ?></label>
+					<textarea id="galerio-review-note" name="note" rows="4"><?php echo esc_textarea( $note ); ?></textarea>
+				</p>
+				<button class="button" name="decision" value="send_back"><?php esc_html_e( 'Send back', 'galerio-review' ); ?></button>
+			</fieldset>
+		</form>
+		<?php
+	}
+}

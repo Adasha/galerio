@@ -13,7 +13,10 @@ use Galerio\Review\Changes;
 use Galerio\Review\Flags;
 use Galerio\Review\Lists;
 use Galerio\Review\Plugin;
+use Galerio\Review\Queue;
 use Galerio\Review\Rest;
+use Galerio\Review\Submissions;
+use Galerio\Review\View;
 
 /**
  * Changes to published items are held until approved, and published items can
@@ -24,7 +27,10 @@ use Galerio\Review\Rest;
  * @covers \Galerio\Review\Flags
  * @covers \Galerio\Review\Lists
  * @covers \Galerio\Review\Parts
+ * @covers \Galerio\Review\Queue
  * @covers \Galerio\Review\Rest
+ * @covers \Galerio\Review\Submissions
+ * @covers \Galerio\Review\View
  */
 class Test_Review extends Galerio_TestCase {
 
@@ -862,8 +868,9 @@ class Test_Review extends Galerio_TestCase {
 		$this->assertSame( array( 'galerio_change' => 'Changes waiting for review' ), Lists::states( array(), $post ) );
 
 		wp_set_current_user( $this->editor );
-		$this->assertSame( array(), Lists::row_actions( array(), $post ) );
+		$this->assertSame( array( 'galerio_review' ), array_keys( Lists::row_actions( array(), $post ) ) );
 		Changes::send_back( $change );
+		$this->assertSame( array(), Lists::row_actions( array(), $post ) );
 		$this->assertSame( array( 'galerio_change' => 'Changes sent back' ), Lists::states( array(), $post ) );
 
 		wp_set_current_user( self::factory()->user->create( array( 'role' => 'contributor' ) ) );
@@ -892,5 +899,125 @@ class Test_Review extends Galerio_TestCase {
 
 		$this->assertSame( $this->student, (int) get_post( $change )->post_author );
 		$this->assertSame( 'draft', get_post_status( $change ) );
+	}
+
+	/**
+	 * New items and changes wait in one list, for people who review their type.
+	 */
+	public function test_queue() {
+		$new     = $this->item( 'galerio_work', array( 'post_status' => 'pending' ) );
+		$private = $this->item( 'post', array( 'post_status' => 'pending' ) );
+		$change  = $this->start( $this->profile );
+		Changes::save_fields( $change, array( 'bio' => 'New' ) );
+
+		wp_set_current_user( $this->editor );
+		$this->assertSame( array( $new ), wp_list_pluck( Queue::waiting(), 'ID' ) );
+
+		wp_set_current_user( $this->student );
+		Changes::submit( $change );
+		$this->assertSame( array(), Queue::waiting() );
+
+		wp_set_current_user( $this->editor );
+		$waiting = wp_list_pluck( Queue::waiting(), 'ID' );
+		$this->assertEqualSets( array( $new, $change ), $waiting );
+		$this->assertNotContains( $private, $waiting );
+
+		wp_trash_post( $this->profile );
+		$this->assertSame( array( $new ), wp_list_pluck( Queue::waiting(), 'ID' ) );
+	}
+
+	/**
+	 * A site whose roles all publish what they write has no use for the screen.
+	 */
+	public function test_queue_is_out_of_the_way() {
+		$this->assertTrue( Queue::in_use() );
+
+		foreach ( wp_roles()->role_objects as $role ) {
+			foreach ( Galerio\Core\Aliases\Aliases::TYPES as $type ) {
+				if ( $role->has_cap( "edit_{$type}s" ) ) {
+					Type_Capabilities::set_level( $role, $type, 'all' );
+				}
+			}
+		}
+
+		$this->assertFalse( Queue::in_use() );
+	}
+
+	/**
+	 * Approving a new item publishes it as it was shown.
+	 */
+	public function test_approving_a_new_item() {
+		$new = $this->item( 'galerio_work', array( 'post_status' => 'pending' ) );
+
+		wp_set_current_user( $this->student );
+		$seen = Submissions::version( get_post( $new ) );
+		$this->assertSame( 'galerio_review_forbidden', $this->code( Submissions::approve( $new, $seen ) ) );
+
+		$this->save( 'work.year', $new, 1999 );
+		wp_set_current_user( $this->editor );
+		$this->assertSame( 'galerio_review_changed_since', $this->code( Submissions::approve( $new, $seen ) ) );
+		$this->assertSame( 'pending', get_post_status( $new ) );
+
+		$this->assertTrue( Submissions::approve( $new, Submissions::version( get_post( $new ) ) ) );
+		$this->assertSame( 'publish', get_post_status( $new ) );
+		$this->assertSame( $this->student, (int) get_post( $new )->post_author );
+		$this->assertSame( 'galerio_review_not_submitted', $this->code( Submissions::send_back( $new ) ) );
+	}
+
+	/**
+	 * A new item sent back is a draft with a note, until it's submitted again.
+	 */
+	public function test_sending_a_new_item_back() {
+		$new = $this->item( 'galerio_work', array( 'post_status' => 'pending' ) );
+
+		wp_set_current_user( $this->editor );
+		$this->assertTrue( Submissions::send_back( $new, 'Add a "photo"' ) );
+		$this->assertSame( 'draft', get_post_status( $new ) );
+		$this->assertSame( 'Add a "photo"', get_post_meta( $new, Changes::NOTE, true )['note'] );
+
+		wp_set_current_user( $this->student );
+		$this->assertSame( array( 'galerio_change' => 'Sent back' ), Lists::states( array(), get_post( $new ) ) );
+
+		wp_update_post(
+			array(
+				'ID'          => $new,
+				'post_status' => 'pending',
+			)
+		);
+		$this->assertSame( '', get_post_meta( $new, Changes::NOTE, true ) );
+	}
+
+	/**
+	 * What reviewers are shown is escaped, and covers changes words don't show.
+	 */
+	public function test_view() {
+		$draft = $this->item(
+			'galerio_collection',
+			array(
+				'post_status' => 'draft',
+				'post_title'  => 'Soon',
+			)
+		);
+		$type  = 'galerio_work';
+
+		$html = View::difference( 'content', $type, '<p>One two</p>', '<p>One three<script>alert(1)</script></p>' );
+		$this->assertStringContainsString( '<ins>three', $html );
+		$this->assertStringNotContainsString( '<script', $html );
+
+		$html = View::difference( 'content', $type, '<p>Same</p><img src="a.jpg">', '<p>Same</p><img src="b.jpg" onerror="x">' );
+		$this->assertStringContainsString( '<ins>b</ins>.jpg', $html );
+		$this->assertStringNotContainsString( '<img', $html );
+
+		$html = View::difference( 'field:collections', $type, array(), array( $draft ) );
+		$this->assertStringContainsString( 'Added', $html );
+		$this->assertStringContainsString( 'Soon (Draft)', $html );
+
+		$this->assertStringContainsString( '1999', View::value( 'field:year', $type, 1999 ) );
+		$this->assertStringContainsString( 'javascript', View::value( 'field:definitive_title', $type, 'javascript' ) );
+
+		foreach ( Submissions::parts( get_post( $this->item( $type ) ) ) as $part => $value ) {
+			$this->assertNotSame( '', View::label( $part, $type ) );
+			$this->assertNotSame( '', View::value( $part, $type, $value ), $part );
+		}
 	}
 }
