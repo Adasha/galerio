@@ -8,6 +8,7 @@
 namespace Galerio\Core\Fields;
 
 use Galerio\Core\Aliases\Names;
+use Galerio\Core\Types\Content_Types;
 use WP_Post;
 use WP_REST_Response;
 
@@ -25,7 +26,8 @@ defined( 'ABSPATH' ) || exit;
  *   featured image is used until it's turned on, as WordPress does.
  * - Profiles: the portrait is used only when the profile turns the setting
  *   on, even when it's the only image, and only while the profile shows its
- *   portrait (Show portrait, and the site's Show portraits).
+ *   portrait (Show portrait, and the site's Show portraits). Profiles started
+ *   in the editor show their portrait from the beginning.
  *
  * The work's own page shows its definitive image as the artwork either way,
  * through its template's binding. The REST API's `featured_media` reports
@@ -58,6 +60,7 @@ final class Featured_Image {
 		add_filter( 'post_thumbnail_id', array( __CLASS__, 'thumbnail_id' ), 10, 2 );
 		add_filter( 'default_post_metadata', array( __CLASS__, 'fallback' ), 10, 4 );
 		add_action( 'init', array( __CLASS__, 'register_meta' ), 20 );
+		add_action( 'wp_insert_post', array( __CLASS__, 'show_new_portrait' ), 10, 3 );
 		add_action( 'enqueue_block_editor_assets', array( __CLASS__, 'editor_assets' ) );
 
 		foreach ( array_keys( self::fallbacks() ) as $post_type ) {
@@ -253,13 +256,57 @@ final class Featured_Image {
 	}
 
 	/**
-	 * The switch under the editor's Featured image panel.
+	 * Turn Show portrait on for a profile as the editor starts it. Profiles that
+	 * already exist, and those made by an import or the REST API, keep what
+	 * they're given.
+	 *
+	 * @param int     $post_id Item.
+	 * @param WP_Post $post    Item.
+	 * @param bool    $update  Whether it already existed.
+	 */
+	public static function show_new_portrait( $post_id, $post, $update ) {
+		if ( $update || 'galerio_profile' !== $post->post_type || 'auto-draft' !== $post->post_status ) {
+			return;
+		}
+
+		$field = galerio_fields()->get( 'profile.show_portrait' );
+
+		if ( $field ) {
+			add_post_meta( $post_id, $field->source, '1', true );
+		}
+	}
+
+	/**
+	 * The switch for using a profile's portrait as its image, as a field of the
+	 * pane under the editor, where it goes with Show portrait.
+	 *
+	 * @return array Field, as Field_Editor::groups() describes them, saved as post meta.
+	 */
+	public static function portrait_switch() {
+		return array(
+			'name'        => self::USE,
+			'meta'        => self::USE,
+			'label'       => __( 'Use portrait in banner, lists and shared links', 'galerio-core' ),
+			/* translators: Keep {profile} as it is: it becomes this site's name for profiles. */
+			'description' => Names::expand( __( 'Replaces the featured image at the top of the {profile}’s page and in cards, lists, carousels, feeds and links shared on social media.', 'galerio-core' ) ),
+			'type'        => 'boolean',
+			'unit'        => 'portrait',
+			'showIf'      => array(
+				'portrait'      => true,
+				'show_portrait' => true,
+			),
+		);
+	}
+
+	/**
+	 * The switch under the editor's Featured image panel. On native data a
+	 * profile's is in the pane instead.
 	 */
 	public static function editor_assets() {
 		$post_type = Edit_Screen::edited_type();
 		$fallbacks = self::fallbacks();
 
-		if ( ! isset( $fallbacks[ $post_type ] ) ) {
+		if ( ! isset( $fallbacks[ $post_type ] ) || ( 'galerio_profile' === $post_type && Content_Types::active() ) ) {
 			return;
 		}
 

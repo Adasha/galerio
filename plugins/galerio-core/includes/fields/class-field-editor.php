@@ -143,7 +143,12 @@ final class Field_Editor {
 						'privateIf'   => $field->private_if,
 						'showIf'      => (object) self::show_if( $field ),
 						'reveal'      => $field->reveal,
+						'meta'        => '',
 					);
+
+					if ( 'profile.show_portrait' === $field->key ) {
+						$fields[] = array_merge( end( $fields ), Featured_Image::portrait_switch() );
+					}
 				}
 			}
 

@@ -4,8 +4,9 @@
  * links), its featured image or its own (a work's definitive image, a
  * collection's first image, a profile's portrait).
  *
- * - Profiles: a switch to use the portrait, whenever there is one. It's
- *   never used without it.
+ * - Profiles, on sites that use Pods: a switch to use the portrait, whenever
+ *   there is one. It's never used without it. Other sites have the switch in
+ *   the pane under the editor.
  * - Other types: with both images, a switch to use their own image instead
  *   of the featured image. With only their own image, a note that it's used.
  *

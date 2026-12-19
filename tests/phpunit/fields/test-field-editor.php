@@ -5,6 +5,7 @@
  * @package Galerio\Tests
  */
 
+use Galerio\Core\Fields\Featured_Image;
 use Galerio\Core\Fields\Field_Editor;
 
 /**
@@ -59,6 +60,24 @@ class Test_Field_Editor extends Galerio_TestCase {
 		$this->assertContains( 'year_of_birth', $this->visible( 'profile', 'editor' ) );
 		$this->assertNotContains( 'valuation', $this->visible( 'work', 'author' ) );
 		$this->assertContains( 'valuation', $this->visible( 'work', 'editor' ) );
+	}
+
+	/**
+	 * The switch for using the portrait as the profile's image follows Show
+	 * portrait, and is saved as post meta.
+	 */
+	public function test_portrait_switch() {
+		$names = $this->visible( 'profile', 'contributor' );
+		$at    = array_search( 'show_portrait', $names, true );
+
+		$this->assertSame( Featured_Image::USE, $names[ $at + 1 ] );
+
+		$fields = Field_Editor::groups( 'profile' )[0]['fields'];
+		$switch = $fields[ array_search( Featured_Image::USE, wp_list_pluck( $fields, 'name' ), true ) ];
+
+		$this->assertSame( Featured_Image::USE, $switch['meta'] );
+		$this->assertStringNotContainsString( '{profile}', $switch['description'] );
+		$this->assertNotContains( Featured_Image::USE, $this->visible( 'work', 'editor' ) );
 	}
 
 	/**

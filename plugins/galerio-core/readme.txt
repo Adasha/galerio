@@ -4,7 +4,7 @@ Tags: gallery, art, artist, exhibition, portfolio
 Requires at least: 6.6
 Tested up to: 7.2
 Requires PHP: 7.4
-Stable tag: 0.14.0-alpha.1
+Stable tag: 0.15.0-alpha.1
 License: GPL-2.0-or-later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -21,6 +21,11 @@ Documentation: https://github.com/Adasha/galerio/tree/main/docs
 Galerio is in alpha. Breaking changes are possible.
 
 == Changelog ==
+
+= 0.15.0-alpha.1 =
+* Profiles started in the editor show their portrait. Existing profiles, and those made by an import or the REST API, are not changed.
+* The switch for using the portrait in the banner, lists and shared links is below "Show portrait", not in the Featured image panel. Sites on Pods keep it in the panel.
+* Fixed: closed sections listed an empty creator or image as if it had been added.
 
 = 0.14.0-alpha.1 =
 * New sites use native data from activation, without Pods, an import or a command.

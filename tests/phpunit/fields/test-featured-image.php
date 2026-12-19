@@ -113,6 +113,36 @@ class Test_Featured_Image extends Galerio_TestCase {
 	}
 
 	/**
+	 * A profile started in the editor shows its portrait. Other new profiles,
+	 * other types, and profiles that turn it off are left as they are.
+	 */
+	public function test_new_profile_shows_portrait() {
+		$create = function ( $post_type, $status ) {
+			return self::factory()->post->create(
+				array(
+					'post_type'   => $post_type,
+					'post_status' => $status,
+				)
+			);
+		};
+
+		$profile = $create( 'galerio_profile', 'auto-draft' );
+		$this->assertTrue( galerio_get_field( 'profile.show_portrait', $profile ) );
+
+		galerio_fields()->save( galerio_fields()->get( 'profile.show_portrait' ), $profile, false );
+		wp_update_post(
+			array(
+				'ID'          => $profile,
+				'post_status' => 'publish',
+			)
+		);
+		$this->assertFalse( (bool) galerio_get_field( 'profile.show_portrait', $profile ), 'Turning it off lasts.' );
+
+		$this->assertFalse( metadata_exists( 'post', $create( 'galerio_profile', 'draft' ), 'show_portrait' ) );
+		$this->assertFalse( metadata_exists( 'post', $create( 'galerio_work', 'auto-draft' ), 'show_portrait' ) );
+	}
+
+	/**
 	 * A collection uses its first image.
 	 */
 	public function test_collection_first_image() {

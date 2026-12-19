@@ -5,6 +5,7 @@
  * Field_Editor class. Changes are edits to the item's `galerio_fields` property
  * holding only the fields that changed, so they're saved with the item, count
  * towards its unsaved changes, and never touch fields this person can't edit.
+ * A field with a `meta` key is a setting saved in the item's `meta` instead.
  */
 import { __, sprintf } from '@wordpress/i18n';
 import {
@@ -35,6 +36,21 @@ import './style.scss';
 
 const PREFERENCES = 'galerio/field-editor';
 
+/**
+ * The values of the settings saved as meta.
+ *
+ * @param {Object} meta The item's meta.
+ * @return {Object} Values by field name.
+ */
+function metaValues( meta ) {
+	return Object.fromEntries(
+		window.galerioFieldEditor.groups
+			.flatMap( ( { fields } ) => fields )
+			.filter( ( field ) => field.meta )
+			.map( ( field ) => [ field.name, meta?.[ field.meta ] ] )
+	);
+}
+
 // The pane starts open, leaving part of the editor showing, until someone changes it.
 const { setDefaults } = dispatch( preferencesStore );
 setDefaults( 'core/edit-post', {
@@ -44,36 +60,74 @@ setDefaults( 'core/edit-post', {
 setDefaults( PREFERENCES, { openGroups: [ 'details' ] } );
 
 /**
+ * Field values with no item or image as null. The REST API gives 0 for those,
+ * which counts as a value in a number field.
+ *
+ * @param {Object} values Values by field name.
+ * @return {Object} Values.
+ */
+function withoutZeroIds( values ) {
+	const result = { ...values };
+
+	window.galerioFieldEditor.groups
+		.flatMap( ( { fields } ) => fields )
+		.filter( ( { type } ) => [ 'image', 'relation' ].includes( type ) )
+		.forEach( ( { name } ) => {
+			result[ name ] = result[ name ] || null;
+		} );
+
+	return result;
+}
+
+/**
  * The current item's field values and a way to change them.
  *
- * @return {Object} Values by field name, those last saved, and setValue( name, value ).
+ * @return {Object} Values by field name, those last saved, and setValue( field, value ).
  */
 function useFields() {
-	const { type, id, saved, edits } = useSelect( ( select ) => {
-		const { getCurrentPostId, getCurrentPostType } = select( editorStore );
-		const { getEntityRecordEdits, getRawEntityRecord } =
-			select( coreStore );
-		const postType = getCurrentPostType();
-		const postId = getCurrentPostId();
+	const { type, id, saved, edits, savedMeta, meta } = useSelect(
+		( select ) => {
+			const { getCurrentPostId, getCurrentPostType } =
+				select( editorStore );
+			const {
+				getEditedEntityRecord,
+				getEntityRecordEdits,
+				getRawEntityRecord,
+			} = select( coreStore );
+			const postType = getCurrentPostType();
+			const postId = getCurrentPostId();
+			const record = getRawEntityRecord( 'postType', postType, postId );
 
-		return {
-			type: postType,
-			id: postId,
-			saved: getRawEntityRecord( 'postType', postType, postId )
-				?.galerio_fields,
-			edits: getEntityRecordEdits( 'postType', postType, postId )
-				?.galerio_fields,
-		};
-	}, [] );
+			return {
+				type: postType,
+				id: postId,
+				saved: record?.galerio_fields,
+				edits: getEntityRecordEdits( 'postType', postType, postId )
+					?.galerio_fields,
+				savedMeta: record?.meta,
+				meta: getEditedEntityRecord( 'postType', postType, postId )
+					?.meta,
+			};
+		},
+		[]
+	);
 	const { editEntityRecord } = useDispatch( coreStore );
 
 	return {
-		values: { ...saved, ...edits },
-		saved,
-		setValue( name, value ) {
-			editEntityRecord( 'postType', type, id, {
-				galerio_fields: { ...edits, [ name ]: value },
-			} );
+		values: {
+			...withoutZeroIds( { ...saved, ...edits } ),
+			...metaValues( meta ),
+		},
+		saved: { ...withoutZeroIds( saved ), ...metaValues( savedMeta ) },
+		setValue( field, value ) {
+			editEntityRecord(
+				'postType',
+				type,
+				id,
+				field.meta
+					? { meta: { ...meta, [ field.meta ]: value } }
+					: { galerio_fields: { ...edits, [ field.name ]: value } }
+			);
 		},
 	};
 }
@@ -449,7 +503,7 @@ function Item( { field, value, isPrivate, onChange, children } ) {
  * @param {Object[]} props.unit     Fields of the unit.
  * @param {Object}   props.values   The item's values by field name.
  * @param {Object}   props.saved    Its values when last saved.
- * @param {Function} props.setValue Called with a field's name and new value.
+ * @param {Function} props.setValue Called with a field and its new value.
  * @return {Element|null} The unit, if any of it applies.
  */
 function Unit( { unit, values, saved, setValue } ) {
@@ -493,7 +547,7 @@ function Unit( { unit, values, saved, setValue } ) {
 					field={ field }
 					value={ values[ field.name ] }
 					isPrivate={ field.private || !! values[ field.privateIf ] }
-					onChange={ ( next ) => setValue( field.name, next ) }
+					onChange={ ( next ) => setValue( field, next ) }
 				>
 					{ 'date_text' === field.name && (
 						<DateNote

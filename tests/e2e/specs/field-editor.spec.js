@@ -274,6 +274,12 @@ test.describe( 'Field editor', () => {
 			fields.getByText( 'Nothing added yet' ).first()
 		).toBeVisible();
 
+		// An empty creator isn't listed, nor an empty image.
+		await expect( fields.getByText( /^Year: 1984$/ ) ).toBeVisible();
+		await expect(
+			fields.getByText( 'Definitive image', { exact: true } )
+		).toHaveCount( 0 );
+
 		// A private value stays out of the summary.
 		await fields
 			.getByRole( 'navigation', { name: 'Sections' } )
@@ -371,6 +377,77 @@ test.describe( 'Field editor', () => {
 			.getByRole( 'textbox', { name: 'Year', exact: true } )
 			.fill( '1650' );
 		await expect( fields.getByText( 'Sorted by its Year.' ) ).toBeVisible();
+	} );
+
+	test( 'shows a new profile’s portrait, and offers it as its image', async ( {
+		admin,
+		editor,
+		page,
+		requestUtils,
+	} ) => {
+		await requestUtils.resetPreferences();
+		const [ image ] = await requestUtils.rest( {
+			path: '/wp/v2/media',
+			params: { per_page: 1, media_type: 'image' },
+		} );
+		await admin.createNewPost( {
+			postType: 'galerio_profile',
+			title: 'A portrait test',
+		} );
+
+		const fields = page.locator( '#galerio-field-editor' );
+		const show = fields.getByRole( 'checkbox', { name: 'Show portrait' } );
+		const use = fields.getByRole( 'checkbox', {
+			name: 'Use portrait in banner, lists and shared links',
+		} );
+
+		// It waits for a portrait that shows.
+		await expect( show ).toBeChecked();
+		await expect( use ).toBeHidden();
+		await page.evaluate( ( id ) => {
+			const { select, dispatch } = window.wp.data;
+			const current = select( 'core/editor' );
+			dispatch( 'core' ).editEntityRecord(
+				'postType',
+				'galerio_profile',
+				current.getCurrentPostId(),
+				{ galerio_fields: { portrait: id } }
+			);
+		}, image.id );
+		await expect( use ).not.toBeChecked();
+		await show.click();
+		await expect( use ).toBeHidden();
+		await show.click();
+		await use.click();
+
+		// It isn't also under the Featured image panel.
+		await editor.openDocumentSettingsSidebar();
+		await expect(
+			page.getByRole( 'checkbox', { name: /Use the “Portrait”/ } )
+		).toHaveCount( 0 );
+
+		await page.getByRole( 'button', { name: 'Save draft' } ).click();
+		await expect(
+			page.getByRole( 'button', { name: 'Dismiss this notice' } ).first()
+		).toBeVisible();
+
+		const id = new URL( page.url() ).searchParams.get( 'post' );
+		const saved = await requestUtils.rest( {
+			path: `/wp/v2/galerio_profile/${ id }`,
+			params: { context: 'edit' },
+		} );
+		expect( saved.meta.galerio_use_own_image ).toBe( true );
+		expect( saved.galerio_fields.show_portrait ).toBe( true );
+		expect( saved.galerio_fields.portrait ).toBe( image.id );
+
+		await page.reload();
+		await expect( use ).toBeChecked();
+
+		await requestUtils.rest( {
+			method: 'DELETE',
+			path: `/wp/v2/galerio_profile/${ id }`,
+			params: { force: true },
+		} );
 	} );
 
 	test( 'keeps a filled field in sight when it stops applying', async ( {
