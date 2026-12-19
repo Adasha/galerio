@@ -67,7 +67,7 @@ final class Access {
 	public static function is_held( $user_id, WP_Post $post ) {
 		return in_array( $post->post_type, Aliases::TYPES, true )
 			&& in_array( $post->post_status, self::LIVE, true )
-			&& ! user_can( $user_id, get_post_type_object( $post->post_type )->cap->publish_posts );
+			&& ! self::can_publish( $user_id, $post->post_type );
 	}
 
 	/**
@@ -81,7 +81,29 @@ final class Access {
 	public static function can_review( $user_id, $post_type ) {
 		$type = in_array( $post_type, Aliases::TYPES, true ) ? get_post_type_object( $post_type ) : null;
 
-		return $type && user_can( $user_id, $type->cap->publish_posts ) && user_can( $user_id, $type->cap->edit_others_posts );
+		return $type && self::can_publish( $user_id, $post_type ) && user_can( $user_id, $type->cap->edit_others_posts );
+	}
+
+	/**
+	 * Whether a user may publish a type, by the permissions they hold.
+	 *
+	 * Asking WordPress alone isn't enough. While someone edits a published item,
+	 * PublishPress Capabilities answers that anyone who may edit it may also
+	 * publish, to please the editor, which would let their changes go live.
+	 *
+	 * @param int    $user_id   User.
+	 * @param string $post_type Post type.
+	 * @return bool
+	 */
+	public static function can_publish( $user_id, $post_type ) {
+		$user = get_userdata( $user_id );
+		$cap  = get_post_type_object( $post_type )->cap->publish_posts;
+
+		if ( ! $user || ! user_can( $user, $cap ) ) {
+			return false;
+		}
+
+		return ! empty( $user->allcaps[ $cap ] ) || ( is_multisite() && is_super_admin( $user->ID ) );
 	}
 
 	/**

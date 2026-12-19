@@ -357,6 +357,34 @@ class Test_Review extends Galerio_TestCase {
 	}
 
 	/**
+	 * PublishPress Capabilities lends the permission to publish to anyone
+	 * editing a published item they may edit. Their changes are still held, and
+	 * they don't become a reviewer.
+	 */
+	public function test_lent_permission_to_publish_does_not_count() {
+		get_role( 'contributor' )->add_cap( 'edit_others_galerio_profiles' );
+		$lend = function ( $caps, $needed ) {
+			foreach ( $needed as $cap ) {
+				if ( 0 === strpos( $cap, 'publish_' ) && ! empty( $caps[ str_replace( 'publish_', 'edit_published_', $cap ) ] ) ) {
+					$caps[ $cap ] = true;
+				}
+			}
+
+			return $caps;
+		};
+		add_filter( 'user_has_cap', $lend, 5, 2 );
+
+		$this->assertTrue( user_can( $this->student, get_post_type_object( 'galerio_profile' )->cap->publish_posts ), 'lent' );
+		$this->assertTrue( Access::is_held( $this->student, get_post( $this->profile ) ) );
+		$this->assertFalse( user_can( $this->student, 'edit_post', $this->profile ) );
+		$this->assertFalse( Access::can_review( $this->student, 'galerio_profile' ) );
+		$this->assertFalse( Access::is_held( $this->editor, get_post( $this->profile ) ) );
+		$this->assertTrue( Access::can_review( $this->editor, 'galerio_profile' ) );
+
+		remove_filter( 'user_has_cap', $lend, 5 );
+	}
+
+	/**
 	 * A held link to another item reaches that item's list only on approval,
 	 * and doesn't disturb what else is in it.
 	 */
