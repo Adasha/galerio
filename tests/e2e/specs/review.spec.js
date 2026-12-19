@@ -353,16 +353,42 @@ test.describe( 'Review', () => {
 		).toBeVisible();
 		await expect( title ).toHaveValue( 'Better title' );
 		await title.fill( 'Best title' );
+		const canvas = page.frameLocator( '[name="editor-canvas"]' );
+		await canvas.getByText( 'As published.' ).click();
+		await page.keyboard.press( 'End' );
+		await page.keyboard.type( ' Nonsense.' );
+		// Writing turns the sidebar to the block, away from the status.
+		await page
+			.getByRole( 'region', { name: 'Editor settings' } )
+			.getByRole( 'tab', { name: 'Work changes' } )
+			.click();
 		await submit();
 
+		// Only the title is good, so the content goes back.
 		await admin.getByRole( 'link', { name: 'Reviewed Work' } ).click();
+		await expect( part ).toHaveCount( 2 );
+		await admin
+			.getByRole( 'checkbox', { name: 'Send this back: Content' } )
+			.check();
+		await admin.getByLabel( 'What needs doing' ).fill( 'Not the content' );
 		await admin.getByRole( 'button', { name: 'Approve changes' } ).click();
-		await expect( admin.getByText( 'Changes approved.' ) ).toBeVisible();
+		await expect(
+			admin.getByText( 'Approved, except what you sent back.' )
+		).toBeVisible();
+		await page.goto( `/wp-admin/post.php?post=${ work.id }&action=edit` );
+		await expect(
+			page
+				.getByRole( 'region', { name: 'Editor content' } )
+				.getByText( 'Not the content' )
+		).toBeVisible();
+		await expect( canvas.getByText( 'Nonsense.' ) ).toBeVisible();
+		await expect( title ).toHaveValue( 'Best title' );
 
 		let item = await requestUtils.rest( {
 			path: `/wp/v2/galerio_work/${ work.id }`,
 		} );
 		expect( item.galerio_fields.definitive_title ).toBe( 'Best title' );
+		expect( item.content.rendered ).not.toContain( 'Nonsense' );
 		expect( item.status ).toBe( 'publish' );
 
 		// A new work, in the same list.
