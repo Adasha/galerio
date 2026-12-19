@@ -1,5 +1,5 @@
 /**
- * The editor, on a held change or a new item that was sent back: says what's being edited, offers the item's
+ * The editor, on a held change, or an item that was sent back or flagged: says what's being edited, offers the item's
  * taxonomies, and words deleting the change as discarding it.
  *
  * Settings come from `window.galerioReviewEditor`, added by the Editor class.
@@ -195,5 +195,44 @@
 		return null;
 	}
 
-	registerPlugin( 'galerio-review-change', { render: ChangeNotice } );
+	/**
+	 * Shows the item's flag.
+	 *
+	 * @return {null} Nothing of its own.
+	 */
+	function FlagNotice() {
+		const { createWarningNotice } = useDispatch( 'core/notices' );
+
+		useEffect( () => {
+			const { name, note, url } = data.flag;
+			const heading = name
+				? sprintf(
+						/* translators: %s: a person's name. */
+						__(
+							'%s flagged this as needing a look.',
+							'galerio-review'
+						),
+						name
+					)
+				: __( 'This is flagged as needing a look.', 'galerio-review' );
+
+			createWarningNotice( note ? `${ heading } “${ note }”` : heading, {
+				id: 'galerio-review-flag',
+				isDismissible: false,
+				actions: url
+					? [ { label: __( 'See the flag', 'galerio-review' ), url } ]
+					: [],
+			} );
+		}, [ createWarningNotice ] );
+
+		return null;
+	}
+
+	if ( data.isChange || data.sentBack ) {
+		registerPlugin( 'galerio-review-change', { render: ChangeNotice } );
+	}
+
+	if ( data.flag ) {
+		registerPlugin( 'galerio-review-flag', { render: FlagNotice } );
+	}
 } )( window.wp, window.galerioReviewEditor );

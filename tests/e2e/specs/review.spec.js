@@ -370,4 +370,45 @@ test.describe( 'Review', () => {
 
 		await admin.close();
 	} );
+
+	test( 'flags a published work until it’s checked', async ( {
+		browser,
+		baseURL,
+	} ) => {
+		const admin = await browser.newPage( {
+			baseURL,
+			storageState: process.env.STORAGE_STATE_PATH,
+		} );
+		const row = admin.locator( `#post-${ work.id }` );
+
+		await admin.goto( '/wp-admin/edit.php?post_type=galerio_work' );
+		await row.hover();
+		await row
+			.getByRole( 'link', { name: 'Flag “Reviewed Work” for review' } )
+			.click();
+		await admin
+			.getByLabel( 'What needs attention' )
+			.fill( 'Is the year right?' );
+		await admin.getByRole( 'button', { name: 'Flag it' } ).click();
+		await expect( admin.getByText( 'Is the year right?' ) ).toBeVisible();
+
+		// Its author sees why, where they'd fix it, and it's still on the site.
+		await page.goto( `/wp-admin/post.php?post=${ work.id }&action=edit` );
+		await expect(
+			page
+				.getByRole( 'region', { name: 'Editor content' } )
+				.getByText( 'Is the year right?' )
+		).toBeVisible();
+		const live = await page.goto( work.link );
+		expect( live.status() ).toBe( 200 );
+		await expect( page.getByText( 'Is the year right?' ) ).toHaveCount( 0 );
+
+		await admin.getByRole( 'link', { name: 'Reviewed Work' } ).click();
+		await admin.getByRole( 'button', { name: 'Mark as checked' } ).click();
+		await expect( admin.getByText( 'Marked as checked' ) ).toBeVisible();
+		await expect(
+			admin.getByRole( 'link', { name: 'Reviewed Work' } )
+		).toHaveCount( 0 );
+		await admin.close();
+	} );
 } );

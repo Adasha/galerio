@@ -8,7 +8,7 @@ msgstr ""
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "MIME-Version: 1.0\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
-"POT-Creation-Date: 2026-12-19T12:13:05+00:00\n"
+"POT-Creation-Date: 2026-12-19T12:24:51+00:00\n"
 "Project-Id-Version: Galerio Review 0.1.0-alpha.1\n"
 "Report-Msgid-Bugs-To: https://wordpress.org/support/plugin/galerio-review\n"
 "X-Domain: galerio-review\n"
@@ -79,7 +79,7 @@ msgid "This change isn’t waiting for review."
 msgstr ""
 
 #: includes/class-changes.php:672
-#: includes/class-flags.php:108
+#: includes/class-flags.php:145
 #: includes/class-submissions.php:118
 msgid "Sorry, you are not allowed to do that."
 msgstr ""
@@ -94,7 +94,7 @@ msgstr ""
 msgid "%s changes"
 msgstr ""
 
-#: includes/class-flags.php:42
+#: includes/class-flags.php:47
 msgid "Only published items can be flagged."
 msgstr ""
 
@@ -109,35 +109,60 @@ msgid "Edit"
 msgstr ""
 
 #. translators: %s: an item's title.
-#: includes/class-lists.php:94
+#: includes/class-lists.php:106
+#, php-format
+msgid "See the flag on “%s”"
+msgstr ""
+
+#: includes/class-lists.php:106
+#, php-format
+msgid "Flag “%s” for review"
+msgstr ""
+
+#: includes/class-lists.php:107
+msgid "See flag"
+msgstr ""
+
+#: includes/class-lists.php:107
+msgid "Flag"
+msgstr ""
+
+#. translators: %s: an item's title.
+#: includes/class-lists.php:122
 #, php-format
 msgid "Review “%s”"
 msgstr ""
 
-#: includes/class-lists.php:95
-#: includes/class-screen.php:75
-#: includes/class-screen.php:76
-#: includes/class-screen.php:217
+#: includes/class-lists.php:123
+#: includes/class-screen.php:72
+#: includes/class-screen.php:73
+#: includes/class-screen.php:194
+#: includes/class-screen.php:290
 msgid "Review"
 msgstr ""
 
-#: includes/class-lists.php:110
+#: includes/class-lists.php:138
 msgid "Sent back"
 msgstr ""
 
-#: includes/class-lists.php:124
+#: includes/class-lists.php:143
+#: includes/class-screen.php:307
+msgid "Flagged"
+msgstr ""
+
+#: includes/class-lists.php:157
 msgid "Changes waiting for review"
 msgstr ""
 
-#: includes/class-lists.php:126
+#: includes/class-lists.php:159
 msgid "Changes sent back"
 msgstr ""
 
-#: includes/class-lists.php:128
+#: includes/class-lists.php:161
 msgid "Changes not submitted yet"
 msgstr ""
 
-#: includes/class-lists.php:162
+#: includes/class-lists.php:195
 msgid "Changes discarded. What’s published hasn’t changed."
 msgstr ""
 
@@ -158,145 +183,225 @@ msgid "Sorry, you are not allowed to assign the provided terms."
 msgstr ""
 
 #. translators: %s: number of items.
-#: includes/class-screen.php:69
+#: includes/class-screen.php:66
 #, php-format
 msgid "%s waiting"
 msgid_plural "%s waiting"
 msgstr[0] ""
 msgstr[1] ""
 
-#: includes/class-screen.php:224
-msgid "Nothing is waiting for review."
+#: includes/class-screen.php:308
+msgid "These are on the site, and someone has asked for a look at them."
 msgstr ""
 
-#: includes/class-screen.php:236
+#: includes/class-screen.php:312
+#: includes/class-screen.php:416
 #: includes/class-view.php:44
 msgid "Title"
 msgstr ""
 
-#: includes/class-screen.php:237
-#: includes/class-screen.php:246
+#: includes/class-screen.php:313
+#: includes/class-screen.php:325
+#: includes/class-screen.php:417
+#: includes/class-screen.php:426
 msgid "What it is"
 msgstr ""
 
-#: includes/class-screen.php:238
-#: includes/class-screen.php:247
+#: includes/class-screen.php:314
+#: includes/class-screen.php:326
+msgid "Why"
+msgstr ""
+
+#: includes/class-screen.php:315
+#: includes/class-screen.php:327
+msgid "Flagged by"
+msgstr ""
+
+#. translators: 1: a person's name. 2: a length of time, such as "2 days".
+#: includes/class-screen.php:343
+#, php-format
+msgid "%1$s, %2$s ago"
+msgstr ""
+
+#: includes/class-screen.php:355
+#: includes/class-screen.php:519
+msgid "← Everything waiting"
+msgstr ""
+
+#. translators: %s: who flagged it and when, such as "Ana, 2 days ago".
+#: includes/class-screen.php:364
+#, php-format
+msgid "Flagged by %s."
+msgstr ""
+
+#: includes/class-screen.php:366
+msgid "Flagging marks this as needing a look. It stays on the site, and visitors don’t see the flag."
+msgstr ""
+
+#: includes/class-screen.php:369
+#: includes/class-screen.php:559
+#: assets/js/editor.js:188
+msgid "View what’s published"
+msgstr ""
+
+#: includes/class-screen.php:370
+#: includes/class-screen.php:563
+msgid "Open in the editor"
+msgstr ""
+
+#: includes/class-screen.php:375
+msgid "What needs attention"
+msgstr ""
+
+#. translators: %s: a person's name.
+#: includes/class-screen.php:382
+#, php-format
+msgid "Show the flag and note to its author, %s"
+msgstr ""
+
+#: includes/class-screen.php:387
+msgid "Mark as checked"
+msgstr ""
+
+#: includes/class-screen.php:388
+msgid "Update the flag"
+msgstr ""
+
+#: includes/class-screen.php:390
+msgid "Flag it"
+msgstr ""
+
+#: includes/class-screen.php:404
+msgid "Nothing is waiting for review."
+msgstr ""
+
+#: includes/class-screen.php:418
+#: includes/class-screen.php:427
 msgid "From"
 msgstr ""
 
-#: includes/class-screen.php:239
-#: includes/class-screen.php:248
+#: includes/class-screen.php:419
+#: includes/class-screen.php:428
 msgid "Waiting"
 msgstr ""
 
-#: includes/class-screen.php:275
+#: includes/class-screen.php:455
 msgid "Published."
 msgstr ""
 
-#: includes/class-screen.php:276
+#: includes/class-screen.php:456
 msgid "Changes approved. They’re on the site now."
 msgstr ""
 
-#: includes/class-screen.php:277
+#: includes/class-screen.php:457
+msgid "Flagged."
+msgstr ""
+
+#: includes/class-screen.php:458
+msgid "Marked as checked, and the flag is gone."
+msgstr ""
+
+#: includes/class-screen.php:459
 msgid "Sent back. They’ll see your note when they next edit it."
 msgstr ""
 
-#: includes/class-screen.php:290
+#: includes/class-screen.php:472
 msgid "That isn’t waiting for review any more."
 msgstr ""
 
-#: includes/class-screen.php:303
+#: includes/class-screen.php:485
 msgid "(no title)"
 msgstr ""
 
-#: includes/class-screen.php:318
+#: includes/class-screen.php:500
 #, php-format
 msgid "%s: changes"
 msgstr ""
 
-#: includes/class-screen.php:320
+#: includes/class-screen.php:502
 #, php-format
 msgid "%s: new"
 msgstr ""
 
-#: includes/class-screen.php:337
-msgid "← Everything waiting"
-msgstr ""
-
 #. translators: 1: what it is, such as "Work: new". 2: a person's name. 3: a length of time, such as "2 days".
-#: includes/class-screen.php:342
+#: includes/class-screen.php:524
 #, php-format
 msgid "%1$s. From %2$s, last edited %3$s ago."
 msgstr ""
 
 #. translators: %s: a person's name.
-#: includes/class-screen.php:356
+#: includes/class-screen.php:538
 #, php-format
 msgid "%s has this open in the editor now, and may be changing it."
 msgstr ""
 
-#: includes/class-screen.php:361
-#: assets/js/editor.js:188
-msgid "View what’s published"
+#. translators: 1: who flagged it and when, such as "Ana, 2 days ago". 2: their note.
+#: includes/class-screen.php:548
+#, php-format
+msgid "This is flagged. %1$s: %2$s"
 msgstr ""
 
-#: includes/class-screen.php:363
+#: includes/class-screen.php:550
+msgid "no note"
+msgstr ""
+
+#: includes/class-screen.php:561
 msgid "Preview"
 msgstr ""
 
-#: includes/class-screen.php:365
-msgid "Open in the editor"
-msgstr ""
-
-#: includes/class-screen.php:383
+#: includes/class-screen.php:581
 msgid "What would change"
 msgstr ""
 
-#: includes/class-screen.php:386
+#: includes/class-screen.php:584
 msgid "Nothing: it’s the same as what’s published."
 msgstr ""
 
-#: includes/class-screen.php:393
+#: includes/class-screen.php:591
 msgid "You can’t see this field, as it’s limited to other roles."
 msgstr ""
 
-#: includes/class-screen.php:401
+#: includes/class-screen.php:599
 msgid "Someone has changed this on the site since. It’s now:"
 msgstr ""
 
-#: includes/class-screen.php:404
+#: includes/class-screen.php:602
 msgid "Others have changed this list too. Approving keeps both, giving:"
 msgstr ""
 
-#: includes/class-screen.php:420
+#: includes/class-screen.php:618
 msgid "What’s in it"
 msgstr ""
 
-#: includes/class-screen.php:451
+#: includes/class-screen.php:650
 msgid "Approve"
 msgstr ""
 
-#: includes/class-screen.php:453
+#: includes/class-screen.php:652
 msgid "Replace what others have changed since, marked in red above"
 msgstr ""
 
-#: includes/class-screen.php:456
+#: includes/class-screen.php:655
+msgid "These changes deal with the flag, so clear it"
+msgstr ""
+
+#: includes/class-screen.php:658
 msgid "Approve changes"
 msgstr ""
 
-#: includes/class-screen.php:456
+#: includes/class-screen.php:658
 msgid "Approve and publish"
 msgstr ""
 
-#: includes/class-screen.php:462
+#: includes/class-screen.php:664
 msgid "Or send it back"
 msgstr ""
 
-#: includes/class-screen.php:464
+#: includes/class-screen.php:666
 msgid "What needs doing"
 msgstr ""
 
-#: includes/class-screen.php:467
+#: includes/class-screen.php:669
 msgid "Send back"
 msgstr ""
 
@@ -411,4 +516,18 @@ msgstr ""
 
 #: assets/js/editor.js:181
 msgid "Review these changes"
+msgstr ""
+
+#. translators: %s: a person's name.
+#: assets/js/editor.js:211
+#, js-format
+msgid "%s flagged this as needing a look."
+msgstr ""
+
+#: assets/js/editor.js:217
+msgid "This is flagged as needing a look."
+msgstr ""
+
+#: assets/js/editor.js:223
+msgid "See the flag"
 msgstr ""

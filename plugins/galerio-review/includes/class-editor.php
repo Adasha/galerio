@@ -118,7 +118,7 @@ final class Editor {
 	}
 
 	/**
-	 * Load the editor's script on a change, and on a new item sent back.
+	 * Load the editor's script on a change, and on an item sent back or flagged.
 	 */
 	public static function assets() {
 		$screen = function_exists( 'get_current_screen' ) ? get_current_screen() : null;
@@ -128,12 +128,13 @@ final class Editor {
 			return;
 		}
 
-		// A new item needs nothing from here unless it was sent back.
+		// An item itself needs nothing from here unless it was sent back or flagged.
 		$is_change = Changes::TYPE === $change->post_type;
 		$sent_back = self::sent_back( $change->ID );
 		$item      = $is_change ? Changes::item( $change->ID ) : $change;
+		$flag      = $item && in_array( $item->post_type, Aliases::TYPES, true ) ? self::flag( $item ) : null;
 
-		if ( ! $item || ( ! $is_change && ( ! $sent_back || ! in_array( $item->post_type, Aliases::TYPES, true ) ) ) ) {
+		if ( ! $item || ( ! $is_change && ! $flag && ( ! $sent_back || ! in_array( $item->post_type, Aliases::TYPES, true ) ) ) ) {
 			return;
 		}
 
@@ -157,6 +158,7 @@ final class Editor {
 					'url'      => $is_change && 'publish' === $item->post_status ? get_permalink( $item ) : '',
 					'review'   => $is_change && Access::can_review( get_current_user_id(), $item->post_type ) ? Screen::url( $change->ID ) : '',
 					'sentBack' => $sent_back,
+					'flag'     => $flag,
 				)
 			) . ';',
 			'before'
@@ -181,6 +183,28 @@ final class Editor {
 		return array(
 			'name' => $reviewer ? $reviewer->display_name : '',
 			'note' => $note['note'],
+		);
+	}
+
+	/**
+	 * An item's flag, as the current user may see it.
+	 *
+	 * @param WP_Post $item Item.
+	 * @return array{name: string, note: string, url: string}|null
+	 */
+	private static function flag( WP_Post $item ) {
+		$flag = in_array( $item->post_status, Flags::STATUSES, true ) ? Flags::get( $item->ID ) : null;
+
+		if ( ! $flag ) {
+			return null;
+		}
+
+		$reviewer = get_userdata( $flag['user'] );
+
+		return array(
+			'name' => $reviewer ? $reviewer->display_name : '',
+			'note' => $flag['note'],
+			'url'  => Access::can_review( get_current_user_id(), $item->post_type ) ? Screen::flag_url( $item->ID ) : '',
 		);
 	}
 

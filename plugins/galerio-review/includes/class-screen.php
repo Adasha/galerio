@@ -13,12 +13,13 @@ use WP_Post;
 defined( 'ABSPATH' ) || exit;
 
 /**
- * One place in the admin for everything waiting: a list of new items and
- * changes, and a page for each with the same two choices, to approve it or to
- * send it back with a note.
+ * One place in the admin for everything that needs a reviewer: a list of new
+ * items and changes, and a page for each with the same two choices, to approve
+ * it or to send it back with a note. Flagged items are listed below, and a page
+ * for any published item flags it or marks it as checked.
  *
- * Only people who review see it, and only on sites where a role's work needs
- * review or something is waiting.
+ * Only people who review see it. It's in the menu on sites where a role's work
+ * needs review, or while something is waiting or flagged.
  */
 final class Screen {
 
@@ -55,11 +56,7 @@ final class Screen {
 			return;
 		}
 
-		$count = count( Queue::waiting() );
-
-		if ( ! $count && ! Queue::in_use() ) {
-			return;
-		}
+		$count = count( Queue::waiting() ) + count( Flags::all() );
 
 		$bubble = $count
 			? sprintf(
@@ -81,6 +78,11 @@ final class Screen {
 			25.1
 		);
 
+		// Out of the menu while there's no use for it, but its pages still open, to flag an item.
+		if ( ! $count && ! Queue::in_use() ) {
+			remove_menu_page( self::SLUG );
+		}
+
 		add_action( "load-$hook", array( __CLASS__, 'handle' ) );
 		add_action( "admin_print_styles-$hook", array( __CLASS__, 'styles' ) );
 	}
@@ -95,6 +97,16 @@ final class Screen {
 		$url = admin_url( 'admin.php?page=' . self::SLUG );
 
 		return $post_id ? add_query_arg( 'review', $post_id, $url ) : $url;
+	}
+
+	/**
+	 * The address of a published item's flag page.
+	 *
+	 * @param int $post_id Item.
+	 * @return string
+	 */
+	public static function flag_url( $post_id ) {
+		return add_query_arg( 'flag', $post_id, self::url() );
 	}
 
 	/**
@@ -129,9 +141,66 @@ final class Screen {
 	}
 
 	/**
+	 * The published item the address asks to flag, if the current user reviews
+	 * its type.
+	 *
+	 * @return WP_Post|null
+	 */
+	private static function flaggable() {
+		// phpcs:ignore WordPress.Security.NonceVerification.Recommended -- Only chooses what to show.
+		$post = isset( $_GET['flag'] ) && is_scalar( $_GET['flag'] ) && absint( $_GET['flag'] ) ? get_post( absint( $_GET['flag'] ) ) : null;
+
+		return $post && in_array( $post->post_status, Flags::STATUSES, true ) && Access::can_review( get_current_user_id(), $post->post_type ) ? $post : null;
+	}
+
+	/**
+	 * Flag an item, or clear its flag.
+	 *
+	 * @param WP_Post $post Item.
+	 */
+	private static function handle_flag( WP_Post $post ) {
+		check_admin_referer( self::SLUG . '-flag-' . $post->ID );
+
+		$decision = isset( $_POST['decision'] ) ? sanitize_key( $_POST['decision'] ) : '';
+
+		if ( 'raise' === $decision ) {
+			$note   = isset( $_POST['note'] ) && is_string( $_POST['note'] ) ? sanitize_textarea_field( wp_unslash( $_POST['note'] ) ) : '';
+			$result = Flags::raise( $post->ID, $note, ! empty( $_POST['tell_owner'] ) );
+			$done   = 'flagged';
+		} elseif ( 'clear' === $decision ) {
+			$result = Flags::clear( $post->ID );
+			$done   = 'checked';
+		} else {
+			return;
+		}
+
+		if ( is_wp_error( $result ) ) {
+			self::$error = $result;
+			return;
+		}
+
+		wp_safe_redirect( add_query_arg( 'reviewed', $done, self::url() ) );
+		exit;
+	}
+
+	/**
 	 * Carry out a decision.
 	 */
 	public static function handle() {
+		global $title;
+
+		// WordPress finds no title for a page that's out of the menu.
+		if ( ! $title ) {
+			$title = __( 'Review', 'galerio-review' ); // phpcs:ignore WordPress.WP.GlobalVariablesOverride.Prohibited -- It's the page's own title.
+		}
+
+		$flaggable = isset( $_POST['decision'] ) ? self::flaggable() : null;
+
+		if ( $flaggable ) {
+			self::handle_flag( $flaggable );
+			return;
+		}
+
 		$post = self::requested();
 
 		if ( ! $post || ! isset( $_POST['decision'] ) ) {
@@ -150,8 +219,9 @@ final class Screen {
 				? Changes::approve(
 					$post->ID,
 					array(
-						'version'   => $version,
-						'overwrite' => ! empty( $_POST['overwrite'] ),
+						'version'    => $version,
+						'overwrite'  => ! empty( $_POST['overwrite'] ),
+						'clear_flag' => ! empty( $_POST['clear_flag'] ),
 					)
 				)
 				: Submissions::approve( $post->ID, $version );
@@ -197,12 +267,15 @@ final class Screen {
 	 * Print the screen.
 	 */
 	public static function render() {
-		$post = self::requested();
+		$post      = self::requested();
+		$flaggable = self::flaggable();
 
 		echo '<div class="wrap">';
 
 		if ( $post ) {
 			self::render_one( $post );
+		} elseif ( $flaggable ) {
+			self::render_flag( $flaggable );
 		} else {
 			self::render_list();
 		}
@@ -217,7 +290,114 @@ final class Screen {
 		echo '<h1>' . esc_html__( 'Review', 'galerio-review' ) . '</h1>';
 
 		self::render_message();
+		self::render_waiting();
+		self::render_flagged();
+	}
 
+	/**
+	 * Print what's flagged, if anything is.
+	 */
+	private static function render_flagged() {
+		$flagged = Flags::all();
+
+		if ( ! $flagged ) {
+			return;
+		}
+		?>
+		<h2><?php esc_html_e( 'Flagged', 'galerio-review' ); ?></h2>
+		<p><?php esc_html_e( 'These are on the site, and someone has asked for a look at them.', 'galerio-review' ); ?></p>
+		<table class="wp-list-table widefat striped table-view-list">
+			<thead>
+				<tr>
+					<th scope="col" class="column-primary"><?php esc_html_e( 'Title', 'galerio-review' ); ?></th>
+					<th scope="col"><?php esc_html_e( 'What it is', 'galerio-review' ); ?></th>
+					<th scope="col"><?php esc_html_e( 'Why', 'galerio-review' ); ?></th>
+					<th scope="col"><?php esc_html_e( 'Flagged by', 'galerio-review' ); ?></th>
+				</tr>
+			</thead>
+			<tbody>
+				<?php
+				foreach ( $flagged as $post ) :
+					$flag = Flags::get( $post->ID );
+					?>
+					<tr>
+						<td class="column-primary"><strong><a class="row-title" href="<?php echo esc_url( self::flag_url( $post->ID ) ); ?>"><?php echo esc_html( self::title( $post ) ); ?></a></strong></td>
+						<td data-colname="<?php esc_attr_e( 'What it is', 'galerio-review' ); ?>"><?php echo esc_html( get_post_type_object( $post->post_type )->labels->singular_name ); ?></td>
+						<td data-colname="<?php esc_attr_e( 'Why', 'galerio-review' ); ?>"><?php echo esc_html( wp_trim_words( $flag['note'], 20 ) ); ?></td>
+						<td data-colname="<?php esc_attr_e( 'Flagged by', 'galerio-review' ); ?>"><?php echo esc_html( self::flagged_by( $flag ) ); ?></td>
+					</tr>
+				<?php endforeach; ?>
+			</tbody>
+		</table>
+		<?php
+	}
+
+	/**
+	 * Who raised a flag, and how long ago.
+	 *
+	 * @param array $flag Flag.
+	 * @return string
+	 */
+	private static function flagged_by( array $flag ) {
+		/* translators: 1: a person's name. 2: a length of time, such as "2 days". */
+		return sprintf( __( '%1$s, %2$s ago', 'galerio-review' ), get_the_author_meta( 'display_name', $flag['user'] ), human_time_diff( $flag['time'] ) );
+	}
+
+	/**
+	 * Print a published item's flag page.
+	 *
+	 * @param WP_Post $post Item.
+	 */
+	private static function render_flag( WP_Post $post ) {
+		$flag  = Flags::get( $post->ID );
+		$owner = get_the_author_meta( 'display_name', $post->post_author );
+
+		echo '<p><a href="' . esc_url( self::url() ) . '">' . esc_html__( '← Everything waiting', 'galerio-review' ) . '</a></p>';
+		echo '<h1>' . esc_html( self::title( $post ) ) . '</h1>';
+
+		if ( self::$error ) {
+			wp_admin_notice( esc_html( self::$error->get_error_message() ), array( 'type' => 'error' ) );
+		}
+
+		if ( $flag ) {
+			/* translators: %s: who flagged it and when, such as "Ana, 2 days ago". */
+			echo '<p>' . esc_html( sprintf( __( 'Flagged by %s.', 'galerio-review' ), self::flagged_by( $flag ) ) ) . '</p>';
+		} else {
+			echo '<p>' . esc_html__( 'Flagging marks this as needing a look. It stays on the site, and visitors don’t see the flag.', 'galerio-review' ) . '</p>';
+		}
+
+		echo '<p><a class="button" href="' . esc_url( get_permalink( $post ) ) . '">' . esc_html__( 'View what’s published', 'galerio-review' ) . '</a> ';
+		echo '<a class="button" href="' . esc_url( Editor::url( $post->ID ) ) . '">' . esc_html__( 'Open in the editor', 'galerio-review' ) . '</a></p>';
+		?>
+		<form class="galerio-review-decide" method="post" action="<?php echo esc_url( self::flag_url( $post->ID ) ); ?>">
+			<?php wp_nonce_field( self::SLUG . '-flag-' . $post->ID ); ?>
+			<p>
+				<label for="galerio-review-note"><?php esc_html_e( 'What needs attention', 'galerio-review' ); ?></label>
+				<textarea id="galerio-review-note" name="note" rows="4"><?php echo esc_textarea( $flag ? $flag['note'] : '' ); ?></textarea>
+			</p>
+			<p><label>
+				<input type="checkbox" name="tell_owner" value="1" <?php checked( ! $flag || $flag['tell_owner'] ); ?>>
+				<?php
+				/* translators: %s: a person's name. */
+				echo esc_html( sprintf( __( 'Show the flag and note to its author, %s', 'galerio-review' ), $owner ) );
+				?>
+			</label></p>
+			<p>
+				<?php if ( $flag ) : ?>
+					<button class="button button-primary" name="decision" value="clear"><?php esc_html_e( 'Mark as checked', 'galerio-review' ); ?></button>
+					<button class="button" name="decision" value="raise"><?php esc_html_e( 'Update the flag', 'galerio-review' ); ?></button>
+				<?php else : ?>
+					<button class="button button-primary" name="decision" value="raise"><?php esc_html_e( 'Flag it', 'galerio-review' ); ?></button>
+				<?php endif; ?>
+			</p>
+		</form>
+		<?php
+	}
+
+	/**
+	 * Print what's waiting.
+	 */
+	private static function render_waiting() {
 		$waiting = Queue::waiting();
 
 		if ( ! $waiting ) {
@@ -274,6 +454,8 @@ final class Screen {
 		$messages = array(
 			'new'       => __( 'Published.', 'galerio-review' ),
 			'changes'   => __( 'Changes approved. They’re on the site now.', 'galerio-review' ),
+			'flagged'   => __( 'Flagged.', 'galerio-review' ),
+			'checked'   => __( 'Marked as checked, and the flag is gone.', 'galerio-review' ),
 			'sent_back' => __( 'Sent back. They’ll see your note when they next edit it.', 'galerio-review' ),
 		);
 		// phpcs:enable WordPress.Security.NonceVerification.Recommended
@@ -356,6 +538,22 @@ final class Screen {
 			wp_admin_notice( esc_html( sprintf( __( '%s has this open in the editor now, and may be changing it.', 'galerio-review' ), $person ? $person->display_name : '' ) ), array( 'type' => 'warning' ) );
 		}
 
+		$flag = $is_change ? Flags::get( $item->ID ) : null;
+
+		if ( $flag ) {
+			wp_admin_notice(
+				esc_html(
+					sprintf(
+						/* translators: 1: who flagged it and when, such as "Ana, 2 days ago". 2: their note. */
+						__( 'This is flagged. %1$s: %2$s', 'galerio-review' ),
+						self::flagged_by( $flag ),
+						'' === $flag['note'] ? __( 'no note', 'galerio-review' ) : $flag['note']
+					)
+				),
+				array( 'type' => 'warning' )
+			);
+		}
+
 		echo '<p>';
 		if ( $is_change && 'publish' === $item->post_status ) {
 			echo '<a class="button" href="' . esc_url( get_permalink( $item ) ) . '">' . esc_html__( 'View what’s published', 'galerio-review' ) . '</a> ';
@@ -370,7 +568,7 @@ final class Screen {
 			self::render_parts( Submissions::parts( $item ), $item->post_type );
 		}
 
-		self::render_form( $post, $conflicts, ! $is_change || $differences );
+		self::render_form( $post, $conflicts, ! $is_change || $differences, (bool) $flag );
 	}
 
 	/**
@@ -435,8 +633,9 @@ final class Screen {
 	 * @param WP_Post $post       New item or change.
 	 * @param array   $conflicts  Parts someone else has changed too.
 	 * @param bool    $approvable Whether there's anything to approve.
+	 * @param bool    $flagged    Whether the published item is flagged.
 	 */
-	private static function render_form( WP_Post $post, array $conflicts, $approvable ) {
+	private static function render_form( WP_Post $post, array $conflicts, $approvable, $flagged ) {
 		$is_change = Changes::TYPE === $post->post_type;
 		$version   = $is_change ? Changes::version( $post->ID ) : Submissions::version( $post );
 		// phpcs:ignore WordPress.Security.NonceVerification.Missing -- Shown again after an error.
@@ -451,6 +650,9 @@ final class Screen {
 					<legend><?php esc_html_e( 'Approve', 'galerio-review' ); ?></legend>
 					<?php if ( $conflicts ) : ?>
 						<p><label><input type="checkbox" name="overwrite" value="1"> <?php esc_html_e( 'Replace what others have changed since, marked in red above', 'galerio-review' ); ?></label></p>
+					<?php endif; ?>
+					<?php if ( $flagged ) : ?>
+						<p><label><input type="checkbox" name="clear_flag" value="1" checked> <?php esc_html_e( 'These changes deal with the flag, so clear it', 'galerio-review' ); ?></label></p>
 					<?php endif; ?>
 					<button class="button button-primary" name="decision" value="approve">
 						<?php echo esc_html( $is_change ? __( 'Approve changes', 'galerio-review' ) : __( 'Approve and publish', 'galerio-review' ) ); ?>

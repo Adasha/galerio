@@ -868,9 +868,9 @@ class Test_Review extends Galerio_TestCase {
 		$this->assertSame( array( 'galerio_change' => 'Changes waiting for review' ), Lists::states( array(), $post ) );
 
 		wp_set_current_user( $this->editor );
-		$this->assertSame( array( 'galerio_review' ), array_keys( Lists::row_actions( array(), $post ) ) );
+		$this->assertSame( array( 'galerio_review', 'edit', 'galerio_flag', 'view' ), array_keys( Lists::row_actions( array( 'edit' => '', 'view' => '' ), $post ) ) ); // phpcs:ignore WordPress.Arrays.ArrayDeclarationSpacing.AssociativeArrayFound
 		Changes::send_back( $change );
-		$this->assertSame( array(), Lists::row_actions( array(), $post ) );
+		$this->assertSame( array( 'galerio_flag' ), array_keys( Lists::row_actions( array(), $post ) ) );
 		$this->assertSame( array( 'galerio_change' => 'Changes sent back' ), Lists::states( array(), $post ) );
 
 		wp_set_current_user( self::factory()->user->create( array( 'role' => 'contributor' ) ) );
@@ -1019,5 +1019,27 @@ class Test_Review extends Galerio_TestCase {
 			$this->assertNotSame( '', View::label( $part, $type ) );
 			$this->assertNotSame( '', View::value( $part, $type, $value ), $part );
 		}
+	}
+
+	/**
+	 * Flagged items are listed for people who review their type, and the flag
+	 * is on the owner's list only when they're to see it.
+	 */
+	public function test_flagged_items_are_listed() {
+		$work = $this->item( 'galerio_work' );
+		wp_set_current_user( $this->editor );
+		Flags::raise( $this->profile, 'Dates', false );
+		Flags::raise( $work, 'Photo' );
+		$this->assertEqualSets( array( $this->profile, $work ), wp_list_pluck( Flags::all(), 'ID' ) );
+		$this->assertSame( array( 'galerio_flag' => 'Flagged' ), Lists::states( array(), get_post( $this->profile ) ) );
+
+		wp_set_current_user( $this->student );
+		$this->assertSame( array(), Flags::all() );
+		$this->assertSame( array(), Lists::states( array(), get_post( $this->profile ) ) );
+		$this->assertSame( array( 'galerio_flag' => 'Flagged' ), Lists::states( array(), get_post( $work ) ) );
+
+		wp_set_current_user( $this->editor );
+		wp_trash_post( $work );
+		$this->assertSame( array( $this->profile ), wp_list_pluck( Flags::all(), 'ID' ) );
 	}
 }
