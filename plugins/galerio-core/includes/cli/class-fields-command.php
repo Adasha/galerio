@@ -39,7 +39,7 @@ class Fields_Command {
 	 * ---
 	 *
 	 * [--format=<format>]
-	 * : Output format. "markdown" prints the README's field reference.
+	 * : Output format. "markdown" prints the tables in docs/field-reference.md.
 	 * ---
 	 * default: table
 	 * options:

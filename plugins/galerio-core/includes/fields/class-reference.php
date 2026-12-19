@@ -10,8 +10,8 @@ namespace Galerio\Core\Fields;
 defined( 'ABSPATH' ) || exit;
 
 /**
- * Describes the registered fields for people: the README's field reference
- * and `wp galerio fields`.
+ * Describes the registered fields for people: docs/field-reference.md and
+ * `wp galerio fields`.
  */
 final class Reference {
 
@@ -94,7 +94,7 @@ final class Reference {
 			}
 
 			$lines = array(
-				'#### ' . $heading,
+				'## ' . $heading,
 				'',
 				'| Key | Label | Type | Notes |',
 				'| --- | --- | --- | --- |',
