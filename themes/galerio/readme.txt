@@ -3,7 +3,7 @@ Contributors: adasha
 Requires at least: 6.6
 Tested up to: 7.2
 Requires PHP: 7.4
-Version: 3.0.0-alpha.12
+Version: 3.0.0-alpha.13
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -22,6 +22,9 @@ Galerio presents creators, works, collections and articles: a page for each, lis
 * Translatable, and the wording follows the names a site gives its content types (e.g. Exhibitions for collections) under Settings → Galerio content types.
 
 == Changelog ==
+
+= 3.0.0-alpha.13 =
+* The Site Editor's description of card template parts is shorter.
 
 = 3.0.0-alpha.12 =
 * A work's Description shows on its page, above the main text, as a collection's does. A work page customised in the Site Editor keeps its own copy; add a Field block for the description there by hand.

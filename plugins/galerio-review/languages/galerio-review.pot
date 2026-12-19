@@ -8,7 +8,7 @@ msgstr ""
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "MIME-Version: 1.0\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
-"POT-Creation-Date: 2026-12-19T15:03:13+00:00\n"
+"POT-Creation-Date: 2026-12-19T16:20:22+00:00\n"
 "Project-Id-Version: Galerio Review 0.1.0-alpha.1\n"
 "Report-Msgid-Bugs-To: https://wordpress.org/support/plugin/galerio-review\n"
 "X-Domain: galerio-review\n"
@@ -39,7 +39,7 @@ msgstr ""
 msgid "https://adasha.com"
 msgstr ""
 
-#: includes/class-access.php:192
+#: includes/class-access.php:214
 msgid "As Draft, plus changing their own once published. Changes need approval."
 msgstr ""
 
