@@ -75,7 +75,7 @@ final class Focal_Point_Field {
 			'label' => __( 'Focal point', 'galerio-core' ),
 			'input' => 'html',
 			'html'  => $html,
-			'helps' => __( 'Click the image where it should stay in view when it’s cropped, as in cards, covers and carousels. It holds wherever the image is shown. Left empty, it’s centred, or a little above the middle as a profile’s image.', 'galerio-core' ),
+			'helps' => __( 'Click the part to keep in view when the image is cropped. Applies wherever the image is shown. Defaults to the centre, or slightly higher for profile images.', 'galerio-core' ),
 		);
 
 		return $fields;

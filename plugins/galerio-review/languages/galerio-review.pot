@@ -8,7 +8,7 @@ msgstr ""
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "MIME-Version: 1.0\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
-"POT-Creation-Date: 2026-12-19T14:29:10+00:00\n"
+"POT-Creation-Date: 2026-12-19T15:03:13+00:00\n"
 "Project-Id-Version: Galerio Review 0.1.0-alpha.1\n"
 "Report-Msgid-Bugs-To: https://wordpress.org/support/plugin/galerio-review\n"
 "X-Domain: galerio-review\n"
@@ -40,7 +40,7 @@ msgid "https://adasha.com"
 msgstr ""
 
 #: includes/class-access.php:192
-msgid "As Draft, and they can still change their own once someone has published them. Changes wait until someone approves them."
+msgid "As Draft, plus changing their own once published. Changes need approval."
 msgstr ""
 
 #: includes/class-auto-flag.php:74
@@ -62,7 +62,7 @@ msgid "On"
 msgstr ""
 
 #: includes/class-auto-flag.php:87
-msgid "When on, an item is flagged on the Review screen each time someone publishes or changes their own, if they can publish but not edit other people’s (Publish, on the Galerio access page). It’s on the site straight away, and a reviewer checks it afterwards. They aren’t told of the flag."
+msgid "Flags items on the Review screen when people with Publish access publish or change their own. Items stay live, and authors aren’t told."
 msgstr ""
 
 #: includes/class-changes.php:75
@@ -138,7 +138,7 @@ msgid "Submissions email"
 msgstr ""
 
 #: includes/class-emails.php:65
-msgid "Who to tell when a new item or changes are submitted for review. Leave empty for no emails: the Review menu shows how many are waiting either way. People are always emailed when their own work is approved or sent back, or flagged with the box to tell them ticked."
+msgid "Notified when items or changes are submitted for review. Leave empty for no emails. Authors are always emailed about approved or returned work, and about flags if the box to tell them is ticked."
 msgstr ""
 
 #: includes/class-emails.php:109
@@ -328,7 +328,7 @@ msgid "Changes discarded. What’s published hasn’t changed."
 msgstr ""
 
 #: includes/class-plugin.php:68
-msgid "Galerio Review isn’t holding any changes: it needs the latest Galerio Core, on a site that no longer stores Galerio’s data with Pods."
+msgid "Galerio Review isn’t holding changes. It needs the latest Galerio Core, and Galerio’s data moved off Pods."
 msgstr ""
 
 #: includes/class-preview.php:103
@@ -458,7 +458,7 @@ msgid "Flagged by %s."
 msgstr ""
 
 #: includes/class-screen.php:432
-msgid "Flagging marks this as needing a look. It stays on the site, and visitors don’t see the flag."
+msgid "Marks this for checking. It stays on the site, and visitors don’t see the flag."
 msgstr ""
 
 #: includes/class-screen.php:443
@@ -507,7 +507,7 @@ msgstr ""
 
 #: includes/class-screen.php:497
 #, php-format
-msgid "Nobody has checked this before, so this compares it with how it was %s ago."
+msgid "Not checked before, so compared with the version from %s ago."
 msgstr ""
 
 #: includes/class-screen.php:501
@@ -629,7 +629,7 @@ msgid "Nothing: it’s the same as what’s published."
 msgstr ""
 
 #: includes/class-screen.php:759
-msgid "If something shouldn’t go on the site yet, tick it. Approving publishes the rest, and sends what’s ticked back with your note."
+msgid "Tick anything not ready to publish. Approving publishes the rest and sends ticked parts back with your note."
 msgstr ""
 
 #: includes/class-screen.php:776
@@ -772,7 +772,7 @@ msgstr ""
 #. translators: %s: an item's title.
 #: assets/js/editor.js:106
 #, js-format
-msgid "The changes to “%s” are waiting for review. What’s published stays as it is until they’re approved. To change anything else, edit it here and submit again."
+msgid "Changes to “%s” are waiting for review. The published version stays until they’re approved. To change more, edit here and resubmit."
 msgstr ""
 
 #. translators: %s: a person's name.
@@ -788,7 +788,7 @@ msgstr ""
 #. translators: %s: an item's title.
 #: assets/js/editor.js:135
 #, js-format
-msgid "You’re editing a copy of “%s”. Submit your changes when they’re ready: what’s published stays as it is until someone approves them."
+msgid "You’re editing a copy of “%s”. Submit your changes when ready. The published version stays until they’re approved."
 msgstr ""
 
 #. translators: %s: a person's name.

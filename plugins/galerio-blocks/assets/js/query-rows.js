@@ -94,7 +94,7 @@
 								label: __( 'Rows to show', 'galerio-blocks' ),
 								help: rows
 									? __(
-											'Counted as laid out on the screen, so a phone shows fewer items. To load fewer, lower “Items per page” instead.',
+											'Counted on screen, so phones show fewer items. To load fewer, lower “Items per page”.',
 											'galerio-blocks'
 										)
 									: __(

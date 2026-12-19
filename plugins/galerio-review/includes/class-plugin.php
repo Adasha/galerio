@@ -65,7 +65,7 @@ final class Plugin {
 		}
 
 		wp_admin_notice(
-			esc_html__( 'Galerio Review isn’t holding any changes: it needs the latest Galerio Core, on a site that no longer stores Galerio’s data with Pods.', 'galerio-review' ),
+			esc_html__( 'Galerio Review isn’t holding changes. It needs the latest Galerio Core, and Galerio’s data moved off Pods.', 'galerio-review' ),
 			array( 'type' => 'warning' )
 		);
 	}

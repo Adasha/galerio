@@ -64,11 +64,11 @@ final class Access_Page {
 	 */
 	private static function levels() {
 		$levels = array(
-			'none'    => array( __( 'No access', 'galerio-core' ), __( 'They can’t add or edit any.', 'galerio-core' ) ),
-			'draft'   => array( __( 'Draft', 'galerio-core' ), __( 'They write their own and submit them for review. Once published, they can’t change them.', 'galerio-core' ) ),
-			'revise'  => array( __( 'Draft and revise', 'galerio-core' ), __( 'As Draft, and they can still change their own once someone has published them. Changes show on the site straight away, and they can take their own off the site. With the Galerio Review plugin, changes wait for approval instead.', 'galerio-core' ) ),
-			'publish' => array( __( 'Publish', 'galerio-core' ), __( 'They write, publish, change and delete their own.', 'galerio-core' ) ),
-			'all'     => array( __( 'Full', 'galerio-core' ), __( 'They publish, change and delete anyone’s, including private ones.', 'galerio-core' ) ),
+			'none'    => array( __( 'No access', 'galerio-core' ), __( 'Can’t add or edit any.', 'galerio-core' ) ),
+			'draft'   => array( __( 'Draft', 'galerio-core' ), __( 'Write their own and submit for review. No changes once published.', 'galerio-core' ) ),
+			'revise'  => array( __( 'Draft and revise', 'galerio-core' ), __( 'As Draft, plus changing or unpublishing their own once published. Changes go live immediately. With Galerio Review, they need approval.', 'galerio-core' ) ),
+			'publish' => array( __( 'Publish', 'galerio-core' ), __( 'Write, publish, change and delete their own.', 'galerio-core' ) ),
+			'all'     => array( __( 'Full', 'galerio-core' ), __( 'Publish, change and delete anyone’s, including private ones.', 'galerio-core' ) ),
 		);
 
 		/**
@@ -224,8 +224,8 @@ final class Access_Page {
 					<?php foreach ( self::levels() as $words ) : ?>
 						<li><strong><?php echo esc_html( $words[0] ); ?>:</strong> <?php echo esc_html( $words[1] ); ?></li>
 					<?php endforeach; ?>
-					<li><strong><?php esc_html_e( 'Custom', 'galerio-core' ); ?>:</strong> <?php esc_html_e( 'A mix of permissions set elsewhere, such as in another plugin. It’s kept unless you choose something else.', 'galerio-core' ); ?></li>
-					<li><strong><?php esc_html_e( 'Upload files', 'galerio-core' ); ?>:</strong> <?php esc_html_e( 'Without it, a role can’t add images, including in image fields. It applies to the whole site, not only to Galerio.', 'galerio-core' ); ?></li>
+					<li><strong><?php esc_html_e( 'Custom', 'galerio-core' ); ?>:</strong> <?php esc_html_e( 'Permissions set elsewhere, such as by another plugin. Kept until you choose another level.', 'galerio-core' ); ?></li>
+					<li><strong><?php esc_html_e( 'Upload files', 'galerio-core' ); ?>:</strong> <?php esc_html_e( 'Required to add images, including in image fields. Applies to the whole site, not only Galerio.', 'galerio-core' ); ?></li>
 				</ul>
 			</form>
 		</div>

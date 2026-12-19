@@ -923,7 +923,7 @@ final class Archives {
 			);
 		}
 
-		printf( '<p class="description">%s</p></fieldset>', esc_html__( 'Items per page on each archive. Leave empty to use “Blog pages show at most”. A grid fills its rows with a number its columns divide, such as 12.', 'galerio-core' ) );
+		printf( '<p class="description">%s</p></fieldset>', esc_html__( 'Items per page on each archive. Defaults to “Blog pages show at most”. Multiples of the column count fill grid rows.', 'galerio-core' ) );
 	}
 
 	/**

@@ -93,7 +93,7 @@ final class Reading_Settings {
 			<?php
 			printf(
 				/* translators: 1: the main feed's address, 2: the address of the feed of articles alone. */
-				esc_html__( 'Without this, the main feed (%1$s) lists posts only. Either way, they have a feed of their own: %2$s', 'galerio-core' ),
+				esc_html__( 'If off, the main feed (%1$s) lists posts only. Separate feed: %2$s', 'galerio-core' ),
 				esc_html( get_feed_link() ),
 				'<a href="' . esc_url( get_post_type_archive_feed_link( 'galerio_article' ) ) . '">' . esc_html( get_post_type_archive_feed_link( 'galerio_article' ) ) . '</a>'
 			);
@@ -126,7 +126,7 @@ final class Reading_Settings {
 			} else {
 				printf(
 					/* translators: %s: the sitemap's address, as a link. */
-					esc_html__( 'What’s left out can still be found on the site; search engines just aren’t pointed to it. The sitemap: %s', 'galerio-core' ),
+					esc_html__( 'Excluded content stays public but isn’t listed for search engines. Sitemap: %s', 'galerio-core' ),
 					'<a href="' . esc_url( home_url( '/wp-sitemap.xml' ) ) . '">' . esc_html( home_url( '/wp-sitemap.xml' ) ) . '</a>'
 				);
 			}

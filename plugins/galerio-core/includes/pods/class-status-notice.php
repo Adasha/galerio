@@ -84,7 +84,7 @@ final class Status_Notice {
 		} elseif ( 'both' === $problem ) {
 			$message = sprintf(
 				/* translators: %s: link to the Plugins screen. */
-				__( 'This site no longer uses Pods for Galerio’s content, but Pods is active, so changes to linked items may be saved wrongly. Deactivate Pods on the %s screen.', 'galerio-core' ),
+				__( 'Galerio no longer uses Pods here, but Pods is active, so linked items may save wrongly. Deactivate Pods on the %s screen.', 'galerio-core' ),
 				sprintf( '<a href="%s">%s</a>', esc_url( admin_url( 'plugins.php' ) ), esc_html__( 'Plugins', 'galerio-core' ) )
 			);
 		} else {

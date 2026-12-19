@@ -243,7 +243,7 @@ final class Settings_Page {
 		?>
 		<div class="wrap">
 			<h1><?php echo esc_html( get_admin_page_title() ); ?></h1>
-			<p><?php esc_html_e( 'Rename Galerio\'s content types and taxonomies to suit your site, and change their addresses. Leave a box empty to keep the name or address shown in grey. Your content isn\'t changed.', 'galerio-core' ); ?></p>
+			<p><?php esc_html_e( 'Rename Galerio\'s content types and taxonomies, and change their addresses. Empty boxes use the defaults shown in grey. Content isn\'t changed.', 'galerio-core' ); ?></p>
 
 			<?php if ( $presets ) : ?>
 				<p class="galerio-alias-presets">

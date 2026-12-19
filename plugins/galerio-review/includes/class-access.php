@@ -189,7 +189,7 @@ final class Access {
 	 */
 	public static function reword_levels( $levels ) {
 		if ( isset( $levels['revise'] ) ) {
-			$levels['revise'][1] = __( 'As Draft, and they can still change their own once someone has published them. Changes wait until someone approves them.', 'galerio-review' );
+			$levels['revise'][1] = __( 'As Draft, plus changing their own once published. Changes need approval.', 'galerio-review' );
 		}
 
 		return $levels;

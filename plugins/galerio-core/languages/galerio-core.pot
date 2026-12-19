@@ -8,7 +8,7 @@ msgstr ""
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "MIME-Version: 1.0\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
-"POT-Creation-Date: 2026-12-19T11:43:02+00:00\n"
+"POT-Creation-Date: 2026-12-19T15:03:07+00:00\n"
 "Project-Id-Version: Galerio Core 0.12.0-alpha.1\n"
 "Report-Msgid-Bugs-To: https://wordpress.org/support/plugin/galerio-core\n"
 "X-Domain: galerio-core\n"
@@ -177,7 +177,7 @@ msgid "Archive address"
 msgstr ""
 
 #: includes/aliases/class-settings-page.php:246
-msgid "Rename Galerio's content types and taxonomies to suit your site, and change their addresses. Leave a box empty to keep the name or address shown in grey. Your content isn't changed."
+msgid "Rename Galerio's content types and taxonomies, and change their addresses. Empty boxes use the defaults shown in grey. Content isn't changed."
 msgstr ""
 
 #: includes/aliases/class-settings-page.php:250
@@ -572,7 +572,7 @@ msgid "Galerio archives show at most"
 msgstr ""
 
 #: includes/archives/class-archives.php:926
-msgid "Items per page on each archive. Leave empty to use “Blog pages show at most”. A grid fills its rows with a number its columns divide, such as 12."
+msgid "Items per page on each archive. Defaults to “Blog pages show at most”. Multiples of the column count fill grid rows."
 msgstr ""
 
 #: includes/catalogue/class-catalogue.php:112
@@ -809,7 +809,7 @@ msgstr ""
 #. translators: 1: the main feed's address, 2: the address of the feed of articles alone.
 #: includes/feeds/class-reading-settings.php:96
 #, php-format
-msgid "Without this, the main feed (%1$s) lists posts only. Either way, they have a feed of their own: %2$s"
+msgid "If off, the main feed (%1$s) lists posts only. Separate feed: %2$s"
 msgstr ""
 
 #: includes/feeds/class-reading-settings.php:112
@@ -827,7 +827,7 @@ msgstr ""
 #. translators: %s: the sitemap's address, as a link.
 #: includes/feeds/class-reading-settings.php:129
 #, php-format
-msgid "What’s left out can still be found on the site; search engines just aren’t pointed to it. The sitemap: %s"
+msgid "Excluded content stays public but isn’t listed for search engines. Sitemap: %s"
 msgstr ""
 
 #: includes/feeds/class-sitemaps.php:76
@@ -989,7 +989,7 @@ msgid "Creator"
 msgstr ""
 
 #: includes/fields/default-fields.php:41
-msgid "The year it was completed, or the first year of a range. Before the common era, write e.g. 664 BCE."
+msgid "Year completed, or first year of a range. For BCE, write e.g. 664 BCE."
 msgstr ""
 
 #: includes/fields/default-fields.php:44
@@ -998,7 +998,7 @@ msgid "Year"
 msgstr ""
 
 #: includes/fields/default-fields.php:48
-msgid "The last year of a range, if it was made over several years or the date is uncertain. Leave empty for a single year."
+msgid "Last year of a range or uncertain date. Leave empty for a single year."
 msgstr ""
 
 #: includes/fields/default-fields.php:51
@@ -1012,7 +1012,7 @@ msgstr ""
 
 #. translators: Keep {work} as it is: it becomes this site's name for works.
 #: includes/fields/default-fields.php:57
-msgid "Overrides how the date is shown, e.g. \"mid-19th century\" or \"600–800 CE\". Leave empty to show the year or range. Without a Year, it also places the {work} when sorting by year."
+msgid "Replaces the displayed date, e.g. \"mid-19th century\" or \"600–800 CE\". Without a Year, also used to sort by year."
 msgstr ""
 
 #: includes/fields/default-fields.php:60
@@ -1088,7 +1088,7 @@ msgstr ""
 
 #. translators: Keep {work} as it is: it becomes this site's name for works.
 #: includes/fields/default-fields.php:136
-msgid "Where the {work} is currently held. Shown on its page unless it's kept private."
+msgid "Current location. Shown on the {work}’s page unless kept private."
 msgstr ""
 
 #: includes/fields/default-fields.php:139
@@ -1146,7 +1146,7 @@ msgstr ""
 
 #. translators: Keep {work} as it is: it becomes this site's name for works.
 #: includes/fields/default-fields.php:196
-msgid "Whether the {work} can be bought. Leave empty to say nothing. Price fields appear for Available and Reserved. An edition with none left available shows as Sold."
+msgid "Leave empty to show nothing. Price fields appear for Available and Reserved. Editions with none left show as Sold."
 msgstr ""
 
 #: includes/fields/default-fields.php:201
@@ -1224,7 +1224,7 @@ msgstr ""
 
 #. translators: Keep {work} as it is: it becomes this site's name for works.
 #: includes/fields/default-fields.php:266
-msgid "A dealer or shop selling the {work}. Leave empty to use the creator’s “Represented by”, if any."
+msgid "Dealer or shop selling the {work}. Defaults to the creator’s “Represented by”."
 msgstr ""
 
 #: includes/fields/default-fields.php:269
@@ -1352,7 +1352,7 @@ msgstr ""
 
 #. translators: Keep {works} as it is: it becomes this site's name for works.
 #: includes/fields/default-fields.php:442
-msgid "A gallery or dealer that sells this creator’s work. Their available {works} link to it, unless one names its own dealer."
+msgid "Gallery or dealer selling this creator’s work. Available {works} link to it unless they name their own."
 msgstr ""
 
 #: includes/fields/default-fields.php:445
@@ -1361,7 +1361,7 @@ msgstr ""
 
 #: includes/fields/default-fields.php:450
 #: includes/fields/default-fields.php:573
-msgid "A short line below the title that draws the reader in, like a subtitle. Shown only when set."
+msgid "Short introductory line below the title. Hidden when empty."
 msgstr ""
 
 #: includes/fields/default-fields.php:452
@@ -1403,7 +1403,7 @@ msgid "Describe the {collection} in as much detail as you like."
 msgstr ""
 
 #: includes/fields/default-fields.php:493
-msgid "Images the page lays out as a gallery, in this order. Leave empty to show only the main text."
+msgid "Shown as a gallery, in this order. Leave empty to show only the main text."
 msgstr ""
 
 #: includes/fields/default-fields.php:501
@@ -1502,7 +1502,7 @@ msgid "Focal point"
 msgstr ""
 
 #: includes/media/class-focal-point-field.php:78
-msgid "Click the image where it should stay in view when it’s cropped, as in cards, covers and carousels. It holds wherever the image is shown. Left empty, it’s centred, or a little above the middle as a profile’s image."
+msgid "Click the part to keep in view when the image is cropped. Applies wherever the image is shown. Defaults to the centre, or slightly higher for profile images."
 msgstr ""
 
 #: includes/pods/class-podsfield-galerio-link.php:54
@@ -1570,7 +1570,7 @@ msgstr ""
 #. translators: %s: link to the Plugins screen.
 #: includes/pods/class-status-notice.php:87
 #, php-format
-msgid "This site no longer uses Pods for Galerio’s content, but Pods is active, so changes to linked items may be saved wrongly. Deactivate Pods on the %s screen."
+msgid "Galerio no longer uses Pods here, but Pods is active, so linked items may save wrongly. Deactivate Pods on the %s screen."
 msgstr ""
 
 #: includes/roles/class-access-page.php:52
@@ -1583,7 +1583,7 @@ msgid "No access"
 msgstr ""
 
 #: includes/roles/class-access-page.php:67
-msgid "They can’t add or edit any."
+msgid "Can’t add or edit any."
 msgstr ""
 
 #: includes/roles/class-access-page.php:68
@@ -1591,7 +1591,7 @@ msgid "Draft"
 msgstr ""
 
 #: includes/roles/class-access-page.php:68
-msgid "They write their own and submit them for review. Once published, they can’t change them."
+msgid "Write their own and submit for review. No changes once published."
 msgstr ""
 
 #: includes/roles/class-access-page.php:69
@@ -1599,7 +1599,7 @@ msgid "Draft and revise"
 msgstr ""
 
 #: includes/roles/class-access-page.php:69
-msgid "As Draft, and they can still change their own once someone has published them. Changes show on the site straight away, and they can take their own off the site. With the Galerio Review plugin, changes wait for approval instead."
+msgid "As Draft, plus changing or unpublishing their own once published. Changes go live immediately. With Galerio Review, they need approval."
 msgstr ""
 
 #: includes/roles/class-access-page.php:70
@@ -1607,7 +1607,7 @@ msgid "Publish"
 msgstr ""
 
 #: includes/roles/class-access-page.php:70
-msgid "They write, publish, change and delete their own."
+msgid "Write, publish, change and delete their own."
 msgstr ""
 
 #: includes/roles/class-access-page.php:71
@@ -1615,7 +1615,7 @@ msgid "Full"
 msgstr ""
 
 #: includes/roles/class-access-page.php:71
-msgid "They publish, change and delete anyone’s, including private ones."
+msgid "Publish, change and delete anyone’s, including private ones."
 msgstr ""
 
 #: includes/roles/class-access-page.php:100
@@ -1647,11 +1647,11 @@ msgid "Custom"
 msgstr ""
 
 #: includes/roles/class-access-page.php:227
-msgid "A mix of permissions set elsewhere, such as in another plugin. It’s kept unless you choose something else."
+msgid "Permissions set elsewhere, such as by another plugin. Kept until you choose another level."
 msgstr ""
 
 #: includes/roles/class-access-page.php:228
-msgid "Without it, a role can’t add images, including in image fields. It applies to the whole site, not only to Galerio."
+msgid "Required to add images, including in image fields. Applies to the whole site, not only Galerio."
 msgstr ""
 
 #: includes/schema/class-schema-org.php:64
@@ -1730,7 +1730,7 @@ msgid "Show featured images"
 msgstr ""
 
 #: includes/settings/class-settings-page.php:51
-msgid "When off, an item’s own page leaves out its featured image, such as the banner at the top of profiles and articles. Cards, archives and carousels still show featured images."
+msgid "Off hides the featured image on an item’s own page. Cards, archives and carousels still show it."
 msgstr ""
 
 #: includes/settings/class-settings-page.php:58
@@ -1738,7 +1738,7 @@ msgid "Profile settings"
 msgstr ""
 
 #: includes/settings/class-settings-page.php:62
-msgid "When off, no profile page shows a nationality, whatever the profile’s own “Show nationality” says. The field stays in the editor and can still be used directly."
+msgid "Off hides nationality on all profile pages, overriding each profile’s setting. The field stays editable."
 msgstr ""
 
 #: includes/settings/class-settings-page.php:67
@@ -1746,7 +1746,7 @@ msgid "Show birth/death fields"
 msgstr ""
 
 #: includes/settings/class-settings-page.php:68
-msgid "When off, no profile page shows years of birth or death, whatever the profile’s own “Show lifespan” says. The fields stay in the editor and can still be used directly."
+msgid "Off hides birth and death years on all profile pages, overriding each profile’s setting. The fields stay editable."
 msgstr ""
 
 #: includes/settings/class-settings-page.php:73
@@ -1754,7 +1754,7 @@ msgid "Show portraits"
 msgstr ""
 
 #: includes/settings/class-settings-page.php:74
-msgid "When off, profile pages leave out the portrait, whatever the profile’s own “Show portrait” says, including a portrait standing in for the featured image. Cards still show it. The field stays in the editor and can still be used directly."
+msgid "Off hides portraits on all profile pages, including those standing in for featured images, overriding each profile’s setting. Cards still show them."
 msgstr ""
 
 #: includes/settings/class-settings-page.php:79
@@ -1762,7 +1762,7 @@ msgid "Show collective fields"
 msgstr ""
 
 #: includes/settings/class-settings-page.php:80
-msgid "When off, profile pages leave out “Is a collective”, “Members” and “Member of”. The fields stay in the editor and can still be used directly."
+msgid "Off hides “Is a collective”, “Members” and “Member of” on profile pages. The fields stay editable."
 msgstr ""
 
 #: includes/settings/class-settings-page.php:87
@@ -1771,11 +1771,11 @@ msgid "Catalogue"
 msgstr ""
 
 #: includes/settings/class-settings-page.php:91
-msgid "When on, works can show whether they’re for sale, their price, edition and dealer, and who represents each creator. Off for sites that only show work."
+msgid "Lets works show availability, price, edition and dealer, and creators show who represents them."
 msgstr ""
 
 #: includes/settings/class-settings-page.php:97
-msgid "The currency prices are in, unless a work chooses its own. Valuations are in it too."
+msgid "Currency for valuations, and for prices unless a work sets its own."
 msgstr ""
 
 #: includes/settings/class-settings-page.php:102
@@ -1783,7 +1783,7 @@ msgid "Enquiries email"
 msgstr ""
 
 #: includes/settings/class-settings-page.php:103
-msgid "Where enquiries about available works are sent. Leave empty for the site’s administration email. A work sold through a dealer links to them instead, and nothing is kept on the site."
+msgid "Receives enquiries about available works. Defaults to the site’s administration email. Works with a dealer link to the dealer instead. Enquiries aren’t stored."
 msgstr ""
 
 #: includes/settings/class-settings-page.php:174
@@ -2105,7 +2105,7 @@ msgid "Uses the site’s style."
 msgstr ""
 
 #: assets/js/page-style.js:109
-msgid "Replace the theme’s fonts on this page only. Fonts added in the Font Library can be used here without making them part of the site’s style."
+msgid "Replace the theme’s fonts on this page only. Font Library fonts work here without joining the site’s style."
 msgstr ""
 
 #: assets/js/page-style.js:123
@@ -2137,7 +2137,7 @@ msgid "Custom CSS"
 msgstr ""
 
 #: assets/js/page-style.js:249
-msgid "Applies to this page only, after the settings above. Use it for what fonts and colours can’t do."
+msgid "Applies to this page only, after the settings above."
 msgstr ""
 
 #: assets/js/page-style.js:336
@@ -2226,7 +2226,7 @@ msgid "Choose a field"
 msgstr ""
 
 #: blocks/field-display/index.js:96
-msgid "Shown above the value. Leave empty for none. {field} is the field's name, and {Collections}, {works} and similar are your site's names for its content types."
+msgid "Optional text above the value. {field} inserts the field's name; {Collections}, {works} and similar insert your content type names."
 msgstr ""
 
 #: blocks/field-display/index.js:105

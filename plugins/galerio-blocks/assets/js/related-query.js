@@ -163,7 +163,7 @@
 						),
 						help: chosen
 							? __(
-									'The editor previews recent items; the site shows the ones related to the item. With none, the whole Query Loop is hidden, unless its No results block has something to say.',
+									'The editor previews recent items; the site shows related ones. With none, the Query Loop is hidden unless its No results block has content.',
 									'galerio-blocks'
 								)
 							: __(
