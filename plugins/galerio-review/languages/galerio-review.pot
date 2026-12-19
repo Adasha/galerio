@@ -8,7 +8,7 @@ msgstr ""
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "MIME-Version: 1.0\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
-"POT-Creation-Date: 2026-12-18T20:37:48+00:00\n"
+"POT-Creation-Date: 2026-12-19T11:46:44+00:00\n"
 "Project-Id-Version: Galerio Review 0.1.0-alpha.1\n"
 "Report-Msgid-Bugs-To: https://wordpress.org/support/plugin/galerio-review\n"
 "X-Domain: galerio-review\n"
@@ -39,57 +39,139 @@ msgstr ""
 msgid "https://adasha.com"
 msgstr ""
 
-#: includes/class-access.php:159
+#: includes/class-access.php:183
 msgid "As Draft, and they can still change their own once someone has published them. Changes wait until someone approves them."
 msgstr ""
 
-#: includes/class-changes.php:67
+#: includes/class-changes.php:75
 msgid "Held changes"
 msgstr ""
 
-#: includes/class-changes.php:123
+#: includes/class-changes.php:157
 msgid "Only published items have changes held for review."
 msgstr ""
 
 #. translators: %s: field name.
-#: includes/class-changes.php:259
+#: includes/class-changes.php:318
 #, php-format
 msgid "You can’t edit the field %s."
 msgstr ""
 
-#: includes/class-changes.php:387
+#: includes/class-changes.php:446
+#: includes/class-rest.php:185
 msgid "Nothing has been changed yet."
 msgstr ""
 
-#: includes/class-changes.php:470
+#: includes/class-changes.php:529
 msgid "The published item is in the bin. Restore it first."
 msgstr ""
 
-#: includes/class-changes.php:474
+#: includes/class-changes.php:533
 msgid "This change has been edited since you opened it. Look at it again before approving it."
 msgstr ""
 
-#: includes/class-changes.php:483
+#: includes/class-changes.php:542
 msgid "Someone has changed the same parts of the published item since this change was started."
 msgstr ""
 
-#: includes/class-changes.php:575
+#: includes/class-changes.php:634
 msgid "This change isn’t waiting for review."
 msgstr ""
 
-#: includes/class-changes.php:603
+#: includes/class-changes.php:662
 #: includes/class-flags.php:108
 msgid "Sorry, you are not allowed to do that."
 msgstr ""
 
-#: includes/class-changes.php:612
+#: includes/class-changes.php:671
 msgid "Something couldn’t be saved. Please try again."
+msgstr ""
+
+#. translators: %s: the site's name for one item of a content type, such as "Profile".
+#: includes/class-editor.php:99
+#, php-format
+msgid "%s changes"
 msgstr ""
 
 #: includes/class-flags.php:42
 msgid "Only published items can be flagged."
 msgstr ""
 
-#: includes/class-plugin.php:59
+#. translators: %s: an item's title.
+#: includes/class-lists.php:65
+#, php-format
+msgid "Edit “%s”"
+msgstr ""
+
+#: includes/class-lists.php:66
+msgid "Edit"
+msgstr ""
+
+#: includes/class-lists.php:92
+msgid "Changes waiting for review"
+msgstr ""
+
+#: includes/class-lists.php:94
+msgid "Changes sent back"
+msgstr ""
+
+#: includes/class-lists.php:96
+msgid "Changes not submitted yet"
+msgstr ""
+
+#: includes/class-lists.php:130
+msgid "Changes discarded. What’s published hasn’t changed."
+msgstr ""
+
+#: includes/class-plugin.php:62
 msgid "Galerio Review isn’t holding any changes: it needs the latest Galerio Core, on a site that no longer stores Galerio’s data with Pods."
+msgstr ""
+
+#: includes/class-rest.php:68
+msgid "Galerio field values."
+msgstr ""
+
+#: includes/class-rest.php:167
+msgid "The published item no longer exists."
+msgstr ""
+
+#: includes/class-rest.php:179
+msgid "Sorry, you are not allowed to assign the provided terms."
+msgstr ""
+
+#. translators: %s: an item's title.
+#: assets/js/editor.js:64
+#, js-format
+msgid "Discard the changes to “%s”? What’s published stays as it is."
+msgstr ""
+
+#: assets/js/editor.js:69
+#: assets/js/editor.js:70
+msgid "Discard changes"
+msgstr ""
+
+#. translators: %s: an item's title.
+#: assets/js/editor.js:96
+#, js-format
+msgid "The changes to “%s” are waiting for review. What’s published stays as it is until they’re approved. To change anything else, edit it here and submit again."
+msgstr ""
+
+#. translators: %s: a person's name.
+#: assets/js/editor.js:110
+#, js-format
+msgid "%s sent these changes back to you."
+msgstr ""
+
+#: assets/js/editor.js:116
+msgid "These changes were sent back to you."
+msgstr ""
+
+#. translators: %s: an item's title.
+#: assets/js/editor.js:131
+#, js-format
+msgid "You’re editing a copy of “%s”. Submit your changes when they’re ready: what’s published stays as it is until someone approves them."
+msgstr ""
+
+#: assets/js/editor.js:171
+msgid "View what’s published"
 msgstr ""

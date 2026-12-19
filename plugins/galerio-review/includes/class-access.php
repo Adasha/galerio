@@ -122,6 +122,10 @@ final class Access {
 	 * @return string[]
 	 */
 	public static function filter_caps( $caps, $cap, $user_id, $args ) {
+		if ( Changes::EDIT_CAP === $cap ) {
+			return self::editor_caps( $user_id );
+		}
+
 		if ( self::$paused || empty( $args[0] ) || ! in_array( $cap, self::CAPS, true ) ) {
 			return $caps;
 		}
@@ -146,6 +150,26 @@ final class Access {
 		}
 
 		return $caps;
+	}
+
+	/**
+	 * The permission that lets someone use the editor on changes at all: that
+	 * of any of the items' types. The editor needs it to describe its sidebar.
+	 * It opens no change by itself, as each is checked through its item.
+	 *
+	 * @param int $user_id User.
+	 * @return string[]
+	 */
+	private static function editor_caps( $user_id ) {
+		foreach ( Aliases::TYPES as $post_type ) {
+			$type = get_post_type_object( $post_type );
+
+			if ( $type && user_can( $user_id, $type->cap->edit_posts ) ) {
+				return array( $type->cap->edit_posts );
+			}
+		}
+
+		return array( 'do_not_allow' );
 	}
 
 	/**

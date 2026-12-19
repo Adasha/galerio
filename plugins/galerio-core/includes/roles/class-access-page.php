@@ -66,7 +66,7 @@ final class Access_Page {
 		$levels = array(
 			'none'    => array( __( 'No access', 'galerio-core' ), __( 'They can’t add or edit any.', 'galerio-core' ) ),
 			'draft'   => array( __( 'Draft', 'galerio-core' ), __( 'They write their own and submit them for review. Once published, they can’t change them.', 'galerio-core' ) ),
-			'revise'  => array( __( 'Draft and revise', 'galerio-core' ), __( 'As Draft, and they can still change their own once someone has published them. Changes show on the site straight away.', 'galerio-core' ) ),
+			'revise'  => array( __( 'Draft and revise', 'galerio-core' ), __( 'As Draft, and they can still change their own once someone has published them. Changes show on the site straight away, and they can take their own off the site. With the Galerio Review plugin, changes wait for approval instead.', 'galerio-core' ) ),
 			'publish' => array( __( 'Publish', 'galerio-core' ), __( 'They write, publish, change and delete their own.', 'galerio-core' ) ),
 			'all'     => array( __( 'Full', 'galerio-core' ), __( 'They publish, change and delete anyone’s, including private ones.', 'galerio-core' ) ),
 		);

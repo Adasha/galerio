@@ -14,7 +14,7 @@ Holds changes to published Galerio items until an editor approves them, and lets
 
 = Held changes =
 
-Someone who can edit published works, profiles, collections or articles but not publish them, such as a student, no longer changes the published item directly. Their changes are kept in a held copy until someone who can publish and edit others' items approves them. Each item has one held change, shared by everyone who can change it.
+Someone who can edit published works, profiles, collections or articles but not publish them, such as a student, no longer changes the published item directly. Their changes are kept in a held copy until someone who can publish and edit others' items approves them. Each item has one held change, shared by everyone who can change it. It opens in the editor from the item's own Edit links, and is sent with Submit for Review.
 
 Approving writes only what was changed. Links and terms added to the published item meanwhile are kept, and the reviewer is warned when someone else has changed the same thing. The item's address, author, date, order and template, and details of media files, aren't covered.
 
@@ -31,4 +31,6 @@ Galerio is in alpha. Expect breaking changes.
 == Changelog ==
 
 = 0.1.0-alpha.1 =
-* Held changes and flags: storage and permissions. There are no screens for them yet, so this isn't ready for use.
+* Held changes and flags: storage and permissions.
+* Held changes open in the editor, with the item's fields, terms, images and page style. An item's usual Edit links lead to its change for people whose changes are held, and the admin's lists say how a change stands.
+* There's no screen for approving changes or for flags yet, so this isn't ready for use.

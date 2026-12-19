@@ -126,7 +126,7 @@ final class Rest {
 	 * @param int     $id     Item being saved, or 0 for a new one.
 	 * @return \WP_Error|null Null when the request is fine.
 	 */
-	private static function validate( array $fields, $values, $id ) {
+	public static function validate( array $fields, $values, $id ) {
 		$by_name = array();
 		foreach ( $fields as $field ) {
 			$by_name[ $field->name ] = $field;

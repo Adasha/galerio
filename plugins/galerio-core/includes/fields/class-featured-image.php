@@ -256,14 +256,14 @@ final class Featured_Image {
 	 * The switch under the editor's Featured image panel.
 	 */
 	public static function editor_assets() {
-		$screen    = function_exists( 'get_current_screen' ) ? get_current_screen() : null;
+		$post_type = Edit_Screen::edited_type();
 		$fallbacks = self::fallbacks();
 
-		if ( ! $screen || ! isset( $fallbacks[ $screen->post_type ] ) ) {
+		if ( ! isset( $fallbacks[ $post_type ] ) ) {
 			return;
 		}
 
-		$field = galerio_fields()->get( $fallbacks[ $screen->post_type ] );
+		$field = galerio_fields()->get( $fallbacks[ $post_type ] );
 		if ( ! $field ) {
 			return;
 		}
@@ -285,8 +285,8 @@ final class Featured_Image {
 					'name'     => $field->name,
 					'field'    => Names::expand( $field->label ),
 					'multiple' => (bool) $field->multiple,
-					'optIn'    => in_array( $screen->post_type, self::OPT_IN, true ),
-					'isWork'   => 'galerio_work' === $screen->post_type,
+					'optIn'    => in_array( $post_type, self::OPT_IN, true ),
+					'isWork'   => 'galerio_work' === $post_type,
 				)
 			) . ';',
 			'before'

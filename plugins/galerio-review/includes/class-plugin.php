@@ -7,7 +7,7 @@
 
 namespace Galerio\Review;
 
-use Galerio\Core\Fields\Registry;
+use Galerio\Core\Fields\Edit_Screen;
 use Galerio\Core\Types\Content_Types;
 
 defined( 'ABSPATH' ) || exit;
@@ -36,6 +36,9 @@ final class Plugin {
 	public static function init() {
 		Access::init();
 		Changes::init();
+		Rest::init();
+		Editor::init();
+		Lists::init();
 	}
 
 	/**
@@ -44,7 +47,7 @@ final class Plugin {
 	 * @return bool
 	 */
 	private static function ready() {
-		return class_exists( Content_Types::class ) && method_exists( Registry::class, 'sanitize' ) && Content_Types::active();
+		return class_exists( Content_Types::class ) && method_exists( Edit_Screen::class, 'edited_type' ) && Content_Types::active();
 	}
 
 	/**

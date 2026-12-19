@@ -32,6 +32,11 @@ final class Changes {
 	const TYPE = 'galerio_change';
 
 	/**
+	 * Permission to use the editor on changes. No role has it; see Access.
+	 */
+	const EDIT_CAP = 'edit_galerio_changes';
+
+	/**
 	 * Meta holding the item's parts as they were when the change was started.
 	 */
 	const BASE = '_galerio_change_base';
@@ -53,12 +58,15 @@ final class Changes {
 		// After Galerio's types and taxonomies.
 		add_action( 'init', array( __CLASS__, 'register' ), 20 );
 		add_action( 'before_delete_post', array( __CLASS__, 'tidy' ) );
+		add_filter( 'wp_insert_post_data', array( __CLASS__, 'keep_author' ), 10, 2 );
 	}
 
 	/**
-	 * Register the hidden type. Access decides who can edit a change, so the
-	 * type's own permissions are ones no role has. The taxonomies aren't told
-	 * of it, as archives treat one that serves a single type differently.
+	 * Register the hidden type. It has the editor's screen and REST routes, but
+	 * no menu or list. Access decides who can edit a change, so the type's own
+	 * permissions are ones no role has, and nobody can make or publish one
+	 * over REST. The taxonomies aren't told of it, as archives
+	 * treat one that serves a single type differently; see Rest.
 	 */
 	public static function register() {
 		register_post_type(
@@ -66,15 +74,41 @@ final class Changes {
 			array(
 				'label'            => __( 'Held changes', 'galerio-review' ),
 				'public'           => false,
+				'show_ui'          => true,
+				'show_in_menu'     => false,
+				'show_in_rest'     => true,
 				'capability_type'  => self::TYPE,
+				'capabilities'     => array(
+					'edit_posts'    => self::EDIT_CAP,
+					'create_posts'  => 'do_not_allow',
+					'publish_posts' => 'do_not_allow',
+				),
 				'map_meta_cap'     => true,
-				'supports'         => array( 'title', 'editor', 'excerpt', 'thumbnail', 'author', 'revisions', 'custom-fields' ),
+				'supports'         => array( 'title', 'editor', 'excerpt', 'thumbnail', 'revisions', 'custom-fields' ),
 				'can_export'       => false,
 				'delete_with_user' => false,
 				'rewrite'          => false,
 				'query_var'        => false,
 			)
 		);
+	}
+
+	/**
+	 * Keep a change the person's who started it. Saving the editor's meta boxes
+	 * gives a post to whoever saves it, unless its type supports authors.
+	 *
+	 * @param array $data    Post data, slashed.
+	 * @param array $postarr Arguments of the save.
+	 * @return array
+	 */
+	public static function keep_author( $data, $postarr ) {
+		$change = self::TYPE === $data['post_type'] && ! empty( $postarr['ID'] ) ? get_post( $postarr['ID'] ) : null;
+
+		if ( $change ) {
+			$data['post_author'] = $change->post_author;
+		}
+
+		return $data;
 	}
 
 	/**
@@ -128,13 +162,18 @@ final class Changes {
 		}
 
 		$change = self::find( $item->ID );
+		$parts  = Parts::read( $item, $item->post_type );
+
+		if ( $change && self::is_stale( $change, $parts ) ) {
+			wp_delete_post( $change->ID, true );
+			$change = null;
+		}
 
 		if ( $change ) {
 			return $change->ID;
 		}
 
-		$parts = Parts::read( $item, $item->post_type );
-		$id    = self::insert_copy( $item, $parts );
+		$id = self::insert_copy( $item, $parts );
 
 		if ( is_wp_error( $id ) ) {
 			return $id;
@@ -149,6 +188,26 @@ final class Changes {
 		}
 
 		return $id;
+	}
+
+	/**
+	 * Whether a change is an old copy that nobody has altered, left from someone
+	 * opening the editor and leaving. Starting again shows them the item as it
+	 * is now.
+	 *
+	 * @param WP_Post              $change Change.
+	 * @param array<string, mixed> $parts  The item's parts as they are now.
+	 * @return bool
+	 */
+	private static function is_stale( WP_Post $change, array $parts ) {
+		if ( 'draft' !== $change->post_status || get_post_meta( $change->ID, self::BASE, true ) === wp_json_encode( $parts ) ) {
+			return false;
+		}
+
+		// Someone else may have it open, with edits not yet saved.
+		$locked = function_exists( 'wp_check_post_lock' ) && wp_check_post_lock( $change->ID );
+
+		return ! $locked && ! self::differences( $change->ID );
 	}
 
 	/**
@@ -285,7 +344,7 @@ final class Changes {
 	 * @param int $change_id Change.
 	 * @return array<string, array{base: mixed, value: mixed}> By field name.
 	 */
-	private static function held_fields( $change_id ) {
+	public static function held_fields( $change_id ) {
 		$fields = json_decode( (string) get_post_meta( $change_id, self::FIELDS, true ), true );
 		$item   = self::item( $change_id );
 		$held   = array();

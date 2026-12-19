@@ -7,6 +7,7 @@
 
 namespace Galerio\Core\Styles;
 
+use Galerio\Core\Fields\Edit_Screen;
 use WP_Post;
 use WP_REST_Request;
 
@@ -427,9 +428,7 @@ final class Page_Style {
 	 * The editor's Page style panel, on post types that can have one.
 	 */
 	public static function editor_assets() {
-		$screen = function_exists( 'get_current_screen' ) ? get_current_screen() : null;
-
-		if ( ! $screen || ! in_array( $screen->post_type, self::post_types(), true ) ) {
+		if ( ! in_array( Edit_Screen::edited_type(), self::post_types(), true ) ) {
 			return;
 		}
 

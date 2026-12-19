@@ -1,0 +1,150 @@
+<?php
+/**
+ * Ways into the editor for people whose changes are held.
+ *
+ * @package Galerio\Review
+ */
+
+namespace Galerio\Review;
+
+use Galerio\Core\Aliases\Aliases;
+use WP_Admin_Bar;
+use WP_Post;
+
+defined( 'ABSPATH' ) || exit;
+
+/**
+ * Puts back the Edit links that WordPress leaves out for items someone can't
+ * edit themselves, and says in the admin's lists which items have a change.
+ */
+final class Lists {
+
+	/**
+	 * Query argument set after a change is discarded.
+	 */
+	const DISCARDED = 'galerio_change_discarded';
+
+	/**
+	 * Hook into WordPress.
+	 */
+	public static function init() {
+		add_filter( 'post_row_actions', array( __CLASS__, 'row_actions' ), 10, 2 );
+		add_filter( 'page_row_actions', array( __CLASS__, 'row_actions' ), 10, 2 );
+		add_filter( 'display_post_states', array( __CLASS__, 'states' ), 10, 2 );
+		add_action( 'admin_bar_menu', array( __CLASS__, 'admin_bar' ), 80 );
+		add_action( 'admin_notices', array( __CLASS__, 'notice' ) );
+		add_filter( 'removable_query_args', array( __CLASS__, 'removable' ) );
+	}
+
+	/**
+	 * Whether the current user edits an item through a change.
+	 *
+	 * @param WP_Post $post Item.
+	 * @return bool
+	 */
+	private static function through_change( WP_Post $post ) {
+		return Access::is_held( get_current_user_id(), $post ) && Access::can_change( get_current_user_id(), $post->ID );
+	}
+
+	/**
+	 * Add Edit to an item's row.
+	 *
+	 * @param array<string, string> $actions Links.
+	 * @param WP_Post               $post    Item.
+	 * @return array<string, string>
+	 */
+	public static function row_actions( $actions, $post ) {
+		if ( ! self::through_change( $post ) ) {
+			return $actions;
+		}
+
+		$edit = sprintf(
+			'<a href="%1$s" aria-label="%2$s">%3$s</a>',
+			esc_url( Editor::url( $post->ID ) ),
+			/* translators: %s: an item's title. */
+			esc_attr( sprintf( __( 'Edit “%s”', 'galerio-review' ), get_the_title( $post ) ) ),
+			esc_html__( 'Edit', 'galerio-review' )
+		);
+
+		return array( 'edit' => $edit ) + $actions;
+	}
+
+	/**
+	 * Say that an item has a change, to those who can work on it. One that
+	 * nobody has altered yet isn't worth mentioning.
+	 *
+	 * @param array<string, string> $states States.
+	 * @param WP_Post               $post   Item.
+	 * @return array<string, string>
+	 */
+	public static function states( $states, $post ) {
+		if ( ! in_array( $post->post_type, Aliases::TYPES, true ) || ! in_array( $post->post_status, Access::LIVE, true ) || ! Access::can_change( get_current_user_id(), $post->ID ) ) {
+			return $states;
+		}
+
+		$change = Changes::find( $post->ID );
+
+		if ( ! $change ) {
+			return $states;
+		}
+
+		if ( 'pending' === $change->post_status ) {
+			$states['galerio_change'] = __( 'Changes waiting for review', 'galerio-review' );
+		} elseif ( get_post_meta( $change->ID, Changes::NOTE, true ) ) {
+			$states['galerio_change'] = __( 'Changes sent back', 'galerio-review' );
+		} elseif ( Changes::differences( $change->ID ) ) {
+			$states['galerio_change'] = __( 'Changes not submitted yet', 'galerio-review' );
+		}
+
+		return $states;
+	}
+
+	/**
+	 * Add the toolbar's Edit link on an item's page.
+	 *
+	 * @param WP_Admin_Bar $bar Toolbar.
+	 */
+	public static function admin_bar( $bar ) {
+		$post = ! is_admin() && is_singular( array_values( Aliases::TYPES ) ) ? get_queried_object() : null;
+
+		if ( ! $post instanceof WP_Post || ! self::through_change( $post ) ) {
+			return;
+		}
+
+		$bar->add_node(
+			array(
+				'id'    => 'edit',
+				'title' => get_post_type_object( $post->post_type )->labels->edit_item,
+				'href'  => Editor::url( $post->ID ),
+			)
+		);
+	}
+
+	/**
+	 * Confirm that a change was discarded, as the list shows nothing of it.
+	 */
+	public static function notice() {
+		// phpcs:ignore WordPress.Security.NonceVerification.Recommended -- Only shows a message.
+		if ( isset( $_GET[ self::DISCARDED ] ) ) {
+			wp_admin_notice(
+				esc_html__( 'Changes discarded. What’s published hasn’t changed.', 'galerio-review' ),
+				array(
+					'type'        => 'success',
+					'dismissible' => true,
+				)
+			);
+		}
+	}
+
+	/**
+	 * Let WordPress tidy the message out of the address.
+	 *
+	 * @param string[] $args Query arguments.
+	 * @return string[]
+	 */
+	public static function removable( $args ) {
+		$args[] = self::DISCARDED;
+
+		return $args;
+	}
+}

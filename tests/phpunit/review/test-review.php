@@ -11,7 +11,9 @@ use Galerio\Core\Roles\Type_Capabilities;
 use Galerio\Review\Access;
 use Galerio\Review\Changes;
 use Galerio\Review\Flags;
+use Galerio\Review\Lists;
 use Galerio\Review\Plugin;
+use Galerio\Review\Rest;
 
 /**
  * Changes to published items are held until approved, and published items can
@@ -20,7 +22,9 @@ use Galerio\Review\Plugin;
  * @covers \Galerio\Review\Access
  * @covers \Galerio\Review\Changes
  * @covers \Galerio\Review\Flags
+ * @covers \Galerio\Review\Lists
  * @covers \Galerio\Review\Parts
+ * @covers \Galerio\Review\Rest
  */
 class Test_Review extends Galerio_TestCase {
 
@@ -62,6 +66,7 @@ class Test_Review extends Galerio_TestCase {
 
 		Plugin::init();
 		Changes::register();
+		Rest::register_meta();
 
 		foreach ( array( 'galerio_profile', 'galerio_work', 'galerio_collection' ) as $type ) {
 			Type_Capabilities::set_level( get_role( 'contributor' ), $type, 'revise' );
@@ -667,5 +672,225 @@ class Test_Review extends Galerio_TestCase {
 
 		$this->assertTrue( $this->submit_and_approve( $change, array( 'clear_flag' => true ) ) );
 		$this->assertNull( Flags::get( $this->profile ) );
+	}
+
+	/**
+	 * Send a change over REST, as the editor does, on a fresh server that knows
+	 * of the plugin's routes.
+	 *
+	 * @param string $method HTTP method.
+	 * @param int    $change Change.
+	 * @param array  $body   JSON body.
+	 * @return WP_REST_Response
+	 */
+	private function edit( $method, $change, array $body = array() ) {
+		$GLOBALS['wp_rest_server'] = null;
+
+		$request = new WP_REST_Request( $method, '/wp/v2/' . Changes::TYPE . "/$change" );
+		$request->set_query_params( array( 'context' => 'edit' ) );
+
+		if ( $body ) {
+			$request->set_header( 'Content-Type', 'application/json' );
+			$request->set_body( wp_json_encode( $body ) );
+		}
+
+		$response = rest_do_request( $request );
+
+		$GLOBALS['wp_rest_server'] = null;
+
+		return $response;
+	}
+
+	/**
+	 * The editor reads the item's fields and terms from the change, saves them
+	 * into it, and leaves the item alone.
+	 */
+	public function test_editing_over_rest() {
+		$old = self::factory()->term->create( array( 'taxonomy' => 'galerio_medium' ) );
+		$new = self::factory()->term->create( array( 'taxonomy' => 'galerio_medium' ) );
+		wp_set_object_terms( $this->profile, array( $old ), 'galerio_medium' );
+		$this->save( 'profile.bio', $this->profile, 'Live' );
+
+		$change = $this->start( $this->profile );
+		$data   = $this->edit( 'GET', $change )->get_data();
+		$this->assertSame( 'Live', $data['galerio_fields']->bio );
+		$this->assertSame( array( $old ), $data['galerio_medium'] );
+
+		$response = $this->edit(
+			'POST',
+			$change,
+			array(
+				'content'        => 'New content',
+				'galerio_medium' => array( $new ),
+				'galerio_fields' => array( 'bio' => 'Held' ),
+			)
+		);
+		$this->assertSame( 200, $response->get_status() );
+		$this->assertSame( 'Held', $response->get_data()['galerio_fields']->bio );
+		$this->assertSame( array( $new ), $response->get_data()['galerio_medium'] );
+
+		$this->assertSame( 'Live', $this->stored( 'profile.bio', $this->profile ) );
+		$this->assertSame( array( $old ), wp_get_object_terms( $this->profile, 'galerio_medium', array( 'fields' => 'ids' ) ) );
+		$this->assertSame( array( 'content', 'terms:galerio_medium', 'field:bio' ), array_keys( Changes::differences( $change ) ) );
+	}
+
+	/**
+	 * The editor is told which terms can be assigned, and not that the person
+	 * can publish.
+	 */
+	public function test_rest_links() {
+		$change = $this->start( $this->profile );
+		$links  = $this->edit( 'GET', $change )->get_links();
+
+		$this->assertArrayHasKey( 'https://api.w.org/action-assign-galerio_medium', $links );
+		$this->assertArrayNotHasKey( 'https://api.w.org/action-assign-galerio_collection_category', $links );
+		$this->assertArrayNotHasKey( 'https://api.w.org/action-publish', $links );
+
+		// The editor reads the type's description, for its labels and sidebar.
+		$this->assertTrue( current_user_can( Changes::EDIT_CAP ) );
+		$this->assertFalse( user_can( self::factory()->user->create( array( 'role' => 'subscriber' ) ), Changes::EDIT_CAP ) );
+	}
+
+	/**
+	 * No one makes, publishes or reads changes over REST without the right to.
+	 */
+	public function test_rest_permissions() {
+		$change = $this->start( $this->profile );
+
+		foreach ( array( $this->student, $this->editor ) as $user ) {
+			wp_set_current_user( $user );
+			$this->assertSame( 403, $this->edit( 'POST', $change, array( 'status' => 'publish' ) )->get_status() );
+			$GLOBALS['wp_rest_server'] = null;
+			$this->assertSame( 403, $this->rest( 'POST', '/wp/v2/' . Changes::TYPE, array( 'title' => 'Made up' ) ) );
+		}
+
+		wp_set_current_user( self::factory()->user->create( array( 'role' => 'contributor' ) ) );
+		$this->assertSame( 403, $this->edit( 'GET', $change )->get_status() );
+		$this->assertSame( 403, $this->edit( 'POST', $change, array( 'content' => 'Mine' ) )->get_status() );
+		$this->assertSame( 403, $this->edit( 'DELETE', $change )->get_status() );
+
+		wp_set_current_user( 0 );
+		$this->assertSame( 401, $this->edit( 'GET', $change )->get_status() );
+		$this->assertSame( 'draft', get_post_status( $change ) );
+	}
+
+	/**
+	 * A request with a bad field or another creator's work saves nothing.
+	 */
+	public function test_rest_refuses_before_saving() {
+		$creator = $this->item( 'galerio_profile', array( 'post_author' => $this->editor ) );
+		$work    = $this->item( 'galerio_work', array( 'post_author' => $this->editor ) );
+		$this->save( 'work.creator', $work, $creator );
+		$change = $this->start( $this->profile );
+
+		foreach ( array( array( 'year_of_birth' => 1900 ), array( 'nonsense' => 1 ), array( 'works' => array( $work ) ) ) as $fields ) {
+			$response = $this->edit(
+				'POST',
+				$change,
+				array(
+					'content'        => 'Changed',
+					'galerio_fields' => $fields,
+				)
+			);
+			$this->assertGreaterThanOrEqual( 400, $response->get_status(), (string) key( $fields ) );
+			$this->assertSame( 'As published.', get_post( $change )->post_content );
+		}
+	}
+
+	/**
+	 * The editor's button submits a change, unless there's nothing in it, and
+	 * submitting deals with a reviewer's note.
+	 */
+	public function test_submitting_over_rest() {
+		$change = $this->start( $this->profile );
+		$body   = array(
+			'status'  => 'pending',
+			'content' => 'As published.',
+		);
+
+		$response = $this->edit( 'POST', $change, $body );
+		$this->assertSame( 'galerio_review_nothing_changed', $response->get_data()['code'] );
+		$this->assertSame( 'draft', get_post_status( $change ) );
+
+		update_post_meta( $change, Changes::NOTE, array( 'note' => 'More' ) );
+		$this->assertSame( 200, $this->edit( 'POST', $change, array( 'content' => 'More.' ) + $body )->get_status() );
+		$this->assertSame( 'pending', get_post_status( $change ) );
+		$this->assertSame( '', get_post_meta( $change, Changes::NOTE, true ) );
+	}
+
+	/**
+	 * Opening an item again after leaving its change untouched shows it as it
+	 * is now, but never drops someone's edits.
+	 */
+	public function test_untouched_changes_are_refreshed() {
+		$change = $this->start( $this->profile );
+		wp_update_post(
+			array(
+				'ID'           => $this->profile,
+				'post_content' => 'Edited since.',
+			)
+		);
+
+		$fresh = $this->start( $this->profile );
+		$this->assertNotSame( $change, $fresh );
+		$this->assertSame( 'Edited since.', get_post( $fresh )->post_content );
+
+		Changes::save_fields( $fresh, array( 'bio' => 'Mine' ) );
+		wp_update_post(
+			array(
+				'ID'           => $this->profile,
+				'post_content' => 'And again.',
+			)
+		);
+		$this->assertSame( $fresh, $this->start( $this->profile ) );
+	}
+
+	/**
+	 * The list offers Edit to people whose changes are held, and says how a
+	 * change stands once there's something in it.
+	 */
+	public function test_lists() {
+		$change = $this->start( $this->profile );
+		$post   = get_post( $this->profile );
+
+		$this->assertSame( array( 'edit', 'view' ), array_keys( Lists::row_actions( array( 'view' => '' ), $post ) ) );
+		$this->assertSame( array(), Lists::states( array(), $post ) );
+
+		Changes::save_fields( $change, array( 'bio' => 'New' ) );
+		$this->assertSame( array( 'galerio_change' => 'Changes not submitted yet' ), Lists::states( array(), $post ) );
+		Changes::submit( $change );
+		$this->assertSame( array( 'galerio_change' => 'Changes waiting for review' ), Lists::states( array(), $post ) );
+
+		wp_set_current_user( $this->editor );
+		$this->assertSame( array(), Lists::row_actions( array(), $post ) );
+		Changes::send_back( $change );
+		$this->assertSame( array( 'galerio_change' => 'Changes sent back' ), Lists::states( array(), $post ) );
+
+		wp_set_current_user( self::factory()->user->create( array( 'role' => 'contributor' ) ) );
+		$this->assertSame( array(), Lists::row_actions( array(), $post ) );
+		$this->assertSame( array(), Lists::states( array(), $post ) );
+	}
+
+	/**
+	 * The editor posts its meta boxes after every save. Doing that as someone
+	 * else leaves the change the student's.
+	 */
+	public function test_saving_for_someone_keeps_the_author() {
+		require_once ABSPATH . 'wp-admin/includes/admin.php';
+		$change = $this->start( $this->profile );
+		wp_set_current_user( $this->editor );
+
+		edit_post(
+			array(
+				'post_ID'              => $change,
+				'post_type'            => Changes::TYPE,
+				'user_ID'              => $this->editor,
+				'action'               => 'editpost',
+				'original_post_status' => 'draft',
+			)
+		);
+
+		$this->assertSame( $this->student, (int) get_post( $change )->post_author );
+		$this->assertSame( 'draft', get_post_status( $change ) );
 	}
 }
