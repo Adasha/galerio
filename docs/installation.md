@@ -1,6 +1,6 @@
 # Installation
 
-Requires WordPress 6.6 and PHP 7.4 or later. The content types are defined through the [Pods](https://wordpress.org/plugins/pods/) plugin until a site is [moved to native data](pods.md#moving-to-native-data).
+Requires WordPress 6.6 and PHP 7.4 or later. No other plugin is required.
 
 1. Build the zips from a clone of this repository. They are written to `dist/`.
 
@@ -9,15 +9,11 @@ Requires WordPress 6.6 and PHP 7.4 or later. The content types are defined throu
    npm run package
    ```
 
-2. Install and activate Pods, then `galerio-core`.
-3. Import the content types, as an administrator:
+2. Install and activate `galerio-core`. It adds the content types and fields.
+3. Install and activate the `galerio` theme, or a child theme with `galerio` installed as its parent.
+4. Optional: install `galerio-blocks`, `galerio-media` and `galerio-review`.
 
-   ```sh
-   wp galerio pods import wp-content/plugins/galerio-core/package/galerio.json
-   ```
-
-4. Install and activate the `galerio` theme, or a child theme with `galerio` installed as its parent.
-5. Optional: install `galerio-blocks`, `galerio-media` and `galerio-review`. `galerio-review` requires native data.
+Sites set up on the Pods plugin before Galerio Core 0.14.0 still need it until [moved to native data](pods.md#moving-to-native-data).
 
 ## Settings
 

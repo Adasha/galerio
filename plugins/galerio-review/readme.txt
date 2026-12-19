@@ -12,7 +12,7 @@ Holds changes to published Galerio items until an editor approves them, and lets
 
 == Description ==
 
-Requires Galerio Core, on a site using native data rather than Pods.
+Requires Galerio Core. Not available on older sites that still use Pods.
 
 = Held changes =
 

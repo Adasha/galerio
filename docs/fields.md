@@ -80,7 +80,7 @@ If the field is empty, private or from another content type, and no `fallback` a
 | Command | Effect |
 | --- | --- |
 | `wp galerio fields list` | List all fields. |
-| `wp galerio fields check` | Report problems that would prevent a site's data being read without Pods. Changes nothing. `--exit-code` exits with status 1 if there are any. |
+| `wp galerio fields check` | Report problems in a site's stored data, including any that would prevent it being read without Pods. Changes nothing. `--exit-code` exits with status 1 if there are any. |
 | `wp galerio fields repair` | Fix two-way relationships whose sides disagree. `--dry-run` lists the changes. On a site using Pods it only reports. |
 
 `check` covers values that read differently from what is stored, two-way relationships whose sides disagree, Pods shortcodes and blocks in content, and types and fields Galerio does not define.

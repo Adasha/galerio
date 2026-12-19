@@ -1,10 +1,19 @@
 # Pods
 
-A site defines its content types and fields either through Pods or natively in `galerio-core`. New sites use Pods until switched. Both store values in the same place, so switching converts no content.
+New sites do not need Pods: `galerio-core` defines the content types and fields itself ("native data"). This page is for sites set up on Pods before Galerio Core 0.14.0, and for the development site.
+
+Galerio Core decides once, the first time it runs, and stores the answer in the `galerio_native_data` option:
+
+| Option | Meaning |
+| --- | --- |
+| `1` | Native data. The default. |
+| `0` | Pods. Set on sites whose database already has Galerio's types defined in Pods, and after a rollback. |
+
+Updating Galerio Core does not move a site from Pods. Both store values in the same place, so moving converts no content.
 
 ## The Pods package
 
-[`data/pods/galerio.json`](../data/pods/galerio.json) defines the content types and fields.
+[`data/pods/galerio.json`](../data/pods/galerio.json) defines the content types and fields on sites using Pods. `wp galerio pods import` stops on a site using native data.
 
 | Command | Effect |
 | --- | --- |

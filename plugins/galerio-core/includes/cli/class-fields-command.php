@@ -114,7 +114,7 @@ class Fields_Command {
 		$results = $check->run();
 		$format  = Utils\get_flag_value( $assoc_args, 'format', 'table' );
 
-		if ( ! $adapter->is_available() ) {
+		if ( ! $adapter->is_available() && ! Content_Types::active() ) {
 			WP_CLI::warning( "Pods isn't active, so reads through Pods weren't compared." );
 		}
 

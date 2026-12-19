@@ -12,17 +12,18 @@ use Galerio\Core\Fields\Relations;
 defined( 'ABSPATH' ) || exit;
 
 /**
- * Registers the types and taxonomies without Pods, once a site has moved to
- * native data. Until then the Pods package registers them, and these
- * definitions are only compared with what it registers, by the tests and by
- * `wp galerio fields check`.
+ * Registers the types and taxonomies, unless the site is an older one whose
+ * types are defined in Pods and which hasn't moved to native data. There the
+ * Pods package registers them, and these definitions are only compared with
+ * what it registers, by the tests and by `wp galerio fields check`.
  *
  * Aliases and type capabilities apply through the usual registration filters.
  */
 final class Content_Types {
 
 	/**
-	 * Option that moves a site to native data.
+	 * Option that says where a site's types and fields are defined: '1' for
+	 * native data, '0' for Pods. Set the first time Galerio Core runs.
 	 */
 	const OPTION = 'galerio_native_data';
 
@@ -48,6 +49,12 @@ final class Content_Types {
 	 * Hook into WordPress.
 	 */
 	public static function init() {
+		register_activation_hook( GALERIO_CORE_FILE, array( __CLASS__, 'forget_addresses' ) );
+
+		if ( null === get_option( self::OPTION, null ) && ! wp_installing() ) {
+			self::settle();
+		}
+
 		if ( ! self::active() ) {
 			return;
 		}
@@ -57,17 +64,59 @@ final class Content_Types {
 	}
 
 	/**
-	 * Whether this site has moved to native data.
+	 * Record where this site's types are defined, so that it can't change later
+	 * without being asked to.
+	 */
+	public static function settle() {
+		$in_pods = self::defined_in_pods();
+
+		update_option( self::OPTION, $in_pods ? '0' : '1' );
+
+		if ( ! $in_pods ) {
+			self::forget_addresses();
+		}
+	}
+
+	/**
+	 * Have WordPress rebuild its addresses on the next request, when the types
+	 * are registered.
+	 */
+	public static function forget_addresses() {
+		delete_option( 'rewrite_rules' );
+	}
+
+	/**
+	 * Whether Galerio's types are defined in Pods on this site, whether or not
+	 * Pods is active.
+	 *
+	 * @return bool
+	 */
+	private static function defined_in_pods() {
+		global $wpdb;
+
+		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- Pods may be off, and the answer is stored.
+		return (bool) $wpdb->get_var(
+			"SELECT ID FROM {$wpdb->posts}
+			WHERE post_type = '_pods_pod' AND post_status = 'publish'
+			AND post_name IN ( 'galerio_article', 'galerio_collection', 'galerio_profile', 'galerio_work' )
+			LIMIT 1"
+		);
+	}
+
+	/**
+	 * Whether this site uses native data.
 	 *
 	 * @return bool
 	 */
 	public static function active() {
+		$stored = get_option( self::OPTION, null );
+
 		/**
 		 * Filters whether the site uses Galerio's native data rather than Pods.
 		 *
 		 * @param bool $active Whether it does.
 		 */
-		return (bool) apply_filters( 'galerio_native_data', (bool) get_option( self::OPTION ) );
+		return (bool) apply_filters( 'galerio_native_data', null === $stored ? ! self::defined_in_pods() : (bool) $stored );
 	}
 
 	/**

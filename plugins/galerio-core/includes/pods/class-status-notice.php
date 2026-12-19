@@ -12,11 +12,12 @@ use Galerio\Core\Types\Content_Types;
 defined( 'ABSPATH' ) || exit;
 
 /**
- * Tells administrators when Pods is missing, when Pods is active but
- * Galerio's content types haven't been set up, or when Pods has been switched
- * on again on a site that uses native data.
+ * Only concerns sites whose content types are defined in Pods, and sites that
+ * have moved from it. Tells administrators when Pods is missing, when Pods is
+ * active but Galerio's content types haven't been set up, or when Pods has
+ * been switched on again on a site that uses native data.
  *
- * Without either, Galerio Core reads every field as empty rather than
+ * Without its types, Galerio Core reads every field as empty rather than
  * failing, so the site would otherwise just look bare with no explanation.
  */
 final class Status_Notice {
@@ -72,7 +73,7 @@ final class Status_Notice {
 		if ( 'pods' === $problem ) {
 			$message = sprintf(
 				/* translators: %s: link to the Plugins screen. */
-				__( 'Galerio Core needs the Pods plugin to read works, profiles and collections. Install and activate Pods on the %s screen.', 'galerio-core' ),
+				__( 'This site’s Galerio content types are defined in Pods, which isn’t active. Activate Pods on the %s screen.', 'galerio-core' ),
 				sprintf( '<a href="%s">%s</a>', esc_url( admin_url( 'plugins.php' ) ), esc_html__( 'Plugins', 'galerio-core' ) )
 			);
 		} elseif ( 'types' === $problem ) {
