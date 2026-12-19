@@ -4,7 +4,7 @@ Tags: gallery, art, artist, exhibition, portfolio
 Requires at least: 6.6
 Tested up to: 7.2
 Requires PHP: 7.4
-Stable tag: 0.13.0-alpha.1
+Stable tag: 0.14.0-alpha.1
 License: GPL-2.0-or-later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -14,17 +14,19 @@ Data layer for Galerio: creators, works, collections and articles for galleries,
 
 Galerio Core provides the content types behind the Galerio theme and blocks: profiles, works, collections (including exhibitions) and articles, with their fields and relationships.
 
-Content types and fields are stored through Pods or, once a site is switched, natively. With Pods, import the content types with:
-
-`wp galerio pods import wp-content/plugins/galerio-core/package/galerio.json`
-
-Do not import the package through the Pods admin: Pods links its two-way relationships to the wrong fields.
+No other plugin is required. Sites set up on Pods before 0.14.0 stay on it until moved with `wp galerio native switch`.
 
 Documentation: https://github.com/Adasha/galerio/tree/main/docs
 
 Galerio is in alpha. Breaking changes are possible.
 
 == Changelog ==
+
+= 0.14.0-alpha.1 =
+* New sites use native data from activation, without Pods, an import or a command.
+* Sites whose content types are defined in Pods stay on Pods until moved with `wp galerio native switch`.
+* `wp galerio pods import` stops on a site using native data.
+* The notice about Pods only shows on sites that use it.
 
 = 0.13.0-alpha.1 =
 * Fixed: a person could take another creator's work by adding it to their own profile, without permission to edit the work.

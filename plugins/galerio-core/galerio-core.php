@@ -3,7 +3,7 @@
  * Plugin Name:       Galerio Core
  * Plugin URI:        https://galerio.net
  * Description:       Data layer for Galerio: a field API over creators, works, collections and articles, used by the Galerio theme and blocks.
- * Version:           0.13.0-alpha.1
+ * Version:           0.14.0-alpha.1
  * Requires at least: 6.6
  * Requires PHP:      7.4
  * Author:            Adam Shailer
@@ -18,18 +18,18 @@
 
 defined( 'ABSPATH' ) || exit;
 
-define( 'GALERIO_CORE_VERSION', '0.13.0-alpha.1' );
+define( 'GALERIO_CORE_VERSION', '0.14.0-alpha.1' );
 define( 'GALERIO_CORE_FILE', __FILE__ );
 define( 'GALERIO_CORE_DIR', plugin_dir_path( __FILE__ ) );
 define( 'GALERIO_CORE_URL', plugin_dir_url( __FILE__ ) );
 
 /*
- * Until a site moves to native data, content types and fields are defined by
- * the Pods package in data/pods/galerio.json. Afterwards this plugin registers
- * them itself (Galerio\Core\Types\Content_Types) and stores fields as post meta.
+ * This plugin registers the content types (Galerio\Core\Types\Content_Types)
+ * and stores fields as post meta. Older sites that haven't moved to native data
+ * still define both through the Pods package in data/pods/galerio.json.
  *
  * Templates and blocks read fields through the field API below, never through
- * Pods directly, so that the storage backend can be swapped later.
+ * Pods directly, so that they work with either.
  *
  * A site can rename the types and move their addresses (Settings → Galerio
  * content types). The aliases are applied while the types are registered.

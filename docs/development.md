@@ -6,6 +6,8 @@
 - Node.js 24 (`nvm use` reads `.nvmrc`)
 - Composer (optional): `npm run composer` uses Docker if it is not installed
 
+The development and test sites run on Pods, so that both ways of storing data stay tested. Deactivate Pods there to use native data, as a new site does.
+
 See the [quick start](../README.md#quick-start) to create the development site. The theme and plugins are mounted into it, so PHP, template and `theme.json` edits apply immediately. Block and other compiled JavaScript needs `npm run build`.
 
 If the theme or plugins disappear from the site after switching branches, run `npm run env:stop && npm run env:start`. Git can replace a mounted folder, leaving Docker attached to the old one.

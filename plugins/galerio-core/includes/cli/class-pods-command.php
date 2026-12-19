@@ -9,6 +9,7 @@ namespace Galerio\Core\CLI;
 
 use Galerio\Core\Pods\Importer;
 use Galerio\Core\Pods\Package;
+use Galerio\Core\Types\Content_Types;
 use WP_CLI;
 use WP_CLI\Utils;
 
@@ -24,6 +25,8 @@ class Pods_Command {
 
 	/**
 	 * Import a Pods package, then repair its relationships.
+	 *
+	 * Only for sites whose content types are defined in Pods.
 	 *
 	 * ## OPTIONS
 	 *
@@ -41,6 +44,10 @@ class Pods_Command {
 	 * @param array $assoc_args Associative arguments.
 	 */
 	public function import( $args, $assoc_args ) {
+		if ( Content_Types::active() ) {
+			WP_CLI::error( 'This site uses native data, so it does not need the Pods package. Nothing was imported.' );
+		}
+
 		$report = Importer::import( $this->read_package( $args[0] ), (bool) Utils\get_flag_value( $assoc_args, 'replace', false ) );
 
 		if ( is_wp_error( $report ) ) {

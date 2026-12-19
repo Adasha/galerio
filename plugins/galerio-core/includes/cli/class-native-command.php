@@ -117,7 +117,7 @@ class Native_Command {
 		deactivate_plugins( self::PODS );
 
 		if ( self::pods_active() ) {
-			delete_option( Content_Types::OPTION );
+			update_option( Content_Types::OPTION, '0' );
 			WP_CLI::error( 'Pods could not be deactivated, so the site stays on Pods.' );
 		}
 
@@ -195,7 +195,7 @@ class Native_Command {
 			WP_CLI::error( 'Pods could not be activated, so the site stays on native data: ' . $activated->get_error_message() );
 		}
 
-		delete_option( Content_Types::OPTION );
+		update_option( Content_Types::OPTION, '0' );
 		self::refresh();
 
 		WP_CLI::success( 'This site is back on Pods. Run wp galerio fields check, clear any page cache, and look over the site.' );
