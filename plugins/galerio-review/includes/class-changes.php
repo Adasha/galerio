@@ -524,6 +524,9 @@ final class Changes {
 	 *                              fails if the change is no longer that.
 	 *     @type bool   $overwrite  Replace what others have changed meanwhile.
 	 *     @type bool   $clear_flag Also clear the item's flag.
+	 *     @type array  $send_back  Parts to leave out, which stay in the change
+	 *                              and go back to its author.
+	 *     @type string $note       What needs doing to those parts.
 	 * }
 	 * @return true|WP_Error The change stays held when there's an error.
 	 */
@@ -545,7 +548,14 @@ final class Changes {
 		}
 
 		$differences = self::differences( $change_id );
-		$conflicts   = array_keys( array_filter( wp_list_pluck( $differences, 'conflict' ) ) );
+		$sent_back   = array_intersect_key( $differences, array_flip( $options['send_back'] ?? array() ) );
+		$differences = array_diff_key( $differences, $sent_back );
+
+		if ( $sent_back && ! $differences ) {
+			return new WP_Error( 'galerio_review_nothing_left', __( 'You’ve ticked everything, so there’s nothing left to approve. To return it all, use “Send it all back”.', 'galerio-review' ), array( 'status' => 400 ) );
+		}
+
+		$conflicts = array_keys( array_filter( wp_list_pluck( $differences, 'conflict' ) ) );
 
 		if ( $conflicts && empty( $options['overwrite'] ) ) {
 			return new WP_Error(
@@ -565,13 +575,81 @@ final class Changes {
 		}
 
 		$change = get_post( $change_id );
-		wp_delete_post( $change_id, true );
+		$note   = $options['note'] ?? '';
+
+		if ( $sent_back ) {
+			$result = self::keep_only( $change, array_keys( $differences ) );
+
+			if ( true !== $result ) {
+				return $result;
+			}
+
+			self::save_note( $change_id, $note );
+		} else {
+			wp_delete_post( $change_id, true );
+		}
 
 		if ( ! empty( $options['clear_flag'] ) ) {
 			Flags::clear( $item->ID );
 		}
 
-		Emails::approved( get_post( $item->ID ), $change );
+		if ( $sent_back ) {
+			Emails::partly_approved( get_post( $item->ID ), $change, array_keys( $differences ), array_keys( $sent_back ), $note );
+		} else {
+			Emails::approved( get_post( $item->ID ), $change );
+		}
+
+		return true;
+	}
+
+	/**
+	 * Make a change one to work on again, without the parts just approved:
+	 * those become as they now are on the site, and no longer count as changed.
+	 *
+	 * @param WP_Post  $change   Change.
+	 * @param string[] $approved Parts.
+	 * @return true|WP_Error
+	 */
+	private static function keep_only( WP_Post $change, array $approved ) {
+		$item    = self::item( $change->ID );
+		$live    = array_intersect_key( Parts::read( $item, $item->post_type ), array_flip( $approved ) );
+		$columns = array(
+			'ID'          => $change->ID,
+			'post_status' => 'draft',
+		);
+
+		foreach ( array_intersect_key( $live, Parts::COLUMNS ) as $part => $value ) {
+			$columns[ Parts::COLUMNS[ $part ] ] = $value;
+		}
+
+		$result = wp_update_post( wp_slash( $columns ), true );
+
+		if ( is_wp_error( $result ) ) {
+			return $result;
+		}
+
+		foreach ( array_diff_key( $live, Parts::COLUMNS ) as $part => $value ) {
+			if ( 0 === strpos( $part, 'meta:' ) ) {
+				delete_post_meta( $change->ID, substr( $part, 5 ) );
+				self::copy_meta( $change->ID, substr( $part, 5 ), $value );
+			} else {
+				Parts::write( $part, $change, $value );
+			}
+		}
+
+		$fields = self::held_fields( $change->ID );
+
+		foreach ( $approved as $part ) {
+			if ( 0 === strpos( $part, 'field:' ) ) {
+				unset( $fields[ substr( $part, 6 ) ] );
+			}
+		}
+
+		$base = (array) json_decode( (string) get_post_meta( $change->ID, self::BASE, true ), true );
+		$now  = Parts::read( get_post( $change->ID ), $item->post_type );
+
+		update_post_meta( $change->ID, self::FIELDS, wp_slash( wp_json_encode( $fields ) ) );
+		update_post_meta( $change->ID, self::BASE, wp_slash( wp_json_encode( array_intersect_key( $now, $live ) + $base ) ) );
 
 		return true;
 	}

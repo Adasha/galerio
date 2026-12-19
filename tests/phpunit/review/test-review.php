@@ -1495,4 +1495,91 @@ class Test_Review extends Galerio_TestCase {
 		Flags::raise( $work, 'Add a photo' );
 		$this->assertSame( array( get_userdata( $author )->user_email ), array_column( $this->emails(), 0 ) );
 	}
+
+	/**
+	 * Approving some parts puts those on the site, and leaves the rest in the
+	 * change for its author, who can finish and submit it again.
+	 */
+	public function test_approving_some_parts() {
+		$work  = $this->item( 'galerio_work', array( 'post_title' => 'Old' ) );
+		$mine  = self::factory()->term->create( array( 'taxonomy' => 'galerio_medium' ) );
+		$other = self::factory()->term->create( array( 'taxonomy' => 'galerio_medium' ) );
+
+		$change = $this->start( $work );
+		wp_update_post(
+			array(
+				'ID'           => $change,
+				'post_title'   => 'New',
+				'post_content' => 'Nonsense.',
+			)
+		);
+		wp_set_object_terms( $change, array( $mine ), 'galerio_medium' );
+		Changes::save_fields(
+			$change,
+			array(
+				'year'             => 1999,
+				'definitive_title' => 'Silly',
+			)
+		);
+		// Someone adds to the same list meanwhile.
+		wp_set_object_terms( $work, array( $other ), 'galerio_medium' );
+		Changes::submit( $change );
+		wp_set_current_user( $this->editor );
+		reset_phpmailer_instance();
+
+		$this->assertSame( 'galerio_review_nothing_left', $this->code( Changes::approve( $change, array( 'send_back' => array_keys( Changes::differences( $change ) ) ) ) ) );
+		$this->assertSame( 'pending', get_post_status( $change ) );
+
+		$this->assertTrue(
+			Changes::approve(
+				$change,
+				array(
+					'send_back' => array( 'content', 'field:definitive_title', 'nonsense' ),
+					'note'      => 'Not these',
+				)
+			)
+		);
+
+		$this->assertSame( array( 'New', 'As published.' ), array( get_post( $work )->post_title, get_post( $work )->post_content ) );
+		$this->assertSame( 1999, $this->stored( 'work.year', $work ) );
+		$this->assertSame( '', $this->stored( 'work.definitive_title', $work ) );
+		$this->assertEqualSets( array( $mine, $other ), wp_get_object_terms( $work, 'galerio_medium', array( 'fields' => 'ids' ) ) );
+
+		$this->assertSame( 'draft', get_post_status( $change ) );
+		$this->assertSame( 'Not these', get_post_meta( $change, Changes::NOTE, true )['note'] );
+		$this->assertSame( array( 'content', 'field:definitive_title' ), array_keys( Changes::differences( $change ) ) );
+		$this->assertSame( array( false, false ), array_column( Changes::differences( $change ), 'conflict' ) );
+
+		$emails = $this->emails();
+		$this->assertCount( 1, $emails );
+		$this->assertStringContainsString( 'Partly approved: New', $emails[0][1] );
+		$this->assertMatchesRegularExpression( "/Approved:\n- Title\n.*Sent back:\n- Content\n- Definitive title\n\nTheir note:\nNot these/s", $emails[0][2] );
+
+		wp_set_current_user( $this->student );
+		Changes::save_fields( $change, array( 'definitive_title' => 'Sensible' ) );
+		$this->assertTrue( $this->submit_and_approve( $change ) );
+		$this->assertSame( 'Sensible', $this->stored( 'work.definitive_title', $work ) );
+		$this->assertSame( 1999, $this->stored( 'work.year', $work ) );
+		$this->assertNull( Changes::find( $work ) );
+	}
+
+	/**
+	 * A part someone else has changed too needn't be replaced when it's sent
+	 * back.
+	 */
+	public function test_sending_back_a_conflict() {
+		$change = $this->start( $this->profile );
+		Changes::save_fields( $change, array( 'bio' => 'Theirs' ) );
+		wp_update_post(
+			array(
+				'ID'         => $change,
+				'post_title' => 'New',
+			)
+		);
+		$this->save( 'profile.bio', $this->profile, 'Meanwhile' );
+
+		$this->assertTrue( $this->submit_and_approve( $change, array( 'send_back' => array( 'field:bio' ) ) ) );
+		$this->assertSame( 'Meanwhile', $this->stored( 'profile.bio', $this->profile ) );
+		$this->assertTrue( Changes::differences( $change )['field:bio']['conflict'] );
+	}
 }

@@ -162,6 +162,51 @@ final class Emails {
 	}
 
 	/**
+	 * Tell someone that some of their change was approved, and the rest sent
+	 * back.
+	 *
+	 * @param WP_Post  $item      Item.
+	 * @param WP_Post  $change    Change.
+	 * @param string[] $approved  Parts approved.
+	 * @param string[] $sent_back Parts sent back.
+	 * @param string   $note      The reviewer's note.
+	 */
+	public static function partly_approved( WP_Post $item, WP_Post $change, array $approved, array $sent_back, $note ) {
+		self::tell_author(
+			$change,
+			'partly_approved',
+			function () use ( $item, $approved, $sent_back, $note ) {
+				$title = self::title( $item );
+				$note  = trim( sanitize_textarea_field( $note ) );
+				$list  = function ( array $parts ) use ( $item ) {
+					$lines = array();
+
+					foreach ( $parts as $part ) {
+						$lines[] = '- ' . View::label( $part, $item->post_type );
+					}
+
+					return "\n" . implode( "\n", $lines );
+				};
+
+				return array(
+					/* translators: %s: an item's title. */
+					sprintf( __( 'Partly approved: %s', 'galerio-review' ), $title ),
+					array_filter(
+						array(
+							/* translators: 1: a person's name. 2: an item's title. */
+							sprintf( __( '%1$s approved some of your changes to “%2$s”, and sent the rest back.', 'galerio-review' ), wp_get_current_user()->display_name, $title ),
+							__( 'Approved:', 'galerio-review' ) . $list( $approved ),
+							__( 'Sent back:', 'galerio-review' ) . $list( $sent_back ),
+							'' === $note ? '' : __( 'Their note:', 'galerio-review' ) . "\n" . $note,
+							__( 'Edit it here, and submit it again when it’s ready:', 'galerio-review' ) . "\n" . Editor::url( $item->ID ),
+						)
+					),
+				);
+			}
+		);
+	}
+
+	/**
 	 * Tell someone that their new item or change was sent back.
 	 *
 	 * @param int    $post_id New item or change.
@@ -274,7 +319,8 @@ final class Emails {
 	 * @param string   $to         Address.
 	 * @param string   $subject    Subject.
 	 * @param string[] $paragraphs Message.
-	 * @param string   $event      What happened: submitted, approved, sent_back or flagged.
+	 * @param string   $event      What happened: submitted, approved, partly_approved,
+	 *                             sent_back or flagged.
 	 * @param WP_Post  $post       New item or change.
 	 */
 	private static function send( $to, $subject, array $paragraphs, $event, WP_Post $post ) {
@@ -289,7 +335,7 @@ final class Emails {
 		 * Filters an email about a review. Return false not to send it.
 		 *
 		 * @param array|false $email To, subject and message.
-		 * @param string      $event What happened: submitted, approved, sent_back or flagged.
+		 * @param string      $event What happened: submitted, approved, partly_approved, sent_back or flagged.
 		 * @param WP_Post     $post  New item or change.
 		 */
 		$email = apply_filters( 'galerio_review_email', $email, $event, $post );

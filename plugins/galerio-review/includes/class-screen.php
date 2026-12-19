@@ -173,9 +173,7 @@ final class Screen {
 			$result = Flags::clear( $post->ID, $version );
 			$done   = 'checked';
 		} elseif ( 'put_back' === $decision ) {
-			// phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- Only compared with the names of the parts that differ.
-			$parts  = isset( $_POST['parts'] ) && is_array( $_POST['parts'] ) ? array_filter( wp_unslash( $_POST['parts'] ), 'is_string' ) : array();
-			$result = Checked::put_back( $post->ID, $parts, $version );
+			$result = Checked::put_back( $post->ID, self::ticked(), $version );
 			$done   = 'put_back';
 		} else {
 			return;
@@ -189,6 +187,16 @@ final class Screen {
 		// There may be more to do after putting something back.
 		wp_safe_redirect( add_query_arg( 'reviewed', $done, 'put_back' === $done ? self::flag_url( $post->ID ) : self::url() ) );
 		exit;
+	}
+
+	/**
+	 * The parts ticked in the form sent.
+	 *
+	 * @return string[]
+	 */
+	private static function ticked() {
+		// phpcs:ignore WordPress.Security.NonceVerification.Missing, WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- Checked before anything is done, and only compared with the names of the parts that differ.
+		return isset( $_POST['parts'] ) && is_array( $_POST['parts'] ) ? array_values( array_filter( wp_unslash( $_POST['parts'] ), 'is_string' ) ) : array();
 	}
 
 	/**
@@ -221,6 +229,7 @@ final class Screen {
 		$note      = isset( $_POST['note'] ) && is_string( $_POST['note'] ) ? sanitize_textarea_field( wp_unslash( $_POST['note'] ) ) : '';
 		$version   = isset( $_POST['version'] ) ? sanitize_key( $_POST['version'] ) : '';
 		$is_change = Changes::TYPE === $post->post_type;
+		$parts     = self::ticked();
 
 		if ( 'approve' === $decision ) {
 			$result = $is_change
@@ -230,10 +239,12 @@ final class Screen {
 						'version'    => $version,
 						'overwrite'  => ! empty( $_POST['overwrite'] ),
 						'clear_flag' => ! empty( $_POST['clear_flag'] ),
+						'send_back'  => $parts,
+						'note'       => $note,
 					)
 				)
 				: Submissions::approve( $post->ID, $version );
-			$done   = $is_change ? 'changes' : 'new';
+			$done   = $is_change ? ( $parts ? 'partly' : 'changes' ) : 'new';
 		} elseif ( 'send_back' === $decision ) {
 			$result = $is_change ? Changes::send_back( $post->ID, $note ) : Submissions::send_back( $post->ID, $note );
 			$done   = 'sent_back';
@@ -608,6 +619,7 @@ final class Screen {
 		$messages = array(
 			'new'       => __( 'Published.', 'galerio-review' ),
 			'changes'   => __( 'Changes approved. They’re on the site now.', 'galerio-review' ),
+			'partly'    => __( 'Approved, except what you sent back. They’ll see your note when they next edit it.', 'galerio-review' ),
 			'flagged'   => __( 'Flagged.', 'galerio-review' ),
 			'checked'   => __( 'Marked as checked.', 'galerio-review' ),
 			'put_back'  => __( 'Put back. Mark it as checked if there’s nothing else.', 'galerio-review' ),
@@ -715,13 +727,16 @@ final class Screen {
 		}
 		echo '<a class="button" href="' . esc_url( Editor::url( $post->ID ) ) . '">' . esc_html__( 'Open in the editor', 'galerio-review' ) . '</a></p>';
 
+		echo '<form class="galerio-review-decide" method="post" action="' . esc_url( self::url( $post->ID ) ) . '">';
+
 		if ( $is_change ) {
 			self::render_differences( $differences, $item->post_type );
 		} else {
 			self::render_parts( Submissions::parts( $item ), $item->post_type );
 		}
 
-		self::render_form( $post, $conflicts, ! $is_change || $differences, $flag );
+		self::render_choices( $post, $conflicts, ! $is_change || $differences, $flag, count( $differences ) > 1 );
+		echo '</form>';
 	}
 
 	/**
@@ -737,11 +752,20 @@ final class Screen {
 			echo '<p>' . esc_html__( 'Nothing: it’s the same as what’s published.', 'galerio-review' ) . '</p>';
 		}
 
+		// With one part, the choice is the same as for the whole change.
+		$choose = count( $differences ) > 1;
+
+		if ( $choose ) {
+			echo '<p>' . esc_html__( 'If something shouldn’t go on the site yet, tick it. Approving publishes the rest, and sends what’s ticked back with your note.', 'galerio-review' ) . '</p>';
+		}
+
 		foreach ( $differences as $part => $difference ) {
 			printf( '<section class="galerio-review-part%1$s"><h3>%2$s</h3>', $difference['conflict'] ? ' is-conflict' : '', esc_html( View::label( $part, $post_type ) ) );
 
 			if ( ! View::can_see( $part, $post_type ) ) {
-				echo '<p>' . esc_html__( 'You can’t see this field, as it’s limited to other roles.', 'galerio-review' ) . '</p></section>';
+				echo '<p>' . esc_html__( 'You can’t see this field, as it’s limited to other roles.', 'galerio-review' ) . '</p>';
+				self::render_send_back( $choose, $part, $post_type );
+				echo '</section>';
 				continue;
 			}
 
@@ -757,8 +781,32 @@ final class Screen {
 			}
 			// phpcs:enable WordPress.Security.EscapeOutput.OutputNotEscaped
 
+			self::render_send_back( $choose, $part, $post_type );
 			echo '</section>';
 		}
+	}
+
+	/**
+	 * Print the box that keeps a part of a change off the site. After an error
+	 * it's as it was sent.
+	 *
+	 * @param bool   $choose    Whether there's a choice of parts.
+	 * @param string $part      Part.
+	 * @param string $post_type Type of the item.
+	 */
+	private static function render_send_back( $choose, $part, $post_type ) {
+		if ( ! $choose ) {
+			return;
+		}
+
+		printf(
+			'<p><label><input type="checkbox" name="parts[]" value="%1$s" aria-label="%2$s"%3$s> %4$s</label></p>',
+			esc_attr( $part ),
+			/* translators: %s: a part of an item, such as "Title". */
+			esc_attr( sprintf( __( 'Send this back: %s', 'galerio-review' ), View::label( $part, $post_type ) ) ),
+			checked( in_array( $part, self::ticked(), true ), true, false ),
+			esc_html__( 'Send this back', 'galerio-review' )
+		);
 	}
 
 	/**
@@ -787,41 +835,33 @@ final class Screen {
 	 * @param array      $conflicts  Parts someone else has changed too.
 	 * @param bool       $approvable Whether there's anything to approve.
 	 * @param array|null $flag    The published item's flag.
+	 * @param bool       $several    Whether parts of it can be sent back.
 	 */
-	private static function render_form( WP_Post $post, array $conflicts, $approvable, $flag ) {
+	private static function render_choices( WP_Post $post, array $conflicts, $approvable, $flag, $several ) {
 		$is_change = Changes::TYPE === $post->post_type;
 		$version   = $is_change ? Changes::version( $post->ID ) : Submissions::version( $post );
 		// phpcs:ignore WordPress.Security.NonceVerification.Missing -- Shown again after an error.
 		$note = self::$error && isset( $_POST['note'] ) && is_string( $_POST['note'] ) ? sanitize_textarea_field( wp_unslash( $_POST['note'] ) ) : '';
 		?>
-		<form class="galerio-review-decide" method="post" action="<?php echo esc_url( self::url( $post->ID ) ); ?>">
-			<?php wp_nonce_field( self::SLUG . '-' . $post->ID ); ?>
-			<input type="hidden" name="version" value="<?php echo esc_attr( $version ); ?>">
-
+		<?php wp_nonce_field( self::SLUG . '-' . $post->ID ); ?>
+		<input type="hidden" name="version" value="<?php echo esc_attr( $version ); ?>">
+		<h2><?php esc_html_e( 'Your decision', 'galerio-review' ); ?></h2>
+		<p>
+			<label for="galerio-review-note"><?php esc_html_e( 'What needs doing, if you send anything back', 'galerio-review' ); ?></label>
+			<textarea id="galerio-review-note" name="note" rows="4"><?php echo esc_textarea( $note ); ?></textarea>
+		</p>
+		<?php if ( $conflicts ) : ?>
+			<p><label><input type="checkbox" name="overwrite" value="1"> <?php esc_html_e( 'When approving, replace what others have changed since, marked in red above', 'galerio-review' ); ?></label></p>
+		<?php endif; ?>
+		<?php if ( $flag && $approvable ) : // An automatic flag is about something else its author did. ?>
+			<p><label><input type="checkbox" name="clear_flag" value="1" <?php checked( ! $flag['event'] ); ?>> <?php esc_html_e( 'These changes deal with the flag, so clear it when approving', 'galerio-review' ); ?></label></p>
+		<?php endif; ?>
+		<p>
 			<?php if ( $approvable ) : ?>
-				<fieldset>
-					<legend><?php esc_html_e( 'Approve', 'galerio-review' ); ?></legend>
-					<?php if ( $conflicts ) : ?>
-						<p><label><input type="checkbox" name="overwrite" value="1"> <?php esc_html_e( 'Replace what others have changed since, marked in red above', 'galerio-review' ); ?></label></p>
-					<?php endif; ?>
-					<?php if ( $flag ) : // An automatic flag is about something else its author did. ?>
-						<p><label><input type="checkbox" name="clear_flag" value="1" <?php checked( ! $flag['event'] ); ?>> <?php esc_html_e( 'These changes deal with the flag, so clear it', 'galerio-review' ); ?></label></p>
-					<?php endif; ?>
-					<button class="button button-primary" name="decision" value="approve">
-						<?php echo esc_html( $is_change ? __( 'Approve changes', 'galerio-review' ) : __( 'Approve and publish', 'galerio-review' ) ); ?>
-					</button>
-				</fieldset>
+				<button class="button button-primary" name="decision" value="approve"><?php echo esc_html( $is_change ? __( 'Approve changes', 'galerio-review' ) : __( 'Approve and publish', 'galerio-review' ) ); ?></button>
 			<?php endif; ?>
-
-			<fieldset>
-				<legend><?php esc_html_e( 'Or send it back', 'galerio-review' ); ?></legend>
-				<p>
-					<label for="galerio-review-note"><?php esc_html_e( 'What needs doing', 'galerio-review' ); ?></label>
-					<textarea id="galerio-review-note" name="note" rows="4"><?php echo esc_textarea( $note ); ?></textarea>
-				</p>
-				<button class="button" name="decision" value="send_back"><?php esc_html_e( 'Send back', 'galerio-review' ); ?></button>
-			</fieldset>
-		</form>
+			<button class="button" name="decision" value="send_back"><?php echo esc_html( $several ? __( 'Send it all back', 'galerio-review' ) : __( 'Send back', 'galerio-review' ) ); ?></button>
+		</p>
 		<?php
 	}
 }
