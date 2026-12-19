@@ -8,8 +8,8 @@ msgstr ""
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "MIME-Version: 1.0\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
-"POT-Creation-Date: 2026-12-19T18:44:10+00:00\n"
-"Project-Id-Version: Galerio Core 0.14.0-alpha.1\n"
+"POT-Creation-Date: 2026-12-19T20:59:13+00:00\n"
+"Project-Id-Version: Galerio Core 0.15.0-alpha.1\n"
 "Report-Msgid-Bugs-To: https://wordpress.org/support/plugin/galerio-core\n"
 "X-Domain: galerio-core\n"
 "X-Generator: WP-CLI 3.0.1\n"
@@ -206,7 +206,7 @@ msgstr ""
 
 #: includes/aliases/class-settings-page.php:293
 #: build/field-editor.js:5
-#: src/field-editor/index.js:246
+#: src/field-editor/index.js:273
 msgid "None"
 msgstr ""
 
@@ -866,6 +866,15 @@ msgstr ""
 #: includes/fields/class-edit-screen.php:82
 #, php-format
 msgid "%s details"
+msgstr ""
+
+#: includes/fields/class-featured-image.php:289
+msgid "Use portrait in banner, lists and shared links"
+msgstr ""
+
+#. translators: Keep {profile} as it is: it becomes this site's name for profiles.
+#: includes/fields/class-featured-image.php:291
+msgid "Replaces the featured image at the top of the {profile}’s page and in cards, lists, carousels, feeds and links shared on social media."
 msgstr ""
 
 #: includes/fields/class-field-editor.php:63
@@ -1538,7 +1547,7 @@ msgstr ""
 #: includes/pods/class-podsfield-galerio-link.php:229
 #: build/field-editor.js:2
 #: build/field-editor.js:5
-#: src/field-editor/index.js:125
+#: src/field-editor/index.js:152
 #: src/field-editor/link-field.js:85
 #: src/field-editor/ordered-list.js:81
 msgid "Remove"
@@ -2015,62 +2024,62 @@ msgid "Filter by %s"
 msgstr ""
 
 #. translators: %s: an image list field's name, such as "Images".
-#: assets/js/featured-image.js:34
+#: assets/js/featured-image.js:35
 #, js-format
 msgid "the first of its “%s”"
 msgstr ""
 
 #. translators: %s: an image field's name, such as "Definitive image".
-#: assets/js/featured-image.js:39
+#: assets/js/featured-image.js:40
 #, js-format
 msgid "the “%s”"
 msgstr ""
 
-#: assets/js/featured-image.js:43
+#: assets/js/featured-image.js:44
 msgid "That’s the image in cards, lists, carousels, feeds and links shared on social media."
 msgstr ""
 
-#: assets/js/featured-image.js:77
+#: assets/js/featured-image.js:78
 msgid "The work’s own page shows its definitive image either way."
 msgstr ""
 
 #. translators: %s: e.g. "the “Portrait”".
-#: assets/js/featured-image.js:90
+#: assets/js/featured-image.js:91
 #, js-format
 msgid "Use %s instead of the featured image"
 msgstr ""
 
 #. translators: %s: e.g. "the “Portrait”".
-#: assets/js/featured-image.js:98
+#: assets/js/featured-image.js:99
 #, js-format
 msgid "Use %s as its image"
 msgstr ""
 
-#: assets/js/featured-image.js:103
+#: assets/js/featured-image.js:104
 msgid "Shown while the profile shows its portrait."
 msgstr ""
 
-#: assets/js/featured-image.js:107
+#: assets/js/featured-image.js:108
 msgid "Off, the portrait is never used as the profile’s image."
 msgstr ""
 
 #. translators: %s: e.g. "the “Definitive image”".
-#: assets/js/featured-image.js:127
+#: assets/js/featured-image.js:128
 #, js-format
 msgid "With no featured image, %s is used."
 msgstr ""
 
 #. translators: %s: e.g. "the “Definitive image”".
-#: assets/js/featured-image.js:141
+#: assets/js/featured-image.js:142
 #, js-format
 msgid "Use %s instead"
 msgstr ""
 
-#: assets/js/featured-image.js:146
+#: assets/js/featured-image.js:147
 msgid "The featured image isn’t used."
 msgstr ""
 
-#: assets/js/featured-image.js:147
+#: assets/js/featured-image.js:148
 msgid "The featured image is used."
 msgstr ""
 
@@ -2367,19 +2376,19 @@ msgid "Nothing added yet"
 msgstr ""
 
 #: build/field-editor.js:5
-#: src/field-editor/index.js:134
+#: src/field-editor/index.js:161
 msgid "Add another"
 msgstr ""
 
 #. translators: %s: a field's name, such as "Year".
 #: build/field-editor.js:6
-#: src/field-editor/index.js:419
+#: src/field-editor/index.js:446
 #, js-format
 msgid "Help: %s"
 msgstr ""
 
 #: build/field-editor.js:6
-#: src/field-editor/index.js:428
+#: src/field-editor/index.js:455
 msgid "Private"
 msgstr ""
 
