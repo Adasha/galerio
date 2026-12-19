@@ -49,6 +49,15 @@ final class Access {
 	}
 
 	/**
+	 * Answer as WordPress would without this plugin, or stop doing so.
+	 *
+	 * @param bool $paused Whether to.
+	 */
+	public static function pause( $paused ) {
+		self::$paused = (bool) $paused;
+	}
+
+	/**
 	 * Whether changes to an item by a user are held for review.
 	 *
 	 * @param int     $user_id User.

@@ -24,6 +24,14 @@ Who this applies to follows from Settings → Galerio access: roles set to "Draf
 
 New items that were submitted and changes to published ones wait in one list. New items stay WordPress's own pending posts, so they can still be published from the editor. The menu item is left out on sites where no role needs review and nothing is waiting or flagged.
 
+= Previews =
+
+Held changes can be previewed on the item's own page, as it will look once they're approved: from the editor, which saves them first, and from the Review screen. Only people who can work on the change can open its preview. The rest of the site, such as other items' pages and lists, shows what's published.
+
+= Emails =
+
+People are emailed when their new item or changes are approved or sent back, with the reviewer's note, in their own language. They're also emailed when a published item of theirs is flagged, if the reviewer chose to tell them. An address in Settings → Galerio can also be told when something is submitted; it's empty to begin with. Developers can change or stop any of these with the `galerio_review_email` filter.
+
 = Flags =
 
 People who approve changes can also flag an item that's already published, with a note, without taking it off the site. The flag is listed on the Review screen until someone marks the item as checked. Its author sees the flag and note in their list and the editor, unless the reviewer chooses otherwise; visitors never do. Approving a change can clear the flag too.
@@ -47,4 +55,5 @@ Galerio is in alpha. Expect breaking changes.
 * Published items can be flagged from the admin's lists, and flags are listed on the Review screen.
 * An optional setting flags items automatically when people who publish only their own publish or change them.
 * A flagged item's page shows what changed since it was last checked, and can put it back, Galerio's fields included.
-* There are no emails and no previews of changes yet, so this isn't ready for use.
+* Held changes can be previewed on the item's own page.
+* People are emailed when their work is approved, sent back or flagged, and an address can be told of submissions.

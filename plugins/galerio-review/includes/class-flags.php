@@ -64,6 +64,7 @@ final class Flags {
 					'user'       => get_current_user_id(),
 				) + $flag
 			);
+			self::tell( $post_id, $flag );
 
 			return true;
 		}
@@ -80,8 +81,24 @@ final class Flags {
 				'tell_owner' => (bool) $tell_owner,
 			)
 		);
+		self::tell( $post_id, $flag );
 
 		return true;
+	}
+
+	/**
+	 * Email an item's author about its flag, if they're to see it and haven't
+	 * been told the same already.
+	 *
+	 * @param int        $post_id Item.
+	 * @param array|null $before  Its flag before.
+	 */
+	private static function tell( $post_id, $before ) {
+		$flag = self::get( $post_id );
+
+		if ( $flag['tell_owner'] && ! ( $before && $before['tell_owner'] && $before['note'] === $flag['note'] ) ) {
+			Emails::flagged( get_post( $post_id ), $flag['note'] );
+		}
 	}
 
 	/**

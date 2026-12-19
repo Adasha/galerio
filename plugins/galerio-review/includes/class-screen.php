@@ -436,7 +436,7 @@ final class Screen {
 				<input type="checkbox" name="tell_owner" value="1" <?php checked( ! $flag || $flag['tell_owner'] || ( $flag['event'] && '' === $flag['note'] ) ); ?>>
 				<?php
 				/* translators: %s: a person's name. */
-				echo esc_html( sprintf( __( 'Show the flag and note to its author, %s', 'galerio-review' ), $owner ) );
+				echo esc_html( sprintf( __( 'Tell its author, %s, by email and in the editor', 'galerio-review' ), $owner ) );
 				?>
 			</label></p>
 			<p>
@@ -705,6 +705,9 @@ final class Screen {
 		}
 
 		echo '<p>';
+		if ( $is_change ) {
+			echo '<a class="button" href="' . esc_url( Preview::url( $post->ID ) ) . '">' . esc_html__( 'Preview changes', 'galerio-review' ) . '</a> ';
+		}
 		if ( $is_change && 'publish' === $item->post_status ) {
 			echo '<a class="button" href="' . esc_url( get_permalink( $item ) ) . '">' . esc_html__( 'View what’s published', 'galerio-review' ) . '</a> ';
 		} elseif ( ! $is_change ) {

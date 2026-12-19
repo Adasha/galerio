@@ -12,9 +12,11 @@ use Galerio\Review\Access;
 use Galerio\Review\Auto_Flag;
 use Galerio\Review\Changes;
 use Galerio\Review\Checked;
+use Galerio\Review\Emails;
 use Galerio\Review\Flags;
 use Galerio\Review\Lists;
 use Galerio\Review\Plugin;
+use Galerio\Review\Preview;
 use Galerio\Review\Queue;
 use Galerio\Review\Rest;
 use Galerio\Review\Submissions;
@@ -28,9 +30,11 @@ use Galerio\Review\View;
  * @covers \Galerio\Review\Auto_Flag
  * @covers \Galerio\Review\Changes
  * @covers \Galerio\Review\Checked
+ * @covers \Galerio\Review\Emails
  * @covers \Galerio\Review\Flags
  * @covers \Galerio\Review\Lists
  * @covers \Galerio\Review\Parts
+ * @covers \Galerio\Review\Preview
  * @covers \Galerio\Review\Queue
  * @covers \Galerio\Review\Rest
  * @covers \Galerio\Review\Submissions
@@ -550,7 +554,7 @@ class Test_Review extends Galerio_TestCase {
 		$this->assertSame( $before, get_post_meta( $change, $key, true ) );
 		$this->assertSame( array(), Changes::differences( $change ) );
 
-		set_post_thumbnail( $change, $image );
+		update_post_meta( $change, '_thumbnail_id', $image );
 		update_post_meta( $change, '_thumbnail_id', $image );
 		wp_set_object_terms( $change, array( $new ), 'galerio_medium' );
 		wp_set_object_terms( $show, array( $old, $added ), 'galerio_medium' );
@@ -1283,5 +1287,212 @@ class Test_Review extends Galerio_TestCase {
 		wp_set_current_user( $this->student );
 		$this->assertSame( 'galerio_review_forbidden', $this->code( Checked::put_back( $this->profile, array( 'field:bio' ), $version ) ) );
 		galerio_fields()->unregister( 'profile.review_secret' );
+	}
+
+	/**
+	 * A preview shows the item with the change in it, to people who can work on
+	 * the change, and leaves what's stored and cached alone.
+	 */
+	public function test_preview() {
+		$work  = $this->item( 'galerio_work', array( 'post_title' => 'Old title' ) );
+		$term  = self::factory()->term->create( array( 'taxonomy' => 'galerio_medium' ) );
+		$image = self::factory()->attachment->create();
+		$this->save( 'work.definitive_title', $work, 'Kept' );
+		$this->save( 'work.collections', $work, array( $this->item( 'galerio_collection' ) ) );
+
+		$change = $this->start( $work );
+		Changes::save_fields(
+			$change,
+			array(
+				'year'        => 2001,
+				'collections' => array(),
+			)
+		);
+		wp_set_object_terms( $change, array( $term ), 'galerio_medium' );
+		update_post_meta( $change, '_thumbnail_id', $image );
+		wp_update_post(
+			array(
+				'ID'           => $change,
+				'post_title'   => 'New title',
+				'post_content' => 'New content.',
+			)
+		);
+
+		$this->go_to( Preview::url( $change ) );
+		$this->assertTrue( is_singular( 'galerio_work' ) );
+		$this->assertSame( 'New title', get_the_title( $work ) );
+		$this->assertSame( 'New title', single_post_title( '', false ) );
+		$this->assertSame( 'New content.', get_the_excerpt( $work ) );
+		the_post();
+		$this->assertSame( 'New content.', get_the_content() );
+		$this->assertSame( 2001, $this->stored( 'work.year', $work ) );
+		$this->assertSame( array(), $this->stored( 'work.collections', $work ) );
+		$this->assertSame( 'Kept', $this->stored( 'work.definitive_title', $work ) );
+		$this->assertSame( $image, get_post_thumbnail_id( $work ) );
+		$this->assertSame( array( $term ), wp_list_pluck( get_the_terms( $work, 'galerio_medium' ), 'term_id' ) );
+		$this->assertFalse( current_user_can( 'edit_post', $work ) );
+
+		remove_all_filters( 'get_post_metadata' );
+		remove_all_filters( 'get_the_terms' );
+		remove_all_filters( 'the_title' );
+		$this->assertSame( 'Old title', get_post( $work )->post_title );
+		$this->assertSame( 'Old title', get_the_title( $work ) );
+		$this->assertNull( $this->stored( 'work.year', $work ) );
+		$this->assertFalse( get_the_terms( $work, 'galerio_medium' ) );
+
+		wp_set_current_user( self::factory()->user->create( array( 'role' => 'contributor' ) ) );
+		$this->expectException( WPDieException::class );
+		$this->go_to( Preview::url( $change ) );
+	}
+
+	/**
+	 * The author of a change to a scheduled item can preview it, though they
+	 * can't open the item itself.
+	 */
+	public function test_preview_of_a_scheduled_item() {
+		$work = $this->item(
+			'galerio_work',
+			array(
+				'post_status' => 'future',
+				'post_date'   => gmdate( 'Y-m-d H:i:s', time() + WEEK_IN_SECONDS ),
+			)
+		);
+
+		$change = $this->start( $work );
+		$this->go_to( get_permalink( $work ) );
+		$this->assertFalse( have_posts() );
+		$this->go_to( Preview::url( $change ) );
+		$this->assertTrue( have_posts() );
+		$this->assertFalse( current_user_can( 'edit_post', $work ) );
+	}
+
+	/**
+	 * The emails sent since the last call.
+	 *
+	 * @return array[] Address, subject and message of each.
+	 */
+	private function emails() {
+		$sent = array();
+
+		foreach ( tests_retrieve_phpmailer_instance()->mock_sent as $email ) {
+			$sent[] = array( $email['to'][0][0], $email['subject'], str_replace( "\r\n", "\n", $email['body'] ) );
+		}
+
+		reset_phpmailer_instance();
+
+		return $sent;
+	}
+
+	/**
+	 * People hear what became of their changes, and an address hears of what's
+	 * submitted only when one is set.
+	 */
+	public function test_emails_about_changes() {
+		$student = get_userdata( $this->student )->user_email;
+		wp_update_post(
+			array(
+				'ID'         => $this->profile,
+				'post_title' => 'Ana & Co',
+			)
+		);
+		$change = $this->start( $this->profile );
+		Changes::save_fields( $change, array( 'bio' => 'New' ) );
+		reset_phpmailer_instance();
+
+		Changes::submit( $change );
+		$this->assertSame( array(), $this->emails() );
+
+		wp_set_current_user( $this->editor );
+		Changes::send_back( $change, "Add \"dates\"\nplease" );
+		list( $email ) = $this->emails();
+		$this->assertSame( $student, $email[0] );
+		$this->assertStringContainsString( 'Sent back: Ana & Co', $email[1] );
+		$this->assertStringContainsString( "Their note:\nAdd \"dates\"\nplease\n", $email[2] );
+		$this->assertStringContainsString( "post={$this->profile}&action=edit", $email[2] );
+
+		update_option( Emails::OPTION, 'reviews@example.org' );
+		$this->assertTrue( $this->submit_and_approve( $change ) );
+		list( $submitted, $approved ) = $this->emails();
+		$this->assertSame( 'reviews@example.org', $submitted[0] );
+		$this->assertStringContainsString( "review=$change", $submitted[2] );
+		$this->assertSame( $student, $approved[0] );
+		$this->assertStringContainsString( get_permalink( $this->profile ), $approved[2] );
+	}
+
+	/**
+	 * The same goes for new items, also when published from the editor, but
+	 * nobody is emailed about what they did themselves.
+	 */
+	public function test_emails_about_new_items() {
+		update_option( Emails::OPTION, 'reviews@example.org' );
+		wp_set_current_user( $this->student );
+		reset_phpmailer_instance();
+		$new = $this->item( 'galerio_work', array( 'post_status' => 'pending' ) );
+		$this->assertSame( array( 'reviews@example.org' ), array_column( $this->emails(), 0 ) );
+
+		wp_set_current_user( $this->editor );
+		wp_publish_post( $new );
+		$emails = $this->emails();
+		$this->assertCount( 1, $emails );
+		$this->assertStringContainsString( 'Approved', $emails[0][1] );
+
+		$own = $this->item(
+			'galerio_work',
+			array(
+				'post_status' => 'pending',
+				'post_author' => $this->editor,
+			)
+		);
+		wp_publish_post( $own );
+		$this->assertSame( array(), $this->emails() );
+
+		$other = $this->item( 'post', array( 'post_status' => 'pending' ) );
+		wp_publish_post( $other );
+		$this->assertSame( array(), $this->emails() );
+
+		add_filter( 'galerio_review_email', '__return_false' );
+		wp_publish_post( $this->item( 'galerio_work', array( 'post_status' => 'pending' ) ) );
+		$this->assertSame( array(), $this->emails() );
+	}
+
+	/**
+	 * An author hears of a flag once for each note, and only when they're to
+	 * be told.
+	 */
+	public function test_emails_about_flags() {
+		wp_set_current_user( $this->editor );
+		reset_phpmailer_instance();
+
+		Flags::raise( $this->profile, 'Between us', false );
+		$this->assertSame( array(), $this->emails() );
+
+		Flags::raise( $this->profile, 'Is "1990" right?' );
+		list( $email ) = $this->emails();
+		$this->assertSame( get_userdata( $this->student )->user_email, $email[0] );
+		$this->assertStringContainsString( 'Is "1990" right?', $email[2] );
+		$this->assertStringContainsString( "post={$this->profile}&action=edit", $email[2] );
+
+		Flags::raise( $this->profile, 'Is "1990" right?' );
+		$this->assertSame( array(), $this->emails() );
+		Flags::raise( $this->profile, 'Or 1991?' );
+		$this->assertCount( 1, $this->emails() );
+		Flags::clear( $this->profile );
+
+		// Someone who can't edit what's published gets a link to look at it.
+		Type_Capabilities::set_level( get_role( 'contributor' ), 'galerio_profile', 'draft' );
+		Flags::raise( $this->profile );
+		list( $email ) = $this->emails();
+		$this->assertStringContainsString( get_permalink( $this->profile ), $email[2] );
+		$this->assertStringNotContainsString( 'action=edit', $email[2] );
+		Flags::clear( $this->profile );
+
+		// Nobody hears of an automatic flag until a reviewer adds a note.
+		$author = $this->publisher();
+		wp_set_current_user( $author );
+		$work = $this->item( 'galerio_work', array( 'post_author' => $author ) );
+		$this->assertSame( array(), $this->emails() );
+		wp_set_current_user( $this->editor );
+		Flags::raise( $work, 'Add a photo' );
+		$this->assertSame( array( get_userdata( $author )->user_email ), array_column( $this->emails(), 0 ) );
 	}
 }

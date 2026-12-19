@@ -473,6 +473,7 @@ final class Changes {
 
 		if ( true === $result ) {
 			self::save_note( $change_id, $note );
+			Emails::sent_back( $change_id, $note );
 		}
 
 		return $result;
@@ -563,11 +564,14 @@ final class Changes {
 			return $result;
 		}
 
+		$change = get_post( $change_id );
 		wp_delete_post( $change_id, true );
 
 		if ( ! empty( $options['clear_flag'] ) ) {
 			Flags::clear( $item->ID );
 		}
+
+		Emails::approved( get_post( $item->ID ), $change );
 
 		return true;
 	}
