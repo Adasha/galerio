@@ -429,7 +429,7 @@ final class Screen {
 			/* translators: %s: who flagged it and when, such as "Ana, 2 days ago". */
 			echo '<p>' . esc_html( sprintf( __( 'Flagged by %s.', 'galerio-review' ), self::flagged_by( $flag ) ) ) . '</p>';
 		} else {
-			echo '<p>' . esc_html__( 'Flagging marks this as needing a look. It stays on the site, and visitors don’t see the flag.', 'galerio-review' ) . '</p>';
+			echo '<p>' . esc_html__( 'Marks this for checking. It stays on the site, and visitors don’t see the flag.', 'galerio-review' ) . '</p>';
 		}
 
 		echo '<p><a class="button" href="' . esc_url( get_permalink( $post ) ) . '">' . esc_html__( 'View what’s published', 'galerio-review' ) . '</a> ';
@@ -494,7 +494,7 @@ final class Screen {
 				/* translators: 1: a person's name. 2: a length of time, such as "2 days". */
 				? sprintf( __( 'Last checked by %1$s, %2$s ago.', 'galerio-review' ), get_the_author_meta( 'display_name', $checked['user'] ), $ago )
 				/* translators: %s: a length of time, such as "2 days". */
-				: sprintf( __( 'Nobody has checked this before, so this compares it with how it was %s ago.', 'galerio-review' ), $ago )
+				: sprintf( __( 'Not checked before, so compared with the version from %s ago.', 'galerio-review' ), $ago )
 		) . '</p>';
 
 		if ( ! $differences ) {
@@ -756,7 +756,7 @@ final class Screen {
 		$choose = count( $differences ) > 1;
 
 		if ( $choose ) {
-			echo '<p>' . esc_html__( 'If something shouldn’t go on the site yet, tick it. Approving publishes the rest, and sends what’s ticked back with your note.', 'galerio-review' ) . '</p>';
+			echo '<p>' . esc_html__( 'Tick anything not ready to publish. Approving publishes the rest and sends ticked parts back with your note.', 'galerio-review' ) . '</p>';
 		}
 
 		foreach ( $differences as $part => $difference ) {

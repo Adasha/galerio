@@ -119,7 +119,7 @@ export default function Edit( { attributes, setAttributes, context } ) {
 										ids.length
 									)
 								: __(
-										'The work’s, collection’s or other item’s own images, so the same block suits a template.',
+										'Uses the current item’s own images, so it suits templates.',
 										'galerio-blocks'
 									)
 						}

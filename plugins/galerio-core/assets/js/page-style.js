@@ -107,7 +107,7 @@
 				'p',
 				null,
 				__(
-					'Replace the theme’s fonts on this page only. Fonts added in the Font Library can be used here without making them part of the site’s style.',
+					'Replace the theme’s fonts on this page only. Font Library fonts work here without joining the site’s style.',
 					'galerio-core'
 				)
 			),
@@ -247,7 +247,7 @@
 			className: 'galerio-page-style__css',
 			label: __( 'Custom CSS', 'galerio-core' ),
 			help: __(
-				'Applies to this page only, after the settings above. Use it for what fonts and colours can’t do.',
+				'Applies to this page only, after the settings above.',
 				'galerio-core'
 			),
 			value: style.css || '',

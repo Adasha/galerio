@@ -214,7 +214,7 @@ final class Settings {
 			self::PERSONAL_FOLDERS,
 			__( 'Folders', 'galerio-media' ),
 			function () {
-				self::checkbox( self::PERSONAL_FOLDERS, self::personal_folders(), __( 'Each person can have their own folders as well as the shared ones', 'galerio-media' ) );
+				self::checkbox( self::PERSONAL_FOLDERS, self::personal_folders(), __( 'Allow personal folders alongside shared ones', 'galerio-media' ) );
 			},
 			'media',
 			'galerio-media'
@@ -224,7 +224,7 @@ final class Settings {
 			self::FOLDER_MANAGERS,
 			__( 'Shared folders', 'galerio-media' ),
 			function () {
-				self::role_list( self::FOLDER_MANAGERS, self::folder_managers(), __( 'These roles add, rename, move and delete the shared folders. Everyone who can upload files puts files in them, and arranges their own folders as they like. Administrators always can.', 'galerio-media' ) );
+				self::role_list( self::FOLDER_MANAGERS, self::folder_managers(), __( 'These roles, and administrators, manage shared folders. Anyone who can upload can add files to them and arrange their own folders.', 'galerio-media' ) );
 			},
 			'media',
 			'galerio-media'
@@ -234,7 +234,7 @@ final class Settings {
 			self::FOLDER_DIRECTORIES,
 			__( 'Folder directories', 'galerio-media' ),
 			function () {
-				self::checkbox( self::FOLDER_DIRECTORIES, self::folder_directories(), __( 'Save files uploaded into a shared folder in a directory named after the folder, such as uploads/collections/visions/, instead of year and month directories', 'galerio-media' ) );
+				self::checkbox( self::FOLDER_DIRECTORIES, self::folder_directories(), __( 'Store shared folder uploads in matching directories, such as uploads/collections/visions/, instead of by year and month', 'galerio-media' ) );
 			},
 			'media',
 			'galerio-media'
@@ -244,7 +244,7 @@ final class Settings {
 			self::OWN_UPLOADS_ROLES,
 			__( 'Own uploads only', 'galerio-media' ),
 			function () {
-				self::role_list( self::OWN_UPLOADS_ROLES, self::own_uploads_roles(), __( 'These roles see only the files they uploaded, in the Media Library and when choosing media. Someone with another role as well sees everything. Files on the site itself stay public. Administrators always see everything.', 'galerio-media' ) );
+				self::role_list( self::OWN_UPLOADS_ROLES, self::own_uploads_roles(), __( 'These roles see only their own uploads in the Media Library and when choosing media, unless they have another role too. Administrators see everything. Files stay public on the site.', 'galerio-media' ) );
 			},
 			'media',
 			'galerio-media'

@@ -438,7 +438,7 @@ function galerio_template_part_areas( $areas ) {
 	$areas[] = array(
 		'area'        => 'galerio-card',
 		'label'       => _x( 'Card', 'template part area', 'galerio' ),
-		'description' => __( 'How one item looks in a list, such as an archive, a Query Loop or a carousel. Edit a card and every list using it follows.', 'galerio' ),
+		'description' => __( 'How an item looks in lists such as archives, Query Loops and carousels. Edits apply to every list using it.', 'galerio' ),
 		'icon'        => 'layout',
 		'area_tag'    => 'div',
 	);

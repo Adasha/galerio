@@ -62,7 +62,7 @@ final class Emails {
 			'<input type="email" class="regular-text" id="%1$s" name="%1$s" value="%2$s"><p class="description">%3$s</p>',
 			esc_attr( self::OPTION ),
 			esc_attr( get_option( self::OPTION, '' ) ),
-			esc_html__( 'Who to tell when a new item or changes are submitted for review. Leave empty for no emails: the Review menu shows how many are waiting either way. People are always emailed when their own work is approved or sent back, or flagged with the box to tell them ticked.', 'galerio-review' )
+			esc_html__( 'Notified when items or changes are submitted for review. Leave empty for no emails. Authors are always emailed about approved or returned work, and about flags if the box to tell them is ticked.', 'galerio-review' )
 		);
 	}
 

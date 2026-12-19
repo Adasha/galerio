@@ -84,7 +84,7 @@ final class Auto_Flag {
 			esc_attr( self::OPTION ),
 			checked( self::enabled(), true, false ),
 			esc_html__( 'On', 'galerio-review' ),
-			esc_html__( 'When on, an item is flagged on the Review screen each time someone publishes or changes their own, if they can publish but not edit other people’s (Publish, on the Galerio access page). It’s on the site straight away, and a reviewer checks it afterwards. They aren’t told of the flag.', 'galerio-review' )
+			esc_html__( 'Flags items on the Review screen when people with Publish access publish or change their own. Items stay live, and authors aren’t told.', 'galerio-review' )
 		);
 	}
 

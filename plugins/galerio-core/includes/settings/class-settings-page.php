@@ -48,7 +48,7 @@ final class Settings_Page {
 				'settings' => array(
 					'show_featured_images' => array(
 						'label'       => __( 'Show featured images', 'galerio-core' ),
-						'description' => __( 'When off, an item’s own page leaves out its featured image, such as the banner at the top of profiles and articles. Cards, archives and carousels still show featured images.', 'galerio-core' ),
+						'description' => __( 'Off hides the featured image on an item’s own page. Cards, archives and carousels still show it.', 'galerio-core' ),
 						'type'        => 'switch',
 						'default'     => '1',
 					),
@@ -59,25 +59,25 @@ final class Settings_Page {
 				'settings' => array(
 					'show_nationality'        => array(
 						'label'       => __( 'Show nationality', 'galerio-core' ),
-						'description' => __( 'When off, no profile page shows a nationality, whatever the profile’s own “Show nationality” says. The field stays in the editor and can still be used directly.', 'galerio-core' ),
+						'description' => __( 'Off hides nationality on all profile pages, overriding each profile’s setting. The field stays editable.', 'galerio-core' ),
 						'type'        => 'switch',
 						'default'     => '1',
 					),
 					'show_birth_death_fields' => array(
 						'label'       => __( 'Show birth/death fields', 'galerio-core' ),
-						'description' => __( 'When off, no profile page shows years of birth or death, whatever the profile’s own “Show lifespan” says. The fields stay in the editor and can still be used directly.', 'galerio-core' ),
+						'description' => __( 'Off hides birth and death years on all profile pages, overriding each profile’s setting. The fields stay editable.', 'galerio-core' ),
 						'type'        => 'switch',
 						'default'     => '1',
 					),
 					'show_portraits'          => array(
 						'label'       => __( 'Show portraits', 'galerio-core' ),
-						'description' => __( 'When off, profile pages leave out the portrait, whatever the profile’s own “Show portrait” says, including a portrait standing in for the featured image. Cards still show it. The field stays in the editor and can still be used directly.', 'galerio-core' ),
+						'description' => __( 'Off hides portraits on all profile pages, including those standing in for featured images, overriding each profile’s setting. Cards still show them.', 'galerio-core' ),
 						'type'        => 'switch',
 						'default'     => '1',
 					),
 					'show_collective_fields'  => array(
 						'label'       => __( 'Show collective fields', 'galerio-core' ),
-						'description' => __( 'When off, profile pages leave out “Is a collective”, “Members” and “Member of”. The fields stay in the editor and can still be used directly.', 'galerio-core' ),
+						'description' => __( 'Off hides “Is a collective”, “Members” and “Member of” on profile pages. The fields stay editable.', 'galerio-core' ),
 						'type'        => 'switch',
 						'default'     => '1',
 					),
@@ -88,19 +88,19 @@ final class Settings_Page {
 				'settings' => array(
 					'catalogue'     => array(
 						'label'       => __( 'Catalogue', 'galerio-core' ),
-						'description' => __( 'When on, works can show whether they’re for sale, their price, edition and dealer, and who represents each creator. Off for sites that only show work.', 'galerio-core' ),
+						'description' => __( 'Lets works show availability, price, edition and dealer, and creators show who represents them.', 'galerio-core' ),
 						'type'        => 'switch',
 						'default'     => '0',
 					),
 					'currency'      => array(
 						'label'       => __( 'Currency', 'galerio-core' ),
-						'description' => __( 'The currency prices are in, unless a work chooses its own. Valuations are in it too.', 'galerio-core' ),
+						'description' => __( 'Currency for valuations, and for prices unless a work sets its own.', 'galerio-core' ),
 						'type'        => 'currency',
 						'default'     => Catalogue::DEFAULT_CURRENCY,
 					),
 					'enquiry_email' => array(
 						'label'       => __( 'Enquiries email', 'galerio-core' ),
-						'description' => __( 'Where enquiries about available works are sent. Leave empty for the site’s administration email. A work sold through a dealer links to them instead, and nothing is kept on the site.', 'galerio-core' ),
+						'description' => __( 'Receives enquiries about available works. Defaults to the site’s administration email. Works with a dealer link to the dealer instead. Enquiries aren’t stored.', 'galerio-core' ),
 						'type'        => 'email',
 						'default'     => '',
 					),

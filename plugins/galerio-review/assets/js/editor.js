@@ -104,7 +104,7 @@
 				text: sprintf(
 					/* translators: %s: an item's title. */
 					__(
-						'The changes to “%s” are waiting for review. What’s published stays as it is until they’re approved. To change anything else, edit it here and submit again.',
+						'Changes to “%s” are waiting for review. The published version stays until they’re approved. To change more, edit here and resubmit.',
 						'galerio-review'
 					),
 					data.title
@@ -133,7 +133,7 @@
 			text: sprintf(
 				/* translators: %s: an item's title. */
 				__(
-					'You’re editing a copy of “%s”. Submit your changes when they’re ready: what’s published stays as it is until someone approves them.',
+					'You’re editing a copy of “%s”. Submit your changes when ready. The published version stays until they’re approved.',
 					'galerio-review'
 				),
 				data.title

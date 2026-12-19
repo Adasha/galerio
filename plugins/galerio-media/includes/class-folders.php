@@ -403,7 +403,7 @@ final class Folders {
 		if ( ! $parent_id ) {
 			$parent_id = $owner ? self::user_root( $owner, true ) : 0;
 		} elseif ( self::owner( $parent_id ) !== $owner || ! get_term( $parent_id, self::TAXONOMY ) instanceof WP_Term || ( ! $owner && get_term_meta( $parent_id, self::ROOT, true ) ) ) {
-			return new WP_Error( 'galerio_media_folder_space', __( 'A folder can only move among the folders it’s with: shared folders among the shared ones, your own among yours.', 'galerio-media' ), array( 'status' => 400 ) );
+			return new WP_Error( 'galerio_media_folder_space', __( 'Shared folders can only move among shared folders, and your own among yours.', 'galerio-media' ), array( 'status' => 400 ) );
 		}
 
 		// Not into itself, nor into a folder inside it.

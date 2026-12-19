@@ -359,7 +359,7 @@ function UnrelatedSettings( {
 			<RecordTokens
 				label={ __( 'Chosen items', 'galerio-blocks' ) }
 				help={ __(
-					'Leave empty to show the latest items. Chosen items replace the settings below and show in the order chosen.',
+					'Leave empty for the latest items. Chosen items replace the settings below and keep their order.',
 					'galerio-blocks'
 				) }
 				records={ posts }
@@ -553,7 +553,7 @@ export default function Edit( { attributes, setAttributes, clientId } ) {
 							__nextHasNoMarginBottom
 							label={ __( 'Slide design', 'galerio-blocks' ) }
 							help={ __(
-								'A template part draws each slide; edit the part in the Site Editor and every place using it changes.',
+								'Draws each slide. Editing it in the Site Editor changes every place using it.',
 								'galerio-blocks'
 							) }
 							value={ slidePart }
@@ -684,7 +684,7 @@ export default function Edit( { attributes, setAttributes, clientId } ) {
 										'galerio-blocks'
 									) }
 									help={ __(
-										'Clicking anywhere on the image opens the item, as the title or button does.',
+										'Clicking the image opens the item.',
 										'galerio-blocks'
 									) }
 									checked={ linkImage }

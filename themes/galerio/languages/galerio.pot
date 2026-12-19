@@ -8,7 +8,7 @@ msgstr ""
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "MIME-Version: 1.0\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
-"POT-Creation-Date: 2026-12-17T21:57:00+00:00\n"
+"POT-Creation-Date: 2026-12-19T15:03:05+00:00\n"
 "Project-Id-Version: Galerio 3.0.0-alpha.12\n"
 "Report-Msgid-Bugs-To: https://wordpress.org/support/theme/galerio\n"
 "X-Domain: galerio\n"
@@ -107,7 +107,7 @@ msgid "Card"
 msgstr ""
 
 #: functions.php:441
-msgid "How one item looks in a list, such as an archive, a Query Loop or a carousel. Edit a card and every list using it follows."
+msgid "How an item looks in lists such as archives, Query Loops and carousels. Edits apply to every list using it."
 msgstr ""
 
 #: patterns/card-article.php:3

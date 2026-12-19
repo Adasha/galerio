@@ -38,14 +38,14 @@ return array(
 	),
 	'work.year'                      => array(
 		'unit'        => 'date',
-		'description' => __( 'The year it was completed, or the first year of a range. Before the common era, write e.g. 664 BCE.', 'galerio-core' ),
+		'description' => __( 'Year completed, or first year of a range. For BCE, write e.g. 664 BCE.', 'galerio-core' ),
 		'group'       => 'details',
 		'type'        => 'year',
 		'label'       => __( 'Year', 'galerio-core' ),
 	),
 	'work.year_to'                   => array(
 		'unit'        => 'date',
-		'description' => __( 'The last year of a range, if it was made over several years or the date is uncertain. Leave empty for a single year.', 'galerio-core' ),
+		'description' => __( 'Last year of a range or uncertain date. Leave empty for a single year.', 'galerio-core' ),
 		'group'       => 'details',
 		'type'        => 'year',
 		'reveal'      => __( 'Add a range or a date in words', 'galerio-core' ),
@@ -54,7 +54,7 @@ return array(
 	'work.date_text'                 => array(
 		'unit'        => 'date',
 		/* translators: Keep {work} as it is: it becomes this site's name for works. */
-		'description' => __( 'Overrides how the date is shown, e.g. "mid-19th century" or "600–800 CE". Leave empty to show the year or range. Without a Year, it also places the {work} when sorting by year.', 'galerio-core' ),
+		'description' => __( 'Replaces the displayed date, e.g. "mid-19th century" or "600–800 CE". Without a Year, also used to sort by year.', 'galerio-core' ),
 		'group'       => 'details',
 		'reveal'      => __( 'Add a range or a date in words', 'galerio-core' ),
 		'label'       => __( 'Date in words', 'galerio-core' ),
@@ -133,7 +133,7 @@ return array(
 	'work.location'                  => array(
 		'unit'        => 'location',
 		/* translators: Keep {work} as it is: it becomes this site's name for works. */
-		'description' => __( 'Where the {work} is currently held. Shown on its page unless it\'s kept private.', 'galerio-core' ),
+		'description' => __( 'Current location. Shown on the {work}’s page unless kept private.', 'galerio-core' ),
 		'group'       => 'cataloging',
 		'private_if'  => 'location_private',
 		'label'       => __( 'Location', 'galerio-core' ),
@@ -193,7 +193,7 @@ return array(
 	),
 	'work.availability'              => array(
 		/* translators: Keep {work} as it is: it becomes this site's name for works. */
-		'description' => __( 'Whether the {work} can be bought. Leave empty to say nothing. Price fields appear for Available and Reserved. An edition with none left available shows as Sold.', 'galerio-core' ),
+		'description' => __( 'Leave empty to show nothing. Price fields appear for Available and Reserved. Editions with none left show as Sold.', 'galerio-core' ),
 		'group'       => 'sales',
 		'type'        => 'choice',
 		'options'     => array(
@@ -263,7 +263,7 @@ return array(
 	),
 	'work.available_from'            => array(
 		/* translators: Keep {work} as it is: it becomes this site's name for works. */
-		'description' => __( 'A dealer or shop selling the {work}. Leave empty to use the creator’s “Represented by”, if any.', 'galerio-core' ),
+		'description' => __( 'Dealer or shop selling the {work}. Defaults to the creator’s “Represented by”.', 'galerio-core' ),
 		'group'       => 'sales',
 		'type'        => 'link',
 		'label'       => __( 'Available from', 'galerio-core' ),
@@ -439,7 +439,7 @@ return array(
 	),
 	'profile.represented_by'         => array(
 		/* translators: Keep {works} as it is: it becomes this site's name for works. */
-		'description' => __( 'A gallery or dealer that sells this creator’s work. Their available {works} link to it, unless one names its own dealer.', 'galerio-core' ),
+		'description' => __( 'Gallery or dealer selling this creator’s work. Available {works} link to it unless they name their own.', 'galerio-core' ),
 		'group'       => 'sales',
 		'type'        => 'link',
 		'label'       => __( 'Represented by', 'galerio-core' ),
@@ -447,7 +447,7 @@ return array(
 
 	// Collections.
 	'collection.standfirst'          => array(
-		'description' => __( 'A short line below the title that draws the reader in, like a subtitle. Shown only when set.', 'galerio-core' ),
+		'description' => __( 'Short introductory line below the title. Hidden when empty.', 'galerio-core' ),
 		'group'       => 'details',
 		'label'       => __( 'Standfirst', 'galerio-core' ),
 	),
@@ -490,7 +490,7 @@ return array(
 	),
 	'collection.images'              => array(
 		'unit'        => 'images',
-		'description' => __( 'Images the page lays out as a gallery, in this order. Leave empty to show only the main text.', 'galerio-core' ),
+		'description' => __( 'Shown as a gallery, in this order. Leave empty to show only the main text.', 'galerio-core' ),
 		'group'       => 'content',
 		'type'        => 'image',
 		'multiple'    => true,
@@ -570,7 +570,7 @@ return array(
 
 	// Articles.
 	'article.standfirst'             => array(
-		'description' => __( 'A short line below the title that draws the reader in, like a subtitle. Shown only when set.', 'galerio-core' ),
+		'description' => __( 'Short introductory line below the title. Hidden when empty.', 'galerio-core' ),
 		'group'       => 'details',
 		'label'       => __( 'Standfirst', 'galerio-core' ),
 	),

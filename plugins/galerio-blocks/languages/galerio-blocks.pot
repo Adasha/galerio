@@ -8,7 +8,7 @@ msgstr ""
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "MIME-Version: 1.0\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
-"POT-Creation-Date: 2026-12-17T21:57:04+00:00\n"
+"POT-Creation-Date: 2026-12-19T15:03:10+00:00\n"
 "Project-Id-Version: Galerio Blocks 0.4.2-alpha.1\n"
 "Report-Msgid-Bugs-To: https://wordpress.org/support/plugin/galerio-blocks\n"
 "X-Domain: galerio-blocks\n"
@@ -211,7 +211,7 @@ msgid "Rows to show"
 msgstr ""
 
 #: assets/js/query-rows.js:96
-msgid "Counted as laid out on the screen, so a phone shows fewer items. To load fewer, lower “Items per page” instead."
+msgid "Counted on screen, so phones show fewer items. To load fewer, lower “Items per page”."
 msgstr ""
 
 #: assets/js/query-rows.js:100
@@ -235,7 +235,7 @@ msgid "A grid of collections, newest first, with their dates."
 msgstr ""
 
 #: assets/js/query-variations.js:156
-msgid "Exhibitions that are on now or coming up, soonest first. Can also show only current, upcoming or past ones."
+msgid "Current and upcoming exhibitions, soonest first. Can be limited to current, upcoming or past."
 msgstr ""
 
 #: assets/js/query-variations.js:200
@@ -305,7 +305,7 @@ msgid "Not related (normal query)"
 msgstr ""
 
 #: assets/js/related-query.js:165
-msgid "The editor previews recent items; the site shows the ones related to the item. With none, the whole Query Loop is hidden, unless its No results block has something to say."
+msgid "The editor previews recent items; the site shows related ones. With none, the Query Loop is hidden unless its No results block has content."
 msgstr ""
 
 #: assets/js/related-query.js:169
@@ -403,7 +403,7 @@ msgid "Chosen items"
 msgstr ""
 
 #: build/carousel/index.js:1
-msgid "Leave empty to show the latest items. Chosen items replace the settings below and show in the order chosen."
+msgid "Leave empty for the latest items. Chosen items replace the settings below and keep their order."
 msgstr ""
 
 #: build/carousel/index.js:1
@@ -464,7 +464,7 @@ msgid "Slide design"
 msgstr ""
 
 #: build/carousel/index.js:1
-msgid "A template part draws each slide; edit the part in the Site Editor and every place using it changes."
+msgid "Draws each slide. Editing it in the Site Editor changes every place using it."
 msgstr ""
 
 #: build/carousel/index.js:1
@@ -516,7 +516,7 @@ msgid "Link the image to the item"
 msgstr ""
 
 #: build/carousel/index.js:1
-msgid "Clicking anywhere on the image opens the item, as the title or button does."
+msgid "Clicking the image opens the item."
 msgstr ""
 
 #: build/carousel/index.js:1
@@ -688,7 +688,7 @@ msgstr[0] ""
 msgstr[1] ""
 
 #: build/gallery/index.js:2
-msgid "The work’s, collection’s or other item’s own images, so the same block suits a template."
+msgid "Uses the current item’s own images, so it suits templates."
 msgstr ""
 
 #: build/gallery/index.js:2

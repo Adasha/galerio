@@ -94,7 +94,7 @@
 					el( TextControl, {
 						label: __( 'Heading', 'galerio-core' ),
 						help: __(
-							'Shown above the value. Leave empty for none. {field} is the field\'s name, and {Collections}, {works} and similar are your site\'s names for its content types.',
+							'Optional text above the value. {field} inserts the field\'s name; {Collections}, {works} and similar insert your content type names.',
 							'galerio-core'
 						),
 						value: attributes.label,

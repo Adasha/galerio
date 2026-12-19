@@ -154,7 +154,7 @@
 			name: EXHIBITIONS,
 			title: data.names.exhibitions,
 			description: __(
-				'Exhibitions that are on now or coming up, soonest first. Can also show only current, upcoming or past ones.',
+				'Current and upcoming exhibitions, soonest first. Can be limited to current, upcoming or past.',
 				'galerio-blocks'
 			),
 			icon: 'calendar-alt',
