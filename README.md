@@ -14,7 +14,7 @@ Status: alpha. Breaking changes are possible.
 | [`galerio-core`](plugins/galerio-core) | Content types, fields, settings and WP-CLI commands. Required. |
 | [`galerio-blocks`](plugins/galerio-blocks) | Carousel, Gallery and Exhibition Dates blocks, and Query Loop variations. |
 | [`galerio-media`](plugins/galerio-media) | Media Library folders and private uploads. |
-| [`galerio-review`](plugins/galerio-review) | Approval of changes to published items. |
+| [`galerio-review`](plugins/galerio-review) | Approval of changes to published items. Requires [native data](docs/pods.md#moving-to-native-data). |
 | [`galerio`](themes/galerio) | Block theme. Requires `galerio-core`. |
 | [`galerio-child-starter`](themes/galerio-child-starter) | Starter child theme. |
 

@@ -17,7 +17,7 @@ Requires WordPress 6.6 and PHP 7.4 or later. The content types are defined throu
    ```
 
 4. Install and activate the `galerio` theme, or a child theme with `galerio` installed as its parent.
-5. Optional: install `galerio-blocks`, `galerio-media` and `galerio-review`.
+5. Optional: install `galerio-blocks`, `galerio-media` and `galerio-review`. `galerio-review` requires native data.
 
 ## Settings
 
