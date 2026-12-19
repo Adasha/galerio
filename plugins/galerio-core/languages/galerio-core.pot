@@ -8,7 +8,7 @@ msgstr ""
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "MIME-Version: 1.0\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
-"POT-Creation-Date: 2026-12-18T18:43:06+00:00\n"
+"POT-Creation-Date: 2026-12-19T11:43:02+00:00\n"
 "Project-Id-Version: Galerio Core 0.12.0-alpha.1\n"
 "Report-Msgid-Bugs-To: https://wordpress.org/support/plugin/galerio-core\n"
 "X-Domain: galerio-core\n"
@@ -119,7 +119,7 @@ msgid "Groups"
 msgstr ""
 
 #: includes/aliases/class-names.php:62
-#: includes/roles/class-access-page.php:188
+#: includes/roles/class-access-page.php:196
 #: includes/types/class-content-types.php:205
 msgid "Role"
 msgstr ""
@@ -863,12 +863,12 @@ msgid "No"
 msgstr ""
 
 #. translators: %s: the site's name for one item of a content type, such as "Work".
-#: includes/fields/class-edit-screen.php:55
+#: includes/fields/class-edit-screen.php:82
 #, php-format
 msgid "%s details"
 msgstr ""
 
-#: includes/fields/class-field-editor.php:62
+#: includes/fields/class-field-editor.php:63
 msgid "Details"
 msgstr ""
 
@@ -948,19 +948,25 @@ msgid "Galerio field values."
 msgstr ""
 
 #. translators: %s: field name.
-#: includes/fields/class-rest.php:139
+#: includes/fields/class-rest.php:140
 #, php-format
 msgid "The field %s doesn't exist or can't be saved."
 msgstr ""
 
 #. translators: %s: field name.
-#: includes/fields/class-rest.php:148
+#: includes/fields/class-rest.php:149
 #, php-format
 msgid "You can't edit the field %s."
 msgstr ""
 
+#. translators: 1: title of an item, 2: field name.
+#: includes/fields/class-rest.php:161
+#, php-format
+msgid "“%1$s” can’t be added to %2$s: it belongs to another item, and you can’t edit it."
+msgstr ""
+
 #. translators: %s: field name.
-#: includes/fields/class-rest.php:176
+#: includes/fields/class-rest.php:222
 #, php-format
 msgid "The field %s could not be saved."
 msgstr ""
@@ -1593,7 +1599,7 @@ msgid "Draft and revise"
 msgstr ""
 
 #: includes/roles/class-access-page.php:69
-msgid "As Draft, and they can still change their own once someone has published them. Changes show on the site straight away."
+msgid "As Draft, and they can still change their own once someone has published them. Changes show on the site straight away, and they can take their own off the site. With the Galerio Review plugin, changes wait for approval instead."
 msgstr ""
 
 #: includes/roles/class-access-page.php:70
@@ -1612,39 +1618,39 @@ msgstr ""
 msgid "They publish, change and delete anyone’s, including private ones."
 msgstr ""
 
-#: includes/roles/class-access-page.php:92
+#: includes/roles/class-access-page.php:100
 msgid "Sorry, you are not allowed to change who can use Galerio’s content."
 msgstr ""
 
-#: includes/roles/class-access-page.php:160
+#: includes/roles/class-access-page.php:168
 msgid "Access saved."
 msgstr ""
 
-#: includes/roles/class-access-page.php:168
+#: includes/roles/class-access-page.php:176
 msgid "Choose what each role can do with each content type. Administrators always have full access."
 msgstr ""
 
-#: includes/roles/class-access-page.php:192
-#: includes/roles/class-access-page.php:204
-#: includes/roles/class-access-page.php:207
-#: includes/roles/class-access-page.php:220
+#: includes/roles/class-access-page.php:200
+#: includes/roles/class-access-page.php:212
+#: includes/roles/class-access-page.php:215
+#: includes/roles/class-access-page.php:228
 msgid "Upload files"
 msgstr ""
 
-#: includes/roles/class-access-page.php:214
+#: includes/roles/class-access-page.php:222
 msgid "What the choices mean"
 msgstr ""
 
-#: includes/roles/class-access-page.php:219
-#: includes/roles/class-access-page.php:239
+#: includes/roles/class-access-page.php:227
+#: includes/roles/class-access-page.php:247
 msgid "Custom"
 msgstr ""
 
-#: includes/roles/class-access-page.php:219
+#: includes/roles/class-access-page.php:227
 msgid "A mix of permissions set elsewhere, such as in another plugin. It’s kept unless you choose something else."
 msgstr ""
 
-#: includes/roles/class-access-page.php:220
+#: includes/roles/class-access-page.php:228
 msgid "Without it, a role can’t add images, including in image fields. It applies to the whole site, not only to Galerio."
 msgstr ""
 

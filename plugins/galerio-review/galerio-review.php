@@ -22,6 +22,7 @@ defined( 'ABSPATH' ) || exit;
 define( 'GALERIO_REVIEW_VERSION', '0.1.0-alpha.1' );
 define( 'GALERIO_REVIEW_FILE', __FILE__ );
 define( 'GALERIO_REVIEW_DIR', plugin_dir_path( __FILE__ ) );
+define( 'GALERIO_REVIEW_URL', plugin_dir_url( __FILE__ ) );
 
 /*
  * Who is reviewed follows from the roles' own permissions, so there's nothing
@@ -33,6 +34,9 @@ require_once GALERIO_REVIEW_DIR . 'includes/class-access.php';
 require_once GALERIO_REVIEW_DIR . 'includes/class-parts.php';
 require_once GALERIO_REVIEW_DIR . 'includes/class-changes.php';
 require_once GALERIO_REVIEW_DIR . 'includes/class-flags.php';
+require_once GALERIO_REVIEW_DIR . 'includes/class-rest.php';
+require_once GALERIO_REVIEW_DIR . 'includes/class-editor.php';
+require_once GALERIO_REVIEW_DIR . 'includes/class-lists.php';
 require_once GALERIO_REVIEW_DIR . 'includes/class-plugin.php';
 
 // Galerio isn't hosted on WordPress.org, so its bundled translations in languages/ are loaded here.

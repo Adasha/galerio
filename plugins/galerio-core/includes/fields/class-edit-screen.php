@@ -25,18 +25,45 @@ final class Edit_Screen {
 	}
 
 	/**
+	 * The post type whose editing screen this is. It's the screen's own post
+	 * type, unless a plugin edits items through posts of another type.
+	 *
+	 * @return string Post type, or empty outside an editing screen.
+	 */
+	public static function edited_type() {
+		$screen = function_exists( 'get_current_screen' ) ? get_current_screen() : null;
+
+		return $screen ? self::type_behind( $screen->post_type, get_post() ) : '';
+	}
+
+	/**
+	 * The post type whose editing screen a post uses.
+	 *
+	 * @param string        $post_type Its post type.
+	 * @param \WP_Post|null $post      Post, if there is one.
+	 * @return string
+	 */
+	public static function type_behind( $post_type, $post = null ) {
+		/**
+		 * Filters the post type whose fields and settings the editor shows, for
+		 * a plugin that edits items through posts of a type of its own.
+		 *
+		 * @param string        $post_type Post type of the post being edited.
+		 * @param \WP_Post|null $post      Post being edited.
+		 */
+		return (string) apply_filters( 'galerio_edited_post_type', (string) $post_type, $post );
+	}
+
+	/**
 	 * The current screen's post type when it is one of Galerio's.
 	 *
 	 * @return string Post type, or empty.
 	 */
 	private static function post_type() {
-		$screen = function_exists( 'get_current_screen' ) ? get_current_screen() : null;
+		$screen    = function_exists( 'get_current_screen' ) ? get_current_screen() : null;
+		$post_type = $screen && 'post' === $screen->base ? self::edited_type() : '';
 
-		if ( ! $screen || 'post' !== $screen->base || 'attachment' === $screen->post_type ) {
-			return '';
-		}
-
-		return in_array( $screen->post_type, Registry::OBJECTS, true ) ? $screen->post_type : '';
+		return 'attachment' !== $post_type && in_array( $post_type, Registry::OBJECTS, true ) ? $post_type : '';
 	}
 
 	/**

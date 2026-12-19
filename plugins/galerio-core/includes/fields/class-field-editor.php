@@ -50,10 +50,11 @@ final class Field_Editor {
 	/**
 	 * Add the meta box to Galerio's post types.
 	 *
-	 * @param string $post_type Post type.
+	 * @param string        $post_type Post type.
+	 * @param \WP_Post|null $post      Post being edited.
 	 */
-	public static function add_box( $post_type ) {
-		if ( ! self::object_of( $post_type ) ) {
+	public static function add_box( $post_type, $post = null ) {
+		if ( ! self::object_of( Edit_Screen::type_behind( $post_type, $post ) ) ) {
 			return;
 		}
 
@@ -162,8 +163,7 @@ final class Field_Editor {
 	 * Load the editor's script on an item's edit screen.
 	 */
 	public static function assets() {
-		$screen      = function_exists( 'get_current_screen' ) ? get_current_screen() : null;
-		$object_name = $screen ? self::object_of( $screen->post_type ) : '';
+		$object_name = self::object_of( Edit_Screen::edited_type() );
 		$asset_file  = GALERIO_CORE_DIR . 'build/field-editor.asset.php';
 
 		if ( ! $object_name || ! file_exists( $asset_file ) ) {

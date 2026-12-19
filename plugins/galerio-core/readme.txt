@@ -26,6 +26,9 @@ Galerio is in alpha. Expect breaking changes.
 
 = Unreleased =
 * For plugins: `galerio_fields()->sanitize()` cleans a field's value without saving it, and the `galerio_access_levels` filter rewords the levels on Settings → Galerio access. Galerio Review needs both.
+* Settings → Galerio access says plainly that with Draft and revise, changes to published items show at once, and that Galerio Review can hold them for approval.
+* For plugins: the `galerio_edited_post_type` filter gives a post of another type an item's fields, page style and image choice in the editor. Galerio Review needs it.
+* Fixed: someone could take another creator's work by adding it to their own profile's works, without being able to edit the work.
 
 = 0.12.0-alpha.1 =
 * Archives say what their sort orders go by. "Newest first" and "Oldest first" are now "Recently added" and "First added", as they go by when an item was added to the site, except on articles. Artists sort by "Name, A to Z".
