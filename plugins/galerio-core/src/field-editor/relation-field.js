@@ -18,7 +18,7 @@ import OrderedList from './ordered-list';
  * @param {Object} item Post from the REST API.
  * @return {string} Name.
  */
-function itemLabel( item ) {
+export function itemLabel( item ) {
 	const title =
 		decodeEntities( item.title?.rendered || '' ) ||
 		__( '(no title)', 'galerio-core' );

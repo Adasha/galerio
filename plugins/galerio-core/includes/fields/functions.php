@@ -6,6 +6,7 @@
  */
 
 use Galerio\Core\Fields\Display;
+use Galerio\Core\Fields\Draft_Preview;
 use Galerio\Core\Fields\Meta_Adapter;
 use Galerio\Core\Fields\Pods_Adapter;
 use Galerio\Core\Types\Content_Types;
@@ -71,7 +72,8 @@ function galerio_get_field( $key, $post = null, $context = 'raw' ) {
 /**
  * Get the posts an image or relationship field points to, in their saved order.
  *
- * Unpublished related posts are left out.
+ * Unpublished related posts are left out, except in a preview, for people who
+ * can edit them. See Galerio\Core\Fields\Draft_Preview.
  *
  * @param string           $key  Field key or bare name, as for galerio_get_field().
  * @param int|WP_Post|null $post Post, defaulting to the current one.
@@ -92,16 +94,29 @@ function galerio_get_related( $key, $post = null ) {
 	}
 
 	$is_image = 'image' === $field->type;
-
-	return get_posts(
+	$statuses = Draft_Preview::active() ? array_merge( array( 'publish' ), Draft_Preview::STATUSES ) : 'publish';
+	$related  = get_posts(
 		array(
 			'post_type'           => $is_image ? 'attachment' : Registry::OBJECTS[ $field->target ],
-			'post_status'         => $is_image ? 'inherit' : 'publish',
+			'post_status'         => $is_image ? 'inherit' : $statuses,
 			'post__in'            => $ids,
 			'orderby'             => 'post__in',
 			'posts_per_page'      => count( $ids ),
 			'ignore_sticky_posts' => true,
 			'no_found_rows'       => true,
+		)
+	);
+
+	if ( $is_image ) {
+		return $related;
+	}
+
+	return array_values(
+		array_filter(
+			$related,
+			function ( $item ) {
+				return Draft_Preview::visible( $item->ID );
+			}
 		)
 	);
 }

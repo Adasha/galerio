@@ -8,7 +8,7 @@ Read fields through `galerio-core`, not Pods, so that code does not depend on th
 galerio_get_field( 'year' );                         // 2018 (current post)
 galerio_get_field( 'work.creator', $post );          // 149 (profile post ID)
 galerio_get_field( 'creator', $post, 'display' );    // '<a href="…">Tomos Price</a>'
-galerio_get_related( 'collections', $post );         // WP_Post[] (published, in saved order)
+galerio_get_related( 'collections', $post );         // WP_Post[] (in saved order; published only, except in previews)
 galerio_get_field( 'links', $profile );              // [ [ 'url' => …, 'label' => …, 'offline' => false ], … ]
 ```
 

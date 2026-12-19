@@ -4,7 +4,7 @@ Tags: gallery, art, artist, exhibition, portfolio
 Requires at least: 6.6
 Tested up to: 7.2
 Requires PHP: 7.4
-Stable tag: 0.15.0-alpha.1
+Stable tag: 0.16.0-alpha.1
 License: GPL-2.0-or-later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -21,6 +21,11 @@ Documentation: https://github.com/Adasha/galerio/tree/main/docs
 Galerio is in alpha. Breaking changes are possible.
 
 == Changelog ==
+
+= 0.16.0-alpha.1 =
+* Native data: previews show linked items that are not published, marked, to people who can edit them. Published pages are unchanged.
+* Native data: before publishing, the editor lists linked items that visitors will not see yet.
+* Developers: the `galerio_is_preview` filter marks a plugin's own previews. `galerio_get_related()` includes unpublished items in previews, for people who can edit them.
 
 = 0.15.0-alpha.1 =
 * Profiles started in the editor show their portrait. Existing profiles, and those made by an import or the REST API, are not changed.

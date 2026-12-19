@@ -141,6 +141,8 @@ final class Preview {
 		$post                     = self::$item; // phpcs:ignore WordPress.WP.GlobalVariablesOverride.Prohibited -- The page's own post, as it will be.
 
 		add_filter( 'wp_robots', 'wp_robots_no_robots' );
+		// Linked items that aren't published show as they do in WordPress's own previews.
+		add_filter( 'galerio_is_preview', '__return_true' );
 		add_action( 'wp_body_open', array( __CLASS__, 'banner' ) );
 	}
 

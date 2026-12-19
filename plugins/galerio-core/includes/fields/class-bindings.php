@@ -269,7 +269,7 @@ final class Bindings {
 					return wp_get_attachment_image_url( $first, 'full' );
 				}
 				if ( 'relation' === $field->type ) {
-					return 'publish' === get_post_status( $first ) ? get_permalink( $first ) : null;
+					return Draft_Preview::visible( $first ) ? get_permalink( $first ) : null;
 				}
 				if ( 'link' === $field->type ) {
 					return $first['offline'] ? null : esc_url_raw( $first['url'] );

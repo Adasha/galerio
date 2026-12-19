@@ -3,7 +3,7 @@
  * Plugin Name:       Galerio Core
  * Plugin URI:        https://galerio.net
  * Description:       Data layer for Galerio: a field API over creators, works, collections and articles, used by the Galerio theme and blocks.
- * Version:           0.15.0-alpha.1
+ * Version:           0.16.0-alpha.1
  * Requires at least: 6.6
  * Requires PHP:      7.4
  * Author:            Adam Shailer
@@ -18,7 +18,7 @@
 
 defined( 'ABSPATH' ) || exit;
 
-define( 'GALERIO_CORE_VERSION', '0.15.0-alpha.1' );
+define( 'GALERIO_CORE_VERSION', '0.16.0-alpha.1' );
 define( 'GALERIO_CORE_FILE', __FILE__ );
 define( 'GALERIO_CORE_DIR', plugin_dir_path( __FILE__ ) );
 define( 'GALERIO_CORE_URL', plugin_dir_url( __FILE__ ) );
@@ -57,6 +57,7 @@ require_once GALERIO_CORE_DIR . 'includes/fields/functions.php';
 require_once GALERIO_CORE_DIR . 'includes/pods/field-types.php';
 require_once GALERIO_CORE_DIR . 'includes/pods/class-package.php';
 require_once GALERIO_CORE_DIR . 'includes/pods/class-importer.php';
+require_once GALERIO_CORE_DIR . 'includes/fields/class-draft-preview.php';
 require_once GALERIO_CORE_DIR . 'includes/pods/class-status-notice.php';
 require_once GALERIO_CORE_DIR . 'includes/pods/class-link-store.php';
 require_once GALERIO_CORE_DIR . 'includes/aliases/class-aliases.php';
@@ -94,6 +95,7 @@ Galerio\Core\Fields\Date_Words::init();
 Galerio\Core\Fields\Bindings::init();
 Galerio\Core\Fields\Featured_Image::init();
 Galerio\Core\Fields\Field_Block::init();
+Galerio\Core\Fields\Draft_Preview::init();
 Galerio\Core\Fields\Edit_Screen::init();
 Galerio\Core\Fields\Field_Editor::init();
 Galerio\Core\Aliases\Aliases::init();

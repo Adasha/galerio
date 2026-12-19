@@ -8,8 +8,8 @@ msgstr ""
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "MIME-Version: 1.0\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
-"POT-Creation-Date: 2026-12-19T16:20:19+00:00\n"
-"Project-Id-Version: Galerio Blocks 0.4.3-alpha.1\n"
+"POT-Creation-Date: 2026-12-19T21:17:08+00:00\n"
+"Project-Id-Version: Galerio Blocks 0.4.4-alpha.1\n"
 "Report-Msgid-Bugs-To: https://wordpress.org/support/plugin/galerio-blocks\n"
 "X-Domain: galerio-blocks\n"
 "X-Generator: WP-CLI 3.0.1\n"
@@ -66,7 +66,7 @@ msgid "Carousel"
 msgstr ""
 
 #: includes/class-carousel-block.php:152
-#: includes/class-carousel-block.php:452
+#: includes/class-carousel-block.php:464
 msgid "Pause the carousel"
 msgstr ""
 
@@ -74,33 +74,33 @@ msgstr ""
 msgid "Choose a slide"
 msgstr ""
 
-#: includes/class-carousel-block.php:381
+#: includes/class-carousel-block.php:393
 msgid "Previous slide"
 msgstr ""
 
-#: includes/class-carousel-block.php:383
+#: includes/class-carousel-block.php:395
 msgid "Next slide"
 msgstr ""
 
-#: includes/class-carousel-block.php:447
+#: includes/class-carousel-block.php:459
 msgid "slide"
 msgstr ""
 
 #. translators: %d: slide number.
-#: includes/class-carousel-block.php:449
+#: includes/class-carousel-block.php:461
 #, php-format
 msgid "Go to slide %d"
 msgstr ""
 
 #. translators: 1: slide number, 2: number of slides.
 #. translators: 1: image number, 2: number of images.
-#: includes/class-carousel-block.php:451
+#: includes/class-carousel-block.php:463
 #: includes/class-gallery-block.php:206
 #, php-format
 msgid "%1$d of %2$d"
 msgstr ""
 
-#: includes/class-carousel-block.php:453
+#: includes/class-carousel-block.php:465
 msgid "Play the carousel"
 msgstr ""
 

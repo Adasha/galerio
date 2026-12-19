@@ -8,8 +8,8 @@ msgstr ""
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "MIME-Version: 1.0\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
-"POT-Creation-Date: 2026-12-19T20:59:13+00:00\n"
-"Project-Id-Version: Galerio Core 0.15.0-alpha.1\n"
+"POT-Creation-Date: 2026-12-19T21:17:05+00:00\n"
+"Project-Id-Version: Galerio Core 0.16.0-alpha.1\n"
 "Report-Msgid-Bugs-To: https://wordpress.org/support/plugin/galerio-core\n"
 "X-Domain: galerio-core\n"
 "X-Generator: WP-CLI 3.0.1\n"
@@ -206,7 +206,7 @@ msgstr ""
 
 #: includes/aliases/class-settings-page.php:293
 #: build/field-editor.js:5
-#: src/field-editor/index.js:273
+#: src/field-editor/index.js:213
 msgid "None"
 msgstr ""
 
@@ -860,6 +860,48 @@ msgstr ""
 #: includes/fields/class-display.php:117
 #: assets/js/field-bindings.js:136
 msgid "No"
+msgstr ""
+
+#: includes/fields/class-draft-preview.php:80
+#: build/field-editor.js:2
+#: src/field-editor/relation-field.js:26
+msgid "draft"
+msgstr ""
+
+#: includes/fields/class-draft-preview.php:81
+#: build/field-editor.js:2
+#: src/field-editor/relation-field.js:27
+msgid "pending"
+msgstr ""
+
+#: includes/fields/class-draft-preview.php:82
+#: build/field-editor.js:2
+#: src/field-editor/relation-field.js:28
+msgid "scheduled"
+msgstr ""
+
+#. translators: 1: item's title, 2: its status, such as "draft".
+#: includes/fields/class-draft-preview.php:89
+#: build/field-editor.js:3
+#: src/field-editor/relation-field.js:38
+#, js-format,php-format
+msgid "%1$s (%2$s)"
+msgstr ""
+
+#: includes/fields/class-draft-preview.php:103
+msgid "Draft: not visible to visitors"
+msgstr ""
+
+#: includes/fields/class-draft-preview.php:104
+msgid "Pending: not visible to visitors"
+msgstr ""
+
+#: includes/fields/class-draft-preview.php:105
+msgid "Scheduled: not visible to visitors"
+msgstr ""
+
+#: includes/fields/class-draft-preview.php:106
+msgid "Private: not visible to visitors"
 msgstr ""
 
 #. translators: %s: the site's name for one item of a content type, such as "Work".
@@ -1547,7 +1589,7 @@ msgstr ""
 #: includes/pods/class-podsfield-galerio-link.php:229
 #: build/field-editor.js:2
 #: build/field-editor.js:5
-#: src/field-editor/index.js:152
+#: src/field-editor/index.js:92
 #: src/field-editor/link-field.js:85
 #: src/field-editor/ordered-list.js:81
 msgid "Remove"
@@ -2327,35 +2369,23 @@ msgid "(no title)"
 msgstr ""
 
 #: build/field-editor.js:2
-#: src/field-editor/relation-field.js:26
-msgid "draft"
-msgstr ""
-
-#: build/field-editor.js:2
-#: src/field-editor/relation-field.js:27
-msgid "pending"
-msgstr ""
-
-#: build/field-editor.js:2
-#: src/field-editor/relation-field.js:28
-msgid "scheduled"
-msgstr ""
-
-#: build/field-editor.js:2
 #: src/field-editor/relation-field.js:29
 msgid "private"
-msgstr ""
-
-#. translators: 1: item's title, 2: its status, such as "draft".
-#: build/field-editor.js:3
-#: src/field-editor/relation-field.js:38
-#, js-format
-msgid "%1$s (%2$s)"
 msgstr ""
 
 #: build/field-editor.js:3
 #: src/field-editor/section-nav.js:126
 msgid "Sections"
+msgstr ""
+
+#: build/field-editor.js:3
+#: src/field-editor/unpublished-links.js:61
+msgid "Linked items not published"
+msgstr ""
+
+#: build/field-editor.js:3
+#: src/field-editor/unpublished-links.js:65
+msgid "Visitors won’t see these until they’re published:"
 msgstr ""
 
 #: build/field-editor.js:4
@@ -2376,19 +2406,19 @@ msgid "Nothing added yet"
 msgstr ""
 
 #: build/field-editor.js:5
-#: src/field-editor/index.js:161
+#: src/field-editor/index.js:101
 msgid "Add another"
 msgstr ""
 
 #. translators: %s: a field's name, such as "Year".
 #: build/field-editor.js:6
-#: src/field-editor/index.js:446
+#: src/field-editor/index.js:386
 #, js-format
 msgid "Help: %s"
 msgstr ""
 
 #: build/field-editor.js:6
-#: src/field-editor/index.js:455
+#: src/field-editor/index.js:395
 msgid "Private"
 msgstr ""
 
