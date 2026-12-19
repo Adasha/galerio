@@ -55,7 +55,7 @@ final class Lists {
 	 */
 	public static function row_actions( $actions, $post ) {
 		if ( ! self::through_change( $post ) ) {
-			return $actions;
+			return self::review_action( $post ) + $actions;
 		}
 
 		$edit = sprintf(
@@ -70,6 +70,34 @@ final class Lists {
 	}
 
 	/**
+	 * A link to review an item that's waiting, or has a change that is.
+	 *
+	 * @param WP_Post $post Item.
+	 * @return array<string, string>
+	 */
+	private static function review_action( WP_Post $post ) {
+		if ( ! Access::can_review( get_current_user_id(), $post->post_type ) ) {
+			return array();
+		}
+
+		$waiting = 'pending' === $post->post_status ? $post : Changes::find( $post->ID );
+
+		if ( ! $waiting || 'pending' !== $waiting->post_status ) {
+			return array();
+		}
+
+		return array(
+			'galerio_review' => sprintf(
+				'<a href="%1$s" aria-label="%2$s">%3$s</a>',
+				esc_url( Screen::url( $waiting->ID ) ),
+				/* translators: %s: an item's title. */
+				esc_attr( sprintf( __( 'Review “%s”', 'galerio-review' ), get_the_title( $post ) ) ),
+				esc_html__( 'Review', 'galerio-review' )
+			),
+		);
+	}
+
+	/**
 	 * Say that an item has a change, to those who can work on it. One that
 	 * nobody has altered yet isn't worth mentioning.
 	 *
@@ -78,6 +106,10 @@ final class Lists {
 	 * @return array<string, string>
 	 */
 	public static function states( $states, $post ) {
+		if ( 'draft' === $post->post_status && in_array( $post->post_type, Aliases::TYPES, true ) && current_user_can( 'edit_post', $post->ID ) && get_post_meta( $post->ID, Changes::NOTE, true ) ) {
+			$states['galerio_change'] = __( 'Sent back', 'galerio-review' );
+		}
+
 		if ( ! in_array( $post->post_type, Aliases::TYPES, true ) || ! in_array( $post->post_status, Access::LIVE, true ) || ! Access::can_change( get_current_user_id(), $post->ID ) ) {
 			return $states;
 		}
