@@ -29,7 +29,8 @@ final class Flags {
 	const STATUSES = array( 'publish', 'future', 'private' );
 
 	/**
-	 * Flag an item, replacing any flag it has.
+	 * Flag an item, replacing any flag it has. An automatic flag keeps saying
+	 * what raised it, and gets the note as well.
 	 *
 	 * @param int    $post_id    Item.
 	 * @param string $note       What needs attention.
@@ -47,16 +48,36 @@ final class Flags {
 			return new WP_Error( 'galerio_review_not_published', __( 'Only published items can be flagged.', 'galerio-review' ), array( 'status' => 400 ) );
 		}
 
-		update_post_meta(
-			$post_id,
-			self::META,
-			wp_slash(
+		$note = sanitize_textarea_field( $note );
+		$flag = self::get( $post_id );
+
+		if ( $flag && $flag['event'] ) {
+			if ( '' === $note ) {
+				return new WP_Error( 'galerio_review_no_note', __( 'Write what needs attention first.', 'galerio-review' ), array( 'status' => 400 ) );
+			}
+
+			self::save(
+				$post_id,
 				array(
-					'note'       => sanitize_textarea_field( $note ),
+					'note'       => $note,
 					'tell_owner' => (bool) $tell_owner,
 					'user'       => get_current_user_id(),
-					'time'       => time(),
-				)
+				) + $flag
+			);
+
+			return true;
+		}
+
+		// Without a checked version, what's shown later is what changed since now.
+		if ( ! Checked::get( $post_id ) ) {
+			Checked::save( $post_id, Submissions::parts( get_post( $post_id ) ), 0 );
+		}
+
+		self::save(
+			$post_id,
+			array(
+				'note'       => $note,
+				'tell_owner' => (bool) $tell_owner,
 			)
 		);
 
@@ -64,19 +85,73 @@ final class Flags {
 	}
 
 	/**
+	 * Flag an item because its author published or changed it. Only reviewers
+	 * see the flag. See Auto_Flag for when.
+	 *
+	 * @param int    $post_id Item.
+	 * @param string $event   What its author did: published or changed.
+	 */
+	public static function raise_automatically( $post_id, $event ) {
+		self::save(
+			$post_id,
+			array(
+				'event'      => $event,
+				'event_user' => get_current_user_id(),
+			)
+		);
+	}
+
+	/**
+	 * Store a flag.
+	 *
+	 * @param int   $post_id Item.
+	 * @param array $flag    What differs from a flag raised now, without a note.
+	 */
+	private static function save( $post_id, array $flag ) {
+		update_post_meta(
+			$post_id,
+			self::META,
+			wp_slash(
+				$flag + array(
+					'note'       => '',
+					'tell_owner' => false,
+					'user'       => get_current_user_id(),
+					'time'       => time(),
+					'event'      => '',
+					'event_user' => 0,
+				)
+			)
+		);
+	}
+
+	/**
+	 * Whether an item is flagged, whoever may know of it.
+	 *
+	 * @param int $post_id Item.
+	 * @return bool
+	 */
+	public static function exists( $post_id ) {
+		return is_array( get_post_meta( $post_id, self::META, true ) );
+	}
+
+	/**
 	 * An item's flag, if the current user may know of it: reviewers, and the
 	 * item's author when they're to be told.
 	 *
 	 * @param int $post_id Item.
-	 * @return array|null Note, tell_owner, user and time.
+	 * @return array|null Note, tell_owner, user, time, and for an automatic
+	 *                    flag its event, published or changed, and event_user,
+	 *                    who did that.
 	 */
 	public static function get( $post_id ) {
-		$flag = get_post_meta( $post_id, self::META, true );
-
-		if ( ! is_array( $flag ) ) {
+		if ( ! self::exists( $post_id ) ) {
 			return null;
 		}
 
+		$flag  = get_post_meta( $post_id, self::META, true ) + array(
+			'event'      => '',
+			'event_user' => 0,
+		);
 		$user  = get_current_user_id();
 		$owner = $user && (int) get_post_field( 'post_author', $post_id ) === $user;
 
@@ -116,18 +191,25 @@ final class Flags {
 	}
 
 	/**
-	 * Clear an item's flag: it has been checked.
+	 * Clear an item's flag: it has been checked, as it is now.
 	 *
-	 * @param int $post_id Item.
+	 * @param int         $post_id Item.
+	 * @param string|null $version The Submissions::version() the reviewer was
+	 *                             shown. It isn't checked if it's no longer that.
 	 * @return true|WP_Error
 	 */
-	public static function clear( $post_id ) {
+	public static function clear( $post_id, $version = null ) {
 		$error = self::error( $post_id );
 
 		if ( $error ) {
 			return $error;
 		}
 
+		if ( null !== $version && Submissions::version( get_post( $post_id ) ) !== $version ) {
+			return Checked::changed_since();
+		}
+
+		Checked::take( $post_id );
 		delete_post_meta( $post_id, self::META );
 
 		return true;

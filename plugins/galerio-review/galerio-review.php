@@ -35,6 +35,8 @@ require_once GALERIO_REVIEW_DIR . 'includes/class-parts.php';
 require_once GALERIO_REVIEW_DIR . 'includes/class-changes.php';
 require_once GALERIO_REVIEW_DIR . 'includes/class-flags.php';
 require_once GALERIO_REVIEW_DIR . 'includes/class-submissions.php';
+require_once GALERIO_REVIEW_DIR . 'includes/class-checked.php';
+require_once GALERIO_REVIEW_DIR . 'includes/class-auto-flag.php';
 require_once GALERIO_REVIEW_DIR . 'includes/class-queue.php';
 require_once GALERIO_REVIEW_DIR . 'includes/class-view.php';
 require_once GALERIO_REVIEW_DIR . 'includes/class-screen.php';

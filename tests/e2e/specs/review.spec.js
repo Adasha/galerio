@@ -73,6 +73,10 @@ test.describe( 'Review', () => {
 		} );
 		page = await context.newPage();
 		await page.goto( '/wp-login.php' );
+		// WordPress puts the cursor here shortly after loading, wherever it was.
+		await expect(
+			page.getByLabel( 'Username or Email Address' )
+		).toBeFocused();
 		await page
 			.getByLabel( 'Username or Email Address' )
 			.fill( STUDENT.username );
@@ -409,6 +413,74 @@ test.describe( 'Review', () => {
 		await expect(
 			admin.getByRole( 'link', { name: 'Reviewed Work' } )
 		).toHaveCount( 0 );
+		await admin.close();
+	} );
+
+	test( 'flags a publisher’s changes and puts them back', async ( {
+		browser,
+		baseURL,
+		requestUtils,
+	} ) => {
+		const admin = await browser.newPage( {
+			baseURL,
+			storageState: process.env.STORAGE_STATE_PATH,
+		} );
+		const setFlagging = async ( on ) => {
+			await admin.goto(
+				'/wp-admin/options-general.php?page=galerio-settings'
+			);
+			const setting = admin.locator( '#galerio_review_auto_flag' );
+			await setting.setChecked( on );
+			await admin.getByRole( 'button', { name: 'Save Changes' } ).click();
+			await expect( setting ).toBeChecked( { checked: on } );
+		};
+
+		await setFlagging( true );
+		await setLevel( admin, 'publish' );
+		await requestUtils.rest( {
+			method: 'POST',
+			path: `/wp/v2/galerio_work/${ work.id }`,
+			data: { galerio_fields: { definitive_title: 'Checked title' } },
+		} );
+
+		// Someone who publishes edits the work itself, and a field alone counts.
+		await page.goto( `/wp-admin/post.php?post=${ work.id }&action=edit` );
+		await page
+			.locator( '#galerio-field-editor' )
+			.getByRole( 'textbox', { name: 'Definitive title' } )
+			.fill( 'Silly title' );
+		await page.getByRole( 'button', { name: 'Save', exact: true } ).click();
+		await expect(
+			page.getByRole( 'button', { name: 'Dismiss this notice' } ).first()
+		).toContainText( 'updated' );
+
+		await admin.goto( '/wp-admin/admin.php?page=galerio-review' );
+		const row = admin.getByRole( 'row', { name: /Reviewed Work/ } );
+		await expect( row ).toContainText( `Changed by ${ STUDENT.username }` );
+		await row.getByRole( 'link', { name: 'Reviewed Work' } ).click();
+
+		const part = admin.locator( '.galerio-review-part' );
+		await expect( part ).toHaveCount( 1 );
+		await expect( part.locator( 'ins' ) ).toContainText( 'Silly' );
+		await part
+			.getByRole( 'checkbox', { name: 'Put back: Definitive title' } )
+			.check();
+		await admin
+			.getByRole( 'button', { name: 'Put back what’s ticked' } )
+			.click();
+		await expect( admin.getByText( 'Put back.' ) ).toBeVisible();
+		await expect( admin.getByText( 'Nothing has changed.' ) ).toBeVisible();
+
+		const item = await requestUtils.rest( {
+			path: `/wp/v2/galerio_work/${ work.id }`,
+		} );
+		expect( item.galerio_fields.definitive_title ).toBe( 'Checked title' );
+
+		await admin.getByRole( 'button', { name: 'Mark as checked' } ).click();
+		await expect( admin.getByText( 'Marked as checked' ) ).toBeVisible();
+
+		await setLevel( admin, 'revise' );
+		await setFlagging( false );
 		await admin.close();
 	} );
 } );

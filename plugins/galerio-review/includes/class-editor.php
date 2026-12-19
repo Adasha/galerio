@@ -199,7 +199,7 @@ final class Editor {
 			return null;
 		}
 
-		$reviewer = get_userdata( $flag['user'] );
+		$reviewer = $flag['event'] && '' === $flag['note'] ? null : get_userdata( $flag['user'] );
 
 		return array(
 			'name' => $reviewer ? $reviewer->display_name : '',

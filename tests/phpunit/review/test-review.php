@@ -9,7 +9,9 @@ use Galerio\Core\Fields\Meta_Adapter;
 use Galerio\Core\Fields\Relations;
 use Galerio\Core\Roles\Type_Capabilities;
 use Galerio\Review\Access;
+use Galerio\Review\Auto_Flag;
 use Galerio\Review\Changes;
+use Galerio\Review\Checked;
 use Galerio\Review\Flags;
 use Galerio\Review\Lists;
 use Galerio\Review\Plugin;
@@ -23,7 +25,9 @@ use Galerio\Review\View;
  * be flagged. Runs on native data, with Pods' meta handling out of the way.
  *
  * @covers \Galerio\Review\Access
+ * @covers \Galerio\Review\Auto_Flag
  * @covers \Galerio\Review\Changes
+ * @covers \Galerio\Review\Checked
  * @covers \Galerio\Review\Flags
  * @covers \Galerio\Review\Lists
  * @covers \Galerio\Review\Parts
@@ -1041,5 +1045,243 @@ class Test_Review extends Galerio_TestCase {
 		wp_set_current_user( $this->editor );
 		wp_trash_post( $work );
 		$this->assertSame( array( $this->profile ), wp_list_pluck( Flags::all(), 'ID' ) );
+	}
+
+	/**
+	 * Turn automatic flags on, and make an author who publishes their own works
+	 * and profiles.
+	 *
+	 * @return int User.
+	 */
+	private function publisher() {
+		update_option( Auto_Flag::OPTION, '1' );
+
+		foreach ( array( 'galerio_profile', 'galerio_work' ) as $type ) {
+			Type_Capabilities::set_level( get_role( 'author' ), $type, 'publish' );
+		}
+
+		return self::factory()->user->create( array( 'role' => 'author' ) );
+	}
+
+	/**
+	 * Save an item over REST, as the editor does, as the current user.
+	 *
+	 * @param int   $id   Item.
+	 * @param array $body JSON body.
+	 */
+	private function edit_item( $id, array $body ) {
+		$GLOBALS['wp_rest_server'] = null;
+
+		$request = new WP_REST_Request( 'POST', rest_get_route_for_post( $id ) );
+		$request->set_header( 'Content-Type', 'application/json' );
+		$request->set_body( wp_json_encode( $body ) );
+		$response = rest_do_request( $request );
+
+		$GLOBALS['wp_rest_server'] = null;
+		$this->assertSame( 200, $response->get_status(), wp_json_encode( $response->get_data() ) );
+	}
+
+	/**
+	 * Publishing one's own flags it for reviewers only, once, where the setting
+	 * is on, and for nobody who reviews or whose work is approved first.
+	 */
+	public function test_publishing_flags_automatically() {
+		$author = $this->publisher();
+		wp_set_current_user( $author );
+		$work = $this->item( 'galerio_work', array( 'post_author' => $author ) );
+
+		$this->assertTrue( Flags::exists( $work ) );
+		$this->assertNull( Flags::get( $work ) );
+		$this->assertNull( Checked::get( $work ) );
+		$this->assertSame( array(), Lists::states( array(), get_post( $work ) ) );
+
+		wp_set_current_user( $this->editor );
+		$flag = Flags::get( $work );
+		$this->assertSame( 'published', $flag['event'] );
+		$this->assertSame( $author, $flag['event_user'] );
+
+		// A note is added to what raised the flag, which is still all unchecked.
+		$this->assertSame( 'galerio_review_no_note', $this->code( Flags::raise( $work, ' ' ) ) );
+		$this->assertSame( $flag, Flags::get( $work ) );
+		$this->assertTrue( Flags::raise( $work, 'Add a photo' ) );
+		$this->assertSame(
+			array( 'Add a photo', $this->editor, 'published', $author ),
+			array( Flags::get( $work )['note'], Flags::get( $work )['user'], Flags::get( $work )['event'], Flags::get( $work )['event_user'] )
+		);
+		$this->assertNull( Checked::get( $work ) );
+		$this->assertFalse( Flags::exists( $this->item( 'galerio_work', array( 'post_author' => $this->editor ) ) ) );
+
+		wp_set_current_user( $author );
+		$draft = $this->item(
+			'galerio_work',
+			array(
+				'post_author' => $author,
+				'post_status' => 'draft',
+			)
+		);
+		$this->assertFalse( Flags::exists( $draft ) );
+		wp_publish_post( $draft );
+		$this->assertTrue( Flags::exists( $draft ) );
+
+		update_option( Auto_Flag::OPTION, '0' );
+		$this->assertFalse( Flags::exists( $this->item( 'galerio_work', array( 'post_author' => $author ) ) ) );
+	}
+
+	/**
+	 * Changing one's own flags it, also when only a field changed, and keeps how
+	 * it was. Saving it as it is doesn't, nor does it replace a reviewer's flag.
+	 */
+	public function test_changing_flags_automatically() {
+		$author = $this->publisher();
+		$work   = $this->item( 'galerio_work', array( 'post_author' => $author ) );
+		$this->save( 'work.year', $work, 1999 );
+
+		wp_set_current_user( $author );
+		$this->edit_item( $work, array( 'content' => 'As published.' ) );
+		$this->assertFalse( Flags::exists( $work ) );
+
+		$this->edit_item( $work, array( 'galerio_fields' => array( 'year' => 2001 ) ) );
+		wp_set_current_user( $this->editor );
+		$this->assertSame( 'changed', Flags::get( $work )['event'] );
+		$this->assertSame( 0, Checked::get( $work )['user'] );
+		$this->assertSame(
+			array(
+				'field:year' => array(
+					'checked' => 1999,
+					'live'    => 2001,
+				),
+			),
+			Checked::differences( get_post( $work ) )
+		);
+
+		Flags::raise( $work, 'Which year?' );
+		wp_set_current_user( $author );
+		$this->edit_item( $work, array( 'title' => 'New name' ) );
+		$this->assertSame( 'Which year?', Flags::get( $work )['note'] );
+
+		wp_set_current_user( $this->editor );
+		$this->assertSame( array( 'title', 'field:year' ), array_keys( Checked::differences( get_post( $work ) ) ) );
+	}
+
+	/**
+	 * Checking keeps a new copy, and only of what the reviewer was shown.
+	 */
+	public function test_checking_keeps_a_copy() {
+		$this->save( 'profile.bio', $this->profile, 'He said "hi" \\ bye' );
+		wp_set_current_user( $this->editor );
+		Flags::raise( $this->profile );
+		$seen = Submissions::version( get_post( $this->profile ) );
+
+		$this->save( 'profile.bio', $this->profile, 'Changed' );
+		$this->assertSame( 'galerio_review_changed_since', $this->code( Flags::clear( $this->profile, $seen ) ) );
+		$this->assertTrue( Flags::exists( $this->profile ) );
+		$this->assertSame( array( 'field:bio' ), array_keys( Checked::differences( get_post( $this->profile ) ) ) );
+		$this->assertSame( 'He said "hi" \\ bye', Checked::get( $this->profile )['parts']['field:bio'] );
+
+		$this->assertTrue( Flags::clear( $this->profile, Submissions::version( get_post( $this->profile ) ) ) );
+		$this->assertSame( array(), Checked::differences( get_post( $this->profile ) ) );
+		$this->assertSame( $this->editor, Checked::get( $this->profile )['user'] );
+	}
+
+	/**
+	 * A reviewer's own edits, and changes they approve, count as checked. What
+	 * someone else did before still shows.
+	 */
+	public function test_reviewers_edits_are_checked() {
+		wp_set_current_user( $this->editor );
+		Flags::clear( $this->profile );
+		$this->edit_item(
+			$this->profile,
+			array(
+				'title'          => 'Ana B',
+				'galerio_fields' => array( 'bio' => 'Edited' ),
+			)
+		);
+		$this->assertSame( array(), Checked::differences( get_post( $this->profile ) ) );
+
+		$change = $this->start( $this->profile );
+		Changes::save_fields( $change, array( 'bio' => 'Approved' ) );
+		$this->assertTrue( $this->submit_and_approve( $change ) );
+		$this->assertSame( array(), Checked::differences( get_post( $this->profile ) ) );
+
+		wp_set_current_user( 0 );
+		wp_update_post(
+			array(
+				'ID'         => $this->profile,
+				'post_title' => 'Anna',
+			)
+		);
+		wp_set_current_user( $this->editor );
+		$this->edit_item( $this->profile, array( 'title' => 'Anna B' ) );
+		$this->assertSame( 'Ana B', Checked::differences( get_post( $this->profile ) )['title']['checked'] );
+	}
+
+	/**
+	 * Putting back restores the chosen parts only, keeps both sides of links in
+	 * step, and leaves the flag.
+	 */
+	public function test_putting_back() {
+		$old  = $this->item( 'galerio_work' );
+		$new  = $this->item( 'galerio_work' );
+		$term = self::factory()->term->create( array( 'taxonomy' => 'galerio_medium' ) );
+		$this->save( 'profile.works', $this->profile, array( $old ) );
+		$this->save( 'work.year', $old, 1999 );
+		wp_set_object_terms( $old, array( $term ), 'galerio_medium' );
+
+		wp_set_current_user( $this->editor );
+		Flags::raise( $this->profile );
+		Flags::raise( $old );
+		$this->save( 'profile.works', $this->profile, array( $new ) );
+		$this->save( 'profile.bio', $this->profile, 'Nonsense' );
+		$this->save( 'work.year', $old, 1 );
+		wp_set_object_terms( $old, array(), 'galerio_medium' );
+
+		$version = Submissions::version( get_post( $this->profile ) );
+		$this->assertSame( 'galerio_review_changed_since', $this->code( Checked::put_back( $this->profile, array( 'field:works' ), 'old' ) ) );
+		$this->assertSame( 'galerio_review_nothing_chosen', $this->code( Checked::put_back( $this->profile, array( 'title', 'nonsense' ), $version ) ) );
+
+		$this->assertTrue( Checked::put_back( $this->profile, array( 'field:works' ), $version ) );
+		$this->assertSame( array( $old ), $this->stored( 'profile.works', $this->profile ) );
+		$this->assertSame( $this->profile, $this->stored( 'work.creator', $old ) );
+		$this->assertEmpty( $this->stored( 'work.creator', $new ) );
+		$this->assertSame( array(), Relations::audit() );
+		$this->assertSame( 'Nonsense', $this->stored( 'profile.bio', $this->profile ) );
+		$this->assertSame( array( 'field:bio' ), array_keys( Checked::differences( get_post( $this->profile ) ) ) );
+		$this->assertTrue( Flags::exists( $this->profile ) );
+		$this->assertSame( $this->student, (int) get_post( $this->profile )->post_author );
+
+		$this->assertTrue( Checked::put_back( $old, array( 'terms:galerio_medium', 'field:year' ), Submissions::version( get_post( $old ) ) ) );
+		$this->assertSame( 1999, $this->stored( 'work.year', $old ) );
+		$this->assertSame( array( $term ), wp_get_object_terms( $old, 'galerio_medium', array( 'fields' => 'ids' ) ) );
+	}
+
+	/**
+	 * A reviewer puts back only what they could edit, and all of what they
+	 * chose or none of it.
+	 */
+	public function test_putting_back_respects_permissions() {
+		galerio_fields()->register(
+			'profile.review_secret',
+			array(
+				'type'   => 'text',
+				'label'  => 'Secret',
+				'public' => false,
+				'roles'  => array( 'administrator' ),
+			)
+		);
+		$this->save( 'profile.review_secret', $this->profile, 'Before' );
+		wp_set_current_user( $this->editor );
+		Flags::raise( $this->profile );
+		$this->save( 'profile.review_secret', $this->profile, 'After' );
+		$this->save( 'profile.bio', $this->profile, 'New' );
+
+		$version = Submissions::version( get_post( $this->profile ) );
+		$this->assertInstanceOf( WP_Error::class, Checked::put_back( $this->profile, array( 'field:bio', 'field:review_secret' ), $version ) );
+		$this->assertSame( 'New', $this->stored( 'profile.bio', $this->profile ) );
+		$this->assertSame( 'After', $this->stored( 'profile.review_secret', $this->profile ) );
+
+		wp_set_current_user( $this->student );
+		$this->assertSame( 'galerio_review_forbidden', $this->code( Checked::put_back( $this->profile, array( 'field:bio' ), $version ) ) );
+		galerio_fields()->unregister( 'profile.review_secret' );
 	}
 }
