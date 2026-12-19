@@ -1,14 +1,16 @@
-# swansea.art
+# swansea.art theme
 
-swansea.art's theme: a child of Galerio, built from the [Galerio Child Starter](../galerio-child-starter/README.md).
+Child theme of Galerio for <https://swansea.art>, based on the [Galerio Child Starter](../galerio-child-starter/README.md). Reproduces the appearance of the site's previous Eclecticon child theme.
 
-It keeps the look of the site's older Eclecticon child theme:
+| Part | Files | Contents |
+| --- | --- | --- |
+| Colours | `theme.json` | White, near-black text (#252525), red links (#cb3725; hover #dd3333) and Eclecticon's greys. Small text is #767676 instead of #828282, to pass WCAG AA on white. |
+| Fonts | `theme.json`, `assets/fonts/montserrat/` | Montserrat for headings, menu and tagline, bundled with Latin Extended for Welsh letters such as ŵ and ŷ (SIL Open Font License, `OFL.txt`). Lato for text, from Galerio. |
+| Header | `patterns/site-header.php`, `parts/site-header.html` | Site Logo, tagline, main menu, Log in link, search and social links. |
+| CSS | `style.css` | Tall exhibition cards on the collections archive, and helper classes used in page content: `add-padding`, `remove-padding`, `pull-up`, `no-para-spacing`, `no-bullet`, `section-spacer`, `bottom-text`, `standfirst`. |
+| Galleries | `functions.php` | Kadence Advanced Galleries on works, exhibitions, articles and profiles open in Kadence's lightbox unless another option is set. Images linked to pages keep their links. |
+| Review fields | `functions.php` | Private review checklist on profiles, for editors and administrators: Edited bio, Edited gallery, Editing comments. |
 
-- **Colours** (`theme.json`): white, near-black text (#252525), red links (#cb3725) with the old hover red (#dd3333), and Eclecticon's greys. The grey for small text is #767676 rather than Eclecticon's #828282, which fails WCAG AA on white.
-- **Fonts** (`theme.json`): Montserrat for headings, the menu and the tagline; Lato for text. Montserrat is bundled in `assets/fonts/montserrat/` (SIL Open Font License, `OFL.txt`) with its Latin Extended part, so Welsh letters such as ŵ and ŷ use it too. Lato comes from Galerio.
-- **Header** (`patterns/site-header.php`, used by `parts/site-header.html`): the wordmark (Site Logo), the tagline, the main menu, then a Log in link, search and the social links.
-- **CSS** (`style.css`): tall exhibition cards on the collections archive, and the helper classes that page content uses (`add-padding`, `remove-padding`, `pull-up`, `no-para-spacing`, `no-bullet`, `section-spacer`, `bottom-text`, `standfirst`), moved from the old site's Additional CSS.
+Jetpack Tiled Galleries use Jetpack's lightbox: Jetpack → Settings → Writing → Media → Carousel.
 
-- **Galleries** (`functions.php`): Kadence Advanced Galleries on works, exhibitions, articles and profiles open in Kadence's lightbox unless another was chosen, like Galerio's own galleries. Images linked to pages keep their links. Jetpack Tiled Galleries use Jetpack's own lightbox, its Carousel setting (Jetpack → Settings → Writing → Media).
-
-The front page is the Home page's own content (a Galerio Carousel of the latest exhibitions), shown by Galerio's front page template.
+The front page uses Galerio's front page template and shows the content of the Home page.
