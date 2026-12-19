@@ -198,11 +198,12 @@ final class Carousel_Block {
 
 		if ( $relation ) {
 			// The current item's related items, as arranged on it unless another order is chosen.
-			$related           = Related_Query::related_ids( $relation, (int) get_the_ID() );
-			$args['post_type'] = $relation['target'];
-			$args['post__in']  = $related ? $related : array( 0 );
-			$args['orderby']   = in_array( $attributes['orderBy'], self::ORDER_BY, true ) ? $attributes['orderBy'] : 'post__in';
-			$args['order']     = 'asc' === strtolower( $attributes['order'] ) ? 'ASC' : 'DESC';
+			$related             = Related_Query::related_ids( $relation, (int) get_the_ID() );
+			$args['post_type']   = $relation['target'];
+			$args['post_status'] = Related_Query::statuses( $related );
+			$args['post__in']    = $related ? $related : array( 0 );
+			$args['orderby']     = in_array( $attributes['orderBy'], self::ORDER_BY, true ) ? $attributes['orderBy'] : 'post__in';
+			$args['order']       = 'asc' === strtolower( $attributes['order'] ) ? 'ASC' : 'DESC';
 		} elseif ( $ids ) {
 			// Chosen items win over everything else, in the order they were chosen.
 			$args['post__in']       = array_slice( $ids, 0, self::MAX_ITEMS );
@@ -285,7 +286,7 @@ final class Carousel_Block {
 			wp_reset_postdata();
 		}
 
-		return '<div class="wp-block-galerio-carousel__slide is-part">' . $html . '</div>';
+		return '<div class="wp-block-galerio-carousel__slide is-part' . self::status_class( $item ) . '">' . $html . '</div>';
 	}
 
 	/**
@@ -362,10 +363,21 @@ final class Carousel_Block {
 
 		return sprintf(
 			'<div class="wp-block-galerio-carousel__slide%1$s">%2$s%3$s</div>',
-			$image ? ' has-image' : '',
+			( $image ? ' has-image' : '' ) . self::status_class( $post ),
 			$image,
 			$caption
 		);
+	}
+
+	/**
+	 * A class for a slide whose item isn't published, so Galerio Core can mark
+	 * it in a preview.
+	 *
+	 * @param WP_Post $post Item.
+	 * @return string Class with a space before it, or empty.
+	 */
+	private static function status_class( WP_Post $post ) {
+		return 'publish' === $post->post_status ? '' : ' status-' . sanitize_html_class( $post->post_status );
 	}
 
 	/**

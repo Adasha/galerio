@@ -123,10 +123,10 @@ final class Display {
 				return wp_get_attachment_image( $value, 'large' );
 
 			case 'relation':
-				if ( 'publish' !== get_post_status( $value ) ) {
+				if ( ! Draft_Preview::visible( $value ) ) {
 					return '';
 				}
-				return sprintf( '<a href="%1$s">%2$s</a>', esc_url( get_permalink( $value ) ), esc_html( get_the_title( $value ) ) );
+				return sprintf( '<a href="%1$s">%2$s</a>', esc_url( get_permalink( $value ) ), esc_html( Draft_Preview::title( $value ) ) );
 
 			default:
 				return esc_html( $value );

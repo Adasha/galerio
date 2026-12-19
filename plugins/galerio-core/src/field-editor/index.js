@@ -17,11 +17,10 @@ import {
 	TextareaControl,
 	ToggleControl,
 } from '@wordpress/components';
-import { store as coreStore } from '@wordpress/core-data';
 import { dispatch, useDispatch, useSelect } from '@wordpress/data';
 import domReady from '@wordpress/dom-ready';
-import { store as editorStore } from '@wordpress/editor';
 import { createRoot, useEffect, useRef, useState } from '@wordpress/element';
+import { registerPlugin } from '@wordpress/plugins';
 import { store as preferencesStore } from '@wordpress/preferences';
 
 import DateNote from './date-note';
@@ -30,26 +29,13 @@ import ImageField from './image-field';
 import LinkField from './link-field';
 import RelationField from './relation-field';
 import SectionNav, { sectionId } from './section-nav';
+import UnpublishedLinks from './unpublished-links';
+import useFields from './use-fields';
 import { shownFields, summarize } from './values';
 import YearField from './year-field';
 import './style.scss';
 
 const PREFERENCES = 'galerio/field-editor';
-
-/**
- * The values of the settings saved as meta.
- *
- * @param {Object} meta The item's meta.
- * @return {Object} Values by field name.
- */
-function metaValues( meta ) {
-	return Object.fromEntries(
-		window.galerioFieldEditor.groups
-			.flatMap( ( { fields } ) => fields )
-			.filter( ( field ) => field.meta )
-			.map( ( field ) => [ field.name, meta?.[ field.meta ] ] )
-	);
-}
 
 // The pane starts open, leaving part of the editor showing, until someone changes it.
 const { setDefaults } = dispatch( preferencesStore );
@@ -58,79 +44,6 @@ setDefaults( 'core/edit-post', {
 	metaBoxesMainOpenHeight: Math.round( window.innerHeight * 0.55 ),
 } );
 setDefaults( PREFERENCES, { openGroups: [ 'details' ] } );
-
-/**
- * Field values with no item or image as null. The REST API gives 0 for those,
- * which counts as a value in a number field.
- *
- * @param {Object} values Values by field name.
- * @return {Object} Values.
- */
-function withoutZeroIds( values ) {
-	const result = { ...values };
-
-	window.galerioFieldEditor.groups
-		.flatMap( ( { fields } ) => fields )
-		.filter( ( { type } ) => [ 'image', 'relation' ].includes( type ) )
-		.forEach( ( { name } ) => {
-			result[ name ] = result[ name ] || null;
-		} );
-
-	return result;
-}
-
-/**
- * The current item's field values and a way to change them.
- *
- * @return {Object} Values by field name, those last saved, and setValue( field, value ).
- */
-function useFields() {
-	const { type, id, saved, edits, savedMeta, meta } = useSelect(
-		( select ) => {
-			const { getCurrentPostId, getCurrentPostType } =
-				select( editorStore );
-			const {
-				getEditedEntityRecord,
-				getEntityRecordEdits,
-				getRawEntityRecord,
-			} = select( coreStore );
-			const postType = getCurrentPostType();
-			const postId = getCurrentPostId();
-			const record = getRawEntityRecord( 'postType', postType, postId );
-
-			return {
-				type: postType,
-				id: postId,
-				saved: record?.galerio_fields,
-				edits: getEntityRecordEdits( 'postType', postType, postId )
-					?.galerio_fields,
-				savedMeta: record?.meta,
-				meta: getEditedEntityRecord( 'postType', postType, postId )
-					?.meta,
-			};
-		},
-		[]
-	);
-	const { editEntityRecord } = useDispatch( coreStore );
-
-	return {
-		values: {
-			...withoutZeroIds( { ...saved, ...edits } ),
-			...metaValues( meta ),
-		},
-		saved: { ...withoutZeroIds( saved ), ...metaValues( savedMeta ) },
-		setValue( field, value ) {
-			editEntityRecord(
-				'postType',
-				type,
-				id,
-				field.meta
-					? { meta: { ...meta, [ field.meta ]: value } }
-					: { galerio_fields: { ...edits, [ field.name ]: value } }
-			);
-		},
-	};
-}
 
 /**
  * A list of values, one control each, with a way to add and remove them.
@@ -658,5 +571,8 @@ domReady( () => {
 
 	if ( element && window.galerioFieldEditor ) {
 		createRoot( element ).render( <FieldEditor /> );
+		registerPlugin( 'galerio-unpublished-links', {
+			render: UnpublishedLinks,
+		} );
 	}
 } );

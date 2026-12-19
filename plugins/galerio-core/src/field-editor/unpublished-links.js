@@ -1,0 +1,86 @@
+/**
+ * Before publishing: which linked items visitors won't see yet, as they aren't
+ * published themselves.
+ */
+import { __ } from '@wordpress/i18n';
+import { ExternalLink } from '@wordpress/components';
+import { store as coreStore } from '@wordpress/core-data';
+import { useSelect } from '@wordpress/data';
+import { PluginPrePublishPanel } from '@wordpress/editor';
+import { addQueryArgs } from '@wordpress/url';
+
+import { itemLabel } from './relation-field';
+import useFields from './use-fields';
+
+/**
+ * The panel, when there's something to say.
+ *
+ * @return {Element|null} The panel.
+ */
+export default function UnpublishedLinks() {
+	const { values } = useFields();
+
+	// Linked items by type, where this person may see unpublished ones. One item
+	// can be in several fields.
+	const targets = {};
+	window.galerioFieldEditor.groups
+		.flatMap( ( { fields } ) => fields )
+		.filter(
+			( { type, statuses } ) => 'relation' === type && statuses.length > 1
+		)
+		.forEach( ( { name, target } ) => {
+			const ids = [ values[ name ] ].flat().filter( Boolean );
+			targets[ target ] = [
+				...new Set( [ ...( targets[ target ] ?? [] ), ...ids ] ),
+			];
+		} );
+	const key = JSON.stringify( targets );
+
+	const items = useSelect(
+		( select ) =>
+			Object.entries( JSON.parse( key ) ).map( ( [ type, ids ] ) =>
+				ids.length
+					? select( coreStore ).getEntityRecords( 'postType', type, {
+							status: [ 'draft', 'pending', 'future', 'private' ],
+							_fields: 'id,title,status',
+							include: ids,
+							per_page: 100,
+						} )
+					: null
+			),
+		[ key ]
+	);
+	const unpublished = items.flatMap( ( found ) => found ?? [] );
+
+	if ( ! unpublished.length ) {
+		return null;
+	}
+
+	return (
+		<PluginPrePublishPanel
+			title={ __( 'Linked items not published', 'galerio-core' ) }
+			initialOpen
+		>
+			<p>
+				{ __(
+					'Visitors won’t see these until they’re published:',
+					'galerio-core'
+				) }
+			</p>
+			<ul className="galerio-unpublished-links">
+				{ unpublished.map( ( item ) => (
+					<li key={ item.id }>
+						<ExternalLink
+							href={ addQueryArgs( 'post.php', {
+								post: item.id,
+								action: 'edit',
+							} ) }
+						>
+							{ itemLabel( item ) }
+						</ExternalLink>
+					</li>
+				) ) }
+			</ul>
+		</PluginPrePublishPanel>
+	);
+}

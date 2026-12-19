@@ -8,8 +8,8 @@ msgstr ""
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "MIME-Version: 1.0\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
-"POT-Creation-Date: 2026-12-19T16:20:22+00:00\n"
-"Project-Id-Version: Galerio Review 0.1.0-alpha.1\n"
+"POT-Creation-Date: 2026-12-19T21:17:10+00:00\n"
+"Project-Id-Version: Galerio Review 0.1.1-alpha.1\n"
 "Report-Msgid-Bugs-To: https://wordpress.org/support/plugin/galerio-review\n"
 "X-Domain: galerio-review\n"
 "X-Generator: WP-CLI 3.0.1\n"
@@ -339,30 +339,30 @@ msgstr ""
 msgid "Sorry, you are not allowed to preview these changes."
 msgstr ""
 
-#: includes/class-preview.php:256
+#: includes/class-preview.php:258
 #: assets/js/editor.js:203
 msgid "Review these changes"
 msgstr ""
 
-#: includes/class-preview.php:259
+#: includes/class-preview.php:261
 #: includes/class-screen.php:436
 #: includes/class-screen.php:728
 msgid "Open in the editor"
 msgstr ""
 
-#: includes/class-preview.php:262
+#: includes/class-preview.php:264
 #: includes/class-screen.php:435
 #: includes/class-screen.php:724
 #: assets/js/editor.js:214
 msgid "View what’s published"
 msgstr ""
 
-#: includes/class-preview.php:265
+#: includes/class-preview.php:267
 #: includes/class-screen.php:726
 msgid "Preview"
 msgstr ""
 
-#: includes/class-preview.php:266
+#: includes/class-preview.php:268
 msgid "This is a preview. Visitors don’t see these changes until they’re approved."
 msgstr ""
 

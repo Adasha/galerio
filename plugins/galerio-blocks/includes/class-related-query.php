@@ -126,7 +126,8 @@ final class Related_Query {
 	}
 
 	/**
-	 * IDs of the published items related to the current one, in saved order.
+	 * IDs of the items related to the current one, in saved order: the
+	 * published ones, and in a preview, those Galerio Core lets the person see.
 	 *
 	 * @param array $relation A field from relations().
 	 * @param int   $post_id  Current item.
@@ -138,6 +139,18 @@ final class Related_Query {
 		}
 
 		return wp_list_pluck( galerio_get_related( $relation['key'], $post_id ), 'ID' );
+	}
+
+	/**
+	 * The statuses a query needs to find related items, which were already
+	 * checked: Galerio Core gives unpublished ones only to people who can edit
+	 * them, in a preview.
+	 *
+	 * @param int[] $ids From related_ids().
+	 * @return string[]
+	 */
+	public static function statuses( $ids ) {
+		return array_values( array_unique( array_merge( array( 'publish' ), array_filter( array_map( 'get_post_status', $ids ) ) ) ) );
 	}
 
 	/**
@@ -161,6 +174,8 @@ final class Related_Query {
 		$query['post_type']           = $relation['target'];
 		$query['post__in']            = $ids ? $ids : array( 0 );
 		$query['ignore_sticky_posts'] = true;
+
+		$query['post_status'] = self::statuses( $ids );
 
 		if ( 'saved' === $order ) {
 			$query['orderby'] = 'post__in';
