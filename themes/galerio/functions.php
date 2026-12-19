@@ -9,6 +9,7 @@ add_action( 'after_setup_theme', 'galerio_load_textdomain' );
 add_action( 'init', 'galerio_register_pattern_category' );
 add_action( 'init', 'galerio_register_block_styles' );
 add_action( 'init', 'galerio_register_scripts' );
+add_action( 'admin_notices', 'galerio_missing_plugins_notice' );
 add_filter( 'render_block_core/cover', 'galerio_mark_imageless_cover', 10, 3 );
 add_filter( 'render_block_core/column', 'galerio_stays_in_view_script', 10, 2 );
 add_filter( 'render_block_galerio/gallery', 'galerio_skip_template_gallery', 10, 3 );
@@ -110,6 +111,40 @@ function galerio_register_scripts() {
 			'in_footer' => true,
 			'strategy'  => 'defer',
 		)
+	);
+}
+
+/**
+ * Say when a plugin the theme requires isn't active, as WordPress can't make
+ * a theme require plugins. Shown to people who can fix it, on the Dashboard,
+ * Themes and Plugins screens, with this theme or a child theme of it.
+ */
+function galerio_missing_plugins_notice() {
+	$screen = get_current_screen();
+
+	if ( ! $screen || ! in_array( $screen->id, array( 'dashboard', 'themes', 'plugins' ), true ) || ! current_user_can( 'activate_plugins' ) ) {
+		return;
+	}
+
+	$missing = array_filter(
+		array(
+			'Galerio Core'   => ! defined( 'GALERIO_CORE_VERSION' ),
+			'Galerio Blocks' => ! defined( 'GALERIO_BLOCKS_VERSION' ),
+		)
+	);
+
+	if ( ! $missing ) {
+		return;
+	}
+
+	wp_admin_notice(
+		sprintf(
+			/* translators: 1: names of plugins, 2: link to the Plugins screen. */
+			__( 'The Galerio theme requires plugins that aren’t active: %1$s. Install or activate them on the %2$s screen.', 'galerio' ),
+			esc_html( wp_sprintf( '%l', array_keys( $missing ) ) ),
+			sprintf( '<a href="%s">%s</a>', esc_url( admin_url( 'plugins.php' ) ), esc_html__( 'Plugins', 'galerio' ) )
+		),
+		array( 'type' => 'warning' )
 	);
 }
 

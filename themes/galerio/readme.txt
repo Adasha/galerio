@@ -3,7 +3,7 @@ Contributors: adasha
 Requires at least: 6.6
 Tested up to: 7.2
 Requires PHP: 7.4
-Version: 3.0.0-alpha.13
+Version: 3.0.0-alpha.14
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -13,7 +13,7 @@ A block theme for artists, galleries, collectives and publishers.
 
 Presents creators, works, collections and articles, with a page for each, archives, and links between related items.
 
-* Requires the Galerio Core plugin.
+* Requires the Galerio Core and Galerio Blocks plugins.
 * Two layouts: side menu (default) or top header.
 * Style variations: Gallery White and Dark Room (colours), Editorial (typography).
 * Page content is in patterns, so a child theme can change a page without copying its template. See the Galerio Child Starter theme.
@@ -26,6 +26,9 @@ Documentation: https://github.com/Adasha/galerio/tree/main/docs
 == Changelog ==
 
 Templates and parts customised in the Site Editor do not receive template changes. Add them by hand, or reset the template.
+
+= 3.0.0-alpha.14 =
+* Galerio Blocks is required, as well as Galerio Core. Administrators see a notice when either is not active.
 
 = 3.0.0-alpha.13 =
 * Shorter Site Editor description of card template parts.

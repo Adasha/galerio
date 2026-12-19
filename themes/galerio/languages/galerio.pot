@@ -8,15 +8,15 @@ msgstr ""
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "MIME-Version: 1.0\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
-"POT-Creation-Date: 2026-12-19T16:20:15+00:00\n"
-"Project-Id-Version: Galerio 3.0.0-alpha.13\n"
+"POT-Creation-Date: 2026-12-19T21:43:31+00:00\n"
+"Project-Id-Version: Galerio 3.0.0-alpha.14\n"
 "Report-Msgid-Bugs-To: https://wordpress.org/support/theme/galerio\n"
 "X-Domain: galerio\n"
 "X-Generator: WP-CLI 3.0.1\n"
 
 #. Theme Name of the theme
 #: style.css:2
-#: functions.php:37
+#: functions.php:38
 msgid "Galerio"
 msgstr ""
 
@@ -27,7 +27,7 @@ msgstr ""
 
 #. Description of the theme
 #: style.css:6
-msgid "A block theme for artists, galleries, collectives and publishers. It presents creators, works, collections and articles from the Galerio Core plugin, with layouts for each, translatable patterns a child theme can override one at a time, and colour and typography style variations. Requires the Galerio Core plugin."
+msgid "A block theme for artists, galleries, collectives and publishers. It presents creators, works, collections and articles from the Galerio Core plugin, with layouts for each, translatable patterns a child theme can override one at a time, and colour and typography style variations. Requires the Galerio Core and Galerio Blocks plugins."
 msgstr ""
 
 #. Author of the theme
@@ -40,73 +40,83 @@ msgstr ""
 msgid "https://adasha.com"
 msgstr ""
 
-#: functions.php:50
-#: functions.php:56
+#: functions.php:51
+#: functions.php:57
 msgid "Buttons"
 msgstr ""
 
-#: functions.php:62
+#: functions.php:63
 msgid "Keep words whole"
 msgstr ""
 
-#: functions.php:66
+#: functions.php:67
 msgid "Hyphenate"
 msgstr ""
 
-#: functions.php:72
+#: functions.php:73
 msgid "Main Menu"
 msgstr ""
 
-#: functions.php:78
+#: functions.php:79
 msgid "Stays in view"
 msgstr ""
 
-#: functions.php:84
+#: functions.php:85
 msgid "Asides"
 msgstr ""
 
-#: functions.php:88
+#: functions.php:89
 msgid "Image Box"
 msgstr ""
 
+#. translators: 1: names of plugins, 2: link to the Plugins screen.
+#: functions.php:143
+#, php-format
+msgid "The Galerio theme requires plugins that aren’t active: %1$s. Install or activate them on the %2$s screen."
+msgstr ""
+
+#: functions.php:145
+msgid "Plugins"
+msgstr ""
+
 #. translators: %s: A content type's name, such as Work.
-#: functions.php:257
+#: functions.php:292
 #, php-format
 msgid "%s page"
 msgstr ""
 
 #. translators: %s: A content type's name, such as Work.
-#: functions.php:259
+#: functions.php:294
 #, php-format
 msgid "Shows one item of the type %s."
 msgstr ""
 
 #. translators: %s: A content type's plural name, such as Works.
 #. translators: %s: A taxonomy's name, such as Group.
-#: functions.php:263
-#: functions.php:274
+#: functions.php:298
+#: functions.php:309
 #, php-format
 msgid "%s archive"
 msgstr ""
 
 #. translators: %s: A content type's plural name, such as Works.
-#: functions.php:265
+#: functions.php:300
 #, php-format
 msgid "Lists the %s."
 msgstr ""
 
 #. translators: %s: A taxonomy's plural name, such as Groups.
-#: functions.php:276
+#: functions.php:311
 #, php-format
 msgid "Lists the items in one of the %s."
 msgstr ""
 
-#: functions.php:440
+#: functions.php:475
 msgctxt "template part area"
 msgid "Card"
 msgstr ""
 
-#: functions.php:441
+#: functions.php:476
 msgid "How an item looks in lists such as archives, Query Loops and carousels. Edits apply to every list using it."
 msgstr ""
 
