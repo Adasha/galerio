@@ -472,20 +472,30 @@ final class Changes {
 		$result = self::set_status( $change_id, 'draft' );
 
 		if ( true === $result ) {
-			update_post_meta(
-				$change_id,
-				self::NOTE,
-				wp_slash(
-					array(
-						'note' => sanitize_textarea_field( $note ),
-						'user' => get_current_user_id(),
-						'time' => time(),
-					)
-				)
-			);
+			self::save_note( $change_id, $note );
 		}
 
 		return $result;
+	}
+
+	/**
+	 * Keep a reviewer's note with a change or a new item they sent back.
+	 *
+	 * @param int    $post_id Change or new item.
+	 * @param string $note    Note.
+	 */
+	public static function save_note( $post_id, $note ) {
+		update_post_meta(
+			$post_id,
+			self::NOTE,
+			wp_slash(
+				array(
+					'note' => sanitize_textarea_field( $note ),
+					'user' => get_current_user_id(),
+					'time' => time(),
+				)
+			)
+		);
 	}
 
 	/**

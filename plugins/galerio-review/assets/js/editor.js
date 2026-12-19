@@ -1,5 +1,5 @@
 /**
- * The editor, on a held change: says what's being edited, offers the item's
+ * The editor, on a held change or a new item that was sent back: says what's being edited, offers the item's
  * taxonomies, and words deleting the change as discarding it.
  *
  * Settings come from `window.galerioReviewEditor`, added by the Editor class.
@@ -37,49 +37,59 @@
 		return taxonomies;
 	}
 
-	// The taxonomies aren't registered for changes on the server, where that
-	// would alter archives, so the editor is told of them here.
-	wp.apiFetch.use( async ( options, next ) => {
-		const result = await next( options );
-		const isList = /^\/?wp\/v2\/taxonomies(\?|$)/.test(
-			options.path || ''
-		);
+	if ( data.isChange ) {
+		actAsItem();
+	}
 
-		if ( ! isList || ( options.method && 'GET' !== options.method ) ) {
-			return result;
-		}
-
-		if ( result instanceof window.Response ) {
-			return new window.Response(
-				JSON.stringify( withChange( await result.json() ) ),
-				{ status: result.status, headers: result.headers }
+	/**
+	 * Make the editor treat a change as the item it's for.
+	 */
+	function actAsItem() {
+		// The taxonomies aren't registered for changes on the server, where that
+		// would alter archives, so the editor is told of them here.
+		wp.apiFetch.use( async ( options, next ) => {
+			const result = await next( options );
+			const isList = /^\/?wp\/v2\/taxonomies(\?|$)/.test(
+				options.path || ''
 			);
-		}
 
-		return withChange( result );
-	} );
+			if ( ! isList || ( options.method && 'GET' !== options.method ) ) {
+				return result;
+			}
 
-	// WordPress puts the title in place of %s.
-	/* translators: %s: an item's title. */
-	const discard = __(
-		'Discard the changes to “%s”? What’s published stays as it is.',
-		'galerio-review'
-	);
-	const wording = {
-		'Move to trash': __( 'Discard changes', 'galerio-review' ),
-		'Delete permanently': __( 'Discard changes', 'galerio-review' ),
-		'Are you sure you want to move "%s" to the trash?': discard,
-		'Are you sure you want to permanently delete "%s"?': discard,
-	};
+			if ( result instanceof window.Response ) {
+				return new window.Response(
+					JSON.stringify( withChange( await result.json() ) ),
+					{ status: result.status, headers: result.headers }
+				);
+			}
 
-	addFilter(
-		'i18n.gettext_default',
-		'galerio-review/wording',
-		( translation, text ) =>
-			Object.prototype.hasOwnProperty.call( wording, text )
-				? wording[ text ]
-				: translation
-	);
+			return withChange( result );
+		} );
+
+		// WordPress puts the title in place of %s.
+		const discard =
+			/* translators: %s: an item's title. */
+			__(
+				'Discard the changes to “%s”? What’s published stays as it is.',
+				'galerio-review'
+			);
+		const wording = {
+			'Move to trash': __( 'Discard changes', 'galerio-review' ),
+			'Delete permanently': __( 'Discard changes', 'galerio-review' ),
+			'Are you sure you want to move "%s" to the trash?': discard,
+			'Are you sure you want to permanently delete "%s"?': discard,
+		};
+
+		addFilter(
+			'i18n.gettext_default',
+			'galerio-review/wording',
+			( translation, text ) =>
+				Object.prototype.hasOwnProperty.call( wording, text )
+					? wording[ text ]
+					: translation
+		);
+	}
 
 	/**
 	 * What to tell the person above the content.
@@ -107,16 +117,10 @@
 			const heading = name
 				? sprintf(
 						/* translators: %s: a person's name. */
-						__(
-							'%s sent these changes back to you.',
-							'galerio-review'
-						),
+						__( '%s sent this back to you.', 'galerio-review' ),
 						name
 					)
-				: __(
-						'These changes were sent back to you.',
-						'galerio-review'
-					);
+				: __( 'This was sent back to you.', 'galerio-review' );
 
 			return {
 				kind: 'warning',
@@ -148,10 +152,16 @@
 				select( 'core/editor' ).getCurrentPostAttribute( 'status' ),
 			[]
 		);
-		const { createNotice } = useDispatch( 'core/notices' );
+		const { createNotice, removeNotice } = useDispatch( 'core/notices' );
 
 		useEffect( () => {
 			if ( ! status || 'trash' === status ) {
+				return;
+			}
+
+			// A new item has only its note to show.
+			if ( ! data.isChange && 'draft' !== status ) {
+				removeNotice( 'galerio-review-change' );
 				return;
 			}
 
@@ -165,19 +175,22 @@
 			createNotice( kind, text, {
 				id: 'galerio-review-change',
 				isDismissible: false,
-				actions: data.url
-					? [
-							{
-								label: __(
-									'View what’s published',
-									'galerio-review'
-								),
-								url: data.url,
-							},
-						]
-					: [],
+				actions: [
+					data.review &&
+						'pending' === status && {
+							label: __(
+								'Review these changes',
+								'galerio-review'
+							),
+							url: data.review,
+						},
+					data.url && {
+						label: __( 'View what’s published', 'galerio-review' ),
+						url: data.url,
+					},
+				].filter( Boolean ),
 			} );
-		}, [ status, createNotice ] );
+		}, [ status, createNotice, removeNotice ] );
 
 		return null;
 	}
