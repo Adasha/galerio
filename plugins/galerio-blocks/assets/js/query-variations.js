@@ -168,7 +168,7 @@
 				],
 			],
 			// The date filter sets the order.
-			controls: [ 'taxQuery', 'search' ],
+			controls: [ 'postCount', 'taxQuery', 'search' ],
 		},
 	];
 
@@ -189,6 +189,7 @@
 			isActive: [ 'namespace' ],
 			allowedControls: variation.controls || [
 				'order',
+				'postCount',
 				'taxQuery',
 				'search',
 			],

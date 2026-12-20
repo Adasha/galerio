@@ -22,6 +22,36 @@ import ServerSideRender from '@wordpress/server-side-render';
 
 const FIELDS = window.galerioGallery?.fields || [];
 
+/**
+ * The image lists a gallery can show: those of the item it's in. A template
+ * or pattern has no item yet, so it offers them all, with the content type
+ * added where two share a name. Other content, such as a page, has none.
+ *
+ * @param {string|undefined} postType Content type the block is in.
+ * @param {string}           selected Key of the field in use, always kept.
+ * @return {Object[]} Options for the select control.
+ */
+function fieldOptions( postType, selected ) {
+	const anywhere = ! postType || postType.startsWith( 'wp_' );
+
+	return FIELDS.filter(
+		( item ) =>
+			anywhere || item.postType === postType || item.key === selected
+	).map( ( item, index, shown ) => ( {
+		label: shown.some(
+			( other ) => other !== item && other.label === item.label
+		)
+			? sprintf(
+					/* translators: 1: field, such as "Images", 2: content type, such as "Works". */
+					__( '%1$s (%2$s)', 'galerio-blocks' ),
+					item.label,
+					item.typeLabel
+				)
+			: item.label,
+		value: item.key,
+	} ) );
+}
+
 const RATIOS = [
 	{ label: __( 'Square', 'galerio-blocks' ), value: '1' },
 	{ label: __( 'Landscape, 4:3', 'galerio-blocks' ), value: '4/3' },
@@ -47,9 +77,6 @@ export default function Edit( { attributes, setAttributes, context } ) {
 	} = attributes;
 	const blockProps = useBlockProps();
 	const chosen = source === 'media';
-	const ownFields = FIELDS.filter(
-		( item ) => item.postType === context.postType
-	);
 	const onSelect = ( media ) =>
 		setAttributes( { ids: media.map( ( item ) => item.id ) } );
 
@@ -92,12 +119,7 @@ export default function Edit( { attributes, setAttributes, context } ) {
 								),
 								value: '',
 							},
-							...( ownFields.length ? ownFields : FIELDS ).map(
-								( item ) => ( {
-									label: item.label,
-									value: item.key,
-								} )
-							),
+							...fieldOptions( context.postType, field ),
 							{
 								label: __(
 									'Images chosen here',
