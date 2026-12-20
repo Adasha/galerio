@@ -4,7 +4,7 @@ Tags: carousel, slider, gallery, exhibition, art
 Requires at least: 6.6
 Tested up to: 7.2
 Requires PHP: 7.4
-Stable tag: 0.4.5-alpha.1
+Stable tag: 0.4.6-alpha.1
 License: GPL-2.0-or-later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -58,6 +58,10 @@ Names follow the site's names for its content types.
 Galerio is in alpha. Breaking changes are possible.
 
 == Changelog ==
+
+= 0.4.6-alpha.1 =
+* Galerio's Query Loops have WordPress's Items per page setting, so they can show more or fewer than nine items.
+* Gallery: "Images come from" no longer offers "Images" twice. Pages offer only lists they can use, and templates name the content type.
 
 = 0.4.5-alpha.1 =
 * Gallery: captions, and so the lightbox, include each image's credit and copyright, unless the caption already gives them. Requires Galerio Core 0.23.0.

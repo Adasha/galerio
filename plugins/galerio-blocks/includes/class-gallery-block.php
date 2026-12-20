@@ -52,7 +52,7 @@ final class Gallery_Block {
 	/**
 	 * Image-list fields, from Galerio Core when it's active.
 	 *
-	 * @return array[] Each with `key`, `label` and `postType`.
+	 * @return array[] Each with `key`, `label`, `postType` and `typeLabel`.
 	 */
 	public static function fields() {
 		if ( ! function_exists( 'galerio_fields' ) ) {
@@ -64,10 +64,12 @@ final class Gallery_Block {
 
 		foreach ( galerio_fields()->all() as $field ) {
 			if ( 'image' === $field->type && $field->multiple && $field->public && isset( $types[ $field->object ] ) ) {
+				$type     = get_post_type_object( $types[ $field->object ] );
 				$fields[] = array(
-					'key'      => $field->key,
-					'label'    => $field->label,
-					'postType' => $types[ $field->object ],
+					'key'       => $field->key,
+					'label'     => $field->label,
+					'postType'  => $types[ $field->object ],
+					'typeLabel' => $type ? $type->labels->name : $types[ $field->object ],
 				);
 			}
 		}

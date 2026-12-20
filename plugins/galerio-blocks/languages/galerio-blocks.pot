@@ -8,8 +8,8 @@ msgstr ""
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "MIME-Version: 1.0\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
-"POT-Creation-Date: 2026-12-20T17:33:16+00:00\n"
-"Project-Id-Version: Galerio Blocks 0.4.5-alpha.1\n"
+"POT-Creation-Date: 2026-12-20T19:19:15+00:00\n"
+"Project-Id-Version: Galerio Blocks 0.4.6-alpha.1\n"
 "Report-Msgid-Bugs-To: https://wordpress.org/support/plugin/galerio-blocks\n"
 "X-Domain: galerio-blocks\n"
 "X-Generator: WP-CLI 3.0.1\n"
@@ -95,7 +95,7 @@ msgstr ""
 #. translators: 1: slide number, 2: number of slides.
 #. translators: 1: image number, 2: number of images.
 #: includes/class-carousel-block.php:463
-#: includes/class-gallery-block.php:206
+#: includes/class-gallery-block.php:208
 #, php-format
 msgid "%1$d of %2$d"
 msgstr ""
@@ -168,23 +168,23 @@ msgctxt "exhibition status"
 msgid "Past"
 msgstr ""
 
-#: includes/class-gallery-block.php:176
+#: includes/class-gallery-block.php:178
 msgid "No images to show yet."
 msgstr ""
 
-#: includes/class-gallery-block.php:201
+#: includes/class-gallery-block.php:203
 msgid "Image viewer"
 msgstr ""
 
-#: includes/class-gallery-block.php:202
+#: includes/class-gallery-block.php:204
 msgid "Close"
 msgstr ""
 
-#: includes/class-gallery-block.php:203
+#: includes/class-gallery-block.php:205
 msgid "Previous image"
 msgstr ""
 
-#: includes/class-gallery-block.php:204
+#: includes/class-gallery-block.php:206
 msgid "Next image"
 msgstr ""
 
@@ -238,47 +238,47 @@ msgstr ""
 msgid "Current and upcoming exhibitions, soonest first. Can be limited to current, upcoming or past."
 msgstr ""
 
-#: assets/js/query-variations.js:200
+#: assets/js/query-variations.js:201
 msgid "On now and upcoming"
 msgstr ""
 
-#: assets/js/query-variations.js:203
+#: assets/js/query-variations.js:204
 msgid "On now"
 msgstr ""
 
-#: assets/js/query-variations.js:204
+#: assets/js/query-variations.js:205
 msgid "Upcoming"
 msgstr ""
 
-#: assets/js/query-variations.js:206
+#: assets/js/query-variations.js:207
 msgid "Past, most recent first"
 msgstr ""
 
-#: assets/js/query-variations.js:235
+#: assets/js/query-variations.js:236
 #: build/exhibition-dates/index.js:5
 msgid "Dates"
 msgstr ""
 
-#: assets/js/query-variations.js:239
-#: assets/js/query-variations.js:301
+#: assets/js/query-variations.js:240
+#: assets/js/query-variations.js:302
 #: assets/js/related-query.js:148
 #: build/carousel/index.js:1
 msgid "Show"
 msgstr ""
 
-#: assets/js/query-variations.js:243
+#: assets/js/query-variations.js:244
 msgid "The editor shows them all; the site shows only those that match, by today’s date."
 msgstr ""
 
-#: assets/js/query-variations.js:292
+#: assets/js/query-variations.js:293
 msgid "Availability"
 msgstr ""
 
-#: assets/js/query-variations.js:305
+#: assets/js/query-variations.js:306
 msgid "All"
 msgstr ""
 
-#: assets/js/query-variations.js:312
+#: assets/js/query-variations.js:313
 msgid "The editor shows them all; the site shows only those that match."
 msgstr ""
 
@@ -314,7 +314,7 @@ msgstr ""
 
 #: assets/js/related-query.js:195
 #: build/carousel/index.js:1
-#: build/gallery/index.js:2
+#: build/gallery/index.js:3
 msgid "Order"
 msgstr ""
 
@@ -627,155 +627,161 @@ msgstr ""
 msgid "Exhibition dates show here when the collection has them."
 msgstr ""
 
-#: build/gallery/index.js:1
+#. translators: 1: field, such as "Images", 2: content type, such as "Works".
+#: build/gallery/index.js:2
+#, js-format
+msgid "%1$s (%2$s)"
+msgstr ""
+
+#: build/gallery/index.js:2
 msgid "Square"
 msgstr ""
 
-#: build/gallery/index.js:1
+#: build/gallery/index.js:2
 msgid "Landscape, 4:3"
 msgstr ""
 
-#: build/gallery/index.js:1
+#: build/gallery/index.js:2
 msgid "Portrait, 3:4"
 msgstr ""
 
-#: build/gallery/index.js:1
+#: build/gallery/index.js:2
 msgid "Landscape, 3:2"
 msgstr ""
 
-#: build/gallery/index.js:1
+#: build/gallery/index.js:2
 msgid "Portrait, 2:3"
 msgstr ""
 
-#: build/gallery/index.js:1
+#: build/gallery/index.js:2
 msgid "Wide, 16:9"
 msgstr ""
 
-#: build/gallery/index.js:1
+#: build/gallery/index.js:2
 msgid "Each image’s own shape"
 msgstr ""
 
-#: build/gallery/index.js:1
+#: build/gallery/index.js:2
 msgid "Edit images"
 msgstr ""
 
-#: build/gallery/index.js:1
+#: build/gallery/index.js:2
 msgid "Choose images"
 msgstr ""
 
-#: build/gallery/index.js:1
+#: build/gallery/index.js:2
 msgid "Images"
 msgstr ""
 
-#: build/gallery/index.js:1
+#: build/gallery/index.js:2
 msgid "Images come from"
 msgstr ""
 
-#: build/gallery/index.js:1
+#: build/gallery/index.js:2
 msgid "This item’s images"
 msgstr ""
 
-#: build/gallery/index.js:1
+#: build/gallery/index.js:2
 msgid "Images chosen here"
 msgstr ""
 
 #. translators: %d: number of images.
-#: build/gallery/index.js:2
+#: build/gallery/index.js:3
 #, js-format
 msgid "%d image chosen. Use the toolbar to change them."
 msgid_plural "%d images chosen. Use the toolbar to change them."
 msgstr[0] ""
 msgstr[1] ""
 
-#: build/gallery/index.js:2
+#: build/gallery/index.js:3
 msgid "Uses the current item’s own images, so it suits templates."
 msgstr ""
 
-#: build/gallery/index.js:2
+#: build/gallery/index.js:3
 msgid "Automatic (follows the collection’s Shuffle images)"
 msgstr ""
 
-#: build/gallery/index.js:2
+#: build/gallery/index.js:3
 msgid "As saved"
 msgstr ""
 
-#: build/gallery/index.js:2
+#: build/gallery/index.js:3
 msgid "Random on every visit"
 msgstr ""
 
-#: build/gallery/index.js:2
+#: build/gallery/index.js:3
 msgid "Layout"
 msgstr ""
 
-#: build/gallery/index.js:2
+#: build/gallery/index.js:3
 msgid "Grid"
 msgstr ""
 
-#: build/gallery/index.js:2
+#: build/gallery/index.js:3
 msgid "Masonry (each image’s own shape)"
 msgstr ""
 
-#: build/gallery/index.js:2
+#: build/gallery/index.js:3
 msgid "One after another, full width"
 msgstr ""
 
-#: build/gallery/index.js:2
+#: build/gallery/index.js:3
 msgid "Columns"
 msgstr ""
 
-#: build/gallery/index.js:2
+#: build/gallery/index.js:3
 msgid "Phones show two at most."
 msgstr ""
 
-#: build/gallery/index.js:2
+#: build/gallery/index.js:3
 msgid "Shape"
 msgstr ""
 
-#: build/gallery/index.js:2
+#: build/gallery/index.js:3
 msgid "Captions"
 msgstr ""
 
-#: build/gallery/index.js:2
+#: build/gallery/index.js:3
 msgid "Image credits show with captions."
 msgstr ""
 
-#: build/gallery/index.js:2
+#: build/gallery/index.js:3
 msgid "None"
 msgstr ""
 
-#: build/gallery/index.js:2
+#: build/gallery/index.js:3
 msgid "The image’s caption"
 msgstr ""
 
-#: build/gallery/index.js:2
+#: build/gallery/index.js:3
 msgid "Title and caption"
 msgstr ""
 
-#: build/gallery/index.js:2
+#: build/gallery/index.js:3
 msgid "Image size"
 msgstr ""
 
-#: build/gallery/index.js:2
+#: build/gallery/index.js:3
 msgid "Medium"
 msgstr ""
 
-#: build/gallery/index.js:2
+#: build/gallery/index.js:3
 msgid "Large"
 msgstr ""
 
-#: build/gallery/index.js:2
+#: build/gallery/index.js:3
 msgid "Full size"
 msgstr ""
 
-#: build/gallery/index.js:2
+#: build/gallery/index.js:3
 msgid "Open images in a lightbox"
 msgstr ""
 
-#: build/gallery/index.js:2
+#: build/gallery/index.js:3
 msgid "Galerio Gallery"
 msgstr ""
 
-#: build/gallery/index.js:2
+#: build/gallery/index.js:3
 msgid "Choose images from the Media Library, or upload new ones."
 msgstr ""
 

@@ -51,6 +51,52 @@ test.describe( 'Gallery block', () => {
 		await expect.poll( () => items.count() ).toBeGreaterThan( 1 );
 	} );
 
+	test( 'offers only the image lists the content can use', async ( {
+		admin,
+		editor,
+		page: browser,
+		requestUtils,
+	} ) => {
+		const options = async () => {
+			await editor.openDocumentSettingsSidebar();
+			return browser
+				.getByRole( 'combobox', { name: 'Images come from' } )
+				.locator( 'option' )
+				.allInnerTexts();
+		};
+
+		await admin.createNewPost( { postType: 'page' } );
+		await editor.insertBlock( { name: 'galerio/gallery' } );
+		expect( await options() ).toEqual( [
+			'This item’s images',
+			'Images chosen here',
+		] );
+
+		const [ collection ] = await requestUtils.rest( {
+			path: '/wp/v2/galerio_collection',
+			params: { slug: 'shorelines', context: 'edit' },
+		} );
+		await admin.editPost( collection.id );
+		await editor.insertBlock( { name: 'galerio/gallery' } );
+		expect( await options() ).toEqual( [
+			'This item’s images',
+			'Images',
+			'Images chosen here',
+		] );
+
+		// A general template has no content type, so it offers every list by type.
+		await admin.visitSiteEditor( {
+			postId: 'galerio//index',
+			postType: 'wp_template',
+			canvas: 'edit',
+		} );
+		await editor.insertBlock( { name: 'galerio/gallery' } );
+		const all = await options();
+		expect( new Set( all ).size ).toBe( all.length );
+		expect( all ).toContain( 'Images (Works)' );
+		expect( all ).toContain( 'Images (Collections)' );
+	} );
+
 	test( 'opens images in a lightbox and moves between them', async ( {
 		page: browser,
 	} ) => {

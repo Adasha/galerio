@@ -54,6 +54,19 @@ test.describe( 'Query Loop variations', () => {
 
 		expect( renders ).toBe( 0 );
 
+		// The number of items can be changed.
+		const perPage = page.getByRole( 'spinbutton', {
+			name: 'Items per page',
+		} );
+		await expect( perPage ).toHaveValue( '9' );
+		await perPage.fill( '12' );
+		await expect
+			.poll( async () => {
+				const [ block ] = await editor.getBlocks();
+				return block.attributes.query.perPage;
+			} )
+			.toBe( 12 );
+
 		// The preview reads as the page does.
 		const previews = await editor.canvas
 			.locator( '.wp-block-galerio-exhibition-dates' )
