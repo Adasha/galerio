@@ -4,7 +4,7 @@ Tags: gallery, art, artist, exhibition, portfolio
 Requires at least: 6.6
 Tested up to: 7.2
 Requires PHP: 7.4
-Stable tag: 0.18.0-alpha.1
+Stable tag: 0.19.0-alpha.1
 License: GPL-2.0-or-later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -21,6 +21,11 @@ Documentation: https://github.com/Adasha/galerio/tree/main/docs
 Galerio is in alpha. Breaking changes are possible.
 
 == Changelog ==
+
+= 0.19.0-alpha.1 =
+* New field `profile.curated_collections`: the collections a profile curated, filled in from each collection's Curators.
+* Upgrade: run `wp galerio fields repair` once, to add collections whose curators were chosen earlier. Sites on Pods: import the package again, then save each collection that has curators.
+* Curators is for curators only. Helpers go in Other contributors.
 
 = 0.18.0-alpha.1 =
 * New field `profile.lifespan_label`: a profile's years as shown. Collectives read "est. 2015" or "2015–2021", people "b. 1840 – d. 1926".

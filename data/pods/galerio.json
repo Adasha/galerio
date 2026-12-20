@@ -746,7 +746,7 @@
                             "id": 27,
                             "label": "Curators",
                             "type": "pick",
-                            "description": "Profiles of the people who curated or helped put the collection together.",
+                            "description": "The people who curated the collection.",
                             "pick_allow_add_new": "1",
                             "pick_format_multi": "list",
                             "pick_format_type": "multi",
@@ -763,6 +763,7 @@
                             "rest_pick_depth": "1",
                             "rest_pick_response": "array",
                             "roles_allowed": "administrator",
+                            "sister_id": "130",
                             "weight": 1
                         },
                         {
@@ -1823,6 +1824,54 @@
                             ],
                             "sister_id": "4",
                             "weight": 4
+                        },
+                        {
+                            "name": "curated_collections",
+                            "id": 130,
+                            "label": "Curated collections",
+                            "type": "pick",
+                            "default_empty_fields": "0",
+                            "default_evaluate_tags": "0",
+                            "description": "",
+                            "enable_conditional_logic": "0",
+                            "pick_allow_add_new": "1",
+                            "pick_display_format_multi": "default",
+                            "pick_display_format_separator": ", ",
+                            "pick_format_multi": "list",
+                            "pick_format_multi_help": "0",
+                            "pick_format_single": "dropdown",
+                            "pick_format_single_help": "0",
+                            "pick_format_type": "multi",
+                            "pick_limit": "0",
+                            "pick_object": "post_type",
+                            "pick_post_author": "0",
+                            "pick_post_status": [
+                                "publish",
+                                "private"
+                            ],
+                            "pick_show_edit_link": "1",
+                            "pick_show_icon": "1",
+                            "pick_show_view_link": "1",
+                            "pick_sync_taxonomy": "0",
+                            "pick_sync_taxonomy_hide_taxonomy_ui": "0",
+                            "pick_table": "-- Select One --",
+                            "pick_taggable": "0",
+                            "pick_user_role": "Administrator",
+                            "pick_val": "galerio_collection",
+                            "repeatable": "0",
+                            "repeatable_format": "default",
+                            "required": "0",
+                            "rest_pick_depth": "1",
+                            "rest_pick_response": "array",
+                            "restrict_role": "1",
+                            "revisions_revision_field": "0",
+                            "roles_allowed": [
+                                "administrator",
+                                "editor",
+                                "author"
+                            ],
+                            "sister_id": "27",
+                            "weight": 5
                         }
                     ]
                 },

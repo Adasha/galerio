@@ -179,6 +179,17 @@ test.describe( 'Field details', () => {
 		await expect(
 			main.getByRole( 'heading', { name: 'Tomos Price' } )
 		).toBeVisible();
+
+		// What they curated has a list of its own.
+		const curated = main.locator( '.wp-block-query' ).filter( {
+			has: page.getByRole( 'heading', { name: 'Curated collections' } ),
+		} );
+		await expect(
+			curated.getByRole( 'heading', { name: 'Studio Ceramics' } )
+		).toBeVisible();
+		await expect(
+			curated.getByRole( 'heading', { name: 'Shorelines' } )
+		).toHaveCount( 0 );
 	} );
 
 	test( 'the articles archive lists articles with their bylines', async ( {

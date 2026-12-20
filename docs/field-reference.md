@@ -64,6 +64,7 @@ Generated from the field registry by `npm run docs:fields`. Do not edit the tabl
 | `profile.accolades` | Accolades | Plain text, several lines (list) |  |
 | `profile.works` | Works | Relationship to works (list) |  |
 | `profile.collections` | Collections | Relationship to collections (list) |  |
+| `profile.curated_collections` | Curated collections | Relationship to collections (list) |  |
 | `profile.article_mentions` | Mentioned in articles | Relationship to articles (list) |  |
 | `profile.related_profiles` | Related profiles | Relationship to profiles (list) |  |
 | `profile.authored_articles` | Authored articles | Relationship to articles (list) |  |
