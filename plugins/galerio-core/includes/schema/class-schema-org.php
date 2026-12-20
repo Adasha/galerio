@@ -7,6 +7,7 @@
 
 namespace Galerio\Core\Schema;
 
+use Galerio\Core\Aliases\Aliases;
 use Galerio\Core\Fields\Dates;
 use WP_Post;
 use WP_Term;
@@ -21,7 +22,9 @@ defined( 'ABSPATH' ) || exit;
  *   medium term can set the type, and terms inherit their parent's.
  * - A profile is a Person, or an Organization for collectives. Anything the
  *   profile hides (portrait, nationality, lifespan, links) is left out.
- * - A collection with dates is an ExhibitionEvent, otherwise a Collection.
+ * - A collection with dates is an ExhibitionEvent, or an Event when its
+ *   category or the site's name for collections says so, such as a tour.
+ *   One without dates is a Collection.
  */
 final class Schema_Org {
 
@@ -68,7 +71,8 @@ final class Schema_Org {
 				'Photograph'       => __( 'Photograph', 'galerio-core' ),
 				'Sculpture'        => __( 'Sculpture', 'galerio-core' ),
 				'MusicComposition' => __( 'Music composition', 'galerio-core' ),
-				'MusicRecording'   => __( 'Music recording', 'galerio-core' ),
+				'MusicAlbum'       => __( 'Music album', 'galerio-core' ),
+				'MusicRecording'   => __( 'Music recording (one track)', 'galerio-core' ),
 				'AudioObject'      => __( 'Sound or audio work', 'galerio-core' ),
 				'Book'             => __( 'Book', 'galerio-core' ),
 				'Movie'            => __( 'Film', 'galerio-core' ),
@@ -88,7 +92,8 @@ final class Schema_Org {
 			'/draw|charcoal|pencil|graphite|pastel|(^|-)ink(-|$)/' => 'Drawing',
 			'/photo/'                        => 'Photograph',
 			'/sculpt|bronze|carv/'           => 'Sculpture',
-			'/recording|album/'              => 'MusicRecording',
+			'/album|(^|-)(lp|ep)(-|$)/'      => 'MusicAlbum',
+			'/recording/'                    => 'MusicRecording',
 			'/music|composition|song/'       => 'MusicComposition',
 			'/sound|audio|radio/'            => 'AudioObject',
 			'/^book|artists-book/'           => 'Book',
@@ -252,7 +257,7 @@ final class Schema_Org {
 			unset( $data['genre'] );
 		}
 
-		if ( in_array( $type, array( 'MusicRecording', 'AudioObject', 'VideoObject', 'Movie' ), true ) && galerio_get_field( 'work.duration', $post ) ) {
+		if ( in_array( $type, array( 'MusicAlbum', 'MusicRecording', 'AudioObject', 'VideoObject', 'Movie' ), true ) && galerio_get_field( 'work.duration', $post ) ) {
 			$data['timeRequired'] = galerio_get_field( 'work.duration', $post );
 		}
 
@@ -312,7 +317,29 @@ final class Schema_Org {
 	}
 
 	/**
-	 * A collection: an exhibition when it has dates.
+	 * The type of a collection with dates, from the slugs of its categories or,
+	 * when those don't say, the site's slug for collections.
+	 *
+	 * @param WP_Post $post Collection.
+	 * @return string
+	 */
+	private static function event_type( WP_Post $post ) {
+		$terms = get_the_terms( $post, 'galerio_collection_category' );
+		$slugs = is_array( $terms ) ? wp_list_pluck( $terms, 'slug' ) : array();
+
+		if ( preg_grep( '/exhibition/', $slugs ) ) {
+			return 'ExhibitionEvent';
+		}
+
+		// A virtual tour is a way to see an exhibition.
+		$slugs   = preg_grep( '/virtual/', $slugs, PREG_GREP_INVERT );
+		$slugs[] = Aliases::effective( 'types', 'collection', 'slug' );
+
+		return preg_grep( '/(^|-)(event|tour|concert|gig|festival|launch|performance|screening)s?(-|$)/', $slugs ) ? 'Event' : 'ExhibitionEvent';
+	}
+
+	/**
+	 * A collection: an exhibition or another event when it has dates.
 	 *
 	 * @param WP_Post $post Collection.
 	 * @return array
@@ -325,7 +352,7 @@ final class Schema_Org {
 		$summary  = galerio_get_field( 'collection.standfirst', $post );
 
 		$data = array(
-			'@type'       => $start ? 'ExhibitionEvent' : 'Collection',
+			'@type'       => $start ? self::event_type( $post ) : 'Collection',
 			'@id'         => get_permalink( $post ) . '#collection',
 			'name'        => get_the_title( $post ),
 			'url'         => get_permalink( $post ),
