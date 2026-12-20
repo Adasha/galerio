@@ -397,6 +397,16 @@ return array(
 		'multiple' => true,
 		'label'    => '{Collections}',
 	),
+	'profile.curated_collections'    => array(
+		'group'    => 'relationships',
+		'roles'    => array( 'administrator', 'editor', 'author' ),
+		'type'     => 'relation',
+		'target'   => 'collection',
+		'inverse'  => 'collection.curators',
+		'multiple' => true,
+		/* translators: Keep {collections} as it is: it becomes this site's name for collections. */
+		'label'    => __( 'Curated {collections}', 'galerio-core' ),
+	),
 	'profile.article_mentions'       => array(
 		'group'    => 'relationships',
 		'roles'    => array( 'administrator', 'editor', 'author' ),
@@ -529,15 +539,16 @@ return array(
 	),
 	'collection.curators'            => array(
 		/* translators: Keep {collection} as it is: it becomes this site's name for collections. */
-		'description' => __( 'The people who curated or helped put the {collection} together.', 'galerio-core' ),
+		'description' => __( 'The people who curated the {collection}.', 'galerio-core' ),
 		'group'       => 'relationships',
 		'type'        => 'relation',
 		'target'      => 'profile',
+		'inverse'     => 'profile.curated_collections',
 		'multiple'    => true,
 		'label'       => __( 'Curators', 'galerio-core' ),
 	),
 	'collection.other_contributors'  => array(
-		'description' => __( 'Contributors without a page of their own, one per line.', 'galerio-core' ),
+		'description' => __( 'Helpers, and contributors without a page of their own, one per line.', 'galerio-core' ),
 		'group'       => 'relationships',
 		'multiple'    => true,
 		'label'       => __( 'Other contributors', 'galerio-core' ),

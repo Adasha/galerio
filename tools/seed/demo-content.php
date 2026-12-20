@@ -381,6 +381,7 @@ function galerio_demo_seed( array $args ) {
 			// One of this site's own pages, which embeds without a network request.
 			'embeds'       => array( get_permalink( $works[4] ) ),
 			'profiles'     => array( $profiles['kiln'] ),
+			'curators'     => array( $profiles['ana'] ),
 			'works'        => array_slice( $works, 4 ),
 		),
 		array( 'galerio_collection_category' => array( 'Permanent collection' ) )

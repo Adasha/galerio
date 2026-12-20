@@ -8,8 +8,8 @@ msgstr ""
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "MIME-Version: 1.0\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
-"POT-Creation-Date: 2026-12-20T10:52:58+00:00\n"
-"Project-Id-Version: Galerio 3.0.0-alpha.15\n"
+"POT-Creation-Date: 2026-12-20T11:21:26+00:00\n"
+"Project-Id-Version: Galerio 3.0.0-alpha.16\n"
 "Report-Msgid-Bugs-To: https://wordpress.org/support/theme/galerio\n"
 "X-Domain: galerio\n"
 "X-Generator: WP-CLI 3.0.1\n"
@@ -447,23 +447,23 @@ msgid "Featured in:"
 msgstr ""
 
 #. translators: Keep {works} as it is: it becomes this site's name for works.
-#: patterns/template-single-profile.php:62
+#: patterns/template-single-profile.php:64
 msgid "Featured {works}:"
 msgstr ""
 
 #. translators: Heading above a profile's links.
-#: patterns/template-single-profile.php:67
+#: patterns/template-single-profile.php:69
 msgid "More links:"
 msgstr ""
 
 #. translators: Heading above a profile's works. Keep {works} as it is: it becomes this site's name for works.
-#: patterns/template-single-profile.php:80
+#: patterns/template-single-profile.php:82
 msgid "Featured {works}"
 msgstr ""
 
 #. translators: Heading above the collections a profile is in.
 #. translators: Heading beside the collections a work is in.
-#: patterns/template-single-profile.php:82
+#: patterns/template-single-profile.php:84
 #: patterns/work-details.php:182
 msgid "Featured in"
 msgstr ""

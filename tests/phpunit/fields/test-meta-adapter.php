@@ -5,6 +5,7 @@
  * @package Galerio\Tests
  */
 
+use Galerio\Core\Fields\Field;
 use Galerio\Core\Fields\Meta_Adapter;
 use Galerio\Core\Fields\Pods_Adapter;
 use Galerio\Core\Fields\Relations;
@@ -222,13 +223,50 @@ class Test_Meta_Adapter extends Galerio_Adapter_Contract_TestCase {
 	 * A one-way relation leaves the other item alone.
 	 */
 	public function test_one_way_relation() {
+		$field = new Field(
+			'work.test_framer',
+			array(
+				'type'   => 'relation',
+				'target' => 'profile',
+			)
+		);
+
+		$work   = $this->make_object( 'work' );
+		$framer = $this->make_object( 'profile' );
+
+		$this->adapter->set( $field, $work, $framer );
+
+		$this->assertSame( $framer, $this->adapter->get( $field, $work ) );
+		$this->assertSame( array(), $this->adapter->get( $this->field( 'profile.works' ), $framer ) );
+	}
+
+	/**
+	 * A collection's curators have it among those they curated, and not among
+	 * those they're featured in.
+	 */
+	public function test_curators() {
 		$collection = $this->make_object( 'collection' );
 		$profile    = $this->make_object( 'profile' );
 
 		$this->adapter->set( $this->field( 'collection.curators' ), $collection, array( $profile ) );
-
-		$this->assertSame( array( $profile ), $this->adapter->get( $this->field( 'collection.curators' ), $collection ) );
+		$this->assertSame( array( $collection ), $this->adapter->get( $this->field( 'profile.curated_collections' ), $profile ) );
 		$this->assertSame( array(), $this->adapter->get( $this->field( 'profile.collections' ), $profile ) );
+
+		$this->adapter->set( $this->field( 'collection.curators' ), $collection, array() );
+		$this->assertSame( array(), $this->adapter->get( $this->field( 'profile.curated_collections' ), $profile ) );
+	}
+
+	/**
+	 * Curators chosen before profiles listed them are added by a repair.
+	 */
+	public function test_repair_adds_earlier_curators() {
+		$collection = $this->make_object( 'collection' );
+		$profile    = $this->make_object( 'profile' );
+		add_post_meta( $collection, 'curators', $profile );
+
+		Relations::repair( Relations::audit() );
+
+		$this->assertSame( array( $collection ), $this->adapter->get( $this->field( 'profile.curated_collections' ), $profile ) );
 	}
 
 	/**
