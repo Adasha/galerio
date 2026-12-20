@@ -37,7 +37,63 @@ final class Rest {
 				10,
 				2
 			);
+			add_filter( "rest_{$post_type}_query", array( __CLASS__, 'only_readable' ) );
 		}
+
+		add_filter( 'posts_where', array( __CLASS__, 'readable_where' ), 10, 2 );
+	}
+
+	/**
+	 * Mark a list that asks for unpublished items. WordPress leaves out those
+	 * the person can't read, but still counts them, and the editor shows nothing
+	 * when fewer arrive than were counted.
+	 *
+	 * @param array $args WP_Query arguments.
+	 * @return array
+	 */
+	public static function only_readable( $args ) {
+		if ( array_diff( (array) ( $args['post_status'] ?? array() ), array( 'publish', 'inherit' ) ) ) {
+			$args['galerio_only_readable'] = true;
+		}
+
+		return $args;
+	}
+
+	/**
+	 * Leave unpublished items the current user can't read out of a marked list,
+	 * by the same rules as the read_post permission.
+	 *
+	 * @param string    $where SQL conditions.
+	 * @param \WP_Query $query Query.
+	 * @return string
+	 */
+	public static function readable_where( $where, $query ) {
+		$type = $query->get( 'galerio_only_readable' ) ? get_post_type_object( (string) $query->get( 'post_type' ) ) : null;
+
+		if ( ! $type ) {
+			return $where;
+		}
+
+		global $wpdb;
+
+		$private = current_user_can( $type->cap->read_private_posts );
+		$others  = current_user_can( $type->cap->edit_others_posts );
+
+		if ( $private && $others ) {
+			return $where;
+		}
+
+		$allowed = $wpdb->prepare( "{$wpdb->posts}.post_status = 'publish' OR {$wpdb->posts}.post_author = %d", get_current_user_id() );
+
+		if ( $private ) {
+			$allowed .= " OR {$wpdb->posts}.post_status = 'private'";
+		}
+
+		if ( $others ) {
+			$allowed .= " OR {$wpdb->posts}.post_status <> 'private'";
+		}
+
+		return "$where AND ( $allowed )";
 	}
 
 	/**

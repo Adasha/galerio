@@ -24,17 +24,22 @@ test.describe( 'Relationship choices', () => {
 	let image;
 	let before;
 
-	const setLevel = async ( browser, baseURL, level ) => {
+	// Profiles too: someone who can draft them searches unpublished ones as well.
+	const TYPES = [ 'Works', 'Profiles' ];
+	const setLevels = async ( browser, baseURL, levels ) => {
 		const admin = await browser.newPage( {
 			baseURL,
 			storageState: process.env.STORAGE_STATE_PATH,
 		} );
 		await admin.goto( ACCESS );
-		const works = admin.getByRole( 'combobox', {
-			name: 'Contributor: Works',
-		} );
-		const was = await works.inputValue();
-		await works.selectOption( level );
+		const was = [];
+		for ( const [ i, type ] of TYPES.entries() ) {
+			const level = admin.getByRole( 'combobox', {
+				name: `Contributor: ${ type }`,
+			} );
+			was.push( await level.inputValue() );
+			await level.selectOption( levels[ i ] );
+		}
 		await admin.getByRole( 'button', { name: 'Save Changes' } ).click();
 		await expect( admin.getByText( 'Access saved.' ) ).toBeVisible();
 		await admin.close();
@@ -44,7 +49,7 @@ test.describe( 'Relationship choices', () => {
 	test.beforeAll( async ( { requestUtils, browser, baseURL } ) => {
 		await requestUtils.deactivatePlugin( PODS );
 		student = await requestUtils.createUser( STUDENT );
-		before = await setLevel( browser, baseURL, 'draft' );
+		before = await setLevels( browser, baseURL, [ 'draft', 'draft' ] );
 
 		const make = async ( type, data ) => {
 			const route = `/wp/v2/${ type }`;
@@ -96,7 +101,7 @@ test.describe( 'Relationship choices', () => {
 			path: `/wp/v2/users/${ student.id }`,
 			params: { force: true, reassign: false },
 		} );
-		await setLevel( browser, baseURL, before );
+		await setLevels( browser, baseURL, before );
 		await requestUtils.activatePlugin( PODS );
 	} );
 

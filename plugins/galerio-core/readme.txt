@@ -24,6 +24,7 @@ Galerio is in alpha. Breaking changes are possible.
 
 = 0.20.1-alpha.1 =
 * Fixed: Creator and other relationship fields only offered items the person could edit, and showed others as a number. Contributors can now choose any published item.
+* Fixed: those fields offered nothing when someone else's unpublished item also matched the search. REST API lists now count only the items the person can read.
 * Fixed: image fields showed a number instead of a preview for images the person could not edit.
 * Contributors can turn on "Show nationality". They could already fill in the nationality. Sites on Pods: import the package again.
 
