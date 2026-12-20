@@ -21,6 +21,12 @@
 <!-- /wp:post-template --></div>
 <!-- /wp:group -->
 
+<!-- wp:query-no-results -->
+<!-- wp:paragraph -->
+<p><?php echo esc_html( galerio_theme_text( /* translators: Keep {collections} as it is: it becomes this site's name for collections. */ __( 'No {collections} yet.', 'galerio' ) ) ); ?></p>
+<!-- /wp:paragraph -->
+<!-- /wp:query-no-results -->
+
 <!-- wp:group {"style":{"spacing":{"padding":{"top":"var:preset|spacing|30","bottom":"var:preset|spacing|30","right":"var:preset|spacing|40","left":"var:preset|spacing|40"},"margin":{"top":"0","bottom":"0"}}},"layout":{"type":"default"}} -->
 <div class="wp-block-group" style="margin-top:0;margin-bottom:0;padding-top:var(--wp--preset--spacing--30);padding-right:var(--wp--preset--spacing--40);padding-bottom:var(--wp--preset--spacing--30);padding-left:var(--wp--preset--spacing--40)"><!-- wp:query-pagination {"layout":{"type":"flex","flexWrap":"wrap","justifyContent":"left"}} -->
 <!-- wp:query-pagination-previous {"label":<?php galerio_theme_attr( /* translators: Link to the previous page of the list. */ __( 'Previous', 'galerio' ) ); ?>,"style":{"typography":{"textTransform":"uppercase"}},"fontSize":"small"} /-->

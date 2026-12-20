@@ -39,6 +39,22 @@ test.describe( 'Theme templates', () => {
 		).toBeVisible();
 	} );
 
+	test( 'a list with no matches says so', async ( { page } ) => {
+		for ( const name of [
+			'works',
+			'profiles',
+			'collections',
+			'articles',
+		] ) {
+			await page.goto( `/${ name }/?q=nothinghasthisname` );
+			await expect(
+				page
+					.getByRole( 'main' )
+					.getByText( 'Nothing matches your search.' )
+			).toBeVisible();
+		}
+	} );
+
 	test( 'search shows its form, results, or a message', async ( {
 		page,
 	} ) => {
