@@ -3,7 +3,7 @@ Contributors: adasha
 Requires at least: 6.6
 Tested up to: 7.2
 Requires PHP: 7.4
-Version: 3.0.0-alpha.18
+Version: 3.0.0-alpha.19
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -26,6 +26,10 @@ Documentation: https://github.com/Adasha/galerio/tree/main/docs
 == Changelog ==
 
 Templates and parts customised in the Site Editor do not receive template changes. Add them by hand, or reset the template.
+
+= 3.0.0-alpha.19 =
+* Both headers show the logo chosen under Appearance → Editor → Identity.
+* The home page has the footer, like other pages.
 
 = 3.0.0-alpha.18 =
 * Work pages show the main image's credit and copyright below it. Requires Galerio Core 0.23.0.
