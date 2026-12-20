@@ -60,7 +60,6 @@ final class Featured_Image {
 		add_filter( 'post_thumbnail_id', array( __CLASS__, 'thumbnail_id' ), 10, 2 );
 		add_filter( 'default_post_metadata', array( __CLASS__, 'fallback' ), 10, 4 );
 		add_action( 'init', array( __CLASS__, 'register_meta' ), 20 );
-		add_action( 'wp_insert_post', array( __CLASS__, 'show_new_portrait' ), 10, 3 );
 		add_action( 'enqueue_block_editor_assets', array( __CLASS__, 'editor_assets' ) );
 
 		foreach ( array_keys( self::fallbacks() ) as $post_type ) {
@@ -252,27 +251,6 @@ final class Featured_Image {
 					},
 				)
 			);
-		}
-	}
-
-	/**
-	 * Turn Show portrait on for a profile as the editor starts it. Profiles that
-	 * already exist, and those made by an import or the REST API, keep what
-	 * they're given.
-	 *
-	 * @param int     $post_id Item.
-	 * @param WP_Post $post    Item.
-	 * @param bool    $update  Whether it already existed.
-	 */
-	public static function show_new_portrait( $post_id, $post, $update ) {
-		if ( $update || 'galerio_profile' !== $post->post_type || 'auto-draft' !== $post->post_status ) {
-			return;
-		}
-
-		$field = galerio_fields()->get( 'profile.show_portrait' );
-
-		if ( $field ) {
-			add_post_meta( $post_id, $field->source, '1', true );
 		}
 	}
 

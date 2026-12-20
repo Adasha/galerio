@@ -143,6 +143,38 @@ class Test_Featured_Image extends Galerio_TestCase {
 	}
 
 	/**
+	 * A work started in the editor keeps its location private until someone
+	 * turns that off. Other new works are left as they are.
+	 */
+	public function test_new_work_keeps_location_private() {
+		$create = function ( $status ) {
+			$id = self::factory()->post->create(
+				array(
+					'post_type'   => 'galerio_work',
+					'post_status' => $status,
+				)
+			);
+			galerio_fields()->save( galerio_fields()->get( 'work.location' ), $id, 'Store 3' );
+
+			return $id;
+		};
+
+		$work = $create( 'auto-draft' );
+		$this->assertSame( '', galerio_get_field( 'work.location', $work ) );
+
+		galerio_fields()->save( galerio_fields()->get( 'work.location_private' ), $work, false );
+		wp_update_post(
+			array(
+				'ID'          => $work,
+				'post_status' => 'publish',
+			)
+		);
+		$this->assertSame( 'Store 3', galerio_get_field( 'work.location', $work ), 'Turning it off lasts.' );
+
+		$this->assertSame( 'Store 3', galerio_get_field( 'work.location', $create( 'publish' ) ) );
+	}
+
+	/**
 	 * A collection uses its first image.
 	 */
 	public function test_collection_first_image() {

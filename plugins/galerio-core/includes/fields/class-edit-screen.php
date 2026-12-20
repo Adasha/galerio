@@ -11,10 +11,16 @@ defined( 'ABSPATH' ) || exit;
 
 /**
  * Names the editor's meta box pane after the content type ("Work details",
- * using the site's name for works), gives its title more weight, and keeps the
- * accolades fields short.
+ * using the site's name for works), gives its title more weight, keeps the
+ * accolades fields short, and turns some switches on for new items.
  */
 final class Edit_Screen {
+
+	/**
+	 * Switches that are on for items started in the editor: new portraits show,
+	 * and where a work is kept stays off the site until someone decides otherwise.
+	 */
+	const START_ON = array( 'profile.show_portrait', 'work.location_private' );
 
 	/**
 	 * Hook into WordPress.
@@ -22,6 +28,30 @@ final class Edit_Screen {
 	public static function init() {
 		add_action( 'enqueue_block_editor_assets', array( __CLASS__, 'pane_label' ) );
 		add_action( 'admin_enqueue_scripts', array( __CLASS__, 'styles' ) );
+		add_action( 'wp_insert_post', array( __CLASS__, 'start_switches' ), 10, 3 );
+	}
+
+	/**
+	 * Turn on the switches that start on, as the editor starts an item. Items
+	 * that already exist, and those made by an import or the REST API, keep what
+	 * they're given.
+	 *
+	 * @param int      $post_id Item.
+	 * @param \WP_Post $post    Item.
+	 * @param bool     $update  Whether it already existed.
+	 */
+	public static function start_switches( $post_id, $post, $update ) {
+		if ( $update || 'auto-draft' !== $post->post_status ) {
+			return;
+		}
+
+		foreach ( self::START_ON as $key ) {
+			$field = galerio_fields()->get( $key );
+
+			if ( $field && Registry::OBJECTS[ $field->object ] === $post->post_type ) {
+				add_post_meta( $post_id, $field->source, '1', true );
+			}
+		}
 	}
 
 	/**
