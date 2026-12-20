@@ -5,6 +5,7 @@
  * @package Galerio\Tests
  */
 
+use Galerio\Core\Aliases\Aliases;
 use Galerio\Core\Schema\Schema_Org;
 
 /**
@@ -49,6 +50,68 @@ class Test_Schema_Org extends Galerio_TestCase {
 					'parent'   => $parent_id,
 				)
 			)
+		);
+	}
+
+	/**
+	 * An album is told apart from a recording.
+	 */
+	public function test_albums() {
+		$this->assertSame( 'MusicAlbum', Schema_Org::term_type( $this->medium( 'Studio album' ) ) );
+		$this->assertSame( 'MusicAlbum', Schema_Org::term_type( $this->medium( 'LP' ) ) );
+		$this->assertSame( 'MusicRecording', Schema_Org::term_type( $this->medium( 'Field recording' ) ) );
+		$this->assertSame( '', Schema_Org::term_type( $this->medium( 'Epoxy' ) ) );
+	}
+
+	/**
+	 * A collection with dates is an exhibition unless its categories, or the
+	 * site's name for collections, say it's another kind of event.
+	 *
+	 * @dataProvider events
+	 *
+	 * @param string[] $categories Category names.
+	 * @param string   $slug       The site's slug for collections, or empty.
+	 * @param string   $expected   Type.
+	 */
+	public function test_event_type( $categories, $slug, $expected ) {
+		if ( $slug ) {
+			update_option( Aliases::OPTION, array( 'types' => array( 'collection' => array( 'slug' => $slug ) ) ) );
+		}
+
+		$post = $this->item( 'galerio_collection', 'Summer' );
+		galerio_fields()->save( galerio_fields()->get( 'collection.start_date' ), $post->ID, '2026-06-01' );
+		wp_set_object_terms(
+			$post->ID,
+			array_map(
+				function ( $name ) {
+					return self::factory()->term->create(
+						array(
+							'taxonomy' => 'galerio_collection_category',
+							'name'     => $name,
+						)
+					);
+				},
+				$categories
+			),
+			'galerio_collection_category'
+		);
+
+		$this->assertSame( $expected, Schema_Org::data( $post )['@type'] );
+	}
+
+	/**
+	 * Categories, the site's slug and the type they give.
+	 *
+	 * @return array[]
+	 */
+	public function events() {
+		return array(
+			'no category'              => array( array(), '', 'ExhibitionEvent' ),
+			'tour'                     => array( array( 'UK tour' ), '', 'Event' ),
+			'virtual tour'             => array( array( 'Virtual tour' ), '', 'ExhibitionEvent' ),
+			'touring exhibition'       => array( array( 'Exhibition', 'Tour' ), '', 'ExhibitionEvent' ),
+			'named events'             => array( array(), 'event', 'Event' ),
+			'exhibition, named events' => array( array( 'Solo exhibition' ), 'event', 'ExhibitionEvent' ),
 		);
 	}
 

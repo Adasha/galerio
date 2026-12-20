@@ -4,7 +4,7 @@ Tags: gallery, art, artist, exhibition, portfolio
 Requires at least: 6.6
 Tested up to: 7.2
 Requires PHP: 7.4
-Stable tag: 0.19.0-alpha.1
+Stable tag: 0.20.0-alpha.1
 License: GPL-2.0-or-later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -21,6 +21,11 @@ Documentation: https://github.com/Adasha/galerio/tree/main/docs
 Galerio is in alpha. Breaking changes are possible.
 
 == Changelog ==
+
+= 0.20.0-alpha.1 =
+* Record label preset: collections are "Events", not "Albums". An album is a work, which the preset calls a release. Names already saved are not changed.
+* Schema.org: works with an album, LP or EP medium are a MusicAlbum, not a MusicRecording.
+* Schema.org: tours, concerts, launches and similar collections with dates are an Event, not an ExhibitionEvent.
 
 = 0.19.0-alpha.1 =
 * New field `profile.curated_collections`: the collections a profile curated, filled in from each collection's Curators.

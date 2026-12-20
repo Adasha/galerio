@@ -69,10 +69,10 @@ return array(
 				'archive'  => _x( 'artists', 'URL slug', 'galerio-core' ),
 			),
 			'collection' => array(
-				'singular' => __( 'Album', 'galerio-core' ),
-				'plural'   => __( 'Albums', 'galerio-core' ),
-				'slug'     => _x( 'album', 'URL slug', 'galerio-core' ),
-				'archive'  => _x( 'albums', 'URL slug', 'galerio-core' ),
+				'singular' => __( 'Event', 'galerio-core' ),
+				'plural'   => __( 'Events', 'galerio-core' ),
+				'slug'     => _x( 'event', 'URL slug', 'galerio-core' ),
+				'archive'  => _x( 'events', 'URL slug', 'galerio-core' ),
 			),
 			'article'    => array(
 				'singular' => __( 'News story', 'galerio-core' ),
@@ -93,9 +93,9 @@ return array(
 				'slug'     => _x( 'genre', 'URL slug', 'galerio-core' ),
 			),
 			'collection_category' => array(
-				'singular' => __( 'Album type', 'galerio-core' ),
-				'plural'   => __( 'Album types', 'galerio-core' ),
-				'slug'     => _x( 'album-type', 'URL slug', 'galerio-core' ),
+				'singular' => __( 'Event type', 'galerio-core' ),
+				'plural'   => __( 'Event types', 'galerio-core' ),
+				'slug'     => _x( 'event-type', 'URL slug', 'galerio-core' ),
 			),
 			'article_category'    => array(
 				'singular' => __( 'News category', 'galerio-core' ),

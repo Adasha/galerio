@@ -8,8 +8,8 @@ msgstr ""
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "MIME-Version: 1.0\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
-"POT-Creation-Date: 2026-12-20T11:21:29+00:00\n"
-"Project-Id-Version: Galerio Core 0.19.0-alpha.1\n"
+"POT-Creation-Date: 2026-12-20T12:28:19+00:00\n"
+"Project-Id-Version: Galerio Core 0.20.0-alpha.1\n"
 "Report-Msgid-Bugs-To: https://wordpress.org/support/plugin/galerio-core\n"
 "X-Domain: galerio-core\n"
 "X-Generator: WP-CLI 3.0.1\n"
@@ -354,21 +354,21 @@ msgid "releases"
 msgstr ""
 
 #: includes/aliases/presets.php:72
-msgid "Album"
+msgid "Event"
 msgstr ""
 
 #: includes/aliases/presets.php:73
-msgid "Albums"
+msgid "Events"
 msgstr ""
 
 #: includes/aliases/presets.php:74
 msgctxt "URL slug"
-msgid "album"
+msgid "event"
 msgstr ""
 
 #: includes/aliases/presets.php:75
 msgctxt "URL slug"
-msgid "albums"
+msgid "events"
 msgstr ""
 
 #: includes/aliases/presets.php:86
@@ -404,16 +404,16 @@ msgid "genre"
 msgstr ""
 
 #: includes/aliases/presets.php:96
-msgid "Album type"
+msgid "Event type"
 msgstr ""
 
 #: includes/aliases/presets.php:97
-msgid "Album types"
+msgid "Event types"
 msgstr ""
 
 #: includes/aliases/presets.php:98
 msgctxt "URL slug"
-msgid "album-type"
+msgid "event-type"
 msgstr ""
 
 #: includes/aliases/presets.php:108
@@ -421,7 +421,7 @@ msgid "Publisher"
 msgstr ""
 
 #: includes/aliases/presets.php:111
-#: includes/schema/class-schema-org.php:73
+#: includes/schema/class-schema-org.php:77
 msgid "Book"
 msgstr ""
 
@@ -1732,70 +1732,74 @@ msgstr ""
 msgid "Required to add images, including in image fields. Applies to the whole site, not only Galerio."
 msgstr ""
 
-#: includes/schema/class-schema-org.php:64
+#: includes/schema/class-schema-org.php:67
 msgid "Creative work (general)"
 msgstr ""
 
-#: includes/schema/class-schema-org.php:65
+#: includes/schema/class-schema-org.php:68
 msgid "Visual artwork"
 msgstr ""
 
-#: includes/schema/class-schema-org.php:66
+#: includes/schema/class-schema-org.php:69
 msgid "Painting"
 msgstr ""
 
-#: includes/schema/class-schema-org.php:67
+#: includes/schema/class-schema-org.php:70
 msgid "Drawing"
 msgstr ""
 
-#: includes/schema/class-schema-org.php:68
+#: includes/schema/class-schema-org.php:71
 msgid "Photograph"
 msgstr ""
 
-#: includes/schema/class-schema-org.php:69
+#: includes/schema/class-schema-org.php:72
 msgid "Sculpture"
 msgstr ""
 
-#: includes/schema/class-schema-org.php:70
+#: includes/schema/class-schema-org.php:73
 msgid "Music composition"
 msgstr ""
 
-#: includes/schema/class-schema-org.php:71
-msgid "Music recording"
-msgstr ""
-
-#: includes/schema/class-schema-org.php:72
-msgid "Sound or audio work"
-msgstr ""
-
 #: includes/schema/class-schema-org.php:74
-msgid "Film"
+msgid "Music album"
 msgstr ""
 
 #: includes/schema/class-schema-org.php:75
+msgid "Music recording (one track)"
+msgstr ""
+
+#: includes/schema/class-schema-org.php:76
+msgid "Sound or audio work"
+msgstr ""
+
+#: includes/schema/class-schema-org.php:78
+msgid "Film"
+msgstr ""
+
+#: includes/schema/class-schema-org.php:79
 msgid "Video"
 msgstr ""
 
-#: includes/schema/class-schema-org.php:449
-#: includes/schema/class-schema-org.php:466
+#: includes/schema/class-schema-org.php:476
+#: includes/schema/class-schema-org.php:493
 msgid "Kind of work, for search engines"
 msgstr ""
 
-#: includes/schema/class-schema-org.php:451
+#: includes/schema/class-schema-org.php:478
 msgid "How works in this medium are described to search engines. Leave it to follow the parent medium, or Galerio’s guess from the name."
 msgstr ""
 
 #. translators: %s: a kind of work, such as "Painting".
-#: includes/schema/class-schema-org.php:473
+#: includes/schema/class-schema-org.php:500
 #, php-format
 msgid "Currently: %s, from the parent medium or the name."
 msgstr ""
 
-#: includes/schema/class-schema-org.php:475
+#: includes/schema/class-schema-org.php:502
 msgid "How works in this medium are described to search engines. Media inside this one follow it unless they set their own."
 msgstr ""
 
-#: includes/schema/class-schema-org.php:492
+#: includes/schema/class-schema-org.php:519
 msgid "Automatic"
 msgstr ""
 
