@@ -133,3 +133,16 @@ function galerio_get_related( $key, $post = null ) {
 function galerio_expand_names( $text ) {
 	return Galerio\Core\Aliases\Names::expand( $text );
 }
+
+/**
+ * An image's credit and copyright as one line, e.g. "Image: Rhys Parry. © Nia Morgan".
+ *
+ * Empty when both are, or while Settings → Galerio → Show image credits is off.
+ *
+ * @param int    $id      Attachment ID.
+ * @param string $caption Caption shown with the image. Anything it already says is left out.
+ * @return string Plain text: escape it on output.
+ */
+function galerio_image_credit( $id, $caption = '' ) {
+	return Galerio\Core\Media\Image_Credit::line( $id, $caption );
+}

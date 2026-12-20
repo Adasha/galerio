@@ -2032,6 +2032,22 @@
                             "required": "0",
                             "roles_allowed": "administrator",
                             "weight": 0
+                        },
+                        {
+                            "name": "show_image_credits",
+                            "id": 131,
+                            "label": "Show image credits",
+                            "type": "boolean",
+                            "boolean_format_type": "checkbox",
+                            "boolean_no_label": "No",
+                            "boolean_yes_label": "Yes",
+                            "default_value": "1",
+                            "description": "Off hides the credit and copyright shown with images. The fields stay editable.",
+                            "repeatable": "0",
+                            "repeatable_format": "default",
+                            "required": "0",
+                            "roles_allowed": "administrator",
+                            "weight": 1
                         }
                     ]
                 },
@@ -3015,7 +3031,7 @@
                             "id": 100,
                             "label": "Credit",
                             "type": "text",
-                            "description": "Who made it, for a creator without a profile.",
+                            "description": "Who made the image, such as its photographer. Shown with it.",
                             "repeatable": "0",
                             "repeatable_format": "default",
                             "required": "0",
@@ -3031,7 +3047,7 @@
                             "id": 101,
                             "label": "Copyright",
                             "type": "text",
-                            "description": "",
+                            "description": "Who holds it, or a notice. Shown with the image.",
                             "repeatable": "0",
                             "repeatable_format": "default",
                             "required": "0",

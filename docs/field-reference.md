@@ -19,6 +19,7 @@ Generated from the field registry by `npm run docs:fields`. Do not edit the tabl
 | `work.dimensions` | Dimensions | Text |  |
 | `work.duration` | Duration | Text |  |
 | `work.definitive_image` | Definitive image | Image |  |
+| `work.image_credit` | Main image’s credit | Text | Read-only: worked out from other fields. |
 | `work.images` | Images | Image (list) |  |
 | `work.description` | Description | Formatted text |  |
 | `work.website` | Website | Link |  |

@@ -8,6 +8,7 @@
 namespace Galerio\Core\Fields;
 
 use Galerio\Core\Aliases\Names;
+use Galerio\Core\Media\Image_Credit;
 use WP_Block;
 
 defined( 'ABSPATH' ) || exit;
@@ -18,7 +19,8 @@ defined( 'ABSPATH' ) || exit;
  * Block bindings suit single values in core blocks. This block covers what
  * they can't: formatted text such as a biography, lists such as accolades or
  * related works, and sections that should disappear when empty. It shows the
- * same display HTML as galerio_get_field( $key, $post, 'display' ).
+ * same display HTML as galerio_get_field( $key, $post, 'display' ), and adds
+ * images' credits below them.
  */
 final class Field_Block {
 
@@ -79,6 +81,10 @@ final class Field_Block {
 
 		if ( '' === trim( $html ) ) {
 			return '';
+		}
+
+		if ( 'image' === $field->type ) {
+			$html .= Image_Credit::paragraphs( $raw );
 		}
 
 		$label = self::label( $attributes['label'], $field );

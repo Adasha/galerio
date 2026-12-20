@@ -9,6 +9,7 @@ galerio_get_field( 'year' );                         // 2018 (current post)
 galerio_get_field( 'work.creator', $post );          // 149 (profile post ID)
 galerio_get_field( 'creator', $post, 'display' );    // '<a href="…">Tomos Price</a>'
 galerio_get_related( 'collections', $post );         // WP_Post[] (in saved order; published only, except in previews)
+galerio_image_credit( $image_id );                     // 'Image: Rhys Parry. © Nia Morgan' (plain text: escape it)
 galerio_get_field( 'links', $profile );              // [ [ 'url' => …, 'label' => …, 'offline' => false ], … ]
 ```
 
