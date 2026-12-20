@@ -269,4 +269,33 @@ class Test_Rest extends Galerio_TestCase {
 		$this->assertEqualSets( array( $theirs, $own ), $list( $student ) );
 		$this->assertEqualSets( array( $theirs, $draft, $private, $own ), $list( $editor ) );
 	}
+
+	/**
+	 * Member of offers only collectives, and other lists aren't affected.
+	 */
+	public function test_member_of_offers_collectives() {
+		wp_set_current_user( self::factory()->user->create( array( 'role' => 'editor' ) ) );
+
+		$flag = galerio_fields()->get( 'profile.is_collective' );
+		$make = function () {
+			return self::factory()->post->create( array( 'post_type' => 'galerio_profile' ) );
+		};
+		$list = function ( $params ) {
+			$request = new WP_REST_Request( 'GET', '/wp/v2/galerio_profile' );
+			$request->set_query_params( $params );
+			return wp_list_pluck( rest_get_server()->dispatch( $request )->get_data(), 'id' );
+		};
+
+		$collective = $make();
+		$person     = $make();
+		$unset      = $make();
+		galerio_fields()->save( $flag, $collective, true );
+		galerio_fields()->save( $flag, $person, false );
+
+		$this->assertSame( array( $collective ), $list( array( 'galerio_offers_for' => 'profile.member_of' ) ) );
+
+		$all = array( $collective, $person, $unset );
+		$this->assertEqualSets( $all, $list( array() ) );
+		$this->assertEqualSets( $all, $list( array( 'galerio_offers_for' => 'profile.members' ) ) );
+	}
 }

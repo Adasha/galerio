@@ -144,6 +144,15 @@ final class Field {
 	public $inverse;
 
 	/**
+	 * For relations, which items the editor offers: names of on/off or choice
+	 * fields on the target, each with the value wanted. Items already chosen
+	 * stay. Empty to offer them all.
+	 *
+	 * @var array<string, bool|string>
+	 */
+	public $offer_if;
+
+	/**
 	 * For choices, the values allowed: value => label.
 	 *
 	 * @var array<string, string>
@@ -248,6 +257,7 @@ final class Field {
 				'multiple'          => false,
 				'target'            => '',
 				'inverse'           => '',
+				'offer_if'          => array(),
 				'options'           => array(),
 				'empty_label'       => '',
 				'public'            => true,
@@ -287,6 +297,7 @@ final class Field {
 		$this->multiple          = (bool) $args['multiple'];
 		$this->target            = $args['target'];
 		$this->inverse           = $args['inverse'];
+		$this->offer_if          = (array) $args['offer_if'];
 		$this->options           = (array) $args['options'];
 		$this->empty_label       = $args['empty_label'];
 		$this->public            = (bool) $args['public'];

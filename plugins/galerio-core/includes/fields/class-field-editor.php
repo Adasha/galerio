@@ -134,6 +134,8 @@ final class Field_Editor {
 						'unit'        => $field->unit,
 						'multiple'    => $field->multiple,
 						'target'      => $field->target ? Registry::OBJECTS[ $field->target ] : '',
+						// Sent back with a search, to get only the items this field offers.
+						'offersFor'   => $field->offer_if ? $field->key : '',
 						'statuses'    => $field->target ? self::statuses( Registry::OBJECTS[ $field->target ] ) : array(),
 						'options'     => $field->options,
 						'emptyLabel'  => $field->empty_label,

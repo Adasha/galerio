@@ -10,6 +10,7 @@ namespace Galerio\Core\Archives;
 use Galerio\Core\Fields\Date_Words;
 use Galerio\Core\Catalogue\Catalogue;
 use Galerio\Core\Fields\Registry;
+use Galerio\Core\Settings\Features;
 use WP_Block;
 use WP_Query;
 
@@ -26,6 +27,9 @@ defined( 'ABSPATH' ) || exit;
  * "sort". They're applied to the page's main query, so a Query Loop that
  * inherits it follows, pages included. Filtered, searched and sorted pages
  * ask search engines not to index them.
+ *
+ * Profiles also have "type", individual or collective, while the site shows
+ * its collective fields.
  *
  * The search is WordPress's own (title, excerpt and content, best matches
  * first), widened through its posts_search hook to the type's public text
@@ -63,6 +67,11 @@ final class Archives {
 	 * The search key in the address.
 	 */
 	const SEARCH = 'q';
+
+	/**
+	 * The key in the address for individuals or collectives.
+	 */
+	const TYPE = 'type';
 
 	/**
 	 * Longest search, in characters.
@@ -176,6 +185,86 @@ final class Archives {
 	}
 
 	/**
+	 * The kinds of profile an archive can be narrowed to: value in the
+	 * address => label.
+	 *
+	 * @param string $post_type Post type, or empty for a term page.
+	 * @return array<string, string> Empty for other types, and while the site
+	 *                               hides its collective fields.
+	 */
+	public static function kinds( $post_type ) {
+		if ( 'galerio_profile' !== $post_type || ! Features::enabled( 'show_collective_fields' ) ) {
+			return array();
+		}
+
+		return array(
+			'individual' => __( 'Individuals', 'galerio-core' ),
+			'collective' => __( 'Collectives', 'galerio-core' ),
+		);
+	}
+
+	/**
+	 * The meta query for a kind of profile. Those never marked either way are
+	 * individuals.
+	 *
+	 * @param string $type One of the keys of kinds().
+	 * @return array
+	 */
+	private static function kind_query( $type ) {
+		$key = galerio_fields()->get( 'profile.is_collective' )->source;
+
+		if ( 'collective' === $type ) {
+			return array(
+				'key'   => $key,
+				'value' => '1',
+			);
+		}
+
+		return array(
+			'relation' => 'OR',
+			array(
+				'key'     => $key,
+				'compare' => 'NOT EXISTS',
+			),
+			array(
+				'key'     => $key,
+				'value'   => '1',
+				'compare' => '!=',
+			),
+		);
+	}
+
+	/**
+	 * Whether a type has published items of every kind, so that choosing one
+	 * narrows the archive.
+	 *
+	 * @param string $post_type Post type.
+	 * @return bool
+	 */
+	private static function has_kinds( $post_type ) {
+		$types = self::kinds( $post_type );
+
+		foreach ( array_keys( $types ) as $type ) {
+			$found = get_posts(
+				array(
+					'post_type'      => $post_type,
+					'post_status'    => 'publish',
+					'fields'         => 'ids',
+					'posts_per_page' => 1,
+					// phpcs:ignore WordPress.DB.SlowDBQuery.slow_db_query_meta_query -- Stops at the first item.
+					'meta_query'     => array( self::kind_query( $type ) ),
+				)
+			);
+
+			if ( ! $found ) {
+				return false;
+			}
+		}
+
+		return (bool) $types;
+	}
+
+	/**
 	 * The post type a term page lists, when its taxonomy has just one.
 	 *
 	 * @return string Post type, or empty.
@@ -236,10 +325,10 @@ final class Archives {
 
 	/**
 	 * The filters, search and sort the address asks for, checked: only
-	 * known keys, and terms that exist.
+	 * known keys and types, and terms that exist.
 	 *
 	 * @param string $post_type Post type, or empty for a term page.
-	 * @return array{terms: array<string, \WP_Term>, search: string, sort: string}
+	 * @return array{terms: array<string, \WP_Term>, type: string, search: string, sort: string}
 	 */
 	public static function current( $post_type ) {
 		$terms = array();
@@ -256,11 +345,13 @@ final class Archives {
 
 		$search = $post_type && isset( $_GET[ self::SEARCH ] ) && is_string( $_GET[ self::SEARCH ] ) ? trim( sanitize_text_field( wp_unslash( $_GET[ self::SEARCH ] ) ) ) : '';
 		$search = mb_substr( $search, 0, self::MAX_SEARCH );
+		$type   = isset( $_GET[ self::TYPE ] ) && is_string( $_GET[ self::TYPE ] ) ? sanitize_key( wp_unslash( $_GET[ self::TYPE ] ) ) : '';
 		$sort   = isset( $_GET[ self::SORT ] ) && is_string( $_GET[ self::SORT ] ) ? sanitize_key( wp_unslash( $_GET[ self::SORT ] ) ) : '';
 		// phpcs:enable WordPress.Security.NonceVerification.Recommended
 
 		return array(
 			'terms'  => $terms,
+			'type'   => isset( self::kinds( $post_type )[ $type ] ) ? $type : '',
 			'search' => $search,
 			'sort'   => isset( self::sorts( $post_type, '' !== $search )[ $sort ] ) ? $sort : '',
 		);
@@ -273,7 +364,7 @@ final class Archives {
 	 * @return int
 	 */
 	private static function active( array $current ) {
-		return count( $current['terms'] ) + ( '' !== $current['search'] ? 1 : 0 ) + ( '' !== $current['sort'] ? 1 : 0 );
+		return count( $current['terms'] ) + ( '' !== $current['type'] ? 1 : 0 ) + ( '' !== $current['search'] ? 1 : 0 ) + ( '' !== $current['sort'] ? 1 : 0 );
 	}
 
 	/**
@@ -285,6 +376,10 @@ final class Archives {
 	 */
 	private static function used( $post_type ) {
 		$keys = $post_type ? array_keys( self::filters( $post_type ) ) : array();
+
+		if ( self::kinds( $post_type ) ) {
+			$keys[] = self::TYPE;
+		}
 
 		// phpcs:ignore WordPress.Security.NonceVerification.Recommended -- Read-only filters in the address.
 		return (bool) array_intersect( array_merge( $keys, array( self::SEARCH, self::SORT ) ), array_keys( $_GET ) );
@@ -337,6 +432,13 @@ final class Archives {
 			}
 
 			$query->set( 'tax_query', array_merge( array( 'relation' => 'AND' ), $tax_query ) );
+		}
+
+		if ( '' !== $current['type'] ) {
+			$meta_query   = array_filter( (array) $query->get( 'meta_query' ) );
+			$meta_query[] = self::kind_query( $current['type'] );
+
+			$query->set( 'meta_query', array_merge( array( 'relation' => 'AND' ), $meta_query ) );
 		}
 
 		if ( '' !== $current['search'] ) {
@@ -598,13 +700,13 @@ final class Archives {
 
 		$current = $post_type ? self::current( $post_type ) : null;
 
-		if ( ! $current || ( ! $current['terms'] && '' === $current['search'] ) ) {
+		if ( ! $current || ( ! $current['terms'] && '' === $current['type'] && '' === $current['search'] ) ) {
 			return $content;
 		}
 
 		return sprintf(
 			'<div class="wp-block-query-no-results"><p>%1$s <a href="%2$s">%3$s</a></p></div>',
-			'' !== $current['search'] && ! $current['terms']
+			'' !== $current['search'] && ! $current['terms'] && '' === $current['type']
 				? esc_html__( 'Nothing matches your search.', 'galerio-core' )
 				: esc_html__( 'Nothing matches these filters.', 'galerio-core' ),
 			esc_url( get_post_type_archive_link( $post_type ) ),
@@ -650,6 +752,11 @@ final class Archives {
 		}
 
 		if ( ! empty( $attributes['showFilters'] ) ) {
+			if ( '' !== $current['type'] || self::has_kinds( $post_type ) ) {
+				$options    = array( '' => __( 'All types', 'galerio-core' ) ) + self::kinds( $post_type );
+				$controls[] = self::select( self::TYPE, __( 'Type', 'galerio-core' ), $options, $current['type'] );
+			}
+
 			foreach ( ( $post_type ? self::filters( $post_type ) : array() ) as $key => $taxonomy ) {
 				$terms = self::terms_in_use( $taxonomy, $post_type );
 

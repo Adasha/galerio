@@ -14,6 +14,7 @@
  * limits who sees and edits it in the editor; administrators always can.
  * `private_if` names the switch that keeps a field private. `show_if` and
  * `reveal` keep a field out of the way until it's wanted, unless it has a value.
+ * `offer_if` limits which items a relationship offers.
  *
  * @package Galerio\Core
  */
@@ -351,12 +352,13 @@ return array(
 	'profile.member_of'              => array(
 		'unit'        => 'collective',
 		/* translators: Keep {profile} as it is: it becomes this site's name for profiles. */
-		'description' => __( 'Collectives this {profile} belongs to.', 'galerio-core' ),
+		'description' => __( 'Collectives this {profile} belongs to. Only lists those with "Is a collective" turned on.', 'galerio-core' ),
 		'group'       => 'details',
 		'roles'       => array( 'administrator', 'editor', 'author' ),
 		'type'        => 'relation',
 		'target'      => 'profile',
 		'inverse'     => 'profile.members',
+		'offer_if'    => array( 'is_collective' => true ),
 		'multiple'    => true,
 		'label'       => __( 'Member of', 'galerio-core' ),
 	),

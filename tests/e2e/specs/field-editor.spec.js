@@ -478,6 +478,51 @@ test.describe( 'Field editor', () => {
 		await expect( members ).toBeHidden();
 	} );
 
+	test( 'offers only collectives to be a member of', async ( {
+		admin,
+		page,
+		requestUtils,
+	} ) => {
+		const route = '/wp/v2/galerio_profile';
+		const make = ( title, collective ) =>
+			requestUtils.rest( {
+				method: 'POST',
+				path: route,
+				data: {
+					title,
+					status: 'publish',
+					galerio_fields: { is_collective: collective },
+				},
+			} );
+		const made = [
+			await make( 'Offered Collective', true ),
+			await make( 'Offered Person', false ),
+		];
+
+		try {
+			await admin.createNewPost( { postType: 'galerio_profile' } );
+			await page
+				.locator( '#galerio-field-editor' )
+				.getByRole( 'combobox', { name: 'Member of' } )
+				.fill( 'Offered' );
+
+			await expect(
+				page.getByRole( 'option', { name: 'Offered Collective' } )
+			).toBeVisible();
+			await expect(
+				page.getByRole( 'option', { name: 'Offered Person' } )
+			).toHaveCount( 0 );
+		} finally {
+			for ( const { id } of made ) {
+				await requestUtils.rest( {
+					method: 'DELETE',
+					path: `${ route }/${ id }`,
+					params: { force: true },
+				} );
+			}
+		}
+	} );
+
 	test( 'chooses images from the Media Library', async ( {
 		admin,
 		page,
