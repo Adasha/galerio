@@ -8,8 +8,8 @@ msgstr ""
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "MIME-Version: 1.0\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
-"POT-Creation-Date: 2026-12-20T11:21:26+00:00\n"
-"Project-Id-Version: Galerio 3.0.0-alpha.16\n"
+"POT-Creation-Date: 2026-12-20T15:02:47+00:00\n"
+"Project-Id-Version: Galerio 3.0.0-alpha.17\n"
 "Report-Msgid-Bugs-To: https://wordpress.org/support/theme/galerio\n"
 "X-Domain: galerio\n"
 "X-Generator: WP-CLI 3.0.1\n"
@@ -291,7 +291,7 @@ msgstr ""
 
 #. translators: Link to the previous page of the list.
 #: patterns/template-archive-articles.php:23
-#: patterns/template-archive-collections.php:26
+#: patterns/template-archive-collections.php:32
 #: patterns/template-archive-profiles.php:23
 #: patterns/template-archive-works.php:23
 #: patterns/template-taxonomy.php:25
@@ -300,7 +300,7 @@ msgstr ""
 
 #. translators: Link to the next page of the list.
 #: patterns/template-archive-articles.php:27
-#: patterns/template-archive-collections.php:30
+#: patterns/template-archive-collections.php:36
 #: patterns/template-archive-profiles.php:27
 #: patterns/template-archive-works.php:27
 #: patterns/template-taxonomy.php:29
@@ -320,6 +320,11 @@ msgstr ""
 #: patterns/template-archive-collections.php:6
 msgctxt "Pattern description"
 msgid "The list of collections. Used by the archive-galerio_collection template; a child theme can override this pattern alone."
+msgstr ""
+
+#. translators: Keep {collections} as it is: it becomes this site's name for collections.
+#: patterns/template-archive-collections.php:26
+msgid "No {collections} yet."
 msgstr ""
 
 #: patterns/template-archive-profiles.php:3

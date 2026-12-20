@@ -4,7 +4,7 @@ Tags: gallery, art, artist, exhibition, portfolio
 Requires at least: 6.6
 Tested up to: 7.2
 Requires PHP: 7.4
-Stable tag: 0.20.1-alpha.1
+Stable tag: 0.21.0-alpha.1
 License: GPL-2.0-or-later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -21,6 +21,9 @@ Documentation: https://github.com/Adasha/galerio/tree/main/docs
 Galerio is in alpha. Breaking changes are possible.
 
 == Changelog ==
+
+= 0.21.0-alpha.1 =
+* Adding a link in the editor, such as a menu item, offers the lists of works, profiles, collections and articles by name. Their addresses no longer need typing.
 
 = 0.20.1-alpha.1 =
 * Fixed: Creator and other relationship fields only offered items the person could edit, and showed others as a number. Contributors can now choose any published item.
