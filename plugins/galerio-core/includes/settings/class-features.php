@@ -22,6 +22,8 @@ defined( 'ABSPATH' ) || exit;
  * - Featured images: an item's own page leaves out its featured image (the
  *   banner at the top of profiles and articles, or a Post Featured Image
  *   block). Cards, archives and carousels still show them.
+ * - Image credits: no image shows its Credit and Copyright
+ *   (Galerio\Core\Media\Image_Credit).
  * - Nationality and birth/death years: no profile shows them, whatever its
  *   own Show nationality or Show lifespan says. Everything that respects
  *   those (the profile template, Schema.org data) follows.

@@ -81,6 +81,10 @@ return array(
 		'type'        => 'image',
 		'label'       => __( 'Definitive image', 'galerio-core' ),
 	),
+	'work.image_credit'              => array(
+		'value_callback' => array( \Galerio\Core\Media\Image_Credit::class, 'for_work' ),
+		'label'          => __( 'Main image’s credit', 'galerio-core' ),
+	),
 	'work.images'                    => array(
 		/* translators: Keep {work} as it is: it becomes this site's name for works. */
 		'description' => __( 'Additional images of the {work}.', 'galerio-core' ),
@@ -647,12 +651,13 @@ return array(
 		'label' => __( 'Year', 'galerio-core' ),
 	),
 	'attachment.credit'              => array(
-		'description' => __( 'Who made it, for a creator without a profile.', 'galerio-core' ),
+		'description' => __( 'Who made the image, such as its photographer. Shown with it.', 'galerio-core' ),
 		'group'       => 'metadata',
 		'label'       => __( 'Credit', 'galerio-core' ),
 	),
 	'attachment.copyright'           => array(
-		'group' => 'metadata',
-		'label' => __( 'Copyright', 'galerio-core' ),
+		'description' => __( 'Who holds it, or a notice. Shown with the image.', 'galerio-core' ),
+		'group'       => 'metadata',
+		'label'       => __( 'Copyright', 'galerio-core' ),
 	),
 );

@@ -52,6 +52,12 @@ final class Settings_Page {
 						'type'        => 'switch',
 						'default'     => '1',
 					),
+					'show_image_credits'   => array(
+						'label'       => __( 'Show image credits', 'galerio-core' ),
+						'description' => __( 'Off hides the credit and copyright shown with images. The fields stay editable.', 'galerio-core' ),
+						'type'        => 'switch',
+						'default'     => '1',
+					),
 				),
 			),
 			'profile'   => array(

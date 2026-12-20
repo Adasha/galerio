@@ -4,7 +4,7 @@ Tags: gallery, art, artist, exhibition, portfolio
 Requires at least: 6.6
 Tested up to: 7.2
 Requires PHP: 7.4
-Stable tag: 0.22.0-alpha.1
+Stable tag: 0.23.0-alpha.1
 License: GPL-2.0-or-later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -21,6 +21,11 @@ Documentation: https://github.com/Adasha/galerio/tree/main/docs
 Galerio is in alpha. Breaking changes are possible.
 
 == Changelog ==
+
+= 0.23.0-alpha.1 =
+* Visitors see an image's Credit and Copyright, as "Image: Rhys Parry. © Nia Morgan". They show under a work's main image (theme 3.0.0-alpha.18), a profile's portrait and other images in Field blocks, and in gallery captions (Galerio Blocks 0.4.5). Check what is in those fields before updating.
+* New setting, "Show image credits", hides them all. Sites on Pods: import the package again.
+* New field `work.image_credit`, function `galerio_image_credit()` and filter `galerio_image_credit`.
 
 = 0.22.0-alpha.1 =
 * Archive Filters: profiles can be narrowed to individuals or collectives, with a Type dropdown or `?type=collective` in the address. It shows when there are both, and not while "Show collective fields" is off.

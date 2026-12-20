@@ -183,4 +183,34 @@ class Test_Gallery_Block extends Galerio_TestCase {
 
 		$this->assertSame( '', trim( $this->render() ) );
 	}
+
+	/**
+	 * Captions end with the image's credit, unless they already give it or are off.
+	 */
+	public function test_credits() {
+		$credit = galerio_fields()->get( 'attachment.credit' );
+		galerio_fields()->save( $credit, $this->images[0], 'Rhys & Co' );
+		galerio_fields()->save( $credit, $this->images[1], 'Nia Morgan' );
+		wp_update_post(
+			array(
+				'ID'           => $this->images[1],
+				'post_excerpt' => 'Photo: Nia Morgan',
+			)
+		);
+
+		$html = $this->render();
+		$this->assertStringContainsString( 'Shore at dawn <span class="wp-block-galerio-gallery__credit">Image: Rhys &amp; Co</span></figcaption>', $html );
+		$this->assertSame( 1, substr_count( $html, 'wp-block-galerio-gallery__credit' ) );
+
+		$this->assertStringNotContainsString( 'Rhys', $this->render( array( 'caption' => 'none' ) ) );
+
+		// A credit alone still makes a caption.
+		wp_update_post(
+			array(
+				'ID'           => $this->images[0],
+				'post_excerpt' => '',
+			)
+		);
+		$this->assertStringContainsString( '<figcaption class="wp-block-galerio-gallery__caption"><span class="wp-block-galerio-gallery__credit">', $this->render() );
+	}
 }

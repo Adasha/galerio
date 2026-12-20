@@ -16,6 +16,8 @@
 <!-- /wp:image --></div>
 <!-- /wp:group -->
 
+<!-- wp:galerio/field-display {"key":"work.image_credit","fontSize":"small","style":{"spacing":{"margin":{"top":"var:preset|spacing|10"}}}} /-->
+
 <!-- wp:heading {"level":1,"style":{"spacing":{"margin":{"bottom":"0"}}},"metadata":{"bindings":{"content":{"source":"galerio/field","args":{"key":"work.definitive_title","fallback":"title"}}},"name":"Definitive title"}} -->
 <h1 class="wp-block-heading" style="margin-bottom:0"></h1>
 <!-- /wp:heading -->

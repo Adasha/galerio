@@ -258,7 +258,8 @@ final class Gallery_Block {
 	}
 
 	/**
-	 * An image's caption: its caption, or its title and caption.
+	 * An image's caption: its caption, or its title and caption, then its
+	 * credit line from Galerio Core 0.23.0 or later.
 	 *
 	 * @param int    $id   Attachment ID.
 	 * @param string $kind "none", "caption" or "title".
@@ -270,10 +271,15 @@ final class Gallery_Block {
 		}
 
 		$caption = wp_kses_post( wp_get_attachment_caption( $id ) );
+		$credit  = function_exists( 'galerio_image_credit' ) ? galerio_image_credit( $id, $caption ) : '';
 
 		if ( 'title' === $kind ) {
 			$title   = esc_html( get_the_title( $id ) );
 			$caption = $title ? '<strong class="wp-block-galerio-gallery__title">' . $title . '</strong>' . ( $caption ? ' ' . $caption : '' ) : $caption;
+		}
+
+		if ( '' !== $credit ) {
+			$caption .= ' <span class="wp-block-galerio-gallery__credit">' . esc_html( $credit ) . '</span>';
 		}
 
 		return trim( $caption );

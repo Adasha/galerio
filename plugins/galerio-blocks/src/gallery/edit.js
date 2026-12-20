@@ -224,6 +224,10 @@ export default function Edit( { attributes, setAttributes, context } ) {
 						__next40pxDefaultSize
 						__nextHasNoMarginBottom
 						label={ __( 'Captions', 'galerio-blocks' ) }
+						help={ __(
+							'Image credits show with captions.',
+							'galerio-blocks'
+						) }
 						value={ caption }
 						options={ [
 							{

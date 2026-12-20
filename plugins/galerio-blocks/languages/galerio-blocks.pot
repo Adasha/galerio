@@ -8,8 +8,8 @@ msgstr ""
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "MIME-Version: 1.0\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
-"POT-Creation-Date: 2026-12-19T21:17:08+00:00\n"
-"Project-Id-Version: Galerio Blocks 0.4.4-alpha.1\n"
+"POT-Creation-Date: 2026-12-20T17:33:16+00:00\n"
+"Project-Id-Version: Galerio Blocks 0.4.5-alpha.1\n"
 "Report-Msgid-Bugs-To: https://wordpress.org/support/plugin/galerio-blocks\n"
 "X-Domain: galerio-blocks\n"
 "X-Generator: WP-CLI 3.0.1\n"
@@ -733,6 +733,10 @@ msgstr ""
 
 #: build/gallery/index.js:2
 msgid "Captions"
+msgstr ""
+
+#: build/gallery/index.js:2
+msgid "Image credits show with captions."
 msgstr ""
 
 #: build/gallery/index.js:2
