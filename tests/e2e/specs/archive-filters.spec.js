@@ -64,4 +64,24 @@ test.describe( 'Archive filters', () => {
 		await expect( page ).toHaveURL( /\/works\/$/ );
 		await expect( panel ).not.toHaveAttribute( 'open', '' );
 	} );
+
+	test( 'profiles narrow to collectives', async ( { page } ) => {
+		await page.goto( '/profiles/' );
+		const names = page.locator( '.wp-block-post-template > li h2' );
+		const all = await names.count();
+
+		await page.getByText( 'Filters', { exact: true } ).click();
+		await Promise.all( [
+			page.waitForURL( /[?&]type=collective/ ),
+			page
+				.getByLabel( 'Type', { exact: true } )
+				.selectOption( { label: 'Collectives' } ),
+		] );
+
+		await expect( names.first() ).toBeVisible();
+		expect( await names.count() ).toBeLessThan( all );
+		await expect( page.getByLabel( 'Type', { exact: true } ) ).toHaveValue(
+			'collective'
+		);
+	} );
 } );

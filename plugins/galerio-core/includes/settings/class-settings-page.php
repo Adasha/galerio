@@ -77,7 +77,7 @@ final class Settings_Page {
 					),
 					'show_collective_fields'  => array(
 						'label'       => __( 'Show collective fields', 'galerio-core' ),
-						'description' => __( 'Off hides “Is a collective”, “Members” and “Member of” on profile pages. The fields stay editable.', 'galerio-core' ),
+						'description' => __( 'Off hides “Is a collective”, “Members” and “Member of” on profile pages, and the Type filter on the profiles page. The fields stay editable.', 'galerio-core' ),
 						'type'        => 'switch',
 						'default'     => '1',
 					),

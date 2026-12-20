@@ -38,6 +38,7 @@ final class Rest {
 				2
 			);
 			add_filter( "rest_{$post_type}_query", array( __CLASS__, 'only_readable' ) );
+			add_filter( "rest_{$post_type}_query", array( __CLASS__, 'only_offered' ), 10, 2 );
 		}
 
 		add_filter( 'posts_where', array( __CLASS__, 'readable_where' ), 10, 2 );
@@ -54,6 +55,37 @@ final class Rest {
 	public static function only_readable( $args ) {
 		if ( array_diff( (array) ( $args['post_status'] ?? array() ), array( 'publish', 'inherit' ) ) ) {
 			$args['galerio_only_readable'] = true;
+		}
+
+		return $args;
+	}
+
+	/**
+	 * Limit a list to the items a relationship field offers, when the request
+	 * names the field in `galerio_offers_for`.
+	 *
+	 * @param array            $args    WP_Query arguments.
+	 * @param \WP_REST_Request $request Request.
+	 * @return array
+	 */
+	public static function only_offered( $args, $request ) {
+		$key   = $request['galerio_offers_for'];
+		$field = is_string( $key ) ? galerio_fields()->get( $key ) : null;
+
+		if ( ! $field || ! $field->can_edit() ) {
+			return $args;
+		}
+
+		foreach ( $field->offer_if as $name => $wanted ) {
+			$other = galerio_fields()->get( "{$field->target}.$name" );
+
+			if ( $other ) {
+				// phpcs:ignore WordPress.DB.SlowDBQuery.slow_db_query_meta_query -- Only the editor's searches ask for this.
+				$args['meta_query'][] = array(
+					'key'   => $other->source,
+					'value' => Meta_Adapter::rows( $other, $wanted )[0],
+				);
+			}
 		}
 
 		return $args;

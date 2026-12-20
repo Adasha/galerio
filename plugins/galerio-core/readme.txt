@@ -4,7 +4,7 @@ Tags: gallery, art, artist, exhibition, portfolio
 Requires at least: 6.6
 Tested up to: 7.2
 Requires PHP: 7.4
-Stable tag: 0.21.0-alpha.1
+Stable tag: 0.22.0-alpha.1
 License: GPL-2.0-or-later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -21,6 +21,10 @@ Documentation: https://github.com/Adasha/galerio/tree/main/docs
 Galerio is in alpha. Breaking changes are possible.
 
 == Changelog ==
+
+= 0.22.0-alpha.1 =
+* Archive Filters: profiles can be narrowed to individuals or collectives, with a Type dropdown or `?type=collective` in the address. It shows when there are both, and not while "Show collective fields" is off.
+* Fixed: a profile's Member of field offered every profile. It now offers only those with "Is a collective" turned on. Profiles already chosen are kept.
 
 = 0.21.0-alpha.1 =
 * Adding a link in the editor, such as a menu item, offers the lists of works, profiles, collections and articles by name. Their addresses no longer need typing.

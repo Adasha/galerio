@@ -319,6 +319,66 @@ class Test_Archives extends Galerio_TestCase {
 	}
 
 	/**
+	 * Profiles narrow to individuals or collectives, with a dropdown when
+	 * there are both, and not while the site hides its collective fields.
+	 */
+	public function test_profile_types() {
+		$make  = function ( $title, $collective ) {
+			$id = self::factory()->post->create(
+				array(
+					'post_type'   => 'galerio_profile',
+					'post_status' => 'publish',
+					'post_title'  => $title,
+				)
+			);
+			if ( null !== $collective ) {
+				galerio_fields()->save( galerio_fields()->get( 'profile.is_collective' ), $id, $collective );
+			}
+		};
+		$visit = function ( $args = array() ) {
+			$this->go_to( add_query_arg( $args, get_post_type_archive_link( 'galerio_profile' ) ) );
+			return wp_list_pluck( $GLOBALS['wp_query']->posts, 'post_title' );
+		};
+		$block = '<!-- wp:galerio/archive-filters /-->';
+
+		$make( 'Ana', false );
+		$make( 'Ben', null );
+		$visit();
+		$this->assertStringNotContainsString( 'name="type"', do_blocks( $block ), 'Nothing to narrow without a collective.' );
+
+		// Narrowed to nothing, it says so, with the choice still there.
+		$this->assertSame( array(), $visit( array( 'type' => 'collective' ) ) );
+		$this->assertStringContainsString( 'name="type"', do_blocks( $block ) );
+		$none = new WP_Block( array( 'blockName' => 'core/query-no-results' ), array( 'query' => array( 'inherit' => true ) ) );
+		$this->assertStringContainsString( 'Nothing matches these filters.', Archives::no_results( '<p>Nothing yet.</p>', array(), $none ) );
+
+		$make( 'Kiln', true );
+		$this->assertSame( array( 'Kiln' ), $visit( array( 'type' => 'collective' ) ) );
+		$html = do_blocks( $block );
+		$this->assertStringContainsString( '<option value="collective" selected=\'selected\'>Collectives', $html );
+		$this->assertStringContainsString( '(1 in use)', $html );
+		$this->assertTrue( Archives::robots( array() )['noindex'] );
+
+		$this->assertEqualSets( array( 'Ana', 'Ben' ), $visit( array( 'type' => 'individual' ) ) );
+		$this->assertSame(
+			array( 'Ana' ),
+			$visit(
+				array(
+					'type' => 'individual',
+					'q'    => 'Ana',
+				)
+			)
+		);
+		$this->assertCount( 3, $visit( array( 'type' => 'nonsense' ) ) );
+		$this->assertCount( 3, $this->visit( array( 'type' => 'collective' ) ), 'Works have no types.' );
+
+		update_option( 'galerio_settings_show_collective_fields', '0' );
+		$this->assertCount( 3, $visit( array( 'type' => 'collective' ) ) );
+		$this->assertStringNotContainsString( 'name="type"', do_blocks( $block ) );
+		delete_option( 'galerio_settings_show_collective_fields' );
+	}
+
+	/**
 	 * A search finds words in titles, public text fields, term names and
 	 * creators' names, never in private fields, and keeps the archive an
 	 * archive.

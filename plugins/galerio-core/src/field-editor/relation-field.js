@@ -78,13 +78,16 @@ export default function RelationField( { field, value, onChange } ) {
 			return {
 				found: getEntityRecords( 'postType', field.target, {
 					...shared,
+					...( field.offersFor && {
+						galerio_offers_for: field.offersFor,
+					} ),
 					search,
 					per_page: 20,
 				} ),
 				chosen: ids.length ? getEntityRecords( ...chosenQuery ) : [],
 			};
 		},
-		[ field.target, field.statuses, search, ids.join() ]
+		[ field.target, field.statuses, field.offersFor, search, ids.join() ]
 	);
 
 	// Only unpublished items say what they are, so only they can go out of date.
