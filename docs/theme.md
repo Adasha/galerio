@@ -17,6 +17,8 @@ Pattern helpers:
 
 ## Layouts
 
+Both headers show the site logo, if one is set, with the site title and tagline.
+
 Two patterns start a new template in the Site Editor:
 
 - **Side menu layout** (default): menu in a 16rem sticky column on the left, content and footer on the right. On phones the columns stack and the header becomes a bar.
