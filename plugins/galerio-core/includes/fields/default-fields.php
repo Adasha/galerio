@@ -299,7 +299,6 @@ return array(
 	'profile.show_nationality'       => array(
 		'unit'  => 'nationality',
 		'group' => 'details',
-		'roles' => array( 'administrator', 'editor', 'author' ),
 		'type'  => 'boolean',
 		'label' => __( 'Show nationality', 'galerio-core' ),
 	),

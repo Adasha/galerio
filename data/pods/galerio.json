@@ -1241,25 +1241,16 @@
                             "id": 45,
                             "label": "Show nationality",
                             "type": "boolean",
-                            "admin_only": "0",
                             "boolean_format_type": "checkbox",
                             "boolean_no_label": "No",
                             "boolean_yes_label": "Yes",
                             "description": "",
-                            "hidden": "1",
                             "repeatable": "0",
                             "repeatable_format": "default",
                             "required": "0",
                             "rest_pick_depth": "1",
                             "rest_pick_response": "array",
-                            "restrict_capability": "0",
-                            "restrict_role": "1",
-                            "roles_allowed": [
-                                "administrator",
-                                "editor",
-                                "moderator",
-                                "author"
-                            ],
+                            "roles_allowed": "administrator",
                             "weight": 3
                         },
                         {

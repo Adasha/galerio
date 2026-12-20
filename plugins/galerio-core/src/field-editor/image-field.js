@@ -19,7 +19,10 @@ import OrderedList from './ordered-list';
 function Thumbnail( { id } ) {
 	const media = useSelect(
 		( select ) =>
-			select( coreStore ).getEntityRecord( 'postType', 'attachment', id ),
+			// As a reader: someone else's file can't be loaded for editing.
+			select( coreStore ).getEntityRecord( 'postType', 'attachment', id, {
+				context: 'view',
+			} ),
 		[ id ]
 	);
 	const src =

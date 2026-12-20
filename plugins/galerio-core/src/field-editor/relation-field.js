@@ -58,7 +58,10 @@ export default function RelationField( { field, value, onChange } ) {
 	const [ search, setSearch ] = useState( '' );
 	const debouncedSearch = useDebounce( setSearch, 300 );
 
+	// Asked for as a reader. The editor asks for lists as someone editing, which
+	// leaves out other people's published items for those who can't edit them.
 	const shared = {
+		context: 'view',
 		status: field.statuses,
 		_fields: 'id,title,status',
 	};

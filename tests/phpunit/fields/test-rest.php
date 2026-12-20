@@ -6,6 +6,7 @@
  */
 
 use Galerio\Core\Fields\Rest;
+use Galerio\Core\Roles\Type_Capabilities;
 
 /**
  * Saving fields through the galerio_fields REST property.
@@ -223,5 +224,49 @@ class Test_Rest extends Galerio_TestCase {
 		wp_set_current_user( self::factory()->user->create( array( 'role' => 'editor' ) ) );
 		$this->assertSame( 200, $save( $mine, array( $own, $theirs ) )->get_status() );
 		$this->assertSame( $mine, galerio_fields()->stored( $creator, $theirs ) );
+	}
+
+	/**
+	 * Lists count only the items the person can read: the editor shows nothing
+	 * when fewer arrive than were counted.
+	 */
+	public function test_lists_count_readable_items() {
+		Type_Capabilities::set_level( get_role( 'contributor' ), 'galerio_profile', 'draft' );
+
+		$student = self::factory()->user->create( array( 'role' => 'contributor' ) );
+		$editor  = self::factory()->user->create( array( 'role' => 'editor' ) );
+		$make    = function ( $status, $author ) {
+			return self::factory()->post->create(
+				array(
+					'post_type'   => 'galerio_profile',
+					'post_title'  => 'Countable',
+					'post_status' => $status,
+					'post_author' => $author,
+				)
+			);
+		};
+		$theirs  = $make( 'publish', $editor );
+		$draft   = $make( 'draft', $editor );
+		$private = $make( 'private', $editor );
+		$own     = $make( 'draft', $student );
+
+		$list = function ( $user ) {
+			wp_set_current_user( $user );
+			$request = new WP_REST_Request( 'GET', '/wp/v2/galerio_profile' );
+			$request->set_query_params(
+				array(
+					'status' => array( 'publish', 'future', 'draft', 'pending', 'private' ),
+					'search' => 'Countable',
+				)
+			);
+			$response = rest_get_server()->dispatch( $request );
+			$ids      = wp_list_pluck( $response->get_data(), 'id' );
+
+			$this->assertSame( count( $ids ), $response->get_headers()['X-WP-Total'] );
+			return $ids;
+		};
+
+		$this->assertEqualSets( array( $theirs, $own ), $list( $student ) );
+		$this->assertEqualSets( array( $theirs, $draft, $private, $own ), $list( $editor ) );
 	}
 }

@@ -54,6 +54,8 @@ class Test_Field_Editor extends Galerio_TestCase {
 		$student = $this->visible( 'profile', 'contributor' );
 
 		$this->assertContains( 'bio', $student );
+		$this->assertContains( 'nationality', $student );
+		$this->assertContains( 'show_nationality', $student );
 		$this->assertNotContains( 'year_of_birth', $student );
 		$this->assertNotContains( 'collections', $student );
 
