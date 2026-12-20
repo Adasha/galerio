@@ -208,19 +208,21 @@ test.describe( 'Field editor', () => {
 			fields.getByRole( 'textbox', { name: 'Current owner' } )
 		).toBeVisible();
 
-		// The location is marked once it's kept private.
+		// The location starts private, and is marked while it is.
 		const location = fields
 			.locator( '.galerio-field-editor__field' )
 			.filter( { has: page.getByLabel( 'Location', { exact: true } ) } );
-		await expect(
-			location.getByText( 'Private', { exact: true } )
-		).toBeHidden();
-		await fields
-			.getByRole( 'checkbox', { name: 'Keep location private' } )
-			.click();
+		const keepPrivate = fields.getByRole( 'checkbox', {
+			name: 'Keep location private',
+		} );
+		await expect( keepPrivate ).toBeChecked();
 		await expect(
 			location.getByText( 'Private', { exact: true } )
 		).toBeVisible();
+		await keepPrivate.click();
+		await expect(
+			location.getByText( 'Private', { exact: true } )
+		).toBeHidden();
 
 		// Units are named groups.
 		await expect(

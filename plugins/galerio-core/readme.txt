@@ -4,7 +4,7 @@ Tags: gallery, art, artist, exhibition, portfolio
 Requires at least: 6.6
 Tested up to: 7.2
 Requires PHP: 7.4
-Stable tag: 0.16.1-alpha.1
+Stable tag: 0.17.0-alpha.1
 License: GPL-2.0-or-later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -21,6 +21,9 @@ Documentation: https://github.com/Adasha/galerio/tree/main/docs
 Galerio is in alpha. Breaking changes are possible.
 
 == Changelog ==
+
+= 0.17.0-alpha.1 =
+* Works started in the editor keep their location private until "Keep location private" is turned off. Existing works, and those made by an import or the REST API, are not changed.
 
 = 0.16.1-alpha.1 =
 * Fixed: linked items published in another tab stayed marked as drafts, and in the list shown before publishing, until the editor was reloaded.
