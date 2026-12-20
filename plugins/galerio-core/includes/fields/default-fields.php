@@ -327,6 +327,10 @@ return array(
 		'type'        => 'boolean',
 		'label'       => __( 'Show lifespan', 'galerio-core' ),
 	),
+	'profile.lifespan_label'         => array(
+		'value_callback' => array( \Galerio\Core\Fields\Dates::class, 'lifespan' ),
+		'label'          => __( 'Lifespan as shown', 'galerio-core' ),
+	),
 	'profile.is_collective'          => array(
 		'unit'  => 'collective',
 		'group' => 'details',
@@ -576,7 +580,7 @@ return array(
 	),
 	'article.authors'                => array(
 		/* translators: Keep {article} as it is: it becomes this site's name for articles. */
-		'description' => __( 'Who wrote the {article}, if different from the person adding it here.', 'galerio-core' ),
+		'description' => __( 'Who wrote the {article}. Leave empty for no byline.', 'galerio-core' ),
 		'group'       => 'details',
 		'type'        => 'relation',
 		'target'      => 'profile',

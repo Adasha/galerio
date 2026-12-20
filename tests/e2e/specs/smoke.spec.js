@@ -152,6 +152,15 @@ test.describe( 'Field details', () => {
 		).toBeVisible();
 	} );
 
+	test( 'a collective says when it was formed, not born', async ( {
+		page,
+	} ) => {
+		await page.goto( '/profile/kiln-collective/' );
+		const main = page.locator( 'main' );
+		await expect( main ).toContainText( 'est. 2016' );
+		await expect( main ).not.toContainText( 'b. 2016' );
+	} );
+
 	test( 'a profile page shows its details and asides', async ( { page } ) => {
 		await page.goto( '/profile/ana-morgan/' );
 		const main = page.locator( 'main' );

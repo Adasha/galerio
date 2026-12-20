@@ -400,13 +400,6 @@ final class Feeds {
 			return array( Names::expand( galerio_fields()->get( 'profile.year_of_birth' )->label ), esc_html( Dates::year( $born ) ) );
 		}
 
-		if ( $born < 0 && $died > $born ) {
-			$text = Dates::range( $born, $died );
-		} else {
-			/* translators: 1: year of birth or forming, 2: year of death or disbanding. */
-			$text = sprintf( __( '%1$s–%2$s', 'galerio-core' ), $born ? Dates::year( $born ) : '?', Dates::year( $died ) );
-		}
-
-		return array( __( 'Years', 'galerio-core' ), esc_html( $text ) );
+		return array( __( 'Years', 'galerio-core' ), esc_html( Dates::span( $born, $died ) ) );
 	}
 }

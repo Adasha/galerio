@@ -3,7 +3,7 @@ Contributors: adasha
 Requires at least: 6.6
 Tested up to: 7.2
 Requires PHP: 7.4
-Version: 3.0.0-alpha.14
+Version: 3.0.0-alpha.15
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -26,6 +26,9 @@ Documentation: https://github.com/Adasha/galerio/tree/main/docs
 == Changelog ==
 
 Templates and parts customised in the Site Editor do not receive template changes. Add them by hand, or reset the template.
+
+= 3.0.0-alpha.15 =
+* Profile pages show a collective's years as "est. 2015" or "2015–2021". Requires Galerio Core 0.18.0: update it first.
 
 = 3.0.0-alpha.14 =
 * Galerio Blocks is required, as well as Galerio Core. Administrators see a notice when either is not active.

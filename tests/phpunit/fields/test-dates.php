@@ -47,6 +47,55 @@ class Test_Dates extends Galerio_TestCase {
 	}
 
 	/**
+	 * A profile's years are worded for a person or a collective, and only
+	 * appear when it shows them.
+	 *
+	 * @dataProvider lifespans
+	 *
+	 * @param bool   $collective Whether it's a collective.
+	 * @param int    $from       First year, or 0 for none.
+	 * @param int    $to         Last year, or 0 for none.
+	 * @param string $expected   Years as shown.
+	 */
+	public function test_lifespan( $collective, $from, $to, $expected ) {
+		$fields  = galerio_fields();
+		$profile = self::factory()->post->create( array( 'post_type' => 'galerio_profile' ) );
+
+		$fields->save( $fields->get( 'profile.is_collective' ), $profile, $collective );
+
+		if ( $from ) {
+			$fields->save( $fields->get( 'profile.year_of_birth' ), $profile, $from );
+		}
+
+		if ( $to ) {
+			$fields->save( $fields->get( 'profile.year_of_death' ), $profile, $to );
+		}
+
+		$this->assertSame( '', galerio_get_field( 'profile.lifespan_label', $profile ), 'Hidden until shown.' );
+
+		$fields->save( $fields->get( 'profile.show_lifespan' ), $profile, true );
+		$this->assertSame( $expected, galerio_get_field( 'profile.lifespan_label', $profile ) );
+	}
+
+	/**
+	 * Profiles' years, and how they're shown.
+	 *
+	 * @return array[]
+	 */
+	public function lifespans() {
+		return array(
+			'living person'        => array( false, 1978, 0, 'b. 1978' ),
+			'person'               => array( false, 1840, 1926, 'b. 1840 – d. 1926' ),
+			'death only'           => array( false, 0, 1926, 'd. 1926' ),
+			'person, no years'     => array( false, 0, 0, '' ),
+			'collective'           => array( true, 2015, 0, 'est. 2015' ),
+			'disbanded collective' => array( true, 2015, 2021, '2015–2021' ),
+			'disbanding only'      => array( true, 0, 2021, '?–2021' ),
+			'collective, no years' => array( true, 0, 0, '' ),
+		);
+	}
+
+	/**
 	 * Create a work with the given date fields.
 	 *
 	 * @param array $values Field name => value, without the "work." prefix.
