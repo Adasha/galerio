@@ -2,7 +2,8 @@
 #
 # Build installable zips of the theme, the child theme starter, the galerio.net and swansea.art child themes, Galerio Core,
 # Galerio Blocks, Galerio Media, Galerio Review and the one-off Galerio Migrate plugin into dist/, named <slug>-<version>.zip, each with a <slug>/ folder
-# inside, ready for Plugins/Themes → Add New → Upload.
+# inside, ready for Plugins/Themes → Add New → Upload. The theme's zip is named
+# galerio-theme-<version>.zip, to tell it from the plugins; its folder is galerio/.
 #
 # The version comes from each package's header. The script stops if a
 # package's versions disagree (header, readme, version constant).
@@ -24,10 +25,10 @@ fail() {
 	exit 1
 }
 
-# Zip a folder as <slug>/ into dist/<slug>-<version>.zip, leaving out clutter.
+# Zip a folder, under its own name, into dist/<zip name>-<version>.zip, leaving out clutter.
 build() {
-	local dir="$1" slug="$2" version="$3"
-	local zip="$dist/$slug-$version.zip"
+	local dir="$1" name="$2" version="$3"
+	local zip="$dist/$name-$version.zip"
 
 	rm -f "$zip"
 	(
@@ -47,7 +48,7 @@ theme_version="$(header "$theme/style.css" Version)"
 [ "$theme_version" = "$(header "$theme/readme.txt" Version)" ] || fail "themes/galerio: style.css and readme.txt versions differ."
 [ -f "$theme/screenshot.png" ] || fail "themes/galerio: screenshot.png is missing."
 [ -f "$theme/languages/galerio.pot" ] || fail "themes/galerio: languages/galerio.pot is missing. Run: npm run i18n:pot"
-build "$theme" galerio "$theme_version"
+build "$theme" galerio-theme "$theme_version"
 
 # Child theme starter.
 child="$repo/themes/galerio-child-starter"
