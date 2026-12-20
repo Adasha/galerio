@@ -8,8 +8,8 @@ msgstr ""
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "MIME-Version: 1.0\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
-"POT-Creation-Date: 2026-12-19T21:43:31+00:00\n"
-"Project-Id-Version: Galerio 3.0.0-alpha.14\n"
+"POT-Creation-Date: 2026-12-20T10:52:58+00:00\n"
+"Project-Id-Version: Galerio 3.0.0-alpha.15\n"
 "Report-Msgid-Bugs-To: https://wordpress.org/support/theme/galerio\n"
 "X-Domain: galerio\n"
 "X-Generator: WP-CLI 3.0.1\n"
@@ -441,39 +441,29 @@ msgctxt "Pattern description"
 msgid "The main content of a creator profile: portrait, name, details, biography and related items. Used by the single-galerio_profile template; a child theme can override this pattern alone."
 msgstr ""
 
-#. translators: Before a year of birth or founding: "born".
-#: patterns/template-single-profile.php:36
-msgid "b. "
-msgstr ""
-
-#. translators: Before a year of death or closing: "died".
-#: patterns/template-single-profile.php:40
-msgid "– d. "
-msgstr ""
-
 #. translators: Heading above the collections a profile is in.
-#: patterns/template-single-profile.php:64
+#: patterns/template-single-profile.php:60
 msgid "Featured in:"
 msgstr ""
 
 #. translators: Keep {works} as it is: it becomes this site's name for works.
-#: patterns/template-single-profile.php:66
+#: patterns/template-single-profile.php:62
 msgid "Featured {works}:"
 msgstr ""
 
 #. translators: Heading above a profile's links.
-#: patterns/template-single-profile.php:71
+#: patterns/template-single-profile.php:67
 msgid "More links:"
 msgstr ""
 
 #. translators: Heading above a profile's works. Keep {works} as it is: it becomes this site's name for works.
-#: patterns/template-single-profile.php:84
+#: patterns/template-single-profile.php:80
 msgid "Featured {works}"
 msgstr ""
 
 #. translators: Heading above the collections a profile is in.
 #. translators: Heading beside the collections a work is in.
-#: patterns/template-single-profile.php:86
+#: patterns/template-single-profile.php:82
 #: patterns/work-details.php:182
 msgid "Featured in"
 msgstr ""

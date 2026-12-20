@@ -86,6 +86,61 @@ final class Dates {
 	}
 
 	/**
+	 * The years between two events, always in full: "2015–2021".
+	 *
+	 * @param int $from First year, or 0 if it isn't known.
+	 * @param int $to   Last year.
+	 * @return string Plain text.
+	 */
+	public static function span( $from, $to ) {
+		if ( $from < 0 && $to > $from ) {
+			return self::range( $from, $to );
+		}
+
+		/* translators: 1: year of birth or forming, 2: year of death or disbanding. */
+		return sprintf( __( '%1$s–%2$s', 'galerio-core' ), $from ? self::year( $from ) : '?', self::year( $to ) );
+	}
+
+	/**
+	 * `profile.lifespan_label`: a profile's years as shown, when it shows them.
+	 *
+	 * @param int $post_id Profile.
+	 * @return string Plain text: "b. 1840 – d. 1926" for a person, "est. 2015"
+	 *                or "2015–2021" for a collective, or empty.
+	 */
+	public static function lifespan( $post_id ) {
+		if ( ! galerio_get_field( 'profile.show_lifespan', $post_id ) ) {
+			return '';
+		}
+
+		$from = (int) galerio_get_field( 'profile.year_of_birth', $post_id );
+		$to   = (int) galerio_get_field( 'profile.year_of_death', $post_id );
+
+		if ( galerio_get_field( 'profile.is_collective', $post_id ) ) {
+			if ( $to ) {
+				return self::span( $from, $to );
+			}
+
+			/* translators: %s: the year a collective was formed. "est." is short for "established". */
+			return $from ? sprintf( __( 'est. %s', 'galerio-core' ), self::year( $from ) ) : '';
+		}
+
+		$years = array();
+
+		if ( $from ) {
+			/* translators: %s: year of birth. "b." is short for "born". */
+			$years[] = sprintf( __( 'b. %s', 'galerio-core' ), self::year( $from ) );
+		}
+
+		if ( $to ) {
+			/* translators: %s: year of death. "d." is short for "died". */
+			$years[] = sprintf( __( 'd. %s', 'galerio-core' ), self::year( $to ) );
+		}
+
+		return implode( ' – ', $years );
+	}
+
+	/**
 	 * A year as it's stored.
 	 *
 	 * @param int $year Year.

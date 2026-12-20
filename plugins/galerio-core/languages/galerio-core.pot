@@ -8,8 +8,8 @@ msgstr ""
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "MIME-Version: 1.0\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
-"POT-Creation-Date: 2026-12-19T21:17:05+00:00\n"
-"Project-Id-Version: Galerio Core 0.17.0-alpha.1\n"
+"POT-Creation-Date: 2026-12-20T10:53:01+00:00\n"
+"Project-Id-Version: Galerio Core 0.18.0-alpha.1\n"
 "Report-Msgid-Bugs-To: https://wordpress.org/support/plugin/galerio-core\n"
 "X-Domain: galerio-core\n"
 "X-Generator: WP-CLI 3.0.1\n"
@@ -444,7 +444,7 @@ msgid "Author"
 msgstr ""
 
 #: includes/aliases/presets.php:118
-#: includes/fields/default-fields.php:585
+#: includes/fields/default-fields.php:589
 msgid "Authors"
 msgstr ""
 
@@ -774,13 +774,7 @@ msgstr ""
 msgid "Dates"
 msgstr ""
 
-#. translators: 1: year of birth or forming, 2: year of death or disbanding.
-#: includes/feeds/class-feeds.php:407
-#, php-format
-msgid "%1$s–%2$s"
-msgstr ""
-
-#: includes/feeds/class-feeds.php:410
+#: includes/feeds/class-feeds.php:403
 msgid "Years"
 msgstr ""
 
@@ -852,6 +846,30 @@ msgstr ""
 msgid "%s CE"
 msgstr ""
 
+#. translators: 1: year of birth or forming, 2: year of death or disbanding.
+#: includes/fields/class-dates.php:101
+#, php-format
+msgid "%1$s–%2$s"
+msgstr ""
+
+#. translators: %s: the year a collective was formed. "est." is short for "established".
+#: includes/fields/class-dates.php:125
+#, php-format
+msgid "est. %s"
+msgstr ""
+
+#. translators: %s: year of birth. "b." is short for "born".
+#: includes/fields/class-dates.php:132
+#, php-format
+msgid "b. %s"
+msgstr ""
+
+#. translators: %s: year of death. "d." is short for "died".
+#: includes/fields/class-dates.php:137
+#, php-format
+msgid "d. %s"
+msgstr ""
+
 #: includes/fields/class-display.php:117
 #: assets/js/field-bindings.js:135
 msgid "Yes"
@@ -864,26 +882,26 @@ msgstr ""
 
 #: includes/fields/class-draft-preview.php:80
 #: build/field-editor.js:2
-#: src/field-editor/relation-field.js:26
+#: src/field-editor/relation-field.js:27
 msgid "draft"
 msgstr ""
 
 #: includes/fields/class-draft-preview.php:81
 #: build/field-editor.js:2
-#: src/field-editor/relation-field.js:27
+#: src/field-editor/relation-field.js:28
 msgid "pending"
 msgstr ""
 
 #: includes/fields/class-draft-preview.php:82
 #: build/field-editor.js:2
-#: src/field-editor/relation-field.js:28
+#: src/field-editor/relation-field.js:29
 msgid "scheduled"
 msgstr ""
 
 #. translators: 1: item's title, 2: its status, such as "draft".
 #: includes/fields/class-draft-preview.php:89
 #: build/field-editor.js:3
-#: src/field-editor/relation-field.js:38
+#: src/field-editor/relation-field.js:39
 #, js-format,php-format
 msgid "%1$s (%2$s)"
 msgstr ""
@@ -905,17 +923,17 @@ msgid "Private: not visible to visitors"
 msgstr ""
 
 #. translators: %s: the site's name for one item of a content type, such as "Work".
-#: includes/fields/class-edit-screen.php:82
+#: includes/fields/class-edit-screen.php:112
 #, php-format
 msgid "%s details"
 msgstr ""
 
-#: includes/fields/class-featured-image.php:289
+#: includes/fields/class-featured-image.php:267
 msgid "Use portrait in banner, lists and shared links"
 msgstr ""
 
 #. translators: Keep {profile} as it is: it becomes this site's name for profiles.
-#: includes/fields/class-featured-image.php:291
+#: includes/fields/class-featured-image.php:269
 msgid "Replaces the featured image at the top of the {profile}’s page and in cards, lists, carousels, feeds and links shared on social media."
 msgstr ""
 
@@ -932,7 +950,7 @@ msgstr ""
 
 #: includes/fields/class-registry.php:136
 #: includes/fields/default-fields.php:89
-#: includes/fields/default-fields.php:497
+#: includes/fields/default-fields.php:501
 msgid "Images"
 msgstr ""
 
@@ -1044,7 +1062,7 @@ msgid "Year completed, or first year of a range. For BCE, write e.g. 664 BCE."
 msgstr ""
 
 #: includes/fields/default-fields.php:44
-#: includes/fields/default-fields.php:631
+#: includes/fields/default-fields.php:635
 msgid "Year"
 msgstr ""
 
@@ -1108,7 +1126,7 @@ msgid "A description for templates to place, apart from the main text."
 msgstr ""
 
 #: includes/fields/default-fields.php:95
-#: includes/fields/default-fields.php:489
+#: includes/fields/default-fields.php:493
 msgid "Description"
 msgstr ""
 
@@ -1118,7 +1136,7 @@ msgid "An external website with more about the {work}."
 msgstr ""
 
 #: includes/fields/default-fields.php:102
-#: includes/fields/default-fields.php:482
+#: includes/fields/default-fields.php:486
 msgid "Website"
 msgstr ""
 
@@ -1143,7 +1161,7 @@ msgid "Current location. Shown on the {work}’s page unless kept private."
 msgstr ""
 
 #: includes/fields/default-fields.php:139
-#: includes/fields/default-fields.php:458
+#: includes/fields/default-fields.php:462
 msgid "Location"
 msgstr ""
 
@@ -1335,206 +1353,210 @@ msgstr ""
 msgid "Show lifespan"
 msgstr ""
 
-#: includes/fields/default-fields.php:335
+#: includes/fields/default-fields.php:332
+msgid "Lifespan as shown"
+msgstr ""
+
+#: includes/fields/default-fields.php:339
 msgid "Is a collective"
 msgstr ""
 
-#: includes/fields/default-fields.php:346
+#: includes/fields/default-fields.php:350
 msgid "Members"
 msgstr ""
 
 #. translators: Keep {profile} as it is: it becomes this site's name for profiles.
-#: includes/fields/default-fields.php:351
+#: includes/fields/default-fields.php:355
 msgid "Collectives this {profile} belongs to."
 msgstr ""
 
-#: includes/fields/default-fields.php:358
+#: includes/fields/default-fields.php:362
 msgid "Member of"
 msgstr ""
 
-#: includes/fields/default-fields.php:363
+#: includes/fields/default-fields.php:367
 msgid "Biography"
 msgstr ""
 
-#: includes/fields/default-fields.php:366
-#: includes/fields/default-fields.php:513
+#: includes/fields/default-fields.php:370
+#: includes/fields/default-fields.php:517
 msgid "Additional content to display at the end, e.g. credits."
 msgstr ""
 
-#: includes/fields/default-fields.php:369
-#: includes/fields/default-fields.php:516
+#: includes/fields/default-fields.php:373
+#: includes/fields/default-fields.php:520
 msgid "Notes"
 msgstr ""
 
-#: includes/fields/default-fields.php:372
+#: includes/fields/default-fields.php:376
 msgid "Awards, prizes etc. Read-only for contributors."
 msgstr ""
 
-#: includes/fields/default-fields.php:376
+#: includes/fields/default-fields.php:380
 msgid "Accolades"
 msgstr ""
 
 #. translators: Keep {articles} as it is: it becomes this site's name for articles.
-#: includes/fields/default-fields.php:404
+#: includes/fields/default-fields.php:408
 msgid "Mentioned in {articles}"
 msgstr ""
 
 #. translators: Keep {profiles} as it is: it becomes this site's name for profiles.
-#: includes/fields/default-fields.php:414
+#: includes/fields/default-fields.php:418
 msgid "Related {profiles}"
 msgstr ""
 
 #. translators: Keep {articles} as it is: it becomes this site's name for articles.
-#: includes/fields/default-fields.php:424
+#: includes/fields/default-fields.php:428
 msgid "Authored {articles}"
 msgstr ""
 
-#: includes/fields/default-fields.php:428
+#: includes/fields/default-fields.php:432
 msgid "Websites and social media. Display text is optional: recognised services show their name, others their address."
 msgstr ""
 
-#: includes/fields/default-fields.php:432
+#: includes/fields/default-fields.php:436
 msgid "Links"
 msgstr ""
 
-#: includes/fields/default-fields.php:438
+#: includes/fields/default-fields.php:442
 msgid "Show links"
 msgstr ""
 
 #. translators: Keep {works} as it is: it becomes this site's name for works.
-#: includes/fields/default-fields.php:442
+#: includes/fields/default-fields.php:446
 msgid "Gallery or dealer selling this creator’s work. Available {works} link to it unless they name their own."
 msgstr ""
 
-#: includes/fields/default-fields.php:445
+#: includes/fields/default-fields.php:449
 msgid "Represented by"
 msgstr ""
 
-#: includes/fields/default-fields.php:450
-#: includes/fields/default-fields.php:573
+#: includes/fields/default-fields.php:454
+#: includes/fields/default-fields.php:577
 msgid "Short introductory line below the title. Hidden when empty."
 msgstr ""
 
-#: includes/fields/default-fields.php:452
-#: includes/fields/default-fields.php:575
+#: includes/fields/default-fields.php:456
+#: includes/fields/default-fields.php:579
 msgid "Standfirst"
 msgstr ""
 
 #. translators: Keep {collection} as it is: it becomes this site's name for collections.
-#: includes/fields/default-fields.php:456
+#: includes/fields/default-fields.php:460
 msgid "Where the {collection} is located."
 msgstr ""
 
 #. translators: Keep {collection} as it is: it becomes this site's name for collections.
-#: includes/fields/default-fields.php:463
+#: includes/fields/default-fields.php:467
 msgid "When the {collection} opens or opened."
 msgstr ""
 
-#: includes/fields/default-fields.php:466
+#: includes/fields/default-fields.php:470
 msgid "Start date"
 msgstr ""
 
 #. translators: Keep {collection} as it is: it becomes this site's name for collections.
-#: includes/fields/default-fields.php:471
+#: includes/fields/default-fields.php:475
 msgid "When the {collection} closes or closed."
 msgstr ""
 
-#: includes/fields/default-fields.php:474
+#: includes/fields/default-fields.php:478
 msgid "End date"
 msgstr ""
 
 #. translators: Keep {collection} as it is: it becomes this site's name for collections.
-#: includes/fields/default-fields.php:478
+#: includes/fields/default-fields.php:482
 msgid "An external website for the {collection}. Switch on \"Offline\" when the site no longer exists."
 msgstr ""
 
 #. translators: Keep {collection} as it is: it becomes this site's name for collections.
-#: includes/fields/default-fields.php:486
+#: includes/fields/default-fields.php:490
 msgid "Describe the {collection} in as much detail as you like."
 msgstr ""
 
-#: includes/fields/default-fields.php:493
+#: includes/fields/default-fields.php:497
 msgid "Shown as a gallery, in this order. Leave empty to show only the main text."
 msgstr ""
 
-#: includes/fields/default-fields.php:501
+#: includes/fields/default-fields.php:505
 msgid "Randomise the order of images?"
 msgstr ""
 
-#: includes/fields/default-fields.php:504
+#: includes/fields/default-fields.php:508
 msgid "Shuffle images"
 msgstr ""
 
-#: includes/fields/default-fields.php:510
+#: includes/fields/default-fields.php:514
 msgid "Embeds"
 msgstr ""
 
 #. translators: Keep {collection} as it is: it becomes this site's name for collections.
-#: includes/fields/default-fields.php:528
+#: includes/fields/default-fields.php:532
 msgid "The people who curated or helped put the {collection} together."
 msgstr ""
 
-#: includes/fields/default-fields.php:533
+#: includes/fields/default-fields.php:537
 msgid "Curators"
 msgstr ""
 
-#: includes/fields/default-fields.php:536
+#: includes/fields/default-fields.php:540
 msgid "Contributors without a page of their own, one per line."
 msgstr ""
 
-#: includes/fields/default-fields.php:539
+#: includes/fields/default-fields.php:543
 msgid "Other contributors"
 msgstr ""
 
 #. translators: Keep {Works} and {collection} as they are: they become this site's names for works and collections.
-#: includes/fields/default-fields.php:543
+#: includes/fields/default-fields.php:547
 msgid "{Works} featured in this {collection}."
 msgstr ""
 
 #. translators: Keep {Articles} and {collection} as they are: they become this site's names for articles and collections.
-#: includes/fields/default-fields.php:553
+#: includes/fields/default-fields.php:557
 msgid "{Articles} that mention this {collection}."
 msgstr ""
 
 #. translators: Keep {collections} as it is: it becomes this site's name for collections.
-#: includes/fields/default-fields.php:568
+#: includes/fields/default-fields.php:572
 msgid "Related {collections}"
 msgstr ""
 
 #. translators: Keep {article} as it is: it becomes this site's name for articles.
-#: includes/fields/default-fields.php:579
-msgid "Who wrote the {article}, if different from the person adding it here."
+#: includes/fields/default-fields.php:583
+msgid "Who wrote the {article}. Leave empty for no byline."
 msgstr ""
 
 #. translators: Keep {Profiles} and {article} as they are: they become this site's names for profiles and articles.
-#: includes/fields/default-fields.php:589
+#: includes/fields/default-fields.php:593
 msgid "{Profiles} featured in this {article}."
 msgstr ""
 
 #. translators: Keep {Works} and {article} as they are: they become this site's names for works and articles.
-#: includes/fields/default-fields.php:599
+#: includes/fields/default-fields.php:603
 msgid "{Works} featured in this {article}."
 msgstr ""
 
 #. translators: Keep {Collections} and {article} as they are: they become this site's names for collections and articles.
-#: includes/fields/default-fields.php:609
+#: includes/fields/default-fields.php:613
 msgid "{Collections} featured in this {article}."
 msgstr ""
 
 #. translators: Keep {articles} as it is: it becomes this site's name for articles.
-#: includes/fields/default-fields.php:624
+#: includes/fields/default-fields.php:628
 msgid "Related {articles}"
 msgstr ""
 
-#: includes/fields/default-fields.php:634
+#: includes/fields/default-fields.php:638
 msgid "Who made it, for a creator without a profile."
 msgstr ""
 
-#: includes/fields/default-fields.php:636
+#: includes/fields/default-fields.php:640
 msgid "Credit"
 msgstr ""
 
-#: includes/fields/default-fields.php:640
+#: includes/fields/default-fields.php:644
 msgid "Copyright"
 msgstr ""
 
@@ -2364,12 +2386,12 @@ msgid "Offline"
 msgstr ""
 
 #: build/field-editor.js:2
-#: src/field-editor/relation-field.js:24
+#: src/field-editor/relation-field.js:25
 msgid "(no title)"
 msgstr ""
 
 #: build/field-editor.js:2
-#: src/field-editor/relation-field.js:29
+#: src/field-editor/relation-field.js:30
 msgid "private"
 msgstr ""
 
@@ -2379,12 +2401,12 @@ msgid "Sections"
 msgstr ""
 
 #: build/field-editor.js:3
-#: src/field-editor/unpublished-links.js:61
+#: src/field-editor/unpublished-links.js:68
 msgid "Linked items not published"
 msgstr ""
 
 #: build/field-editor.js:3
-#: src/field-editor/unpublished-links.js:65
+#: src/field-editor/unpublished-links.js:72
 msgid "Visitors won’t see these until they’re published:"
 msgstr ""
 

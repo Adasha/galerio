@@ -33,11 +33,7 @@
 <h4 class="wp-block-heading galerio-comma-after"></h4>
 <!-- /wp:heading -->
 
-<!-- wp:heading {"level":4,"metadata":{"bindings":{"content":{"source":"galerio/field","args":{"key":"profile.year_of_birth","if":"show_lifespan","prefix":<?php galerio_theme_attr( /* translators: Before a year of birth or founding: "born". */ __( 'b. ', 'galerio' ) ); ?>}}}}} -->
-<h4 class="wp-block-heading"></h4>
-<!-- /wp:heading -->
-
-<!-- wp:heading {"level":4,"metadata":{"bindings":{"content":{"source":"galerio/field","args":{"key":"profile.year_of_death","if":"show_lifespan","prefix":<?php galerio_theme_attr( /* translators: Before a year of death or closing: "died". */ __( '– d. ', 'galerio' ) ); ?>}}}}} -->
+<!-- wp:heading {"level":4,"metadata":{"bindings":{"content":{"source":"galerio/field","args":{"key":"profile.lifespan_label"}}}}} -->
 <h4 class="wp-block-heading"></h4>
 <!-- /wp:heading --></div>
 <!-- /wp:group -->

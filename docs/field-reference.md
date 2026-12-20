@@ -55,6 +55,7 @@ Generated from the field registry by `npm run docs:fields`. Do not edit the tabl
 | `profile.year_of_birth` | Year of birth or formation | Year |  |
 | `profile.year_of_death` | Year of death or disbanding | Year |  |
 | `profile.show_lifespan` | Show lifespan | On/off |  |
+| `profile.lifespan_label` | Lifespan as shown | Text | Read-only: worked out from other fields. |
 | `profile.is_collective` | Is a collective | On/off |  |
 | `profile.members` | Members | Relationship to profiles (list) |  |
 | `profile.member_of` | Member of | Relationship to profiles (list) |  |
