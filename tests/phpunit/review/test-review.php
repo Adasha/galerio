@@ -1374,6 +1374,58 @@ class Test_Review extends Galerio_TestCase {
 	}
 
 	/**
+	 * In the editor of a change, blocks drawn by the server read the item with
+	 * the change in it, for people who can work on the change.
+	 */
+	public function test_blocks_in_a_change() {
+		register_block_type(
+			'galerio-test/held',
+			array(
+				'render_callback' => function () {
+					return implode( '|', array( get_the_ID(), $this->stored( 'work.year', get_the_ID() ), get_the_title() ) );
+				},
+			)
+		);
+
+		$work = $this->item( 'galerio_work', array( 'post_title' => 'Old title' ) );
+		$this->save( 'work.year', $work, 1999 );
+		$change = $this->start( $work );
+		Changes::save_fields( $change, array( 'year' => 2001 ) );
+		wp_update_post(
+			array(
+				'ID'         => $change,
+				'post_title' => 'New title',
+			)
+		);
+
+		$draw = function ( $post_id ) {
+			$request = new WP_REST_Request( 'GET', '/wp/v2/block-renderer/galerio-test/held' );
+			$request->set_query_params(
+				array(
+					'post_id' => $post_id,
+					'context' => 'edit',
+				)
+			);
+			$response = rest_do_request( $request );
+
+			return 200 === $response->get_status() ? $response->get_data()['rendered'] : $response->get_status();
+		};
+
+		$this->assertSame( $work . '|2001|New title', $draw( $change ) );
+
+		// Others, and the item itself, are as before. Each request lays over
+		// only its own change, but here they share one process.
+		remove_all_filters( 'get_post_metadata' );
+		remove_all_filters( 'the_title' );
+		wp_set_current_user( $this->editor );
+		$this->assertSame( $work . '|1999|Old title', $draw( $work ) );
+		wp_set_current_user( self::factory()->user->create( array( 'role' => 'contributor' ) ) );
+		$this->assertSame( 403, $draw( $change ) );
+
+		unregister_block_type( 'galerio-test/held' );
+	}
+
+	/**
 	 * The author of a change to a scheduled item can preview it, though they
 	 * can't open the item itself.
 	 */
