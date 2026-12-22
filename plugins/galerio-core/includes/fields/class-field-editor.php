@@ -7,6 +7,7 @@
 
 namespace Galerio\Core\Fields;
 
+use Galerio\Core\Roles\Curators;
 use Galerio\Core\Types\Content_Types;
 
 defined( 'ABSPATH' ) || exit;
@@ -135,7 +136,7 @@ final class Field_Editor {
 						'multiple'    => $field->multiple,
 						'target'      => $field->target ? Registry::OBJECTS[ $field->target ] : '',
 						// Sent back with a search, to get only the items this field offers.
-						'offersFor'   => $field->offer_if ? $field->key : '',
+						'offersFor'   => $field->offer_if || Curators::INVERSE === $field->key ? $field->key : '',
 						'statuses'    => $field->target ? self::statuses( Registry::OBJECTS[ $field->target ] ) : array(),
 						'options'     => $field->options,
 						'emptyLabel'  => $field->empty_label,

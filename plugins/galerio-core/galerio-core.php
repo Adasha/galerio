@@ -3,7 +3,7 @@
  * Plugin Name:       Galerio Core
  * Plugin URI:        https://galerio.net
  * Description:       Data layer for Galerio: a field API over creators, works, collections and articles, used by the Galerio theme and blocks.
- * Version:           0.23.1-alpha.1
+ * Version:           0.24.0-alpha.1
  * Requires at least: 6.6
  * Requires PHP:      7.4
  * Author:            Adam Shailer
@@ -18,7 +18,7 @@
 
 defined( 'ABSPATH' ) || exit;
 
-define( 'GALERIO_CORE_VERSION', '0.23.1-alpha.1' );
+define( 'GALERIO_CORE_VERSION', '0.24.0-alpha.1' );
 define( 'GALERIO_CORE_FILE', __FILE__ );
 define( 'GALERIO_CORE_DIR', plugin_dir_path( __FILE__ ) );
 define( 'GALERIO_CORE_URL', plugin_dir_url( __FILE__ ) );
@@ -71,6 +71,7 @@ require_once GALERIO_CORE_DIR . 'includes/styles/class-page-style.php';
 require_once GALERIO_CORE_DIR . 'includes/schema/class-schema-org.php';
 require_once GALERIO_CORE_DIR . 'includes/roles/class-type-capabilities.php';
 require_once GALERIO_CORE_DIR . 'includes/roles/class-access-page.php';
+require_once GALERIO_CORE_DIR . 'includes/roles/class-curators.php';
 require_once GALERIO_CORE_DIR . 'includes/settings/class-features.php';
 require_once GALERIO_CORE_DIR . 'includes/settings/class-settings-page.php';
 require_once GALERIO_CORE_DIR . 'includes/catalogue/class-catalogue.php';
@@ -109,6 +110,7 @@ Galerio\Core\Media\Media_Fields::init();
 Galerio\Core\Styles\Page_Style::init();
 Galerio\Core\Schema\Schema_Org::init();
 Galerio\Core\Roles\Type_Capabilities::init();
+Galerio\Core\Roles\Curators::init();
 Galerio\Core\Roles\Access_Page::init();
 Galerio\Core\Settings\Features::init();
 Galerio\Core\Settings\Settings_Page::init();

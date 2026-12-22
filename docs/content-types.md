@@ -14,6 +14,12 @@ Each content type has its own capabilities, such as `edit_galerio_works`. Defaul
 
 Settings → Galerio access changes these, and which roles can upload files. Choices are stored in the WordPress roles, so `wp cap` and role-editing plugins see the same values.
 
+A collection's curators can edit it as if it were their own, within what their role allows: a contributor's changes still need approval with Galerio Review. They can't delete it. A user is a curator when a profile they are the author of is in `collection.curators`. In `profile.curated_collections`, users can add or remove only collections they can already edit. To make curators a credit only:
+
+```php
+add_filter( 'galerio_curator_can_edit', '__return_false' );
+```
+
 ## Names and addresses
 
 Settings → Galerio content types sets a site's own names and slugs, for example Collections → Exhibitions at `/exhibitions/`. An empty box keeps the default. The Gallery, Record label and Publisher presets fill in the form; filter `galerio_alias_presets` to add or change presets.

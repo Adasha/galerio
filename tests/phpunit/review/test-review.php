@@ -1114,6 +1114,53 @@ class Test_Review extends Galerio_TestCase {
 	}
 
 	/**
+	 * An image standing in for the featured image isn't copied as one, and
+	 * copies that recorded it as one don't show it as a change.
+	 */
+	public function test_stand_in_images_are_not_featured_images() {
+		$image = self::factory()->attachment->create_object( 'own.jpg', 0, array( 'post_mime_type' => 'image/jpeg' ) );
+		$work  = $this->item( 'galerio_work' );
+		galerio_fields()->save( galerio_fields()->get( 'work.definitive_image' ), $work, $image );
+		$this->assertSame( $image, get_post_thumbnail_id( $work ) );
+
+		$change = $this->start( $work );
+		$this->assertSame( 0, (int) get_metadata_raw( 'post', $change, '_thumbnail_id', true ) );
+		$this->assertSame( array(), Changes::differences( $change ) );
+
+		$parts = Submissions::parts( get_post( $work ) );
+		Checked::save( $work, array( 'thumbnail' => $image ) + $parts, 0 );
+		$this->assertSame( array(), Checked::differences( get_post( $work ) ) );
+	}
+
+	/**
+	 * A collection's curator works on a held copy if they can't publish, and
+	 * is flagged automatically if they can.
+	 */
+	public function test_curators_are_reviewed_like_authors() {
+		$link    = function ( $user ) {
+			$profile    = $this->item( 'galerio_profile', array( 'post_author' => $user ) );
+			$collection = $this->item( 'galerio_collection', array( 'post_author' => 1 ) );
+			galerio_fields()->save( galerio_fields()->get( 'collection.curators' ), $collection, array( $profile ) );
+
+			return $collection;
+		};
+		$author  = $this->publisher();
+		$held    = $link( $this->student );
+		$flagged = $link( $author );
+		Type_Capabilities::set_level( get_role( 'author' ), 'galerio_collection', 'publish' );
+		Type_Capabilities::set_level( get_role( 'contributor' ), 'galerio_collection', 'revise' );
+
+		$this->assertFalse( user_can( $this->student, 'edit_post', $held ) );
+		$this->assertTrue( user_can( $this->student, 'edit_post', $this->start( $held ) ) );
+		$this->assertFalse( user_can( $this->student, 'edit_post', $flagged ) );
+
+		wp_set_current_user( $author );
+		$this->edit_item( $flagged, array( 'title' => 'Changed' ) );
+		$this->assertTrue( Flags::exists( $flagged ) );
+		$this->assertSame( 1, (int) get_post( $flagged )->post_author );
+	}
+
+	/**
 	 * Publishing one's own flags it for reviewers only, once, where the setting
 	 * is on, and for nobody who reviews or whose work is approved first.
 	 */

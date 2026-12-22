@@ -8,8 +8,8 @@ msgstr ""
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "MIME-Version: 1.0\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
-"POT-Creation-Date: 2026-12-19T21:17:10+00:00\n"
-"Project-Id-Version: Galerio Review 0.1.1-alpha.1\n"
+"POT-Creation-Date: 2026-12-22T21:46:29+00:00\n"
+"Project-Id-Version: Galerio Review 0.1.2-alpha.1\n"
 "Report-Msgid-Bugs-To: https://wordpress.org/support/plugin/galerio-review\n"
 "X-Domain: galerio-review\n"
 "X-Generator: WP-CLI 3.0.1\n"
@@ -43,7 +43,7 @@ msgstr ""
 msgid "As Draft, plus changing their own once published. Changes need approval."
 msgstr ""
 
-#: includes/class-auto-flag.php:74
+#: includes/class-auto-flag.php:75
 #: includes/class-lists.php:123
 #: includes/class-screen.php:73
 #: includes/class-screen.php:74
@@ -52,16 +52,16 @@ msgstr ""
 msgid "Review"
 msgstr ""
 
-#: includes/class-auto-flag.php:75
+#: includes/class-auto-flag.php:76
 msgid "Flag automatically"
 msgstr ""
 
-#: includes/class-auto-flag.php:86
+#: includes/class-auto-flag.php:87
 #: includes/class-view.php:381
 msgid "On"
 msgstr ""
 
-#: includes/class-auto-flag.php:87
+#: includes/class-auto-flag.php:88
 msgid "Flags items on the Review screen when people with Publish access publish or change their own. Items stay live, and authors aren’t told."
 msgstr ""
 
@@ -105,7 +105,7 @@ msgid "This change isn’t waiting for review."
 msgstr ""
 
 #: includes/class-changes.php:754
-#: includes/class-checked.php:177
+#: includes/class-checked.php:183
 #: includes/class-flags.php:244
 #: includes/class-submissions.php:119
 msgid "Sorry, you are not allowed to do that."
@@ -115,15 +115,15 @@ msgstr ""
 msgid "Something couldn’t be saved. Please try again."
 msgstr ""
 
-#: includes/class-checked.php:162
+#: includes/class-checked.php:168
 msgid "You can’t edit this, so you can’t put it back."
 msgstr ""
 
-#: includes/class-checked.php:187
+#: includes/class-checked.php:193
 msgid "Tick what to put back first."
 msgstr ""
 
-#: includes/class-checked.php:207
+#: includes/class-checked.php:213
 msgid "This has been edited since you opened it. Look at it again first."
 msgstr ""
 
@@ -331,38 +331,38 @@ msgstr ""
 msgid "Galerio Review isn’t holding changes. It needs the latest Galerio Core, and Galerio’s data moved off Pods."
 msgstr ""
 
-#: includes/class-preview.php:103
+#: includes/class-preview.php:104
 msgid "These changes have been approved or discarded, so there’s nothing to preview."
 msgstr ""
 
-#: includes/class-preview.php:107
+#: includes/class-preview.php:108
 msgid "Sorry, you are not allowed to preview these changes."
 msgstr ""
 
-#: includes/class-preview.php:258
+#: includes/class-preview.php:288
 #: assets/js/editor.js:203
 msgid "Review these changes"
 msgstr ""
 
-#: includes/class-preview.php:261
+#: includes/class-preview.php:291
 #: includes/class-screen.php:436
 #: includes/class-screen.php:728
 msgid "Open in the editor"
 msgstr ""
 
-#: includes/class-preview.php:264
+#: includes/class-preview.php:294
 #: includes/class-screen.php:435
 #: includes/class-screen.php:724
 #: assets/js/editor.js:214
 msgid "View what’s published"
 msgstr ""
 
-#: includes/class-preview.php:267
+#: includes/class-preview.php:297
 #: includes/class-screen.php:726
 msgid "Preview"
 msgstr ""
 
-#: includes/class-preview.php:268
+#: includes/class-preview.php:298
 msgid "This is a preview. Visitors don’t see these changes until they’re approved."
 msgstr ""
 

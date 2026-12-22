@@ -8,8 +8,8 @@ msgstr ""
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "MIME-Version: 1.0\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
-"POT-Creation-Date: 2026-12-22T20:15:28+00:00\n"
-"Project-Id-Version: Galerio Core 0.23.0-alpha.1\n"
+"POT-Creation-Date: 2026-12-22T21:46:14+00:00\n"
+"Project-Id-Version: Galerio Core 0.24.0-alpha.1\n"
 "Report-Msgid-Bugs-To: https://wordpress.org/support/plugin/galerio-core\n"
 "X-Domain: galerio-core\n"
 "X-Generator: WP-CLI 3.0.1\n"
@@ -119,7 +119,7 @@ msgid "Groups"
 msgstr ""
 
 #: includes/aliases/class-names.php:62
-#: includes/roles/class-access-page.php:184
+#: includes/roles/class-access-page.php:185
 #: includes/types/class-content-types.php:254
 msgid "Role"
 msgstr ""
@@ -953,7 +953,7 @@ msgstr ""
 msgid "Replaces the featured image at the top of the {profile}’s page and in cards, lists, carousels, feeds and links shared on social media."
 msgstr ""
 
-#: includes/fields/class-field-editor.php:63
+#: includes/fields/class-field-editor.php:64
 msgid "Details"
 msgstr ""
 
@@ -1028,30 +1028,36 @@ msgstr ""
 msgid "Collective"
 msgstr ""
 
-#: includes/fields/class-rest.php:166
+#: includes/fields/class-rest.php:187
 msgid "Galerio field values."
 msgstr ""
 
 #. translators: %s: field name.
-#: includes/fields/class-rest.php:228
+#: includes/fields/class-rest.php:249
 #, php-format
 msgid "The field %s doesn't exist or can't be saved."
 msgstr ""
 
 #. translators: %s: field name.
-#: includes/fields/class-rest.php:237
+#: includes/fields/class-rest.php:258
 #, php-format
 msgid "You can't edit the field %s."
 msgstr ""
 
+#. translators: 1: title of a collection, 2: field name.
+#: includes/fields/class-rest.php:270
+#, php-format
+msgid "“%1$s” can’t be added to or removed from %2$s: you can’t edit it."
+msgstr ""
+
 #. translators: 1: title of an item, 2: field name.
-#: includes/fields/class-rest.php:249
+#: includes/fields/class-rest.php:285
 #, php-format
 msgid "“%1$s” can’t be added to %2$s: it belongs to another item, and you can’t edit it."
 msgstr ""
 
 #. translators: %s: field name.
-#: includes/fields/class-rest.php:310
+#: includes/fields/class-rest.php:346
 #, php-format
 msgid "The field %s could not be saved."
 msgstr ""
@@ -1522,6 +1528,7 @@ msgid "The people who curated the {collection}."
 msgstr ""
 
 #: includes/fields/default-fields.php:553
+#: includes/roles/class-access-page.php:216
 msgid "Curators"
 msgstr ""
 
@@ -1730,31 +1737,35 @@ msgstr ""
 msgid "Sorry, you are not allowed to change who can use Galerio’s content."
 msgstr ""
 
-#: includes/roles/class-access-page.php:164
+#: includes/roles/class-access-page.php:165
 msgid "Choose what each role can do with each content type. Administrators always have full access."
 msgstr ""
 
-#: includes/roles/class-access-page.php:188
-#: includes/roles/class-access-page.php:200
-#: includes/roles/class-access-page.php:203
-#: includes/roles/class-access-page.php:216
+#: includes/roles/class-access-page.php:189
+#: includes/roles/class-access-page.php:201
+#: includes/roles/class-access-page.php:204
+#: includes/roles/class-access-page.php:218
 msgid "Upload files"
 msgstr ""
 
-#: includes/roles/class-access-page.php:210
+#: includes/roles/class-access-page.php:211
 msgid "What the choices mean"
 msgstr ""
 
-#: includes/roles/class-access-page.php:215
-#: includes/roles/class-access-page.php:235
+#: includes/roles/class-access-page.php:216
+msgid "Can edit what they curate as if it were their own, but not delete it. Their profile must belong to their login."
+msgstr ""
+
+#: includes/roles/class-access-page.php:217
+#: includes/roles/class-access-page.php:237
 msgid "Custom"
 msgstr ""
 
-#: includes/roles/class-access-page.php:215
+#: includes/roles/class-access-page.php:217
 msgid "Permissions set elsewhere, such as by another plugin. Kept until you choose another level."
 msgstr ""
 
-#: includes/roles/class-access-page.php:216
+#: includes/roles/class-access-page.php:218
 msgid "Required to add images, including in image fields. Applies to the whole site, not only Galerio."
 msgstr ""
 

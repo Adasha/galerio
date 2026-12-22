@@ -8,6 +8,7 @@
 namespace Galerio\Review;
 
 use Galerio\Core\Aliases\Aliases;
+use Galerio\Core\Roles\Curators;
 use Galerio\Core\Settings\Settings_Page;
 use WP_Post;
 
@@ -15,8 +16,8 @@ defined( 'ABSPATH' ) || exit;
 
 /**
  * Where the setting is on, flags an item when someone who can publish a type
- * but not edit others' publishes or changes their own. Like any flag it leaves
- * the item on the site.
+ * but not edit others' publishes or changes their own, or a collection they
+ * curate. Like any flag it leaves the item on the site.
  *
  * Saves are watched from before anything is written until everything is, as
  * fields and terms are saved after the post itself. What reviewers write
@@ -100,7 +101,7 @@ final class Auto_Flag {
 
 		return self::enabled()
 			&& $user_id
-			&& (int) $post->post_author === $user_id
+			&& ( (int) $post->post_author === $user_id || ( class_exists( Curators::class ) && Curators::is_curator( $user_id, $post ) ) )
 			&& Access::can_publish( $user_id, $post->post_type )
 			&& ! user_can( $user_id, $type->cap->edit_others_posts );
 	}
