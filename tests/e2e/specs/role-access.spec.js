@@ -47,7 +47,7 @@ test.describe( 'Role access', () => {
 		await works.selectOption( 'draft' );
 		await articles.selectOption( 'none' );
 		await page.getByRole( 'button', { name: 'Save Changes' } ).click();
-		await expect( page.getByText( 'Access saved.' ) ).toBeVisible();
+		await expect( page.getByText( 'Settings saved.' ) ).toBeVisible();
 		await expect( works ).toHaveValue( 'draft' );
 		await expect( articles ).toHaveValue( 'none' );
 

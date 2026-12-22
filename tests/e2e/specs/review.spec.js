@@ -28,7 +28,7 @@ test.describe( 'Review', () => {
 		const was = await works.inputValue();
 		await works.selectOption( level );
 		await admin.getByRole( 'button', { name: 'Save Changes' } ).click();
-		await expect( admin.getByText( 'Access saved.' ) ).toBeVisible();
+		await expect( admin.getByText( 'Settings saved.' ) ).toBeVisible();
 		return was;
 	};
 
