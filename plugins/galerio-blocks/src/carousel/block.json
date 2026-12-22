@@ -15,6 +15,7 @@
 		"query"
 	],
 	"textdomain": "galerio-blocks",
+	"usesContext": [ "postId", "postType" ],
 	"attributes": {
 		"source": {
 			"type": "string",

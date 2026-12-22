@@ -61,6 +61,7 @@ final class Preview {
 	public static function init() {
 		add_action( 'parse_request', array( __CLASS__, 'start' ) );
 		add_action( 'wp', array( __CLASS__, 'show' ), 1 );
+		add_filter( 'rest_dispatch_request', array( __CLASS__, 'block' ), 10, 3 );
 	}
 
 	/**
@@ -144,6 +145,35 @@ final class Preview {
 		// Linked items that aren't published show as they do in WordPress's own previews.
 		add_filter( 'galerio_is_preview', '__return_true' );
 		add_action( 'wp_body_open', array( __CLASS__, 'banner' ) );
+	}
+
+	/**
+	 * Draw a block in the editor of a change from the item, with the change
+	 * laid over it, as blocks drawn by the server (Galerio's Gallery and
+	 * Carousel) read the item's fields, which a change holds elsewhere.
+	 *
+	 * WordPress has already checked that the person may edit the change.
+	 * What they draw is what the change has saved, as with any such block.
+	 *
+	 * @param mixed            $result  Null, unless something else has answered.
+	 * @param \WP_REST_Request $request Request.
+	 * @param string           $route   Route.
+	 * @return mixed
+	 */
+	public static function block( $result, $request, $route ) {
+		if ( null !== $result || 0 !== strpos( $route, '/wp/v2/block-renderer/' ) ) {
+			return $result;
+		}
+
+		$change_id = (int) $request['post_id'];
+		$item      = $change_id ? Changes::item( $change_id ) : null;
+
+		if ( $item && current_user_can( 'edit_post', $change_id ) ) {
+			$request->set_param( 'post_id', $item->ID );
+			self::lay_over( $change_id );
+		}
+
+		return $result;
 	}
 
 	/**

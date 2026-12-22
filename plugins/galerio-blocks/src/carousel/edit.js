@@ -456,7 +456,12 @@ function useSlideParts() {
 		} ) );
 }
 
-export default function Edit( { attributes, setAttributes, clientId } ) {
+export default function Edit( {
+	attributes,
+	setAttributes,
+	clientId,
+	context,
+} ) {
 	const {
 		source,
 		slidePart,
@@ -881,6 +886,9 @@ export default function Edit( { attributes, setAttributes, clientId } ) {
 					<ServerSideRender
 						block="galerio/carousel"
 						attributes={ attributes }
+						urlQueryArgs={
+							context.postId ? { post_id: context.postId } : {}
+						}
 						skipBlockSupportAttributes
 					/>
 				) }
