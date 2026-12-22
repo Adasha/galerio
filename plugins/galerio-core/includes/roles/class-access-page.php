@@ -161,18 +161,6 @@ final class Access_Page {
 		?>
 		<div class="wrap">
 			<h1><?php echo esc_html( get_admin_page_title() ); ?></h1>
-			<?php
-			// phpcs:ignore WordPress.Security.NonceVerification.Recommended -- Only shows a message.
-			if ( isset( $_GET['updated'] ) ) {
-				wp_admin_notice(
-					__( 'Access saved.', 'galerio-core' ),
-					array(
-						'type'        => 'success',
-						'dismissible' => true,
-					)
-				);
-			}
-			?>
 			<p><?php esc_html_e( 'Choose what each role can do with each content type. Administrators always have full access.', 'galerio-core' ); ?></p>
 			<style>
 				@media screen and (max-width: 782px) {

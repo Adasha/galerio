@@ -41,7 +41,7 @@ test.describe( 'Relationship choices', () => {
 			await level.selectOption( levels[ i ] );
 		}
 		await admin.getByRole( 'button', { name: 'Save Changes' } ).click();
-		await expect( admin.getByText( 'Access saved.' ) ).toBeVisible();
+		await expect( admin.getByText( 'Settings saved.' ) ).toBeVisible();
 		await admin.close();
 		return was;
 	};
