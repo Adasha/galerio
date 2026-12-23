@@ -184,6 +184,17 @@ final class Field {
 	public $private_if;
 
 	/**
+	 * Name of an on/off field on the same item that shows this one to
+	 * visitors. While it's off, the REST API gives this field as empty, except
+	 * to people who can edit the item. Templates check the switch themselves,
+	 * as some show the field either way, such as a portrait in a list. Empty
+	 * for a field without such a switch.
+	 *
+	 * @var string
+	 */
+	public $shown_by;
+
+	/**
 	 * When the editor shows the field: names of other fields on the item, each
 	 * with the values it's wanted for, or true for any value. A field that has
 	 * a value is always shown. Empty for a field that's always wanted.
@@ -262,6 +273,7 @@ final class Field {
 				'empty_label'       => '',
 				'public'            => true,
 				'private_if'        => '',
+				'shown_by'          => '',
 				'show_if'           => array(),
 				'reveal'            => '',
 				'deprecated'        => '',
@@ -302,6 +314,7 @@ final class Field {
 		$this->empty_label       = $args['empty_label'];
 		$this->public            = (bool) $args['public'];
 		$this->private_if        = $args['private_if'];
+		$this->shown_by          = $args['shown_by'];
 		$this->show_if           = (array) $args['show_if'];
 		$this->reveal            = $args['reveal'];
 		$this->deprecated        = $args['deprecated'];

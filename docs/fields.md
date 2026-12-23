@@ -30,7 +30,7 @@ Fields are declared in [`default-fields.php`](../plugins/galerio-core/includes/f
 
 ## REST API
 
-Responses for each content type include its public fields under `galerio_fields`.
+Responses for each content type include its public fields under `galerio_fields`. A profile's portrait, nationality, years and links are empty while its `show_` switch, or the site's, is off, except to people who can edit the profile. Custom fields can do the same with `shown_by`, naming the on/off field.
 
 ## Field behaviour
 

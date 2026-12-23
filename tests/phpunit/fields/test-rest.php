@@ -7,6 +7,7 @@
 
 use Galerio\Core\Fields\Rest;
 use Galerio\Core\Roles\Type_Capabilities;
+use Galerio\Core\Settings\Features;
 
 /**
  * Saving fields through the galerio_fields REST property.
@@ -59,6 +60,81 @@ class Test_Rest extends Galerio_TestCase {
 	public function test_unsaveable_fields_are_refused() {
 		$this->assertSame( 400, $this->create_work( array( 'price_label' => 'x' ) )->get_status() );
 		$this->assertSame( 400, $this->create_work( array( 'nonsense' => 'x' ) )->get_status() );
+	}
+
+	/**
+	 * A profile's details as a REST request gives them.
+	 *
+	 * @param int $profile Profile.
+	 * @return array
+	 */
+	private function profile_fields( $profile ) {
+		$response = rest_get_server()->dispatch( new WP_REST_Request( 'GET', "/wp/v2/galerio_profile/$profile" ) );
+
+		return array_intersect_key(
+			(array) $response->get_data()['galerio_fields'],
+			array_flip( array( 'portrait', 'nationality', 'year_of_birth', 'year_of_death', 'links' ) )
+		);
+	}
+
+	/**
+	 * Details a profile hides are only for people who can edit it.
+	 */
+	public function test_hidden_details_are_for_editors() {
+		$owner    = self::factory()->user->create( array( 'role' => 'administrator' ) );
+		$profile  = self::factory()->post->create(
+			array(
+				'post_type'   => 'galerio_profile',
+				'post_author' => $owner,
+			)
+		);
+		$portrait = self::factory()->attachment->create();
+		$values   = array(
+			'portrait'      => $portrait,
+			'nationality'   => 'Welsh',
+			'year_of_birth' => 1984,
+			'year_of_death' => 2020,
+			'links'         => array(
+				array(
+					'url'   => 'https://example.com/',
+					'label' => 'Website',
+				),
+			),
+		);
+		$fields   = galerio_fields();
+
+		foreach ( $values as $name => $value ) {
+			$fields->save( $fields->get( "profile.$name" ), $profile, $value );
+		}
+
+		$set = function ( $on ) use ( $fields, $profile ) {
+			foreach ( array( 'show_portrait', 'show_nationality', 'show_lifespan', 'show_links' ) as $name ) {
+				$fields->save( $fields->get( "profile.$name" ), $profile, $on );
+			}
+		};
+
+		$set( true );
+		wp_set_current_user( $owner );
+		$all = $this->profile_fields( $profile );
+		$this->assertCount( 5, array_filter( $all ) );
+
+		wp_set_current_user( 0 );
+		$this->assertSame( $all, $this->profile_fields( $profile ), 'Visitors get what the profile shows.' );
+
+		update_option( Features::PREFIX . 'show_birth_death_fields', '0' );
+		$shown = $this->profile_fields( $profile );
+		$this->assertEmpty( $shown['year_of_birth'], 'The site’s own switch hides it too.' );
+		$this->assertSame( 'Welsh', $shown['nationality'] );
+		delete_option( Features::PREFIX . 'show_birth_death_fields' );
+
+		$set( false );
+		$this->assertEmpty( array_filter( $this->profile_fields( $profile ) ) );
+
+		wp_set_current_user( self::factory()->user->create( array( 'role' => 'subscriber' ) ) );
+		$this->assertEmpty( array_filter( $this->profile_fields( $profile ) ), 'A login isn’t enough.' );
+
+		wp_set_current_user( $owner );
+		$this->assertSame( $all, $this->profile_fields( $profile ) );
 	}
 
 	/**

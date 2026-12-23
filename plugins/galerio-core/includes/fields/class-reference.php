@@ -143,6 +143,10 @@ final class Reference {
 			$notes[] = 'Reads as empty while `' . $field->object . '.' . $field->private_if . '` is on.';
 		}
 
+		if ( $field->shown_by ) {
+			$notes[] = 'Empty in REST while `' . $field->object . '.' . $field->shown_by . '` is off, except to people who can edit the item.';
+		}
+
 		if ( $field->value_callback ) {
 			$notes[] = 'Read-only: worked out from other fields.';
 		}
