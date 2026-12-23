@@ -105,7 +105,9 @@ class Test_Content_Types extends Galerio_TestCase {
 		$this->assertSame( 'Artworks', $type->label );
 		$this->assertSame( 'artwork', $type->rewrite['slug'] );
 		$this->assertSame( 'artworks', $type->has_archive );
-		$this->assertSame( 'Add New Artwork', $type->labels->add_new_item );
+		$this->assertSame( 'Add new artwork', $type->labels->add_new_item );
+		$this->assertSame( 'No artworks found', $type->labels->not_found );
+		$this->assertSame( 'Artwork updated', $type->labels->item_updated );
 	}
 
 	/**

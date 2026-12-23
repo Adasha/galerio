@@ -213,7 +213,7 @@ final class Settings_Page {
 				'article'    => __( 'Articles', 'galerio-core' ),
 			),
 			'taxonomies' => array(
-				'medium'              => __( 'Medium', 'galerio-core' ),
+				'medium'              => __( 'Mediums', 'galerio-core' ),
 				'label'               => __( 'Labels', 'galerio-core' ),
 				'group'               => __( 'Groups', 'galerio-core' ),
 				'role'                => __( 'Roles', 'galerio-core' ),

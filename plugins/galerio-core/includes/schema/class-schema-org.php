@@ -230,7 +230,6 @@ final class Schema_Org {
 	 */
 	private static function work( WP_Post $post ) {
 		$type    = self::work_type( $post );
-		$title   = galerio_get_field( 'work.definitive_title', $post );
 		$creator = galerio_get_field( 'work.creator', $post );
 		$year    = galerio_get_field( 'work.year', $post );
 		$year_to = (int) galerio_get_field( 'work.year_to', $post );
@@ -240,12 +239,12 @@ final class Schema_Org {
 		$data = array(
 			'@type'       => $type,
 			'@id'         => get_permalink( $post ) . '#work',
-			'name'        => $title ? $title : get_the_title( $post ),
+			'name'        => self::name( $post ),
 			'url'         => get_permalink( $post ),
 			'image'       => self::image( get_post_thumbnail_id( $post ) ),
 			'creator'     => $creator ? self::reference( $creator ) : null,
 			'dateCreated' => $year ? Dates::iso( $year ) . ( $year_to && $year_to > $year ? '/' . Dates::iso( $year_to ) : '' ) : null,
-			'description' => self::summary( galerio_get_field( 'work.description', $post ) ),
+			'description' => self::description( $post, 'work.description' ),
 			'keywords'    => is_array( $labels ) && $labels ? implode( ', ', $labels ) : null,
 			'genre'       => is_array( $mediums ) && $mediums ? implode( ', ', $mediums ) : null,
 		);
@@ -277,10 +276,10 @@ final class Schema_Org {
 		$data = array(
 			'@type'       => $group ? 'Organization' : 'Person',
 			'@id'         => get_permalink( $post ) . '#profile',
-			'name'        => get_the_title( $post ),
+			'name'        => self::name( $post ),
 			'url'         => get_permalink( $post ),
 			'image'       => galerio_get_field( 'profile.show_portrait', $post ) ? self::image( galerio_get_field( 'profile.portrait', $post ) ) : null,
-			'description' => self::summary( galerio_get_field( 'profile.bio', $post ) ),
+			'description' => self::description( $post, 'profile.bio' ),
 			'sameAs'      => array_values(
 				array_map(
 					function ( $link ) {
@@ -354,10 +353,10 @@ final class Schema_Org {
 		$data = array(
 			'@type'       => $start ? self::event_type( $post ) : 'Collection',
 			'@id'         => get_permalink( $post ) . '#collection',
-			'name'        => get_the_title( $post ),
+			'name'        => self::name( $post ),
 			'url'         => get_permalink( $post ),
 			'image'       => self::image( get_post_thumbnail_id( $post ) ),
-			'description' => $summary ? $summary : self::summary( galerio_get_field( 'collection.description', $post ) ),
+			'description' => $summary ? $summary : self::description( $post, 'collection.description' ),
 		);
 
 		if ( $start ) {
@@ -380,6 +379,37 @@ final class Schema_Org {
 		}
 
 		return $data;
+	}
+
+	/**
+	 * What an item is about: the start of its description field, or else of
+	 * its main text, which password-protected items keep to themselves.
+	 *
+	 * @param WP_Post $post Item.
+	 * @param string  $key  Field key.
+	 * @return string|null Plain text.
+	 */
+	private static function description( WP_Post $post, $key ) {
+		$summary = self::summary( galerio_get_field( $key, $post ) );
+
+		if ( null !== $summary || '' !== $post->post_password ) {
+			return $summary;
+		}
+
+		// As for WordPress's own excerpts: text blocks only, so nothing from galleries, lists of items and the like.
+		$text = excerpt_remove_blocks( strip_shortcodes( $post->post_content ) );
+
+		return self::summary( preg_replace( '#</(?:p|h[1-6]|li|blockquote|div)>#i', '$0 ', $text ) );
+	}
+
+	/**
+	 * An item's full name.
+	 *
+	 * @param WP_Post $post Item.
+	 * @return string Plain text.
+	 */
+	private static function name( WP_Post $post ) {
+		return html_entity_decode( wp_strip_all_tags( galerio_get_full_title( $post ) ), ENT_QUOTES, 'UTF-8' );
 	}
 
 	/**
@@ -413,7 +443,7 @@ final class Schema_Org {
 		return array(
 			'@type' => $type,
 			'@id'   => get_permalink( $post ) . $hash,
-			'name'  => get_the_title( $post ),
+			'name'  => self::name( $post ),
 			'url'   => get_permalink( $post ),
 		);
 	}

@@ -299,7 +299,7 @@ final class Carousel_Block {
 	 */
 	private static function slide( WP_Post $post, $index, $attributes ) {
 		$url   = get_permalink( $post );
-		$title = get_the_title( $post );
+		$title = function_exists( 'galerio_get_full_title' ) ? galerio_get_full_title( $post ) : get_the_title( $post );
 		$image = '';
 
 		$image_id = get_post_thumbnail_id( $post );

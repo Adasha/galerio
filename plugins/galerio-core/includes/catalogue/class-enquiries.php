@@ -294,6 +294,16 @@ final class Enquiries {
 	}
 
 	/**
+	 * The work's full name, so it's clear which is meant.
+	 *
+	 * @param int $post_id Work.
+	 * @return string Plain text.
+	 */
+	private static function title( $post_id ) {
+		return html_entity_decode( wp_strip_all_tags( galerio_get_full_title( $post_id ) ), ENT_QUOTES, 'UTF-8' );
+	}
+
+	/**
 	 * The email's subject.
 	 *
 	 * @param int $post_id Work.
@@ -301,7 +311,7 @@ final class Enquiries {
 	 */
 	private static function subject( $post_id ) {
 		$reference = galerio_get_field( 'work.inventory_number', $post_id );
-		$title     = wp_strip_all_tags( get_the_title( $post_id ) );
+		$title     = self::title( $post_id );
 
 		return '' !== $reference
 			/* translators: 1: a work's title. 2: its inventory number. */
@@ -325,7 +335,7 @@ final class Enquiries {
 			sprintf( __( 'An enquiry from %s:', 'galerio-core' ), wp_specialchars_decode( get_bloginfo( 'name' ), ENT_QUOTES ) ),
 			'',
 			/* translators: %s: a work's title. */
-			sprintf( __( 'Work: %s', 'galerio-core' ), wp_strip_all_tags( get_the_title( $post_id ) ) ),
+			sprintf( __( 'Work: %s', 'galerio-core' ), self::title( $post_id ) ),
 			get_permalink( $post_id ),
 		);
 

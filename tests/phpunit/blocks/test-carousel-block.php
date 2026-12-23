@@ -162,6 +162,28 @@ class Test_Carousel_Block extends Galerio_TestCase {
 	}
 
 	/**
+	 * A slide names a work in full, as its card does.
+	 */
+	public function test_work_slides_use_the_definitive_title() {
+		$work = self::factory()->post->create(
+			array(
+				'post_type'  => 'galerio_work',
+				'post_title' => 'Study',
+			)
+		);
+		galerio_fields()->save( galerio_fields()->get( 'work.definitive_title' ), $work, 'Study for Low Water' );
+
+		$html = $this->render(
+			array(
+				'postType' => 'galerio_work',
+				'postIds'  => array( $work ),
+			)
+		);
+
+		$this->assertStringContainsString( '>Study for Low Water</a>', $html );
+	}
+
+	/**
 	 * The wrapper describes itself to assistive technology and to view.js.
 	 */
 	public function test_wrapper_and_controls() {
