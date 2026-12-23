@@ -224,7 +224,7 @@ final class Content_Types {
 				'admin_column' => true,
 			),
 			'galerio_collection_category' => array(
-				'label'        => array( __( 'Collection Category', 'galerio-core' ), __( 'Collection Categories', 'galerio-core' ) ),
+				'label'        => array( __( 'Collection category', 'galerio-core' ), __( 'Collection categories', 'galerio-core' ) ),
 				'slug'         => 'collection-category',
 				'description'  => __( 'Category taxonomy for Galerio Collections.', 'galerio-core' ),
 				'object_type'  => array( 'galerio_collection' ),
@@ -306,22 +306,22 @@ final class Content_Types {
 			'singular_name'            => $singular,
 			'menu_name'                => $plural,
 			'name_admin_bar'           => $singular,
-			'add_new'                  => sprintf( __( 'Add New %s', 'galerio-core' ), $singular ),
-			'add_new_item'             => sprintf( __( 'Add New %s', 'galerio-core' ), $singular ),
-			'edit_item'                => sprintf( __( 'Edit %s', 'galerio-core' ), $singular ),
-			'new_item'                 => sprintf( __( 'New %s', 'galerio-core' ), $singular ),
-			'view_item'                => sprintf( __( 'View %s', 'galerio-core' ), $singular ),
-			'view_items'               => sprintf( __( 'View %s', 'galerio-core' ), $plural ),
-			'search_items'             => sprintf( __( 'Search %s', 'galerio-core' ), $plural ),
-			'not_found'                => sprintf( __( 'No %s Found', 'galerio-core' ), $plural ),
-			'not_found_in_trash'       => sprintf( __( 'No %s Found in Trash', 'galerio-core' ), $plural ),
-			'parent_item_colon'        => sprintf( __( 'Parent %s:', 'galerio-core' ), $singular ),
-			'all_items'                => sprintf( __( 'All %s', 'galerio-core' ), $plural ),
-			'archives'                 => sprintf( __( '%s Archives', 'galerio-core' ), $singular ),
-			'attributes'               => sprintf( __( '%s Attributes', 'galerio-core' ), $singular ),
-			'insert_into_item'         => sprintf( __( 'Insert into %s', 'galerio-core' ), $singular ),
-			'uploaded_to_this_item'    => sprintf( __( 'Uploaded to this %s', 'galerio-core' ), $singular ),
-			'filter_items_list'        => sprintf( __( 'Filter %s lists', 'galerio-core' ), $plural ),
+			'add_new'                  => sprintf( __( 'Add new %s', 'galerio-core' ), self::lower( $singular ) ),
+			'add_new_item'             => sprintf( __( 'Add new %s', 'galerio-core' ), self::lower( $singular ) ),
+			'edit_item'                => sprintf( __( 'Edit %s', 'galerio-core' ), self::lower( $singular ) ),
+			'new_item'                 => sprintf( __( 'New %s', 'galerio-core' ), self::lower( $singular ) ),
+			'view_item'                => sprintf( __( 'View %s', 'galerio-core' ), self::lower( $singular ) ),
+			'view_items'               => sprintf( __( 'View %s', 'galerio-core' ), self::lower( $plural ) ),
+			'search_items'             => sprintf( __( 'Search %s', 'galerio-core' ), self::lower( $plural ) ),
+			'not_found'                => sprintf( __( 'No %s found', 'galerio-core' ), self::lower( $plural ) ),
+			'not_found_in_trash'       => sprintf( __( 'No %s found in Trash', 'galerio-core' ), self::lower( $plural ) ),
+			'parent_item_colon'        => sprintf( __( 'Parent %s:', 'galerio-core' ), self::lower( $singular ) ),
+			'all_items'                => sprintf( __( 'All %s', 'galerio-core' ), self::lower( $plural ) ),
+			'archives'                 => sprintf( __( '%s archives', 'galerio-core' ), $singular ),
+			'attributes'               => sprintf( __( '%s attributes', 'galerio-core' ), $singular ),
+			'insert_into_item'         => sprintf( __( 'Insert into %s', 'galerio-core' ), self::lower( $singular ) ),
+			'uploaded_to_this_item'    => sprintf( __( 'Uploaded to this %s', 'galerio-core' ), self::lower( $singular ) ),
+			'filter_items_list'        => sprintf( __( 'Filter %s lists', 'galerio-core' ), self::lower( $plural ) ),
 			'items_list_navigation'    => sprintf( __( '%s navigation', 'galerio-core' ), $plural ),
 			'items_list'               => sprintf( __( '%s list', 'galerio-core' ), $plural ),
 			'item_published'           => sprintf( __( '%s published', 'galerio-core' ), $singular ),
@@ -330,8 +330,8 @@ final class Content_Types {
 			'item_trashed'             => sprintf( __( '%s trashed.', 'galerio-core' ), $singular ),
 			'item_scheduled'           => sprintf( __( '%s scheduled', 'galerio-core' ), $singular ),
 			'item_updated'             => sprintf( __( '%s updated', 'galerio-core' ), $singular ),
-			'item_link'                => sprintf( __( '%s Link', 'galerio-core' ), $singular ),
-			'item_link_description'    => sprintf( __( 'A link to a %s.', 'galerio-core' ), $singular ),
+			'item_link'                => sprintf( __( '%s link', 'galerio-core' ), $singular ),
+			'item_link_description'    => sprintf( __( 'A link to a %s.', 'galerio-core' ), self::lower( $singular ) ),
 		);
 		/* phpcs:enable */
 	}
@@ -349,26 +349,36 @@ final class Content_Types {
 			'name'                       => $plural,
 			'singular_name'              => $singular,
 			'menu_name'                  => $plural,
-			'search_items'               => sprintf( __( 'Search %s', 'galerio-core' ), $plural ),
-			'popular_items'              => sprintf( __( 'Popular %s', 'galerio-core' ), $plural ),
-			'all_items'                  => sprintf( __( 'All %s', 'galerio-core' ), $plural ),
-			'parent_item'                => sprintf( __( 'Parent %s', 'galerio-core' ), $singular ),
-			'parent_item_colon'          => sprintf( __( 'Parent %s:', 'galerio-core' ), $singular ),
-			'edit_item'                  => sprintf( __( 'Edit %s', 'galerio-core' ), $singular ),
-			'view_item'                  => sprintf( __( 'View %s', 'galerio-core' ), $singular ),
-			'update_item'                => sprintf( __( 'Update %s', 'galerio-core' ), $singular ),
-			'add_new_item'               => sprintf( __( 'Add New %s', 'galerio-core' ), $singular ),
-			'new_item_name'              => sprintf( __( 'New %s Name', 'galerio-core' ), $singular ),
-			'separate_items_with_commas' => sprintf( __( 'Separate %s with commas', 'galerio-core' ), $plural ),
-			'add_or_remove_items'        => sprintf( __( 'Add or remove %s', 'galerio-core' ), $plural ),
-			'choose_from_most_used'      => sprintf( __( 'Choose from the most used %s', 'galerio-core' ), $plural ),
-			'not_found'                  => sprintf( __( 'No %s found.', 'galerio-core' ), $plural ),
-			'no_terms'                   => sprintf( __( 'No %s', 'galerio-core' ), $plural ),
-			'filter_by_item'             => sprintf( __( 'Filter by %s', 'galerio-core' ), $plural ),
+			'search_items'               => sprintf( __( 'Search %s', 'galerio-core' ), self::lower( $plural ) ),
+			'popular_items'              => sprintf( __( 'Popular %s', 'galerio-core' ), self::lower( $plural ) ),
+			'all_items'                  => sprintf( __( 'All %s', 'galerio-core' ), self::lower( $plural ) ),
+			'parent_item'                => sprintf( __( 'Parent %s', 'galerio-core' ), self::lower( $singular ) ),
+			'parent_item_colon'          => sprintf( __( 'Parent %s:', 'galerio-core' ), self::lower( $singular ) ),
+			'edit_item'                  => sprintf( __( 'Edit %s', 'galerio-core' ), self::lower( $singular ) ),
+			'view_item'                  => sprintf( __( 'View %s', 'galerio-core' ), self::lower( $singular ) ),
+			'update_item'                => sprintf( __( 'Update %s', 'galerio-core' ), self::lower( $singular ) ),
+			'add_new_item'               => sprintf( __( 'Add new %s', 'galerio-core' ), self::lower( $singular ) ),
+			'new_item_name'              => sprintf( __( 'New %s name', 'galerio-core' ), self::lower( $singular ) ),
+			'separate_items_with_commas' => sprintf( __( 'Separate %s with commas', 'galerio-core' ), self::lower( $plural ) ),
+			'add_or_remove_items'        => sprintf( __( 'Add or remove %s', 'galerio-core' ), self::lower( $plural ) ),
+			'choose_from_most_used'      => sprintf( __( 'Choose from the most used %s', 'galerio-core' ), self::lower( $plural ) ),
+			'not_found'                  => sprintf( __( 'No %s found.', 'galerio-core' ), self::lower( $plural ) ),
+			'no_terms'                   => sprintf( __( 'No %s', 'galerio-core' ), self::lower( $plural ) ),
+			'filter_by_item'             => sprintf( __( 'Filter by %s', 'galerio-core' ), self::lower( $plural ) ),
 			'items_list_navigation'      => sprintf( __( '%s navigation', 'galerio-core' ), $plural ),
 			'items_list'                 => sprintf( __( '%s list', 'galerio-core' ), $plural ),
 		);
 		/* phpcs:enable */
+	}
+
+	/**
+	 * Lower-case a name, for mid-sentence use.
+	 *
+	 * @param string $text Name.
+	 * @return string
+	 */
+	private static function lower( $text ) {
+		return function_exists( 'mb_strtolower' ) ? mb_strtolower( $text ) : strtolower( $text );
 	}
 
 	/**
@@ -438,8 +448,9 @@ final class Content_Types {
 		}
 
 		// Only the labels Galerio words itself: WordPress fills in the others.
+		// Pods writes them in title case, Galerio in sentence case.
 		foreach ( array_diff( $labels, self::REWORDED_LABELS ) as $label ) {
-			if ( isset( $registered->labels->$label ) && $registered->labels->$label !== $native->labels->$label ) {
+			if ( isset( $registered->labels->$label ) && self::lower( $registered->labels->$label ) !== self::lower( $native->labels->$label ) ) {
 				$differences[] = self::difference( $name, 'labels.' . $label, $registered->labels->$label, $native->labels->$label );
 			}
 		}

@@ -54,6 +54,40 @@ class Test_Schema_Org extends Galerio_TestCase {
 	}
 
 	/**
+	 * The main text describes an item whose description is empty, unless it's
+	 * behind a password.
+	 */
+	public function test_main_text_stands_in_for_the_description() {
+		foreach ( array(
+			'galerio_work'       => 'work.description',
+			'galerio_profile'    => 'profile.bio',
+			'galerio_collection' => 'collection.description',
+		) as $type => $key ) {
+			$post = $this->item( $type, 'Low Water' );
+			wp_update_post(
+				array(
+					'ID'           => $post->ID,
+					'post_content' => '<!-- wp:paragraph --><p>Salt &amp; <em>tide</em>.</p><!-- /wp:paragraph --><!-- wp:paragraph --><p>Mud.</p><!-- /wp:paragraph --><!-- wp:galerio/gallery {"ids":[1]} /-->',
+				)
+			);
+
+			$this->assertSame( 'Salt & tide. Mud.', Schema_Org::data( get_post( $post->ID ) )['description'] );
+
+			galerio_fields()->save( galerio_fields()->get( $key ), $post->ID, '<p>Its own words.</p>' );
+			$this->assertSame( 'Its own words.', Schema_Org::data( get_post( $post->ID ) )['description'] );
+
+			galerio_fields()->save( galerio_fields()->get( $key ), $post->ID, '' );
+			wp_update_post(
+				array(
+					'ID'            => $post->ID,
+					'post_password' => 'secret',
+				)
+			);
+			$this->assertArrayNotHasKey( 'description', Schema_Org::data( get_post( $post->ID ) ) );
+		}
+	}
+
+	/**
 	 * An album is told apart from a recording.
 	 */
 	public function test_albums() {

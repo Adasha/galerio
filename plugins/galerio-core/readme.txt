@@ -4,7 +4,7 @@ Tags: gallery, art, artist, exhibition, portfolio
 Requires at least: 6.6
 Tested up to: 7.2
 Requires PHP: 7.4
-Stable tag: 0.26.0-alpha.1
+Stable tag: 0.27.0-alpha.1
 License: GPL-2.0-or-later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -21,6 +21,14 @@ Documentation: https://github.com/Adasha/galerio/tree/main/docs
 Galerio is in alpha. Breaking changes are possible.
 
 == Changelog ==
+
+= 0.27.0-alpha.1 =
+* Deleting a user with "Delete all content" deletes only what is theirs alone: works and articles they added with nobody else credited, collections they are the only curator of (whoever added them), their profiles, and their uploads that nothing else uses. The rest is given to the person deleting them. The Delete Users screen lists both. Before, works, collections and articles were left without an owner.
+* Enquiry emails and search engine data name works by their definitive title. New function `galerio_get_full_title()`.
+* A work with a definitive title but no title shows the definitive title everywhere.
+* The description search engines are given starts with the main text when a work's or collection's Description, or a profile's Biography, is empty. A collection's Standfirst still comes first.
+* Names and labels are in sentence case, such as "Collection categories" and "Add new work", and Settings → Galerio content types says "Mediums".
+* Corrected the help text for a profile's Accolades.
 
 = 0.26.0-alpha.1 =
 * When the slug of a published work, collection or article changes, its old address redirects to the new one, as WordPress already did for profiles. Slugs changed before this version aren't covered. The Redirect old addresses setting turns it off.

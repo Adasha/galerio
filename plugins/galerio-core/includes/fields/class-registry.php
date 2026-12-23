@@ -143,7 +143,7 @@ final class Registry {
 				'details'        => __( 'About', 'galerio-core' ),
 				'biography'      => __( 'Biography and accolades', 'galerio-core' ),
 				'relationships'  => __( 'Relationships', 'galerio-core' ),
-				'external_links' => __( 'External Links', 'galerio-core' ),
+				'external_links' => __( 'External links', 'galerio-core' ),
 				'sales'          => __( 'Sales', 'galerio-core' ),
 			),
 			'collection' => array(

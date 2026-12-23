@@ -168,6 +168,7 @@ class Test_Enquiries extends Galerio_TestCase {
 				'availability'     => 'available',
 				'price'            => 1250,
 				'inventory_number' => 'GD-0225',
+				'definitive_title' => 'Spring Tide, Gower & Beyond',
 			)
 		);
 
@@ -175,7 +176,8 @@ class Test_Enquiries extends Galerio_TestCase {
 
 		$mail = tests_retrieve_phpmailer_instance()->get_sent();
 		$this->assertSame( 'sales@gallery.example', $mail->to[0][0] );
-		$this->assertSame( 'Enquiry: Spring Tide (GD-0225)', $mail->subject );
+		$this->assertSame( 'Enquiry: Spring Tide, Gower & Beyond (GD-0225)', $mail->subject );
+		$this->assertStringContainsString( 'Work: Spring Tide, Gower & Beyond', $mail->body );
 		$this->assertStringContainsString( 'Reply-To: Sam Jones <sam@example.com>', $mail->header );
 		$this->assertStringContainsString( 'Price: £1,250', $mail->body );
 		$this->assertStringContainsString( 'Is it still available?', $mail->body );

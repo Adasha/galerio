@@ -912,7 +912,7 @@
         {
             "name": "galerio_collection_category",
             "id": 32,
-            "label": "Collection Categories",
+            "label": "Collection categories",
             "type": "taxonomy",
             "built_in_post_types_galerio_article": "0",
             "built_in_post_types_galerio_collection": "1",
@@ -922,7 +922,7 @@
             "capability_type_custom": "collection_category",
             "description": "Category taxonomy for Galerio Collections.",
             "hierarchical": "1",
-            "label_singular": "Collection Category",
+            "label_singular": "Collection category",
             "menu_location": "default",
             "public": "1",
             "publicly_queryable": "1",
@@ -1869,7 +1869,7 @@
                 {
                     "name": "external_links_group",
                     "id": 62,
-                    "label": "External Links",
+                    "label": "External links",
                     "description": "",
                     "meta_box_context": "normal",
                     "meta_box_priority": "default",

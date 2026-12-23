@@ -122,6 +122,19 @@ function galerio_get_related( $key, $post = null ) {
 }
 
 /**
+ * An item's full name: a work's definitive title, or else the item's title.
+ *
+ * For places where the full name matters. In passing, such as in links and
+ * lists of names, use get_the_title().
+ *
+ * @param int|WP_Post|null $post Item, defaulting to the current one.
+ * @return string HTML, as get_the_title() returns.
+ */
+function galerio_get_full_title( $post = null ) {
+	return Galerio\Core\Fields\Title::full( $post );
+}
+
+/**
  * Put the site's names for its content types into a text.
  *
  * Tokens such as "{Collections}" or "{works}" become the names set under
