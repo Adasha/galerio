@@ -28,6 +28,7 @@ Settings → Galerio content types sets a site's own names and slugs, for exampl
 - Internal names, such as `galerio_collection` and `collection.works`, do not change.
 - A page or post at an archive's address, such as `/collections/`, is hidden by the archive. The editor and this screen warn about it.
 - When a slug changes, old addresses that would otherwise return 404 redirect (301) to the new ones. Disable this if another plugin manages redirects.
+- When a published item's own slug changes, its old address redirects too. WordPress does this for profiles; `Old_Slugs` does it for works, collections and articles, with the same `_wp_old_slug` meta and under the same setting. For any other redirect, use a plugin such as Redirection.
 
 ### Name tokens
 

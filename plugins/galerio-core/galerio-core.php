@@ -3,7 +3,7 @@
  * Plugin Name:       Galerio Core
  * Plugin URI:        https://galerio.net
  * Description:       Data layer for Galerio: a field API over creators, works, collections and articles, used by the Galerio theme and blocks.
- * Version:           0.25.0-alpha.1
+ * Version:           0.26.0-alpha.1
  * Requires at least: 6.6
  * Requires PHP:      7.4
  * Author:            Adam Shailer
@@ -18,7 +18,7 @@
 
 defined( 'ABSPATH' ) || exit;
 
-define( 'GALERIO_CORE_VERSION', '0.25.0-alpha.1' );
+define( 'GALERIO_CORE_VERSION', '0.26.0-alpha.1' );
 define( 'GALERIO_CORE_FILE', __FILE__ );
 define( 'GALERIO_CORE_DIR', plugin_dir_path( __FILE__ ) );
 define( 'GALERIO_CORE_URL', plugin_dir_url( __FILE__ ) );
@@ -61,6 +61,7 @@ require_once GALERIO_CORE_DIR . 'includes/fields/class-draft-preview.php';
 require_once GALERIO_CORE_DIR . 'includes/pods/class-status-notice.php';
 require_once GALERIO_CORE_DIR . 'includes/pods/class-link-store.php';
 require_once GALERIO_CORE_DIR . 'includes/aliases/class-aliases.php';
+require_once GALERIO_CORE_DIR . 'includes/aliases/class-old-slugs.php';
 require_once GALERIO_CORE_DIR . 'includes/aliases/class-names.php';
 require_once GALERIO_CORE_DIR . 'includes/aliases/class-settings-page.php';
 require_once GALERIO_CORE_DIR . 'includes/media/class-focal-point.php';
@@ -103,6 +104,7 @@ Galerio\Core\Fields\Draft_Preview::init();
 Galerio\Core\Fields\Edit_Screen::init();
 Galerio\Core\Fields\Field_Editor::init();
 Galerio\Core\Aliases\Aliases::init();
+Galerio\Core\Aliases\Old_Slugs::init();
 Galerio\Core\Aliases\Settings_Page::init();
 Galerio\Core\Pods\Status_Notice::init();
 Galerio\Core\Media\Focal_Point::init();
