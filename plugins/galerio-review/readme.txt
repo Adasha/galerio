@@ -57,6 +57,8 @@ Galerio is in alpha. Breaking changes are possible.
 == Changelog ==
 
 = 0.1.2-alpha.1 =
+* Fixed: in a held change to an item with no featured image, the sidebar said its featured image was used.
+* Automatic flags include changes by a collection's curators, who can edit it from Galerio Core 0.24.0.
 * In the editor of a held change, Galerio's Gallery and Carousel show the change's saved images and linked items, not the published ones. The carousel needs Galerio Blocks 0.4.7.
 
 = 0.1.1-alpha.1 =

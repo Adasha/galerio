@@ -7,6 +7,7 @@
 
 namespace Galerio\Review;
 
+use Galerio\Core\Fields\Featured_Image;
 use Galerio\Core\Fields\Rest as Fields_Rest;
 use WP_Error;
 use WP_Post;
@@ -50,6 +51,11 @@ final class Checked {
 			if ( $field ) {
 				$parts[ $part ] = $field->normalise( $value );
 			}
+		}
+
+		// Copies from before 0.1.2 hold the item's own image where it had no featured image.
+		if ( ! empty( $parts['thumbnail'] ) && Featured_Image::own( $post_id ) === $parts['thumbnail'] && ! Featured_Image::stored( $post_id ) ) {
+			$parts['thumbnail'] = 0;
 		}
 
 		return array( 'parts' => $parts ) + $copy;

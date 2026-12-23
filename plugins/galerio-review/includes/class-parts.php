@@ -47,7 +47,8 @@ final class Parts {
 			$parts[ $part ] = $post->$column;
 		}
 
-		$parts['thumbnail'] = (int) get_post_meta( $post->ID, '_thumbnail_id', true );
+		// As stored: Galerio Core answers with the item's own image when there's none.
+		$parts['thumbnail'] = (int) get_metadata_raw( 'post', $post->ID, '_thumbnail_id', true );
 
 		foreach ( get_object_taxonomies( $post_type ) as $taxonomy ) {
 			$terms = wp_get_object_terms( $post->ID, $taxonomy, array( 'fields' => 'ids' ) );

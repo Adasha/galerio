@@ -151,7 +151,8 @@ final class Access_Page {
 	 * Print the page.
 	 */
 	public static function render() {
-		$types = array();
+		$types    = array();
+		$curators = galerio_fields()->get( Curators::FIELD );
 
 		foreach ( Aliases::TYPES as $post_type ) {
 			$object              = get_post_type_object( $post_type );
@@ -212,6 +213,7 @@ final class Access_Page {
 					<?php foreach ( self::levels() as $words ) : ?>
 						<li><strong><?php echo esc_html( $words[0] ); ?>:</strong> <?php echo esc_html( $words[1] ); ?></li>
 					<?php endforeach; ?>
+					<li><strong><?php echo esc_html( $curators ? $curators->label : __( 'Curators', 'galerio-core' ) ); ?>:</strong> <?php esc_html_e( 'Can edit what they curate as if it were their own, but not delete it. Their profile must belong to their login.', 'galerio-core' ); ?></li>
 					<li><strong><?php esc_html_e( 'Custom', 'galerio-core' ); ?>:</strong> <?php esc_html_e( 'Permissions set elsewhere, such as by another plugin. Kept until you choose another level.', 'galerio-core' ); ?></li>
 					<li><strong><?php esc_html_e( 'Upload files', 'galerio-core' ); ?>:</strong> <?php esc_html_e( 'Required to add images, including in image fields. Applies to the whole site, not only Galerio.', 'galerio-core' ); ?></li>
 				</ul>

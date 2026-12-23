@@ -7,6 +7,8 @@
 
 namespace Galerio\Core\Fields;
 
+use Galerio\Core\Roles\Curators;
+
 defined( 'ABSPATH' ) || exit;
 
 /**
@@ -76,6 +78,10 @@ final class Rest {
 			return $args;
 		}
 
+		if ( Curators::INVERSE === $field->key ) {
+			$args['galerio_only_own'] = true;
+		}
+
 		foreach ( $field->offer_if as $name => $wanted ) {
 			$other = galerio_fields()->get( "{$field->target}.$name" );
 
@@ -93,20 +99,35 @@ final class Rest {
 
 	/**
 	 * Leave unpublished items the current user can't read out of a marked list,
-	 * by the same rules as the read_post permission.
+	 * by the same rules as the read_post permission. Also keep a list to the
+	 * collections they can edit, when they choose which ones they curate.
 	 *
 	 * @param string    $where SQL conditions.
 	 * @param \WP_Query $query Query.
 	 * @return string
 	 */
 	public static function readable_where( $where, $query ) {
+		global $wpdb;
+
+		$user    = get_current_user_id();
+		$curated = array();
+
+		if ( Curators::TYPE === $query->get( 'post_type' ) && ( $query->get( 'galerio_only_own' ) || $query->get( 'galerio_only_readable' ) )
+			&& ! current_user_can( get_post_type_object( Curators::TYPE )->cap->edit_others_posts ) ) {
+			$curated = Curators::curated( $user );
+		}
+
+		$curated = $curated ? " OR {$wpdb->posts}.ID IN ( " . implode( ', ', $curated ) . ' )' : '';
+
+		if ( $query->get( 'galerio_only_own' ) && ! current_user_can( get_post_type_object( Curators::TYPE )->cap->edit_others_posts ) ) {
+			$where .= $wpdb->prepare( " AND ( {$wpdb->posts}.post_author = %d", $user ) . "$curated )";
+		}
+
 		$type = $query->get( 'galerio_only_readable' ) ? get_post_type_object( (string) $query->get( 'post_type' ) ) : null;
 
 		if ( ! $type ) {
 			return $where;
 		}
-
-		global $wpdb;
 
 		$private = current_user_can( $type->cap->read_private_posts );
 		$others  = current_user_can( $type->cap->edit_others_posts );
@@ -115,7 +136,7 @@ final class Rest {
 			return $where;
 		}
 
-		$allowed = $wpdb->prepare( "{$wpdb->posts}.post_status = 'publish' OR {$wpdb->posts}.post_author = %d", get_current_user_id() );
+		$allowed = $wpdb->prepare( "{$wpdb->posts}.post_status = 'publish' OR {$wpdb->posts}.post_author = %d", $user ) . $curated;
 
 		if ( $private ) {
 			$allowed .= " OR {$wpdb->posts}.post_status = 'private'";
@@ -235,6 +256,21 @@ final class Rest {
 					'galerio_forbidden_field',
 					/* translators: %s: field name. */
 					sprintf( __( 'You can\'t edit the field %s.', 'galerio-core' ), $name ),
+					array( 'status' => rest_authorization_required_code() )
+				);
+			}
+
+			$refused = Curators::refused( $by_name[ $name ], $value, $id );
+
+			if ( $refused ) {
+				return new \WP_Error(
+					'galerio_not_curator',
+					sprintf(
+						/* translators: 1: title of a collection, 2: field name. */
+						__( '“%1$s” can’t be added to or removed from %2$s: you can’t edit it.', 'galerio-core' ),
+						current_user_can( 'read_post', $refused ) ? get_the_title( $refused ) : "#$refused",
+						$by_name[ $name ]->label
+					),
 					array( 'status' => rest_authorization_required_code() )
 				);
 			}

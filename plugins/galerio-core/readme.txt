@@ -4,7 +4,7 @@ Tags: gallery, art, artist, exhibition, portfolio
 Requires at least: 6.6
 Tested up to: 7.2
 Requires PHP: 7.4
-Stable tag: 0.23.1-alpha.1
+Stable tag: 0.24.0-alpha.1
 License: GPL-2.0-or-later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -21,6 +21,10 @@ Documentation: https://github.com/Adasha/galerio/tree/main/docs
 Galerio is in alpha. Breaking changes are possible.
 
 == Changelog ==
+
+= 0.24.0-alpha.1 =
+* Curators can edit the collections they curate, as far as their role lets them edit their own, but not delete them. A person is a curator when a profile they are the author of is among the collection's Curators. Check existing credits before updating. The filter `galerio_curator_can_edit` turns this off.
+* A profile's Curated collections accepts only collections the person can already edit.
 
 = 0.23.1-alpha.1 =
 * Saving Settings → Galerio access shows WordPress's "Settings saved." only, not a second "Access saved." message.
