@@ -7,6 +7,8 @@
 
 namespace Galerio\Core\Aliases;
 
+use Galerio\Core\Archives\Address_Notice;
+
 defined( 'ABSPATH' ) || exit;
 
 /**
@@ -243,6 +245,7 @@ final class Settings_Page {
 		?>
 		<div class="wrap">
 			<h1><?php echo esc_html( get_admin_page_title() ); ?></h1>
+			<?php Address_Notice::render(); ?>
 			<p><?php esc_html_e( 'Rename Galerio\'s content types and taxonomies, and change their addresses. Empty boxes use the defaults shown in grey. Content isn\'t changed.', 'galerio-core' ); ?></p>
 
 			<?php if ( $presets ) : ?>

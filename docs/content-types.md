@@ -26,6 +26,7 @@ Settings → Galerio content types sets a site's own names and slugs, for exampl
 
 - Names and slugs are stored in the `galerio_aliases` option. `wp galerio pods import` does not overwrite them.
 - Internal names, such as `galerio_collection` and `collection.works`, do not change.
+- A page or post at an archive's address, such as `/collections/`, is hidden by the archive. The editor and this screen warn about it.
 - When a slug changes, old addresses that would otherwise return 404 redirect (301) to the new ones. Disable this if another plugin manages redirects.
 
 ### Name tokens
