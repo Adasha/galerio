@@ -1531,7 +1531,7 @@
                             "admin_only": "0",
                             "default_empty_fields": "0",
                             "default_evaluate_tags": "0",
-                            "description": "Awards, prizes etc. Read-only for contributors.",
+                            "description": "Awards, prizes etc. One per box.",
                             "enable_conditional_logic": "0",
                             "hidden": "0",
                             "logged_in_only": "0",

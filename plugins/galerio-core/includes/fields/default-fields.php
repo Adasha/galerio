@@ -383,7 +383,7 @@ return array(
 		'label'       => __( 'Notes', 'galerio-core' ),
 	),
 	'profile.accolades'              => array(
-		'description' => __( 'Awards, prizes etc. Read-only for contributors.', 'galerio-core' ),
+		'description' => __( 'Awards, prizes etc. One per box.', 'galerio-core' ),
 		'group'       => 'biography',
 		'type'        => 'textarea',
 		'multiple'    => true,
