@@ -1263,6 +1263,36 @@ class Test_Review extends Galerio_TestCase {
 	}
 
 	/**
+	 * An excerpt Galerio made from a field isn't shown as anyone's change, isn't
+	 * copied into one, and follows the field once a change is approved. One
+	 * that someone wrote is held as usual.
+	 */
+	public function test_generated_excerpts_are_not_changes() {
+		$this->save( 'profile.bio', $this->profile, 'First' );
+		$this->assertSame( 'First', get_post( $this->profile )->post_excerpt );
+
+		$change = $this->start( $this->profile );
+		$this->assertSame( '', get_post( $change )->post_excerpt );
+		$this->assertSame( array(), Changes::differences( $change ) );
+
+		Changes::save_fields( $change, array( 'bio' => 'Second' ) );
+		$this->assertSame( array( 'field:bio' ), array_keys( Changes::differences( $change ) ) );
+		$this->assertTrue( $this->submit_and_approve( $change ) );
+		$this->assertSame( 'Second', get_post( $this->profile )->post_excerpt );
+
+		$change = $this->start( $this->profile );
+		wp_update_post(
+			array(
+				'ID'           => $change,
+				'post_excerpt' => 'Written',
+			)
+		);
+		$this->assertSame( array( 'excerpt' ), array_keys( Changes::differences( $change ) ) );
+		$this->assertTrue( $this->submit_and_approve( $change ) );
+		$this->assertSame( 'Written', get_post( $this->profile )->post_excerpt );
+	}
+
+	/**
 	 * A reviewer's own edits, and changes they approve, count as checked. What
 	 * someone else did before still shows.
 	 */

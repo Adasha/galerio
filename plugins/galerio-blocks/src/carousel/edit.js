@@ -658,7 +658,7 @@ export default function Edit( {
 										'galerio-blocks'
 									) }
 									help={ __(
-										'Shown for items with a written excerpt.',
+										'Shown for items with an excerpt.',
 										'galerio-blocks'
 									) }
 									checked={ showExcerpt }

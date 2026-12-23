@@ -7,6 +7,7 @@
 
 namespace Galerio\Review;
 
+use Galerio\Core\Fields\Excerpt;
 use Galerio\Core\Fields\Field;
 use Galerio\Core\Fields\Registry;
 use WP_Post;
@@ -45,6 +46,11 @@ final class Parts {
 
 		foreach ( self::COLUMNS as $part => $column ) {
 			$parts[ $part ] = $post->$column;
+		}
+
+		// One Galerio Core made from a field isn't anyone's work, and follows the field by itself.
+		if ( class_exists( Excerpt::class ) ) {
+			$parts['excerpt'] = Excerpt::written( $post );
 		}
 
 		// As stored: Galerio Core answers with the item's own image when there's none.

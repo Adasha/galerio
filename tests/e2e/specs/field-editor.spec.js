@@ -56,6 +56,70 @@ test.describe( 'Field editor', () => {
 		expect( paneHeight ).toBeLessThan( viewport * 0.75 );
 	} );
 
+	test( 'fills an empty excerpt from the description', async ( {
+		admin,
+		page,
+		requestUtils,
+	} ) => {
+		await admin.createNewPost( {
+			postType: 'galerio_work',
+			title: 'A work with an excerpt',
+		} );
+
+		const excerpt = () =>
+			page.evaluate( () =>
+				window.wp.data
+					.select( 'core/editor' )
+					.getEditedPostAttribute( 'excerpt' )
+			);
+		const save = async ( text ) => {
+			if ( text !== undefined ) {
+				await page.evaluate(
+					( value ) =>
+						window.wp.data
+							.dispatch( 'core/editor' )
+							.editPost( { excerpt: value } ),
+					text
+				);
+			}
+			await page.evaluate( () =>
+				window.wp.data.dispatch( 'core/editor' ).savePost()
+			);
+		};
+
+		await page
+			.locator( '#galerio-field-editor' )
+			.getByRole( 'navigation', { name: 'Sections' } )
+			.getByRole( 'button', { name: 'Description and link' } )
+			.click();
+		await page
+			.frameLocator( '#galerio-field-description_ifr' )
+			.locator( 'body' )
+			.click();
+		await page.keyboard.type( 'Salt & tide.' );
+		await page.keyboard.press( 'Enter' );
+		await page.keyboard.type( 'Mud.' );
+
+		// The editor shows it without a reload.
+		await save();
+		await expect.poll( excerpt ).toBe( 'Salt & tide. Mud.' );
+
+		await save( 'Hand written.' );
+		await expect.poll( excerpt ).toBe( 'Hand written.' );
+
+		await save( '' );
+		await expect.poll( excerpt ).toBe( 'Salt & tide. Mud.' );
+
+		const id = await page.evaluate( () =>
+			window.wp.data.select( 'core/editor' ).getCurrentPostId()
+		);
+		await requestUtils.rest( {
+			method: 'DELETE',
+			path: `/wp/v2/galerio_work/${ id }`,
+			params: { force: true },
+		} );
+	} );
+
 	test( 'saves each kind of field', async ( {
 		admin,
 		page,

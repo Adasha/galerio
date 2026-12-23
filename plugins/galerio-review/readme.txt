@@ -4,7 +4,7 @@ Tags: editorial, review, moderation, approval, gallery
 Requires at least: 6.6
 Tested up to: 7.2
 Requires PHP: 7.4
-Stable tag: 0.1.2-alpha.1
+Stable tag: 0.1.3-alpha.1
 License: GPL-2.0-or-later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -55,6 +55,9 @@ Optional, in Settings → Galerio. Flags an item when someone who can publish on
 Galerio is in alpha. Breaking changes are possible.
 
 == Changelog ==
+
+= 0.1.3-alpha.1 =
+* An excerpt that Galerio Core 0.28.0 made from a field isn't shown as a change, as it follows the field by itself.
 
 = 0.1.2-alpha.1 =
 * Fixed: in a held change to an item with no featured image, the sidebar said its featured image was used.

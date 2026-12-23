@@ -234,7 +234,7 @@ final class Changes {
 					'post_author'  => get_current_user_id(),
 					'post_title'   => $item->post_title,
 					'post_content' => $item->post_content,
-					'post_excerpt' => $item->post_excerpt,
+					'post_excerpt' => $parts['excerpt'],
 					'meta_input'   => array( self::BASE => wp_json_encode( $parts ) ),
 				)
 			),

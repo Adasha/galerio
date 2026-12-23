@@ -3,7 +3,7 @@
  * Plugin Name:       Galerio Review
  * Plugin URI:        https://galerio.net
  * Description:       Holds changes to published works, profiles, collections and articles until an editor approves them, for people who can edit but not publish, and lets editors flag published items for review.
- * Version:           0.1.2-alpha.1
+ * Version:           0.1.3-alpha.1
  * Requires at least: 6.6
  * Requires PHP:      7.4
  * Requires Plugins:  galerio-core
@@ -19,7 +19,7 @@
 
 defined( 'ABSPATH' ) || exit;
 
-define( 'GALERIO_REVIEW_VERSION', '0.1.2-alpha.1' );
+define( 'GALERIO_REVIEW_VERSION', '0.1.3-alpha.1' );
 define( 'GALERIO_REVIEW_FILE', __FILE__ );
 define( 'GALERIO_REVIEW_DIR', plugin_dir_path( __FILE__ ) );
 define( 'GALERIO_REVIEW_URL', plugin_dir_url( __FILE__ ) );
