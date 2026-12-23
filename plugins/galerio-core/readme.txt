@@ -4,7 +4,7 @@ Tags: gallery, art, artist, exhibition, portfolio
 Requires at least: 6.6
 Tested up to: 7.2
 Requires PHP: 7.4
-Stable tag: 0.27.0-alpha.1
+Stable tag: 0.28.0-alpha.1
 License: GPL-2.0-or-later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -21,6 +21,9 @@ Documentation: https://github.com/Adasha/galerio/tree/main/docs
 Galerio is in alpha. Breaking changes are possible.
 
 == Changelog ==
+
+= 0.28.0-alpha.1 =
+* An empty Excerpt is filled with the start of a work's Description, a profile's Biography, or a collection's Standfirst or Description, so search results, link previews and SEO plugins have something to show. It follows the field until someone writes their own. Items already on the site are filled once, when an administrator or editor next opens the admin area. New filter `galerio_excerpt`.
 
 = 0.27.0-alpha.1 =
 * Deleting a user with "Delete all content" deletes only what is theirs alone: works and articles they added with nobody else credited, collections they are the only curator of (whoever added them), their profiles, and their uploads that nothing else uses. The rest is given to the person deleting them. The Delete Users screen lists both. Before, works, collections and articles were left without an owner.
