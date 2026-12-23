@@ -1427,7 +1427,7 @@ msgid "Notes"
 msgstr ""
 
 #: includes/fields/default-fields.php:386
-msgid "Awards, prizes etc. Read-only for contributors."
+msgid "Awards, prizes etc. One per box."
 msgstr ""
 
 #: includes/fields/default-fields.php:390
