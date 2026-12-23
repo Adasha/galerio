@@ -3,7 +3,7 @@
  * Plugin Name:       Galerio Core
  * Plugin URI:        https://galerio.net
  * Description:       Data layer for Galerio: a field API over creators, works, collections and articles, used by the Galerio theme and blocks.
- * Version:           0.24.1-alpha.1
+ * Version:           0.25.0-alpha.1
  * Requires at least: 6.6
  * Requires PHP:      7.4
  * Author:            Adam Shailer
@@ -18,7 +18,7 @@
 
 defined( 'ABSPATH' ) || exit;
 
-define( 'GALERIO_CORE_VERSION', '0.24.1-alpha.1' );
+define( 'GALERIO_CORE_VERSION', '0.25.0-alpha.1' );
 define( 'GALERIO_CORE_FILE', __FILE__ );
 define( 'GALERIO_CORE_DIR', plugin_dir_path( __FILE__ ) );
 define( 'GALERIO_CORE_URL', plugin_dir_url( __FILE__ ) );
@@ -78,6 +78,7 @@ require_once GALERIO_CORE_DIR . 'includes/catalogue/class-catalogue.php';
 require_once GALERIO_CORE_DIR . 'includes/catalogue/class-enquiries.php';
 require_once GALERIO_CORE_DIR . 'includes/archives/class-archives.php';
 require_once GALERIO_CORE_DIR . 'includes/archives/class-archive-links.php';
+require_once GALERIO_CORE_DIR . 'includes/archives/class-address-notice.php';
 require_once GALERIO_CORE_DIR . 'includes/feeds/class-feeds.php';
 require_once GALERIO_CORE_DIR . 'includes/feeds/class-sitemaps.php';
 require_once GALERIO_CORE_DIR . 'includes/feeds/class-reading-settings.php';
@@ -118,6 +119,7 @@ Galerio\Core\Catalogue\Catalogue::init();
 Galerio\Core\Catalogue\Enquiries::init();
 Galerio\Core\Archives\Archives::init();
 Galerio\Core\Archives\Archive_Links::init();
+Galerio\Core\Archives\Address_Notice::init();
 Galerio\Core\Feeds\Feeds::init();
 Galerio\Core\Feeds\Sitemaps::init();
 Galerio\Core\Feeds\Reading_Settings::init();

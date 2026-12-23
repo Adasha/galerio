@@ -4,7 +4,7 @@ Tags: gallery, art, artist, exhibition, portfolio
 Requires at least: 6.6
 Tested up to: 7.2
 Requires PHP: 7.4
-Stable tag: 0.24.1-alpha.1
+Stable tag: 0.25.0-alpha.1
 License: GPL-2.0-or-later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -21,6 +21,9 @@ Documentation: https://github.com/Adasha/galerio/tree/main/docs
 Galerio is in alpha. Breaking changes are possible.
 
 == Changelog ==
+
+= 0.25.0-alpha.1 =
+* The editor warns when a page or post has the same address as the list of works, profiles, collections or articles, as visitors only see the list. Settings → Galerio content types warns about published ones too.
 
 = 0.24.1-alpha.1 =
 * A profile's portrait, nationality, years and links are empty in the REST API while the profile, or the site, hides them, except to people who can edit the profile. Before, anyone could read them there.

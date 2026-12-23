@@ -89,6 +89,45 @@ test.describe( 'Content type aliases', () => {
 		expect( old.headers().location ).toMatch( /\/exhibitions\/$/ );
 	} );
 
+	test( 'warns when a list is moved to the address of a page', async ( {
+		page,
+		requestUtils,
+	} ) => {
+		const made = await requestUtils.rest( {
+			method: 'POST',
+			path: '/wp/v2/pages',
+			data: { title: 'Our shows', slug: 'shows', status: 'publish' },
+		} );
+
+		try {
+			const warning = page.locator( '.notice-warning' ).filter( {
+				hasText: 'Visitors can’t see the page “Our shows”',
+			} );
+
+			await page.goto( `/wp-admin/${ SCREEN }` );
+			await expect( warning ).toBeHidden();
+
+			await page
+				.getByRole( 'textbox', {
+					name: 'Collections: Archive address',
+				} )
+				.fill( 'shows' );
+			await page.getByRole( 'button', { name: 'Save Changes' } ).click();
+
+			await expect( page.getByText( 'Settings saved.' ) ).toBeVisible();
+			await expect( warning ).toContainText( /address, .*\/shows\/\./ );
+			await expect(
+				warning.getByRole( 'link', { name: 'Our shows' } )
+			).toHaveAttribute( 'href', new RegExp( `post=${ made.id }&` ) );
+		} finally {
+			await requestUtils.rest( {
+				method: 'DELETE',
+				path: `/wp/v2/pages/${ made.id }`,
+				params: { force: true },
+			} );
+		}
+	} );
+
 	test( 'refuses a slug WordPress uses', async ( { page } ) => {
 		await page.goto( `/wp-admin/${ SCREEN }` );
 
