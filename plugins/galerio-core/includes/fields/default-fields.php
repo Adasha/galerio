@@ -12,7 +12,8 @@
  * such as a field and the switch that shows it. Some units have a heading, in
  * Registry::units(). `roles`
  * limits who sees and edits it in the editor; administrators always can.
- * `private_if` names the switch that keeps a field private. `show_if` and
+ * `private_if` names the switch that keeps a field private, and `shown_by` the
+ * switch without which REST gives it as empty. `show_if` and
  * `reveal` keep a field out of the way until it's wanted, unless it has a value.
  * `offer_if` limits which items a relationship offers.
  *
@@ -284,10 +285,11 @@ return array(
 
 	// Creator profiles.
 	'profile.portrait'               => array(
-		'unit'  => 'portrait',
-		'group' => 'details',
-		'type'  => 'image',
-		'label' => __( 'Portrait', 'galerio-core' ),
+		'unit'     => 'portrait',
+		'group'    => 'details',
+		'type'     => 'image',
+		'label'    => __( 'Portrait', 'galerio-core' ),
+		'shown_by' => 'show_portrait',
 	),
 	'profile.show_portrait'          => array(
 		'unit'        => 'portrait',
@@ -297,9 +299,10 @@ return array(
 		'label'       => __( 'Show portrait', 'galerio-core' ),
 	),
 	'profile.nationality'            => array(
-		'unit'  => 'nationality',
-		'group' => 'details',
-		'label' => __( 'Nationality', 'galerio-core' ),
+		'unit'     => 'nationality',
+		'group'    => 'details',
+		'label'    => __( 'Nationality', 'galerio-core' ),
+		'shown_by' => 'show_nationality',
 	),
 	'profile.show_nationality'       => array(
 		'unit'  => 'nationality',
@@ -314,6 +317,7 @@ return array(
 		'roles'       => array( 'administrator', 'editor', 'author' ),
 		'type'        => 'year',
 		'label'       => __( 'Year of birth or formation', 'galerio-core' ),
+		'shown_by'    => 'show_lifespan',
 	),
 	'profile.year_of_death'          => array(
 		'unit'        => 'lifespan',
@@ -322,6 +326,7 @@ return array(
 		'roles'       => array( 'administrator', 'editor', 'author' ),
 		'type'        => 'year',
 		'label'       => __( 'Year of death or disbanding', 'galerio-core' ),
+		'shown_by'    => 'show_lifespan',
 	),
 	'profile.show_lifespan'          => array(
 		'unit'        => 'lifespan',
@@ -449,6 +454,7 @@ return array(
 		'type'        => 'link',
 		'multiple'    => true,
 		'label'       => __( 'Links', 'galerio-core' ),
+		'shown_by'    => 'show_links',
 	),
 	'profile.show_links'             => array(
 		'unit'  => 'links',

@@ -15,8 +15,8 @@ defined( 'ABSPATH' ) || exit;
  * Adds a `galerio_fields` property to each Galerio post type's REST
  * responses, holding the raw values of its public fields. The block editor
  * reads it for binding previews and the field editor, so people editing an
- * item get values as stored, even those the site hides. Sending the property back with a create or
- * update request saves the fields it names, through the field registry, so it
+ * item get values as stored, even those the site hides. Everyone else gets
+ * hidden ones as empty. Sending the property back with a create or update request saves the fields it names, through the field registry, so it
  * works whichever storage the fields use. Fields worked out from others can't
  * be saved.
  */
@@ -199,7 +199,8 @@ final class Rest {
 
 	/**
 	 * A field's value as the current user may see it. Links to unpublished
-	 * items are for people who can edit the item that holds them.
+	 * items, and values the item's own switches hide, are for people who can
+	 * edit the item that holds them.
 	 *
 	 * @param Field $field Field.
 	 * @param mixed $value Normalised value.
@@ -207,7 +208,21 @@ final class Rest {
 	 * @return mixed
 	 */
 	public static function visible_value( Field $field, $value, $id ) {
-		if ( ! $field->holds_ids() || current_user_can( 'edit_post', $id ) ) {
+		if ( ! $field->holds_ids() && ! $field->shown_by ) {
+			return $value;
+		}
+
+		if ( current_user_can( 'edit_post', $id ) ) {
+			return $value;
+		}
+
+		$switch = $field->shown_by ? galerio_fields()->get( $field->object . '.' . $field->shown_by ) : null;
+
+		if ( $switch && ! galerio_fields()->value( $switch, $id ) ) {
+			return $field->empty_value();
+		}
+
+		if ( ! $field->holds_ids() ) {
 			return $value;
 		}
 

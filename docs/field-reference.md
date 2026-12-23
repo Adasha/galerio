@@ -49,12 +49,12 @@ Generated from the field registry by `npm run docs:fields`. Do not edit the tabl
 
 | Key | Label | Type | Notes |
 | --- | --- | --- | --- |
-| `profile.portrait` | Portrait | Image |  |
+| `profile.portrait` | Portrait | Image | Empty in REST while `profile.show_portrait` is off, except to people who can edit the item. |
 | `profile.show_portrait` | Show portrait | On/off |  |
-| `profile.nationality` | Nationality | Text |  |
+| `profile.nationality` | Nationality | Text | Empty in REST while `profile.show_nationality` is off, except to people who can edit the item. |
 | `profile.show_nationality` | Show nationality | On/off |  |
-| `profile.year_of_birth` | Year of birth or formation | Year |  |
-| `profile.year_of_death` | Year of death or disbanding | Year |  |
+| `profile.year_of_birth` | Year of birth or formation | Year | Empty in REST while `profile.show_lifespan` is off, except to people who can edit the item. |
+| `profile.year_of_death` | Year of death or disbanding | Year | Empty in REST while `profile.show_lifespan` is off, except to people who can edit the item. |
 | `profile.show_lifespan` | Show lifespan | On/off |  |
 | `profile.lifespan_label` | Lifespan as shown | Text | Read-only: worked out from other fields. |
 | `profile.is_collective` | Is a collective | On/off |  |
@@ -69,7 +69,7 @@ Generated from the field registry by `npm run docs:fields`. Do not edit the tabl
 | `profile.article_mentions` | Mentioned in articles | Relationship to articles (list) |  |
 | `profile.related_profiles` | Related profiles | Relationship to profiles (list) |  |
 | `profile.authored_articles` | Authored articles | Relationship to articles (list) |  |
-| `profile.links` | Links | Link (list) |  |
+| `profile.links` | Links | Link (list) | Empty in REST while `profile.show_links` is off, except to people who can edit the item. |
 | `profile.show_links` | Show links | On/off |  |
 | `profile.represented_by` | Represented by | Link | Catalogue: empty while the catalogue is off. |
 
