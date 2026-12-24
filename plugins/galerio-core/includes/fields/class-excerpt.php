@@ -27,9 +27,16 @@ defined( 'ABSPATH' ) || exit;
 final class Excerpt {
 
 	/**
-	 * Hidden post meta: a fingerprint of each excerpt Galerio wrote, one a row.
+	 * Hidden post meta: a fingerprint of each excerpt Galerio wrote that could
+	 * still come back, one a row, oldest first.
 	 */
 	const META = '_galerio_excerpt';
+
+	/**
+	 * Latest fingerprints kept whether or not a revision has their excerpt, for
+	 * editors left open, failed saves and sites without revisions.
+	 */
+	const KEEP = 5;
 
 	/**
 	 * Option: the version of the rules every item was last filled with. While
@@ -162,6 +169,7 @@ final class Excerpt {
 		// Noted first: if the excerpt then can't be saved, both it and the old one are known.
 		if ( '' !== $text && ! self::is_known( $post_id, $text ) ) {
 			add_post_meta( $post_id, self::META, self::fingerprint( $text ) );
+			self::forget( $post );
 		}
 
 		if ( self::fingerprint( $text ) === self::fingerprint( $post->post_excerpt ) ) {
@@ -172,6 +180,31 @@ final class Excerpt {
 		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- The cache is cleared below.
 		$wpdb->update( $wpdb->posts, array( 'post_excerpt' => $text ), array( 'ID' => $post_id ) );
 		clean_post_cache( $post_id );
+	}
+
+	/**
+	 * Drop the fingerprints of excerpts that can't come back: not among the
+	 * latest, and no longer in any of the item's revisions. WordPress deletes
+	 * revisions over the site's limit, so this follows that limit too.
+	 *
+	 * @param WP_Post $post Item, with the excerpt it has until the new one is saved.
+	 */
+	private static function forget( WP_Post $post ) {
+		global $wpdb;
+
+		$old = array_slice( (array) get_metadata_raw( 'post', $post->ID, self::META, false ), 0, -self::KEEP );
+
+		if ( ! $old ) {
+			return;
+		}
+
+		// phpcs:ignore WordPress.DB.DirectDatabaseQuery -- Only the excerpts, not whole revisions, and as they are now.
+		$excerpts   = $wpdb->get_col( $wpdb->prepare( "SELECT DISTINCT post_excerpt FROM {$wpdb->posts} WHERE post_parent = %d AND post_type = 'revision'", $post->ID ) );
+		$excerpts[] = $post->post_excerpt;
+
+		foreach ( array_diff( $old, array_map( array( __CLASS__, 'fingerprint' ), $excerpts ) ) as $fingerprint ) {
+			delete_post_meta( $post->ID, self::META, $fingerprint );
+		}
 	}
 
 	/**
