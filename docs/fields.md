@@ -36,7 +36,7 @@ Responses for each content type include its public fields under `galerio_fields`
 ## Field behaviour
 
 - **Links:** display text is optional. Without it, recognised services, such as Instagram, show their name and other links show their address. Filter `galerio_link_services` to add services.
-- **Excerpt:** an empty one is filled with the start of `work.description`, `profile.bio`, or `collection.standfirst` or `description`. It's saved in `post_excerpt`, follows the field until someone writes their own, and stays empty behind a password. Filter `galerio_excerpt` to change it, or return an empty string to turn it off.
+- **Excerpt:** an empty one is filled with the start of `work.description`, `profile.bio`, or `collection.standfirst` or `description`. It's saved in `post_excerpt`, follows the field until someone writes their own, and stays empty behind a password. It leaves out what `public`, `private_if`, `shown_by` or `galerio_field_value` hides, as read when the item is saved, so save the items again after changing such a rule. Filter `galerio_excerpt` to change it, or return an empty string to turn it off.
 - **Featured image:** a work without one uses its `definitive_image`, including in core blocks.
 
 ## Block bindings

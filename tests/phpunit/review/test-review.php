@@ -1451,6 +1451,43 @@ class Test_Review extends Galerio_TestCase {
 	}
 
 	/**
+	 * A preview has the excerpt that approving the change gives.
+	 */
+	public function test_preview_of_a_generated_excerpt() {
+		$this->save( 'profile.bio', $this->profile, 'First' );
+		$change = $this->start( $this->profile );
+		Changes::save_fields( $change, array( 'bio' => 'Second' ) );
+
+		$this->go_to( Preview::url( $change ) );
+		$this->assertSame( 'Second', get_the_excerpt( $this->profile ) );
+		$this->assertSame( 'Second', get_queried_object()->post_excerpt );
+		remove_all_filters( 'get_post_metadata' );
+		$this->assertSame( 'First', get_post( $this->profile )->post_excerpt );
+
+		// Clearing one that someone wrote brings the field's back.
+		Changes::discard( $change );
+		wp_set_current_user( $this->editor );
+		wp_update_post(
+			array(
+				'ID'           => $this->profile,
+				'post_excerpt' => 'Written',
+			)
+		);
+		$change = $this->start( $this->profile );
+		$this->go_to( Preview::url( $change ) );
+		$this->assertSame( 'Written', get_the_excerpt( $this->profile ) );
+		remove_all_filters( 'get_post_metadata' );
+		wp_update_post(
+			array(
+				'ID'           => $change,
+				'post_excerpt' => '',
+			)
+		);
+		$this->go_to( Preview::url( $change ) );
+		$this->assertSame( 'First', get_the_excerpt( $this->profile ) );
+	}
+
+	/**
 	 * In the editor of a change, blocks drawn by the server read the item with
 	 * the change in it, for people who can work on the change.
 	 */
