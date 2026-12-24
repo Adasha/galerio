@@ -1,6 +1,6 @@
 # Fields
 
-Read fields through `galerio-core`, not Pods, so that code does not depend on the storage. All keys are listed in the [field reference](field-reference.md).
+Read fields through `galerio-core`, not post meta, so that code does not depend on the storage. All keys are listed in the [field reference](field-reference.md).
 
 ## PHP
 
@@ -83,9 +83,7 @@ If the field is empty, private or from another content type, and no `fallback` a
 | Command | Effect |
 | --- | --- |
 | `wp galerio fields list` | List all fields. |
-| `wp galerio fields check` | Report problems in a site's stored data, including any that would prevent it being read without Pods. Changes nothing. `--exit-code` exits with status 1 if there are any. |
-| `wp galerio fields repair` | Fix two-way relationships whose sides disagree. `--dry-run` lists the changes. On a site using Pods it only reports. |
-
-`check` covers values that read differently from what is stored, two-way relationships whose sides disagree, Pods shortcodes and blocks in content, and types and fields Galerio does not define.
+| `wp galerio fields check` | Report two-way relationships whose sides disagree. Changes nothing. `--exit-code` exits with status 1 if there are any. |
+| `wp galerio fields repair` | Fix two-way relationships whose sides disagree. `--dry-run` lists the changes. |
 
 `repair` adds a link that only one side has to the other, and removes links to missing items. Where a single-item field, such as a work's creator, disagrees with a list, the single-item field is used.

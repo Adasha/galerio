@@ -16,8 +16,8 @@ defined( 'ABSPATH' ) || exit;
  * Gives each Galerio content type its own permissions, such as
  * `edit_galerio_profiles` and `publish_galerio_profiles`.
  *
- * The Pods package registers the types with page permissions, so anyone who
- * can edit pages could edit every type, and no one else could edit any. With
+ * The types are registered with page permissions, so anyone who can edit pages
+ * could edit every type, and no one else could edit any. With
  * their own permissions, a role can be allowed to write profiles and works
  * without publishing them, or without touching pages: for example students
  * who submit their own profiles for review.

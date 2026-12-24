@@ -158,7 +158,7 @@ final class Query_Variations {
 		$end   = galerio_fields()->get( 'collection.end_date' )->source;
 		$today = Exhibitions::today();
 
-		// Pods stores an empty date as "0000-00-00".
+		// Older sites can have an empty date stored as "0000-00-00".
 		$empty     = array( '', '0000-00-00' );
 		$has_start = array(
 			'key'     => $start,

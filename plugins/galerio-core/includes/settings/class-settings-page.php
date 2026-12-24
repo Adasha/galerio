@@ -8,14 +8,11 @@
 namespace Galerio\Core\Settings;
 
 use Galerio\Core\Catalogue\Catalogue;
-use Galerio\Core\Types\Content_Types;
 
 defined( 'ABSPATH' ) || exit;
 
 /**
- * Galerio's site-wide switches, on sites that have moved to native data. Sites
- * on Pods have the Pods settings page of the same name, and both keep the same
- * galerio_settings_{name} options, so saved values carry over either way.
+ * Galerio's site-wide switches, stored as galerio_settings_{name} options.
  */
 final class Settings_Page {
 
@@ -28,10 +25,6 @@ final class Settings_Page {
 	 * Hook into WordPress.
 	 */
 	public static function init() {
-		if ( ! Content_Types::active() ) {
-			return;
-		}
-
 		add_action( 'admin_init', array( __CLASS__, 'register' ) );
 		add_action( 'admin_menu', array( __CLASS__, 'add_page' ) );
 	}

@@ -68,8 +68,7 @@ class Test_Excerpt extends Galerio_TestCase {
 		) as $type => $key ) {
 			$id       = $this->item( $type );
 			$modified = get_post( $id )->post_modified;
-			// Pods drops a work's paragraph tags, so give those a line break.
-			$words = '<p>Salt &amp; <em>tide</em>.</p>' . ( 'galerio_work' === $type ? "\n" : '' ) . '<p>Mud.</p>';
+			$words    = '<p>Salt &amp; <em>tide</em>.</p><p>Mud.</p>';
 
 			$this->save( $key, $id, $words );
 			$this->assertSame( 'Salt & tide. Mud.', $this->stored( $id ) );
@@ -299,6 +298,25 @@ class Test_Excerpt extends Galerio_TestCase {
 	}
 
 	/**
+	 * So may one left open since the field went back to earlier words.
+	 */
+	public function test_an_editor_sends_an_excerpt_used_twice() {
+		$id = $this->item( 'galerio_profile' );
+
+		foreach ( array( 1, 2, 3, 4, 5, 6, 2, 7 ) as $number ) {
+			$this->save( 'profile.bio', $id, "Words $number." );
+		}
+
+		wp_update_post(
+			array(
+				'ID'           => $id,
+				'post_excerpt' => 'Words 2.',
+			)
+		);
+		$this->assertSame( 'Words 7.', $this->stored( $id ) );
+	}
+
+	/**
 	 * Galerio remembers its latest excerpts, those in revisions and the one an
 	 * item has, and forgets the rest.
 	 */
@@ -334,10 +352,10 @@ class Test_Excerpt extends Galerio_TestCase {
 		$this->save( 'profile.bio', $id, 'Words 9.' );
 		$this->assertSame( $marks( 5, 6, 7, 8, 9 ), $known() );
 
-		// The one it has is kept however old, in case the new one can't be saved.
+		// One used again counts as the latest.
 		$this->save( 'profile.bio', $id, 'Words 5.' );
 		$this->save( 'profile.bio', $id, 'Words 10.' );
-		$this->assertSame( $marks( 5, 6, 7, 8, 9, 10 ), $known() );
+		$this->assertSame( $marks( 7, 8, 9, 5, 10 ), $known() );
 	}
 
 	/**

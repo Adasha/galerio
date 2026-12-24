@@ -11,8 +11,8 @@ defined( 'ABSPATH' ) || exit;
 
 /**
  * Names the editor's meta box pane after the content type ("Work details",
- * using the site's name for works), gives its title more weight, keeps the
- * accolades fields short, and turns some switches on for new items.
+ * using the site's name for works), gives its title more weight, and turns some
+ * switches on for new items.
  */
 final class Edit_Screen {
 
@@ -124,8 +124,7 @@ final class Edit_Screen {
 	}
 
 	/**
-	 * Styles for the meta boxes: the pane's title stands out, and accolades
-	 * start as one line, as each is usually short, and grow as they're typed in.
+	 * Make the pane's title stand out.
 	 *
 	 * @param string $hook_suffix Admin page.
 	 */
@@ -141,12 +140,6 @@ final class Edit_Screen {
 			'.edit-post-meta-boxes-main__presenter > button[aria-expanded] {
 				font-size: 16px;
 				font-weight: 600;
-			}
-			textarea.pods-form-ui-field.pods-form-ui-field-type-paragraph[name^="pods_meta_accolades"] {
-				min-height: 0;
-				height: auto;
-				field-sizing: content;
-				resize: vertical;
 			}'
 		);
 	}

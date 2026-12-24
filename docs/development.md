@@ -6,8 +6,6 @@
 - Node.js 24 (`nvm use` reads `.nvmrc`)
 - Composer (optional): `npm run composer` uses Docker if it is not installed
 
-The development and test sites run on Pods, so that both ways of storing data stay tested. Deactivate Pods there to use native data, as a new site does.
-
 See the [quick start](../README.md#quick-start) to create the development site. The theme and plugins are mounted into it, so PHP, template and `theme.json` edits apply immediately. Block and other compiled JavaScript needs `npm run build`.
 
 If the theme or plugins disappear from the site after switching branches, run `npm run env:stop && npm run env:start`. Git can replace a mounted folder, leaving Docker attached to the old one.
@@ -18,7 +16,7 @@ If the theme or plugins disappear from the site after switching branches, run `n
 | --- | --- |
 | `npm run env:start`, `env:stop` | Start or stop the development site (port 8888). |
 | `npm run env:reset` | Reset the development database and seed it again. |
-| `npm run seed` | Import the Pods package and create demo content. Can be repeated; `-- --reset` recreates the demo content. |
+| `npm run seed` | Create demo content. Can be repeated; `-- --reset` recreates the demo content. |
 | `npm run wp -- <command>` | Run WP-CLI in the development site. |
 | `npm run build` | Compile the scripts of `galerio-blocks`, `galerio-media` and `galerio-core`. |
 | `npm run start` | Recompile the blocks on change. |
@@ -48,12 +46,11 @@ npm run seed:test
 
 | Path | Contents |
 | --- | --- |
-| `plugins/galerio-*` | Plugins. `galerio-migrate` is a [one-off migration](../plugins/galerio-migrate/README.md) from older Pods models. |
+| `plugins/galerio-*` | Plugins. |
 | `themes/galerio` | Block theme. |
 | `themes/galerio-child-starter` | [Starter child theme](../themes/galerio-child-starter/README.md). |
 | `themes/galerio-net`, `themes/swansea-art` | Child themes for galerio.net and swansea.art. |
-| `data/pods/galerio.json` | [Pods package](pods.md#the-pods-package). |
-| `tools/` | Development scripts. `tools/mu-plugins` is mounted into the wp-env sites only. |
+| `tools/` | Development scripts. |
 | `tests/phpunit`, `tests/e2e` | PHPUnit and Playwright tests. |
 
 ## Packaging

@@ -166,13 +166,18 @@ final class Excerpt {
 
 		$text = self::text( $post );
 
+		$mark  = self::fingerprint( $text );
+		$marks = (array) get_metadata_raw( 'post', $post_id, self::META, false );
+
 		// Noted first: if the excerpt then can't be saved, both it and the old one are known.
-		if ( '' !== $text && ! self::is_known( $post_id, $text ) ) {
-			add_post_meta( $post_id, self::META, self::fingerprint( $text ) );
+		// One used before becomes the latest again, so it isn't forgotten first.
+		if ( '' !== $text && end( $marks ) !== $mark ) {
+			delete_post_meta( $post_id, self::META, $mark );
+			add_post_meta( $post_id, self::META, $mark );
 			self::forget( $post );
 		}
 
-		if ( self::fingerprint( $text ) === self::fingerprint( $post->post_excerpt ) ) {
+		if ( self::fingerprint( $post->post_excerpt ) === $mark ) {
 			return;
 		}
 

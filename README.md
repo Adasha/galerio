@@ -14,7 +14,7 @@ Status: alpha. Breaking changes are possible.
 | [`galerio-core`](plugins/galerio-core) | Content types, fields, settings and WP-CLI commands. Required. |
 | [`galerio-blocks`](plugins/galerio-blocks) | Carousel, Gallery and Exhibition Dates blocks, and Query Loop variations. |
 | [`galerio-media`](plugins/galerio-media) | Media Library folders and private uploads. |
-| [`galerio-review`](plugins/galerio-review) | Approval of changes to published items. Not available on sites still [using Pods](docs/pods.md). |
+| [`galerio-review`](plugins/galerio-review) | Approval of changes to published items. |
 | [`galerio`](themes/galerio) | Block theme. Requires `galerio-core` and `galerio-blocks`. |
 | [`galerio-child-starter`](themes/galerio-child-starter) | Starter child theme. |
 
@@ -40,7 +40,6 @@ To install Galerio on an existing site, see [Installation](docs/installation.md)
 - [Fields](docs/fields.md): PHP, REST, block bindings and the Field block
 - [Field reference](docs/field-reference.md)
 - [Theme](docs/theme.md): templates, patterns and style variations
-- [Pods](docs/pods.md): older sites that use Pods, and moving them to native data
 - [Development](docs/development.md): commands, repository layout and packaging
 
 ## Licence

@@ -87,24 +87,4 @@ test.describe( 'Image choice', () => {
 
 		expect( await cardImage() ).toContain( stem );
 	} );
-
-	test( 'a profile’s portrait is offered, off', async ( {
-		admin,
-		editor,
-		page,
-		requestUtils,
-	} ) => {
-		const [ profile ] = await requestUtils.rest( {
-			path: '/wp/v2/galerio_profile',
-			params: { per_page: 1, search: 'Ana Morgan' },
-		} );
-
-		await admin.editPost( profile.id );
-		await editor.openDocumentSettingsSidebar();
-		await expect(
-			page.getByRole( 'checkbox', {
-				name: /Use the “Portrait” (instead of the featured image|as its image)/,
-			} )
-		).not.toBeChecked();
-	} );
 } );

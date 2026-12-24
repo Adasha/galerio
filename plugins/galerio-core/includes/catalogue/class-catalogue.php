@@ -55,11 +55,6 @@ final class Catalogue {
 	);
 
 	/**
-	 * The Pods group holding the fields on works and profiles.
-	 */
-	const GROUP = 'sales_group';
-
-	/**
 	 * Availabilities a work is for sale in.
 	 */
 	const FOR_SALE = array( 'available', 'reserved' );
@@ -80,7 +75,6 @@ final class Catalogue {
 	public static function init() {
 		add_filter( 'galerio_field_value', array( __CLASS__, 'field_value' ), 10, 3 );
 		add_filter( 'galerio_field_display', array( __CLASS__, 'field_display' ), 10, 4 );
-		add_filter( 'pods_meta_groups_get', array( __CLASS__, 'editor_groups' ), 10, 3 );
 		add_filter( 'galerio_field_groups', array( __CLASS__, 'field_groups' ) );
 		add_filter( 'post_class', array( __CLASS__, 'post_class' ), 10, 3 );
 		add_filter( 'render_block_core/post-template', array( __CLASS__, 'markers' ) );
@@ -101,9 +95,6 @@ final class Catalogue {
 
 	/**
 	 * Currencies a site or work can use: ISO 4217 code => name.
-	 *
-	 * The Pods package offers the same list, so a code added here must be
-	 * added to the currency fields there too.
 	 *
 	 * @return array<string, string>
 	 */
@@ -328,30 +319,7 @@ final class Catalogue {
 	}
 
 	/**
-	 * While the catalogue is off, the editor leaves out the Sales boxes.
-	 *
-	 * @param array  $groups Pods field groups.
-	 * @param string $type   Pod type.
-	 * @param string $name   Pod name.
-	 * @return array
-	 */
-	public static function editor_groups( $groups, $type, $name ) {
-		if ( 'post_type' !== $type || ! in_array( $name, array( 'galerio_work', 'galerio_profile' ), true ) || self::enabled() ) {
-			return $groups;
-		}
-
-		return array_values(
-			array_filter(
-				(array) $groups,
-				function ( $group ) {
-					return self::GROUP !== ( isset( $group['name'] ) ? $group['name'] : '' );
-				}
-			)
-		);
-	}
-
-	/**
-	 * While the catalogue is off, the native editor leaves out the Sales group.
+	 * While the catalogue is off, the editor leaves out the Sales group.
 	 *
 	 * @param array<string, string> $groups Headings by group name.
 	 * @return array<string, string>

@@ -4,7 +4,7 @@
 const { test, expect } = require( '@wordpress/e2e-test-utils-playwright' );
 
 test.describe( 'Edit screen', () => {
-	test( 'names the meta box pane and keeps accolades short', async ( {
+	test( 'names the meta box pane', async ( {
 		admin,
 		page,
 		requestUtils,
@@ -23,19 +23,5 @@ test.describe( 'Edit screen', () => {
 		await expect(
 			page.getByRole( 'button', { name: 'Meta Boxes' } )
 		).toHaveCount( 0 );
-
-		// The pane starts collapsed. Its resize handle covers the middle of
-		// the toggle, so it's opened from the keyboard.
-		if ( ( await pane.getAttribute( 'aria-expanded' ) ) === 'false' ) {
-			await pane.focus();
-			await page.keyboard.press( 'Enter' );
-		}
-
-		const accolade = page
-			.locator( 'textarea[name^="pods_meta_accolades"]' )
-			.first();
-		await accolade.scrollIntoViewIfNeeded();
-		const box = await accolade.boundingBox();
-		expect( box.height ).toBeLessThan( 60 );
 	} );
 } );

@@ -15,7 +15,7 @@ use Galerio\Core\Fields\Display;
 class Test_Valuation extends Galerio_TestCase {
 
 	/**
-	 * Valuation fields round-trip through Pods.
+	 * Valuation fields keep their values.
 	 */
 	public function test_values_round_trip() {
 		$fields = galerio_fields();
@@ -64,20 +64,15 @@ class Test_Valuation extends Galerio_TestCase {
 	}
 
 	/**
-	 * Pods shows the fields in the editor to editors and administrators only.
+	 * Only editors and administrators can edit them.
 	 */
 	public function test_hidden_from_other_roles() {
-		$field = pods_api()->load_field(
-			array(
-				'pod'  => 'galerio_work',
-				'name' => 'valuation',
-			)
-		);
+		$field = galerio_fields()->get( 'work.valuation' );
 
 		wp_set_current_user( self::factory()->user->create( array( 'role' => 'editor' ) ) );
-		$this->assertTrue( pods_permission( $field ) );
+		$this->assertTrue( (bool) $field->can_edit() );
 
 		wp_set_current_user( self::factory()->user->create( array( 'role' => 'contributor' ) ) );
-		$this->assertFalse( pods_permission( $field ) );
+		$this->assertFalse( (bool) $field->can_edit() );
 	}
 }

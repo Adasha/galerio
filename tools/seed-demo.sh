@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 #
-# Prepare a wp-env site for Galerio development: import the Pods package and
-# create demo content. Safe to re-run.
+# Prepare a wp-env site for Galerio development: activate Galerio and create
+# demo content. Safe to re-run.
 #
 # Usage:
 #   tools/seed-demo.sh            seed the development environment (port 8888)
@@ -29,32 +29,9 @@ wp() {
 	npx wp-env "${CONFIG_ARGS[@]}" run cli wp "$@"
 }
 
-PODS_PACKAGE=wp-content/galerio-data/pods/galerio.json
-
 echo "==> Activating plugins and theme"
-wp plugin activate pods galerio-core
+wp plugin activate galerio-core
 wp theme activate galerio
-
-# Pods exits with an error when a component is already active, so treat that
-# case as success to keep the script re-runnable.
-activate_pods_component() {
-	local output
-	if ! output=$( wp pods-legacy-api activate-component --component="$1" 2>&1 ); then
-		if [[ "$output" != *"already active"* ]]; then
-			echo "$output" >&2
-			return 1
-		fi
-	fi
-	echo "Pods component '$1' is active."
-}
-
-echo "==> Enabling Pods components"
-activate_pods_component migrate-packages
-
-echo "==> Importing Pods package"
-# Use Galerio's importer rather than Pods' own, as it also repairs the
-# package's bidirectional relationships.
-wp galerio pods import "$PODS_PACKAGE"
 
 echo "==> Configuring site"
 wp rewrite structure '/%postname%/' --hard

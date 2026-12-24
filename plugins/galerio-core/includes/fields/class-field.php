@@ -486,7 +486,7 @@ final class Field {
 	/**
 	 * Turn a stored link value into a list of link arrays.
 	 *
-	 * Accepts JSON as stored by Pods, a single link, a list of links, or a
+	 * Accepts JSON as stored, a single link, a list of links, or a
 	 * bare URL.
 	 *
 	 * @param mixed $value Value.

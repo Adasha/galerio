@@ -1,6 +1,6 @@
 /**
  * Smoke tests: the seeded demo site renders its main archives and singles
- * without PHP errors or unrendered Pods shortcodes.
+ * without PHP errors.
  */
 const { test, expect } = require( '@playwright/test' );
 
@@ -9,7 +9,6 @@ const PHP_ERROR = /(Fatal error|Warning|Notice|Deprecated):/;
 async function expectCleanPage( page ) {
 	const body = page.locator( 'body' );
 	await expect( body ).not.toContainText( PHP_ERROR );
-	await expect( body ).not.toContainText( '[pods' );
 }
 
 test.describe( 'Demo site', () => {

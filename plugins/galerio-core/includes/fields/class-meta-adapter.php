@@ -10,11 +10,9 @@ namespace Galerio\Core\Fields;
 defined( 'ABSPATH' ) || exit;
 
 /**
- * Reads and writes fields as plain post meta, without Pods.
- *
- * Values are stored as Pods stores them, so a site can move between the two
- * with nothing to convert: one row per value in list order, dates as "Y-m-d",
- * years as "Y-01-01" (see Dates), booleans as 1 or 0 and links as JSON.
+ * Reads and writes fields as plain post meta: one row per value in list order,
+ * dates as "Y-m-d", years as "Y-01-01" (see Dates), booleans as 1 or 0 and
+ * links as JSON.
  */
 final class Meta_Adapter implements Adapter {
 

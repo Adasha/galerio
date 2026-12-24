@@ -367,4 +367,43 @@ class Test_Registry extends Galerio_TestCase {
 		$this->assertArrayHasKey( 'sales', $registry->groups( 'profile' ) );
 		delete_option( 'galerio_settings_catalogue' );
 	}
+
+	/**
+	 * Galerio's two-way relationships name each other, and each side links to
+	 * the other's type.
+	 */
+	public function test_two_way_relationships_are_mutual() {
+		$fields = galerio_fields()->all();
+		$paired = 0;
+
+		foreach ( $fields as $field ) {
+			if ( ! $field->inverse ) {
+				continue;
+			}
+
+			$this->assertArrayHasKey( $field->inverse, $fields, $field->key );
+
+			$inverse = $fields[ $field->inverse ];
+
+			$this->assertSame( $field->key, $inverse->inverse );
+			$this->assertSame( $field->object, $inverse->target, $field->key );
+			$this->assertSame( $field->target, $inverse->object, $field->key );
+			++$paired;
+		}
+
+		$this->assertGreaterThan( 20, $paired );
+	}
+
+	/**
+	 * Every field's group exists, so the editor shows it.
+	 */
+	public function test_groups_exist() {
+		update_option( 'galerio_settings_catalogue', '1' );
+
+		foreach ( galerio_fields()->all() as $field ) {
+			if ( $field->group ) {
+				$this->assertArrayHasKey( $field->group, galerio_fields()->groups( $field->object ), $field->key );
+			}
+		}
+	}
 }

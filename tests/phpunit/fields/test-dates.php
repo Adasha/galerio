@@ -5,7 +5,6 @@
  * @package Galerio\Tests
  */
 
-use Galerio\Core\Fields\Meta_Adapter;
 use Galerio\Core\Schema\Schema_Org;
 
 /**
@@ -14,37 +13,6 @@ use Galerio\Core\Schema\Schema_Org;
  * @covers \Galerio\Core\Fields\Dates
  */
 class Test_Dates extends Galerio_TestCase {
-
-	/**
-	 * The fields' usual storage, while a test uses native data.
-	 *
-	 * @var \Galerio\Core\Fields\Adapter|null
-	 */
-	private $usual;
-
-	/**
-	 * Store fields as a site on native data does, as Pods can't hold years BCE.
-	 *
-	 * @param \Galerio\Core\Fields\Adapter $adapter Storage.
-	 */
-	private function store_in( $adapter ) {
-		$property = new ReflectionProperty( galerio_fields(), 'adapter' );
-		$property->setAccessible( true );
-		$property->setValue( galerio_fields(), $adapter );
-	}
-
-	/**
-	 * Put the usual storage back.
-	 */
-	public function tear_down() {
-		if ( $this->usual ) {
-			$this->store_in( $this->usual );
-			$this->usual = null;
-			pods_no_conflict_off( 'post' );
-		}
-
-		parent::tear_down();
-	}
 
 	/**
 	 * A profile's years are worded for a person or a collective, and only
@@ -102,17 +70,6 @@ class Test_Dates extends Galerio_TestCase {
 	 * @return int Work ID.
 	 */
 	private function work( array $values ) {
-		if ( ! $this->usual && array_filter(
-			$values,
-			function ( $value ) {
-				return is_int( $value ) && $value < 0;
-			}
-		) ) {
-			$this->usual = galerio_fields()->adapter();
-			$this->store_in( new Meta_Adapter() );
-			pods_no_conflict_on( 'post' );
-		}
-
 		$fields = galerio_fields();
 		$work   = self::factory()->post->create(
 			array(

@@ -8,7 +8,6 @@
 namespace Galerio\Core\Fields;
 
 use Galerio\Core\Aliases\Names;
-use Galerio\Core\Types\Content_Types;
 use WP_Post;
 use WP_REST_Response;
 
@@ -277,14 +276,14 @@ final class Featured_Image {
 	}
 
 	/**
-	 * The switch under the editor's Featured image panel. On native data a
-	 * profile's is in the pane instead.
+	 * The switch under the editor's Featured image panel. A profile's is in the
+	 * pane under the editor instead.
 	 */
 	public static function editor_assets() {
 		$post_type = Edit_Screen::edited_type();
 		$fallbacks = self::fallbacks();
 
-		if ( ! isset( $fallbacks[ $post_type ] ) || ( 'galerio_profile' === $post_type && Content_Types::active() ) ) {
+		if ( ! isset( $fallbacks[ $post_type ] ) || 'galerio_profile' === $post_type ) {
 			return;
 		}
 
@@ -310,7 +309,6 @@ final class Featured_Image {
 					'name'     => $field->name,
 					'field'    => Names::expand( $field->label ),
 					'multiple' => (bool) $field->multiple,
-					'optIn'    => in_array( $post_type, self::OPT_IN, true ),
 					'isWork'   => 'galerio_work' === $post_type,
 				)
 			) . ';',

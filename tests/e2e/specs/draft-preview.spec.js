@@ -3,14 +3,10 @@
  */
 const { test, expect } = require( '@wordpress/e2e-test-utils-playwright' );
 
-const PODS = 'pods-custom-content-types-and-fields';
-
 test.describe( 'Linked drafts', () => {
 	const ids = {};
 
 	test.beforeAll( async ( { requestUtils } ) => {
-		await requestUtils.deactivatePlugin( PODS );
-
 		const create = ( type, data ) =>
 			requestUtils.rest( {
 				method: 'POST',
@@ -46,7 +42,6 @@ test.describe( 'Linked drafts', () => {
 				} );
 			}
 		}
-		await requestUtils.activatePlugin( PODS );
 	} );
 
 	test( 'show in a preview, and never to visitors', async ( {

@@ -14,7 +14,6 @@
 		"wp-content/plugins/galerio-core": "./plugins/galerio-core",
 		"wp-content/plugins/galerio-blocks": "./plugins/galerio-blocks",
 		"wp-content/plugins/galerio-media": "./plugins/galerio-media",
-		"wp-content/plugins/galerio-migrate": "./plugins/galerio-migrate",
 		"wp-content/plugins/galerio-review": "./plugins/galerio-review",
 		"wp-content/themes/galerio": "./themes/galerio",
 		"wp-content/themes/swansea-art": "./themes/swansea-art"

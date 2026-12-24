@@ -12,38 +12,10 @@ use Galerio\Core\Fields\Relations;
 defined( 'ABSPATH' ) || exit;
 
 /**
- * Registers the types and taxonomies, unless the site is an older one whose
- * types are defined in Pods and which hasn't moved to native data. There the
- * Pods package registers them, and these definitions are only compared with
- * what it registers, by the tests and by `wp galerio fields check`.
- *
- * Aliases and type capabilities apply through the usual registration filters.
+ * Registers the types and taxonomies. Aliases and type capabilities apply
+ * through the usual registration filters.
  */
 final class Content_Types {
-
-	/**
-	 * Option that says where a site's types and fields are defined: '1' for
-	 * native data, '0' for Pods. Set the first time Galerio Core runs.
-	 */
-	const OPTION = 'galerio_native_data';
-
-	/**
-	 * Labels that may differ from Pods', where Pods' own wording was wrong for
-	 * these types: it speaks of pages, and puts a space before a colon.
-	 */
-	const REWORDED_LABELS = array( 'item_trashed', 'item_link', 'item_link_description', 'parent_item_colon' );
-
-	/**
-	 * Properties of a post type to compare.
-	 */
-	const POST_TYPE_PROPERTIES = array( 'can_export', 'capability_type', 'delete_with_user', 'exclude_from_search', 'has_archive', 'hierarchical', 'map_meta_cap', 'menu_icon', 'public', 'publicly_queryable', 'query_var', 'rest_base', 'rest_namespace', 'rewrite', 'show_in_admin_bar', 'show_in_menu', 'show_in_nav_menus', 'show_in_rest', 'show_ui', 'cap' );
-
-	/**
-	 * Properties of a taxonomy to compare. Not its capabilities: the package
-	 * sets none, and plugins such as PublishPress Capabilities rename them
-	 * after registration, however a taxonomy was registered.
-	 */
-	const TAXONOMY_PROPERTIES = array( 'hierarchical', 'public', 'publicly_queryable', 'query_var', 'rest_base', 'rest_namespace', 'rewrite', 'show_admin_column', 'show_in_menu', 'show_in_nav_menus', 'show_in_quick_edit', 'show_in_rest', 'show_tagcloud', 'show_ui', 'sort' );
 
 	/**
 	 * Hook into WordPress.
@@ -51,30 +23,8 @@ final class Content_Types {
 	public static function init() {
 		register_activation_hook( GALERIO_CORE_FILE, array( __CLASS__, 'forget_addresses' ) );
 
-		if ( null === get_option( self::OPTION, null ) && ! wp_installing() ) {
-			self::settle();
-		}
-
-		if ( ! self::active() ) {
-			return;
-		}
-
 		add_action( 'init', array( __CLASS__, 'register' ) );
 		add_action( 'before_delete_post', array( Relations::class, 'forget' ) );
-	}
-
-	/**
-	 * Record where this site's types are defined, so that it can't change later
-	 * without being asked to.
-	 */
-	public static function settle() {
-		$in_pods = self::defined_in_pods();
-
-		update_option( self::OPTION, $in_pods ? '0' : '1' );
-
-		if ( ! $in_pods ) {
-			self::forget_addresses();
-		}
 	}
 
 	/**
@@ -86,37 +36,15 @@ final class Content_Types {
 	}
 
 	/**
-	 * Whether Galerio's types are defined in Pods on this site, whether or not
-	 * Pods is active.
+	 * Whether Galerio registers its own types, which it always does. Galerio
+	 * Review 0.1.4 and earlier ask.
 	 *
-	 * @return bool
-	 */
-	private static function defined_in_pods() {
-		global $wpdb;
-
-		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- Pods may be off, and the answer is stored.
-		return (bool) $wpdb->get_var(
-			"SELECT ID FROM {$wpdb->posts}
-			WHERE post_type = '_pods_pod' AND post_status = 'publish'
-			AND post_name IN ( 'galerio_article', 'galerio_collection', 'galerio_profile', 'galerio_work' )
-			LIMIT 1"
-		);
-	}
-
-	/**
-	 * Whether this site uses native data.
+	 * @deprecated 0.29.0
 	 *
 	 * @return bool
 	 */
 	public static function active() {
-		$stored = get_option( self::OPTION, null );
-
-		/**
-		 * Filters whether the site uses Galerio's native data rather than Pods.
-		 *
-		 * @param bool $active Whether it does.
-		 */
-		return (bool) apply_filters( 'galerio_native_data', null === $stored ? ! self::defined_in_pods() : (bool) $stored );
+		return true;
 	}
 
 	/**
@@ -379,100 +307,5 @@ final class Content_Types {
 	 */
 	private static function lower( $text ) {
 		return function_exists( 'mb_strtolower' ) ? mb_strtolower( $text ) : strtolower( $text );
-	}
-
-	/**
-	 * How what's registered differs from these definitions, as they'd be with
-	 * this site's aliases and other registration filters applied. Anything
-	 * listed is something the site would lose or change by moving to native data.
-	 *
-	 * @return array[] Each with the object, property, registered and native values.
-	 */
-	public static function differences() {
-		$differences = array();
-
-		foreach ( self::post_types() as $post_type => $args ) {
-			$registered  = get_post_type_object( $post_type );
-			$differences = array_merge( $differences, self::compare( $post_type, $registered, $registered ? new \WP_Post_Type( $post_type, $args ) : null, self::POST_TYPE_PROPERTIES, array_keys( $args['labels'] ) ) );
-
-			if ( $registered ) {
-				// WordPress adds autosave itself, and fields saved through the REST API need custom-fields.
-				$supports = array_diff( array_keys( get_all_post_type_supports( $post_type ) ), array( 'autosave', 'custom-fields' ) );
-				$native   = array_diff( $args['supports'], array( 'custom-fields' ) );
-
-				if ( array_diff( $supports, $native ) || array_diff( $native, $supports ) ) {
-					$differences[] = self::difference( $post_type, 'supports', array_values( $supports ), array_values( $native ) );
-				}
-
-				$taxonomies = get_object_taxonomies( $post_type );
-
-				if ( array_diff( $taxonomies, $args['taxonomies'] ) || array_diff( $args['taxonomies'], $taxonomies ) ) {
-					$differences[] = self::difference( $post_type, 'taxonomies', $taxonomies, $args['taxonomies'] );
-				}
-			}
-		}
-
-		foreach ( self::taxonomies() as $taxonomy => $definition ) {
-			$registered  = get_taxonomy( $taxonomy );
-			$differences = array_merge( $differences, self::compare( $taxonomy, $registered, $registered ? new \WP_Taxonomy( $taxonomy, $definition['object_type'], $definition['args'] ) : null, self::TAXONOMY_PROPERTIES, array_keys( $definition['args']['labels'] ) ) );
-
-			if ( $registered && ( array_diff( $registered->object_type, $definition['object_type'] ) || array_diff( $definition['object_type'], $registered->object_type ) ) ) {
-				$differences[] = self::difference( $taxonomy, 'object_type', array_values( $registered->object_type ), $definition['object_type'] );
-			}
-		}
-
-		return $differences;
-	}
-
-	/**
-	 * Compare a registered object's properties and labels with a native one's.
-	 *
-	 * @param string      $name       Object name.
-	 * @param object|null $registered What's registered.
-	 * @param object|null $native     Native definition, processed the same way.
-	 * @param string[]    $properties Properties to compare.
-	 * @param string[]    $labels     Labels Galerio words itself.
-	 * @return array[]
-	 */
-	private static function compare( $name, $registered, $native, array $properties, array $labels ) {
-		if ( ! $registered ) {
-			return array( self::difference( $name, 'registered', false, true ) );
-		}
-
-		$differences = array();
-
-		foreach ( $properties as $property ) {
-			if ( (array) $registered->$property != (array) $native->$property ) { // phpcs:ignore Universal.Operators.StrictComparisons.LooseNotEqual -- Key order and "1" against true don't matter here.
-				$differences[] = self::difference( $name, $property, $registered->$property, $native->$property );
-			}
-		}
-
-		// Only the labels Galerio words itself: WordPress fills in the others.
-		// Pods writes them in title case, Galerio in sentence case.
-		foreach ( array_diff( $labels, self::REWORDED_LABELS ) as $label ) {
-			if ( isset( $registered->labels->$label ) && self::lower( $registered->labels->$label ) !== self::lower( $native->labels->$label ) ) {
-				$differences[] = self::difference( $name, 'labels.' . $label, $registered->labels->$label, $native->labels->$label );
-			}
-		}
-
-		return $differences;
-	}
-
-	/**
-	 * One difference.
-	 *
-	 * @param string $name       Object name.
-	 * @param string $property   Property.
-	 * @param mixed  $registered Registered value.
-	 * @param mixed  $native     Native value.
-	 * @return array
-	 */
-	private static function difference( $name, $property, $registered, $native ) {
-		return array(
-			'object'     => $name,
-			'property'   => $property,
-			'registered' => $registered,
-			'native'     => $native,
-		);
 	}
 }

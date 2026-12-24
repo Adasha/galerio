@@ -5,25 +5,16 @@
  * @package Galerio\Tests
  */
 
-use Galerio\Core\Fields\Meta_Adapter;
 use Galerio\Core\Roles\Curators;
 use Galerio\Core\Roles\Type_Capabilities;
 
 /**
- * Curators can edit the collections they curate. Runs on native data, with
- * Pods' meta handling out of the way.
+ * Curators can edit the collections they curate.
  *
  * @covers \Galerio\Core\Roles\Curators
  * @covers \Galerio\Core\Fields\Rest
  */
 class Test_Curators extends Galerio_TestCase {
-
-	/**
-	 * The registry's own adapter, to put back.
-	 *
-	 * @var Galerio\Core\Fields\Adapter
-	 */
-	private $adapter;
 
 	/**
 	 * Someone who curates.
@@ -51,8 +42,6 @@ class Test_Curators extends Galerio_TestCase {
 	 */
 	public function set_up() {
 		parent::set_up();
-		pods_no_conflict_on( 'post' );
-		$this->adapter = $this->swap_adapter( new Meta_Adapter() );
 
 		foreach ( array( 'galerio_collection', 'galerio_profile' ) as $type ) {
 			Type_Capabilities::set_level( get_role( 'author' ), $type, 'publish' );
@@ -61,30 +50,6 @@ class Test_Curators extends Galerio_TestCase {
 		$this->curator    = self::factory()->user->create( array( 'role' => 'author' ) );
 		$this->profile    = $this->item( 'galerio_profile', $this->curator );
 		$this->collection = $this->item( 'galerio_collection', 1 );
-	}
-
-	/**
-	 * Put the adapter back.
-	 */
-	public function tear_down() {
-		$this->swap_adapter( $this->adapter );
-		pods_no_conflict_off( 'post' );
-		parent::tear_down();
-	}
-
-	/**
-	 * Change what the shared registry reads and writes through.
-	 *
-	 * @param Galerio\Core\Fields\Adapter $adapter Adapter.
-	 * @return Galerio\Core\Fields\Adapter The one before.
-	 */
-	private function swap_adapter( $adapter ) {
-		$property = new ReflectionProperty( galerio_fields(), 'adapter' );
-		$property->setAccessible( true );
-		$before = $property->getValue( galerio_fields() );
-		$property->setValue( galerio_fields(), $adapter );
-
-		return $before;
 	}
 
 	/**

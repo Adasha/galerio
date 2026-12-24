@@ -13,9 +13,8 @@ defined( 'ABSPATH' ) || exit;
  * Lets a site rename Galerio's content types and taxonomies, and move their
  * addresses, e.g. Collections → Exhibitions at /exhibitions/.
  *
- * Aliases are stored in Galerio's own option, not in Pods, and applied while
- * the types are registered, so they work whoever registers them. Internal
- * names and field keys never change, so no data moves. An empty alias keeps
+ * Aliases are stored in an option and applied while the types are registered.
+ * Internal names and field keys never change, so no data moves. An empty alias keeps
  * the registered value. When a slug changes, the old address is recorded and
  * redirected to the new one.
  */

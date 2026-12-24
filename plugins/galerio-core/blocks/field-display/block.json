@@ -7,7 +7,7 @@
 	"category": "theme",
 	"icon": "database",
 	"description": "Shows a Galerio field of the current item, such as a biography or a list of related works, with an optional heading. Hidden when the field is empty.",
-	"keywords": [ "galerio", "field", "pods" ],
+	"keywords": [ "galerio", "field" ],
 	"textdomain": "galerio-core",
 	"usesContext": [ "postId", "postType" ],
 	"attributes": {

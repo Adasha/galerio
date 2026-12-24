@@ -8,8 +8,7 @@
 use Galerio\Core\Fields\Edit_Screen;
 
 /**
- * The meta box pane is named after the content type with a stronger title,
- * and accolades start as one line.
+ * The meta box pane is named after the content type, with a stronger title.
  *
  * @covers \Galerio\Core\Fields\Edit_Screen
  */
@@ -53,7 +52,7 @@ class Test_Edit_Screen extends Galerio_TestCase {
 	}
 
 	/**
-	 * The pane title and accolades styles are added on a profile's edit screen only.
+	 * The pane title's styles are added on a profile's edit screen only.
 	 */
 	public function test_styles() {
 		set_current_screen( 'galerio_profile' );
@@ -65,6 +64,5 @@ class Test_Edit_Screen extends Galerio_TestCase {
 
 		$css = implode( '', wp_styles()->get_data( 'galerio-edit-screen', 'after' ) );
 		$this->assertStringContainsString( 'edit-post-meta-boxes-main__presenter', $css );
-		$this->assertStringContainsString( 'pods_meta_accolades', $css );
 	}
 }

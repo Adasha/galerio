@@ -17,7 +17,7 @@ use Galerio\Core\Aliases\Settings_Page;
 class Test_Aliases extends Galerio_TestCase {
 
 	/**
-	 * Registration arguments shaped like the ones Pods passes for collections.
+	 * Registration arguments for collections, as a plugin might pass them.
 	 *
 	 * @return array
 	 */
@@ -163,7 +163,7 @@ class Test_Aliases extends Galerio_TestCase {
 	}
 
 	/**
-	 * The registered Pods types pick up the aliases, so the rest of WordPress sees them.
+	 * The registered types pick up the aliases, so the rest of WordPress sees them.
 	 */
 	public function test_registered_type_is_aliased() {
 		$this->assertSame( 'collection', Aliases::original( 'types', 'collection', 'slug' ) );
