@@ -1,15 +1,15 @@
 /**
- * A list of items that keep an order, with buttons to move and remove them.
+ * Ordered list with buttons to move and remove items.
  */
 import { __ } from '@wordpress/i18n';
 import { Button } from '@wordpress/components';
 
 /**
- * Move an item in a list.
+ * Copy a list with one item moved.
  *
  * @param {Array}  list List.
- * @param {number} from Index of the item.
- * @param {number} to   Index to move it to.
+ * @param {number} from Current index.
+ * @param {number} to   New index.
  * @return {Array} A new list.
  */
 function moved( list, from, to ) {
@@ -19,11 +19,11 @@ function moved( list, from, to ) {
 }
 
 /**
- * The list.
+ * Ordered list.
  *
  * @param {Object}   props            Props.
  * @param {number[]} props.ids        Item IDs, in order.
- * @param {Object}   props.renderItem Draws an item from its ID.
+ * @param {Object}   props.renderItem Renders an item from its ID.
  * @param {Object}   props.onChange   Called with the new list.
  * @param {string}   props.className  Class of the list.
  * @return {Element} The list.

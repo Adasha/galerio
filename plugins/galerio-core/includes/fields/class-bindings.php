@@ -15,10 +15,10 @@ defined( 'ABSPATH' ) || exit;
 /**
  * Registers the `galerio/field` block bindings source.
  *
- * Core blocks bind to a field with `{ "source": "galerio/field", "args": { "key": "work.year" } }`.
- * The value depends on the attribute it fills: an image field gives an Image
- * block its URL, alt text and caption, a relation gives a Button its link, and
- * text attributes get the field's display HTML.
+ * Usage: `{ "source": "galerio/field", "args": { "key": "work.year" } }`. The
+ * value depends on the bound attribute: image fields supply an Image block's
+ * URL, alt text and caption, relations supply a Button's link, and text
+ * attributes get the field's display HTML.
  */
 final class Bindings {
 
@@ -41,7 +41,7 @@ final class Bindings {
 	 * Register the source.
 	 */
 	public static function register() {
-		// Registered early so other editor scripts, such as the Field block's, can depend on it.
+		// Registered early so that other editor scripts can depend on it.
 		wp_register_script(
 			self::SCRIPT,
 			GALERIO_CORE_URL . 'assets/js/field-bindings.js',
@@ -67,7 +67,7 @@ final class Bindings {
 	 * @param array    $args      Binding arguments; `key` names the field.
 	 * @param WP_Block $block     Block being rendered.
 	 * @param string   $attribute Attribute being filled.
-	 * @return mixed Null leaves the attribute as saved in the block.
+	 * @return mixed Null keeps the attribute saved in the block.
 	 */
 	public static function get_value( array $args, $block, $attribute ) {
 		$post = self::readable_post( isset( $block->context['postId'] ) ? $block->context['postId'] : 0 );
@@ -76,7 +76,7 @@ final class Bindings {
 			return null;
 		}
 
-		// A show/hide switch that is off empties the block.
+		// The block is empty while its display switch is off.
 		if ( ! self::switched_on( isset( $args['if'] ) ? $args['if'] : '', $post ) ) {
 			return '';
 		}
@@ -89,7 +89,7 @@ final class Bindings {
 
 		$raw = galerio_fields()->value( $field, $post->ID );
 
-		// Leaving out the item the page is about can leave nothing, which empties the block.
+		// Removing the current item can leave no value, which empties the block.
 		if ( ! empty( $args['omitCurrent'] ) && $field->empty_value() !== $raw ) {
 			$raw = self::omit_current( $field, $raw, $post );
 			if ( $field->empty_value() === $raw ) {
@@ -111,7 +111,7 @@ final class Bindings {
 	}
 
 	/**
-	 * The post a block shows fields of, if the visitor may see it.
+	 * Post whose fields a block shows, if the visitor can view it.
 	 *
 	 * @param int $post_id Post ID from the block's context.
 	 * @return \WP_Post|null
@@ -131,11 +131,11 @@ final class Bindings {
 	}
 
 	/**
-	 * Whether an optional show/hide switch is on.
+	 * Whether a display switch is on.
 	 *
-	 * @param string   $key  Key of a boolean field, such as "show_lifespan", or empty for none.
+	 * @param string   $key  Boolean field key, e.g. "show_lifespan", or empty for none.
 	 * @param \WP_Post $post Post.
-	 * @return bool True when there is no switch, or it is on.
+	 * @return bool True when there is no switch or it is on.
 	 */
 	public static function switched_on( $key, $post ) {
 		if ( ! $key || ! is_string( $key ) ) {
@@ -148,15 +148,14 @@ final class Bindings {
 	}
 
 	/**
-	 * A relation's value without the item the page is about, for
-	 * `"omitCurrent": true`: a work card in a list on its creator's profile
-	 * needn't name that creator again.
+	 * A relation's value without the page's main item, for `"omitCurrent":
+	 * true`.
 	 *
-	 * Only applies in a list, where the block shows another post than the page's.
+	 * Only applies in lists, where the block's post differs from the page's.
 	 *
 	 * @param Field    $field Field.
 	 * @param mixed    $raw   Raw, non-empty value.
-	 * @param \WP_Post $post  Post the block shows.
+	 * @param \WP_Post $post  Post shown by the block.
 	 * @return mixed The value, possibly empty.
 	 */
 	private static function omit_current( Field $field, $raw, $post ) {
@@ -181,15 +180,12 @@ final class Bindings {
 	}
 
 	/**
-	 * The value to use when the field is empty:
+	 * Value used when the field is empty.
 	 *
-	 * - `"fallback": "title"` uses the post title, e.g. for a work without a
-	 *   definitive title.
-	 * - `"fallback": "featured_image"` uses an image field's post's featured
-	 *   image, e.g. for a work without a definitive image.
+	 * - `"fallback": "title"` uses the post title.
+	 * - `"fallback": "featured_image"` uses the post's featured image.
 	 *
-	 * There is deliberately no excerpt fallback: an excerpt summarises the
-	 * main text, so it can't stand in for a field such as a standfirst.
+	 * Excerpts are not supported, as they summarise the main text.
 	 *
 	 * @param array    $args      Binding arguments.
 	 * @param string   $attribute Attribute being filled.
@@ -201,7 +197,7 @@ final class Bindings {
 		$fallback = isset( $args['fallback'] ) ? $args['fallback'] : '';
 
 		if ( 'featured_image' === $fallback && 'image' === $field->type ) {
-			// The featured image itself, not Featured_Image's fallback to this field.
+			// Stored featured image, bypassing Featured_Image's fallback to this field.
 			$image = (int) get_post_meta( $post->ID, '_thumbnail_id', true );
 
 			if ( ! $image || 'attachment' !== get_post_type( $image ) ) {
@@ -223,9 +219,8 @@ final class Bindings {
 	/**
 	 * Add the optional prefix, suffix and link to a text value.
 	 *
-	 * `"prefix"` and `"suffix"` are plain text placed around the value, such as
-	 * "b. " before a year. Name tokens such as "{Collection}" in them become
-	 * the site's names for its types. `"link": true` links the value to the post.
+	 * `"prefix"` and `"suffix"` are plain text and support name tokens such as
+	 * "{Collection}". `"link": true` links the value to the post.
 	 *
 	 * @param array    $args      Binding arguments.
 	 * @param string   $attribute Attribute being filled.
@@ -249,7 +244,7 @@ final class Bindings {
 	}
 
 	/**
-	 * The value a field supplies to a particular attribute.
+	 * Value a field supplies to an attribute.
 	 *
 	 * @param string $attribute Attribute name.
 	 * @param Field  $field     Field.
@@ -291,11 +286,11 @@ final class Bindings {
 				if ( 'date' === $field->type ) {
 					return $first;
 				}
-				// HTML's datetime has no years BCE.
+				// The HTML datetime attribute does not support BCE years.
 				return 'year' === $field->type && $first > 0 ? Dates::row( $first ) : null;
 
 			case 'text':
-				// Button text sits inside a link, so it must not contain links itself.
+				// Button text is inside a link and must not contain links.
 				if ( 'link' === $field->type ) {
 					return esc_html( Display::link_text( $first ) );
 				}
@@ -311,7 +306,7 @@ final class Bindings {
 	}
 
 	/**
-	 * A field's display value without markup.
+	 * Display value without markup.
 	 *
 	 * @param Field $field   Field.
 	 * @param mixed $raw     Raw value.
@@ -323,7 +318,7 @@ final class Bindings {
 	}
 
 	/**
-	 * Load the editor integration: field picker and previews.
+	 * Enqueue the editor integration: field picker and previews.
 	 */
 	public static function enqueue() {
 		wp_enqueue_script( self::SCRIPT );

@@ -1,6 +1,6 @@
 <?php
 /**
- * REST exposure of fields.
+ * REST API access to fields.
  *
  * @package Galerio\Core
  */
@@ -12,13 +12,12 @@ use Galerio\Core\Roles\Curators;
 defined( 'ABSPATH' ) || exit;
 
 /**
- * Adds a `galerio_fields` property to each Galerio post type's REST
- * responses, holding the raw values of its public fields. The block editor
- * reads it for binding previews and the field editor, so people editing an
- * item get values as stored, even those the site hides. Everyone else gets
- * hidden ones as empty. Sending the property back with a create or update request saves the fields it names, through the field registry, so it
- * works whichever storage the fields use. Fields worked out from others can't
- * be saved.
+ * Adds a `galerio_fields` property with raw field values to each Galerio post
+ * type's REST responses.
+ *
+ * Users who can edit an item receive stored values; others receive hidden ones
+ * as empty. Create and update requests save the fields they include through the
+ * registry, independently of storage. Computed fields are read-only.
  */
 final class Rest {
 
@@ -28,7 +27,7 @@ final class Rest {
 	public static function init() {
 		add_action( 'rest_api_init', array( __CLASS__, 'register' ) );
 
-		// Check the fields before the post is written, so a bad request changes nothing.
+		// Validate before the post is written, so that an invalid request changes nothing.
 		foreach ( Registry::OBJECTS as $object => $post_type ) {
 			add_filter(
 				"rest_pre_insert_{$post_type}",
@@ -47,9 +46,10 @@ final class Rest {
 	}
 
 	/**
-	 * Mark a list that asks for unpublished items. WordPress leaves out those
-	 * the person can't read, but still counts them, and the editor shows nothing
-	 * when fewer arrive than were counted.
+	 * Mark queries that request unpublished items.
+	 *
+	 * WordPress omits unreadable items from results but still counts them, and
+	 * the editor shows nothing when the counts differ.
 	 *
 	 * @param array $args WP_Query arguments.
 	 * @return array
@@ -63,8 +63,8 @@ final class Rest {
 	}
 
 	/**
-	 * Limit a list to the items a relationship field offers, when the request
-	 * names the field in `galerio_offers_for`.
+	 * Limit results to the items a relationship field offers, when requested
+	 * with `galerio_offers_for`.
 	 *
 	 * @param array            $args    WP_Query arguments.
 	 * @param \WP_REST_Request $request Request.
@@ -98,9 +98,9 @@ final class Rest {
 	}
 
 	/**
-	 * Leave unpublished items the current user can't read out of a marked list,
-	 * by the same rules as the read_post permission. Also keep a list to the
-	 * collections they can edit, when they choose which ones they curate.
+	 * Exclude unreadable unpublished items from marked queries, equivalent to
+	 * the read_post capability. Also limit choices of curated collections to
+	 * those the user can edit.
 	 *
 	 * @param string    $where SQL conditions.
 	 * @param \WP_Query $query Query.
@@ -150,7 +150,7 @@ final class Rest {
 	}
 
 	/**
-	 * Register the REST field on every object's post type.
+	 * Register the REST field on each object's post type.
 	 */
 	public static function register() {
 		foreach ( Registry::OBJECTS as $object => $post_type ) {
@@ -169,7 +169,7 @@ final class Rest {
 						$values  = array();
 						foreach ( $fields as $field ) {
 							$own = $editing && $field->can_edit();
-							// Private fields are only for the editor.
+							// Private fields are only returned for editing.
 							if ( $field->public || $own ) {
 								$value = $own && ! $field->value_callback
 									? galerio_fields()->stored( $field, $data['id'] )
@@ -198,13 +198,12 @@ final class Rest {
 	}
 
 	/**
-	 * A field's value as the current user may see it. Links to unpublished
-	 * items, and values the item's own switches hide, are for people who can
-	 * edit the item that holds them.
+	 * A field's value as visible to the current user. Links to unpublished items
+	 * and values hidden by switches require permission to edit the item.
 	 *
 	 * @param Field $field Field.
 	 * @param mixed $value Normalised value.
-	 * @param int   $id    Item holding the field.
+	 * @param int   $id    Item that holds the field.
 	 * @return mixed
 	 */
 	public static function visible_value( Field $field, $value, $id ) {
@@ -243,12 +242,12 @@ final class Rest {
 	}
 
 	/**
-	 * Check that a request names only fields that exist and can be saved.
+	 * Validate that the requested fields exist and can be saved.
 	 *
 	 * @param Field[] $fields Fields of the post's object.
 	 * @param mixed   $values Field values by name.
-	 * @param int     $id     Item being saved, or 0 for a new one.
-	 * @return \WP_Error|null Null when the request is fine.
+	 * @param int     $id     Item being saved, or 0 when new.
+	 * @return \WP_Error|null Null when valid.
 	 */
 	public static function validate( array $fields, $values, $id ) {
 		$by_name = array();
@@ -310,14 +309,13 @@ final class Rest {
 	}
 
 	/**
-	 * An item that saving a list would take from another item, when the current
-	 * user can't edit it. A work has one creator, so adding it to a profile's
-	 * works changes the work itself.
+	 * Find an item that saving a list would reassign but the current user cannot
+	 * edit. For example, adding a work to a profile changes the work's creator.
 	 *
 	 * @param Field $field Field being saved.
 	 * @param mixed $value New value.
-	 * @param int   $id    Item being saved, or 0 for a new one.
-	 * @return int Item ID, or 0 when there's none.
+	 * @param int   $id    Item being saved, or 0 when new.
+	 * @return int Item ID, or 0 for none.
 	 */
 	private static function taken( Field $field, $value, $id ) {
 		$inverse = 'relation' === $field->type && $field->inverse ? galerio_fields()->get( $field->inverse ) : null;
@@ -340,10 +338,10 @@ final class Rest {
 	}
 
 	/**
-	 * Save the fields named in a REST request.
+	 * Save the fields in a REST request.
 	 *
 	 * @param Field[]  $fields Fields of the post's object.
-	 * @param mixed    $values Field values by name, already validated.
+	 * @param mixed    $values Validated field values by name.
 	 * @param \WP_Post $post   Post being saved.
 	 * @return true|\WP_Error
 	 */
@@ -368,7 +366,7 @@ final class Rest {
 	}
 
 	/**
-	 * JSON schema for one field.
+	 * JSON schema of a field.
 	 *
 	 * @param Field $field Field.
 	 * @return array

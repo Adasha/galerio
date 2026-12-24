@@ -6,13 +6,12 @@
  */
 
 /**
- * Base for tests that use Galerio's content types.
+ * Base class for tests of Galerio's content types.
  */
 abstract class Galerio_TestCase extends WP_UnitTestCase {
 
 	/**
-	 * Drop the REST server a previous class may have set up, so results don't
-	 * depend on which classes ran before.
+	 * Reset the REST server, so that results do not depend on test order.
 	 */
 	public static function set_up_before_class() {
 		parent::set_up_before_class();

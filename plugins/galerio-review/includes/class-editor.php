@@ -1,6 +1,6 @@
 <?php
 /**
- * The editor, on a change.
+ * Editor integration for changes.
  *
  * @package Galerio\Review
  */
@@ -13,12 +13,11 @@ use WP_Post;
 defined( 'ABSPATH' ) || exit;
 
 /**
- * Opens a change in place of a published item for people whose changes are
- * held, and makes WordPress's editor show it as the item it's for.
+ * Redirects users whose changes are held from a published item to its change,
+ * and presents the change in the editor as the item.
  *
- * Every way in is the item's own edit address, so links, bookmarks and emails
- * need no special case: someone who can publish gets the item, and someone who
- * can't gets its held change.
+ * Links always use the item's own edit URL. The target depends on the user's
+ * permissions.
  */
 final class Editor {
 
@@ -30,13 +29,14 @@ final class Editor {
 		add_filter( 'galerio_edited_post_type', array( __CLASS__, 'edited_type' ), 10, 2 );
 		add_action( 'enqueue_block_editor_assets', array( __CLASS__, 'assets' ) );
 
-		// WordPress refuses this list before loading it, as no role has the type's permissions.
+		// WordPress denies access to this list before it loads, as no role has the type's
+		// capabilities.
 		add_action( 'load-edit.php', array( __CLASS__, 'leave' ) );
 		add_action( 'admin_page_access_denied', array( __CLASS__, 'leave' ) );
 	}
 
 	/**
-	 * The address that opens an item, or its change, for editing.
+	 * URL for editing an item or its change.
 	 *
 	 * @param int $post_id Item.
 	 * @return string
@@ -52,8 +52,8 @@ final class Editor {
 	}
 
 	/**
-	 * On the way to the editor: send someone whose changes are held to the
-	 * item's change, and name the screen after the item.
+	 * Redirect users whose changes are held to the item's change, and label the
+	 * screen after the item.
 	 */
 	public static function open() {
 		// phpcs:disable WordPress.Security.NonceVerification.Recommended -- As for a new post, opening the editor makes the copy it edits; permission is checked.
@@ -85,7 +85,7 @@ final class Editor {
 	}
 
 	/**
-	 * Call the change "Profile changes" and the like, in the site's own words.
+	 * Label the change with the site's type name, e.g. "Profile changes".
 	 *
 	 * @param WP_Post $change Change.
 	 */
@@ -105,7 +105,7 @@ final class Editor {
 	}
 
 	/**
-	 * The type whose fields and settings a change is edited with: its item's.
+	 * Use the item's type for a change's fields and settings.
 	 *
 	 * @param string       $post_type Post type being edited.
 	 * @param WP_Post|null $post      Post being edited.
@@ -118,7 +118,7 @@ final class Editor {
 	}
 
 	/**
-	 * Load the editor's script on a change, and on an item sent back or flagged.
+	 * Enqueue the editor script for changes, and for returned or flagged items.
 	 */
 	public static function assets() {
 		$screen = function_exists( 'get_current_screen' ) ? get_current_screen() : null;
@@ -128,7 +128,7 @@ final class Editor {
 			return;
 		}
 
-		// An item itself needs nothing from here unless it was sent back or flagged.
+		// Items that are neither returned nor flagged do not need the script.
 		$is_change = Changes::TYPE === $change->post_type;
 		$sent_back = self::sent_back( $change->ID );
 		$item      = $is_change ? Changes::item( $change->ID ) : $change;
@@ -167,7 +167,7 @@ final class Editor {
 	}
 
 	/**
-	 * The reviewer's note on a change or new item they sent back.
+	 * Reviewer's note on a returned change or new item.
 	 *
 	 * @param int $change_id Change or new item.
 	 * @return array{name: string, note: string}|null
@@ -188,7 +188,7 @@ final class Editor {
 	}
 
 	/**
-	 * An item's flag, as the current user may see it.
+	 * An item's flag, if visible to the current user.
 	 *
 	 * @param WP_Post $item Item.
 	 * @return array{name: string, note: string, url: string}|null
@@ -210,8 +210,8 @@ final class Editor {
 	}
 
 	/**
-	 * Changes have no list of their own, so leaving the editor, or discarding
-	 * a change there, goes to the list of the items it's for.
+	 * Changes have no list screen, so redirect to the list of the item's type
+	 * after leaving or discarding one.
 	 */
 	public static function leave() {
 		global $pagenow, $typenow;

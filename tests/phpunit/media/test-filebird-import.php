@@ -10,28 +10,28 @@ use Galerio\Media\Folders;
 use Galerio\Media\Settings;
 
 /**
- * Copying FileBird's folders and files into Galerio's folders.
+ * Tests import of FileBird's folders and files.
  *
  * @covers \Galerio\Media\FileBird_Import
  */
 class Test_FileBird_Import extends Galerio_TestCase {
 
 	/**
-	 * Someone with their own FileBird folders.
+	 * User with personal FileBird folders.
 	 *
 	 * @var int
 	 */
 	private $person;
 
 	/**
-	 * Files, by name.
+	 * File IDs, by name.
 	 *
 	 * @var int[]
 	 */
 	private $files = array();
 
 	/**
-	 * Make FileBird's tables and fill them like swansea.art's.
+	 * Create and populate FileBird's tables.
 	 */
 	public function set_up() {
 		global $wpdb;
@@ -80,7 +80,7 @@ class Test_FileBird_Import extends Galerio_TestCase {
 	}
 
 	/**
-	 * The Galerio folder imported from a FileBird folder.
+	 * Galerio folder imported from a FileBird folder.
 	 *
 	 * @param int $id FileBird folder ID.
 	 * @return WP_Term|null
@@ -100,7 +100,7 @@ class Test_FileBird_Import extends Galerio_TestCase {
 	}
 
 	/**
-	 * Folders keep their tree, names, order and owners; files are filed.
+	 * Hierarchy, names, order, owners and files are imported.
 	 */
 	public function test_import() {
 		$this->assertTrue( FileBird_Import::available() );
@@ -142,7 +142,7 @@ class Test_FileBird_Import extends Galerio_TestCase {
 	}
 
 	/**
-	 * A second run reuses everything.
+	 * A second run reuses the imported folders.
 	 */
 	public function test_import_again() {
 		FileBird_Import::run();
@@ -154,7 +154,7 @@ class Test_FileBird_Import extends Galerio_TestCase {
 	}
 
 	/**
-	 * A dry run counts without changing anything.
+	 * A dry run only counts the changes.
 	 */
 	public function test_dry_run() {
 		update_option( Settings::PERSONAL_FOLDERS, false );

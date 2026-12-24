@@ -8,42 +8,42 @@
 use Galerio\Core\Roles\User_Deletion;
 
 /**
- * Deleting a user's content deletes only what is theirs alone.
+ * Tests which content is deleted with a user.
  *
  * @covers \Galerio\Core\Roles\User_Deletion
  */
 class Test_User_Deletion extends Galerio_TestCase {
 
 	/**
-	 * Person deleting.
+	 * User performing the deletion.
 	 *
 	 * @var int
 	 */
 	private $admin;
 
 	/**
-	 * Person being deleted.
+	 * User being deleted.
 	 *
 	 * @var int
 	 */
 	private $leaver;
 
 	/**
-	 * Their profile.
+	 * The deleted user's profile.
 	 *
 	 * @var int
 	 */
 	private $profile;
 
 	/**
-	 * Somebody else's profile.
+	 * Another user's profile.
 	 *
 	 * @var int
 	 */
 	private $other;
 
 	/**
-	 * Make two people with a profile each.
+	 * Create two users with a profile each.
 	 */
 	public function set_up() {
 		parent::set_up();
@@ -82,7 +82,7 @@ class Test_User_Deletion extends Galerio_TestCase {
 	}
 
 	/**
-	 * Create an upload of the leaver's.
+	 * Create an upload by the deleted user.
 	 *
 	 * @return int
 	 */
@@ -96,7 +96,7 @@ class Test_User_Deletion extends Galerio_TestCase {
 	}
 
 	/**
-	 * Check that items stay and belong to someone.
+	 * Assert that items exist and belong to a user.
 	 *
 	 * @param int   $owner User.
 	 * @param int[] $ids   Items.
@@ -110,7 +110,7 @@ class Test_User_Deletion extends Galerio_TestCase {
 	}
 
 	/**
-	 * What is theirs alone goes, and what is shared is handed over.
+	 * Solely owned content is deleted, and shared content reassigned.
 	 */
 	public function test_only_sole_content_is_deleted() {
 		$gone = array(
@@ -140,7 +140,7 @@ class Test_User_Deletion extends Galerio_TestCase {
 	}
 
 	/**
-	 * Uploads still in use stay, and the rest go.
+	 * Only unused uploads are deleted.
 	 */
 	public function test_uploads_in_use_are_kept() {
 		$featured = $this->image();
@@ -164,7 +164,7 @@ class Test_User_Deletion extends Galerio_TestCase {
 	}
 
 	/**
-	 * Attributing content to someone else moves everything, as in WordPress.
+	 * Attributing content to another user reassigns everything.
 	 */
 	public function test_reassigning_deletes_nothing() {
 		$work = $this->item( 'galerio_work', $this->leaver, array( 'work.creator' => $this->profile ) );
@@ -176,8 +176,8 @@ class Test_User_Deletion extends Galerio_TestCase {
 	}
 
 	/**
-	 * With nobody signed in, such as from the command line, an administrator
-	 * gets what's kept.
+	 * Without a current user, e.g. under WP-CLI, an administrator receives the
+	 * kept content.
 	 */
 	public function test_an_administrator_inherits_from_the_command_line() {
 		$work = $this->item( 'galerio_work', $this->leaver, array( 'work.creator' => $this->other ) );
@@ -189,7 +189,7 @@ class Test_User_Deletion extends Galerio_TestCase {
 	}
 
 	/**
-	 * The Delete Users screen lists what goes and what stays.
+	 * The Delete Users screen lists deleted and kept content.
 	 */
 	public function test_the_screen_says_what_happens() {
 		wp_update_post(

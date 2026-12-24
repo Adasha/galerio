@@ -1,6 +1,6 @@
 <?php
 /**
- * A page's own style: fonts, colours and CSS for one collection, article or page.
+ * Per-page styles.
  *
  * @package Galerio\Core
  */
@@ -14,16 +14,14 @@ use WP_REST_Request;
 defined( 'ABSPATH' ) || exit;
 
 /**
- * Lets an exhibition, an article or any page look different from the rest of the site.
+ * Per-page fonts, colours and CSS for collections, articles and pages.
  *
- * A page's style replaces some of the site's style presets (its fonts and
- * palette colours) on that page only, so the theme's layouts restyle
- * themselves. Custom CSS covers whatever the presets can't. It's for the
- * occasional exhibition with its own identity, so the editor keeps it out of
- * the way: one closed sidebar panel that opens a window.
+ * Overrides the site's font and colour presets on one page, so theme layouts
+ * follow. Custom CSS covers the rest. In the editor it is a closed sidebar panel
+ * that opens a modal.
  *
- * Stored in the `galerio_page_style` post meta as
- * `{ fonts: { preset: family }, colors: { preset: colour }, css: string }`.
+ * Stored in the `galerio_page_style` post meta as `{ fonts: { preset: family },
+ * colors: { preset: colour }, css: string }`.
  */
 final class Page_Style {
 
@@ -33,7 +31,7 @@ final class Page_Style {
 	const META = 'galerio_page_style';
 
 	/**
-	 * Most characters of custom CSS.
+	 * Maximum length of custom CSS, in characters.
 	 */
 	const MAX_CSS = 100000;
 
@@ -50,13 +48,13 @@ final class Page_Style {
 	}
 
 	/**
-	 * Post types that can have their own style.
+	 * Post types that support page styles.
 	 *
 	 * @return string[]
 	 */
 	public static function post_types() {
 		/**
-		 * Filters the post types that can have their own style.
+		 * Filters the post types that support page styles.
 		 *
 		 * @param string[] $post_types Post types. Defaults to collections, articles and pages.
 		 */
@@ -64,7 +62,7 @@ final class Page_Style {
 	}
 
 	/**
-	 * Register the meta for each post type, readable and writable over REST.
+	 * Register the meta for each post type, with REST access.
 	 */
 	public static function register_meta() {
 		$map = array(
@@ -73,7 +71,7 @@ final class Page_Style {
 		);
 
 		foreach ( self::post_types() as $post_type ) {
-			// The editor only loads meta of types that support custom fields.
+			// The editor only loads meta for types that support custom fields.
 			add_post_type_support( $post_type, 'custom-fields' );
 
 			register_post_meta(
@@ -104,9 +102,10 @@ final class Page_Style {
 	}
 
 	/**
-	 * Clean a style: known font families, plain colour values, CSS without markup.
+	 * Sanitise a style: known font families, plain colour values and CSS without
+	 * markup.
 	 *
-	 * @param mixed $style Style as submitted.
+	 * @param mixed $style Submitted style.
 	 * @return array
 	 */
 	public static function sanitize( $style ) {
@@ -142,7 +141,7 @@ final class Page_Style {
 	}
 
 	/**
-	 * Whether a value is a colour this feature accepts: hex, rgb(a) or hsl(a).
+	 * Whether a value is a supported colour: hex, rgb(a) or hsl(a).
 	 *
 	 * @param string $value Value.
 	 * @return bool
@@ -152,8 +151,8 @@ final class Page_Style {
 	}
 
 	/**
-	 * Keep the stored CSS when someone who can't edit CSS saves the style, so
-	 * they can still change its fonts and colours.
+	 * Keep the stored CSS when a user without the edit_css capability saves the
+	 * style. Fonts and colours are still saved.
 	 *
 	 * @param null|bool $check     Whether to short-circuit.
 	 * @param int       $object_id Post ID.
@@ -180,7 +179,7 @@ final class Page_Style {
 			$value['css'] = $old;
 		}
 
-		// Save the corrected value instead, without coming back through this check.
+		// Save the corrected value without re-entering this filter.
 		remove_filter( 'update_post_metadata', array( __CLASS__, 'guard_css' ), 10 );
 		update_post_meta( $object_id, self::META, $value );
 		add_filter( 'update_post_metadata', array( __CLASS__, 'guard_css' ), 10, 4 );
@@ -189,7 +188,7 @@ final class Page_Style {
 	}
 
 	/**
-	 * The same check for a style saved for the first time.
+	 * Apply the same check when a style is first saved.
 	 *
 	 * @param null|bool $check     Whether to short-circuit.
 	 * @param int       $object_id Post ID.
@@ -212,10 +211,9 @@ final class Page_Style {
 	}
 
 	/**
-	 * Font families a page can use, by slug: the theme's and the Font Library's.
+	 * Available font families, by slug: the theme's and the Font Library's.
 	 *
-	 * @return array[] Each with `name`, `fontFamily` and, for Font Library
-	 *                 fonts, the `faces` to load.
+	 * @return array[] Each with `name`, `fontFamily` and, for Font Library fonts, the `faces` to load.
 	 */
 	public static function font_families() {
 		$families = array();
@@ -233,7 +231,7 @@ final class Page_Style {
 			}
 		}
 
-		// Fonts in the Font Library needn't be activated for the site to be used on one page.
+		// Includes Font Library fonts that are not activated.
 		$library = get_posts(
 			array(
 				'post_type'      => 'wp_font_family',
@@ -274,7 +272,7 @@ final class Page_Style {
 	}
 
 	/**
-	 * The theme's presets a page can replace.
+	 * Theme presets a page can override.
 	 *
 	 * @return array With `fonts` and `colors`, each a list of `slug`, `name` and `value`.
 	 */
@@ -310,8 +308,7 @@ final class Page_Style {
 	}
 
 	/**
-	 * The CSS for a style: the fonts it loads, the presets it replaces, then
-	 * its own CSS.
+	 * Generate a style's CSS: font faces, preset overrides, then custom CSS.
 	 *
 	 * @param array $style Sanitized style.
 	 * @return string
@@ -332,8 +329,7 @@ final class Page_Style {
 			$vars .= sprintf( '--wp--preset--color--%s:%s;', $preset, $colour );
 		}
 
-		// On body rather than :root, so the page's values reach everything in
-		// it whichever of this and the site's styles loads last.
+		// Set on body, not :root, so that the values apply regardless of stylesheet order.
 		if ( '' !== $vars ) {
 			$css .= 'body{' . $vars . '}';
 		}
@@ -346,9 +342,9 @@ final class Page_Style {
 	}
 
 	/**
-	 * The font-face rules for a Font Library family's faces.
+	 * Font face rules for a Font Library family.
 	 *
-	 * @param array[] $faces Font faces, as the Font Library stores them.
+	 * @param array[] $faces Font faces, as stored by the Font Library.
 	 * @return string
 	 */
 	private static function font_faces( $faces ) {
@@ -380,7 +376,7 @@ final class Page_Style {
 	}
 
 	/**
-	 * A family name as a font-face rule needs it: one name, quoted.
+	 * Quote the first family name for a @font-face rule.
 	 *
 	 * @param string $family Family, possibly with fallbacks.
 	 * @return string
@@ -391,7 +387,7 @@ final class Page_Style {
 	}
 
 	/**
-	 * A post's style, sanitized again in case the fonts it used have gone.
+	 * A post's style, sanitised again in case its fonts were removed.
 	 *
 	 * @param WP_Post|int $post Post.
 	 * @return array
@@ -403,7 +399,7 @@ final class Page_Style {
 	}
 
 	/**
-	 * Add the style to a page that has one, after the site's styles.
+	 * Add the page's style after the site's styles.
 	 */
 	public static function enqueue() {
 		if ( ! is_singular( self::post_types() ) ) {
@@ -416,7 +412,8 @@ final class Page_Style {
 			return;
 		}
 
-		// Block themes have registered the site's styles by now; classic themes add them later, in the footer.
+		// Block themes have registered global styles by this point. Classic themes add them later,
+		// in the footer.
 		$deps = wp_style_is( 'global-styles', 'registered' ) ? array( 'global-styles' ) : array();
 
 		wp_register_style( 'galerio-page-style', false, $deps, GALERIO_CORE_VERSION );
@@ -425,7 +422,7 @@ final class Page_Style {
 	}
 
 	/**
-	 * The editor's Page style panel, on post types that can have one.
+	 * Enqueue the Page style panel on supported post types.
 	 */
 	public static function editor_assets() {
 		if ( ! in_array( Edit_Screen::edited_type(), self::post_types(), true ) ) {
@@ -476,7 +473,7 @@ final class Page_Style {
 	}
 
 	/**
-	 * The editor's preview endpoint: a style in, its CSS out.
+	 * Register the preview endpoint, which returns the CSS for a style.
 	 */
 	public static function register_route() {
 		register_rest_route(

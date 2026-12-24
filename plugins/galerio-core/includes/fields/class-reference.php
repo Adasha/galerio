@@ -10,13 +10,13 @@ namespace Galerio\Core\Fields;
 defined( 'ABSPATH' ) || exit;
 
 /**
- * Describes the registered fields for people: docs/field-reference.md and
- * `wp galerio fields`.
+ * Generates the field listings in docs/field-reference.md and `wp galerio
+ * fields`.
  */
 final class Reference {
 
 	/**
-	 * Section headings for each object.
+	 * Section heading for each object.
 	 *
 	 * @var array<string, string>
 	 */
@@ -29,7 +29,7 @@ final class Reference {
 	);
 
 	/**
-	 * Plain names for field types.
+	 * Display names of field types.
 	 *
 	 * @var array<string, string>
 	 */
@@ -50,7 +50,7 @@ final class Reference {
 	);
 
 	/**
-	 * One row per field, for tables.
+	 * Table rows, one per field.
 	 *
 	 * @param Registry $registry    Registry.
 	 * @param string   $object_name Object to list, or empty for all.
@@ -78,7 +78,7 @@ final class Reference {
 	}
 
 	/**
-	 * The reference as Markdown: a table of fields for each object.
+	 * Markdown reference, with a table per object.
 	 *
 	 * @param Registry $registry Registry.
 	 * @return string
@@ -111,7 +111,7 @@ final class Reference {
 	}
 
 	/**
-	 * A field's type in words, e.g. "Relationship to profiles (list)".
+	 * Describe a field's type, e.g. "Relationship to profiles (list)".
 	 *
 	 * @param Field $field Field.
 	 * @return string
@@ -127,7 +127,7 @@ final class Reference {
 	}
 
 	/**
-	 * Notes worth knowing about a field.
+	 * Notes on a field.
 	 *
 	 * @param Field $field Field.
 	 * @return string

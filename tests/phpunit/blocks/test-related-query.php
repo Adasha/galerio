@@ -8,28 +8,28 @@
 use Galerio\Blocks\Related_Query;
 
 /**
- * A Query Loop's Related items setting.
+ * Tests a Query Loop's Related items setting.
  *
  * @covers \Galerio\Blocks\Related_Query
  */
 class Test_Related_Query extends Galerio_TestCase {
 
 	/**
-	 * Creator profile, with works saved as Tide, Bay, then Cliff (a draft).
+	 * Profile with works saved as Tide, Bay, then Cliff (a draft).
 	 *
 	 * @var int
 	 */
 	private $profile;
 
 	/**
-	 * A profile with no works.
+	 * Profile without works.
 	 *
 	 * @var int
 	 */
 	private $loner;
 
 	/**
-	 * Create the profiles and works, and a work related to no one.
+	 * Create the profiles, their works and an unrelated work.
 	 */
 	public function set_up() {
 		parent::set_up();
@@ -56,8 +56,8 @@ class Test_Related_Query extends Galerio_TestCase {
 	/**
 	 * Render a Query Loop of works on a profile's page.
 	 *
-	 * @param int    $profile Profile shown.
-	 * @param array  $query   Extra query settings.
+	 * @param int    $profile Current profile.
+	 * @param array  $query   Additional query settings.
 	 * @param string $after   Blocks after the Post Template, e.g. No results.
 	 * @return string
 	 */
@@ -86,7 +86,7 @@ class Test_Related_Query extends Galerio_TestCase {
 	}
 
 	/**
-	 * Titles in the order shown.
+	 * Titles in display order.
 	 *
 	 * @param string $html Rendered loop.
 	 * @return string[]
@@ -97,8 +97,8 @@ class Test_Related_Query extends Galerio_TestCase {
 	}
 
 	/**
-	 * The related items show as arranged on the item, without drafts or
-	 * unrelated items.
+	 * Related items are shown in saved order, excluding drafts and unrelated
+	 * items.
 	 */
 	public function test_shows_related_items_in_saved_order() {
 		$html = $this->render( $this->profile, array( 'galerioRelated' => 'profile.works' ) );
@@ -108,7 +108,7 @@ class Test_Related_Query extends Galerio_TestCase {
 	}
 
 	/**
-	 * In a preview, an editor sees the draft too, in its place.
+	 * Previews include drafts for editors, in saved order.
 	 */
 	public function test_preview_shows_drafts_to_editors() {
 		add_filter( 'galerio_is_preview', '__return_true' );
@@ -126,7 +126,7 @@ class Test_Related_Query extends Galerio_TestCase {
 	}
 
 	/**
-	 * "query" keeps the Query Loop's own order.
+	 * "query" keeps the Query Loop's order.
 	 */
 	public function test_can_use_the_query_order() {
 		$html = $this->render(
@@ -143,7 +143,7 @@ class Test_Related_Query extends Galerio_TestCase {
 	}
 
 	/**
-	 * "random" orders at random.
+	 * "random" sets a random order.
 	 */
 	public function test_random_order() {
 		$this->go_to( get_permalink( $this->profile ) );
@@ -166,15 +166,15 @@ class Test_Related_Query extends Galerio_TestCase {
 	}
 
 	/**
-	 * With nothing related, the whole loop is left out, heading and all.
+	 * Without related items, the whole loop is omitted, including its heading.
 	 */
 	public function test_hidden_when_nothing_is_related() {
 		$this->assertSame( '', $this->render( $this->loner, array( 'galerioRelated' => 'profile.works' ) ) );
 	}
 
 	/**
-	 * Still left out when another filter at the default priority returns
-	 * null for every block, as the Gutenberg plugin's preset styles do.
+	 * The loop is still omitted when another filter at the default priority
+	 * returns null for every block, as the Gutenberg plugin's does.
 	 */
 	public function test_hidden_despite_a_filter_returning_null() {
 		$null = function () {
@@ -189,7 +189,7 @@ class Test_Related_Query extends Galerio_TestCase {
 	}
 
 	/**
-	 * A No results block with something in it shows instead.
+	 * A non-empty No results block is shown instead.
 	 */
 	public function test_no_results_message_shows() {
 		$html = $this->render(
@@ -203,7 +203,7 @@ class Test_Related_Query extends Galerio_TestCase {
 	}
 
 	/**
-	 * Loops without the setting are untouched.
+	 * Loops without the setting are unchanged.
 	 */
 	public function test_normal_loops_are_untouched() {
 		$titles = $this->titles( $this->render( $this->profile ) );

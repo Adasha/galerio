@@ -32,7 +32,7 @@ test.describe( 'Image fallback', () => {
 			).not.toBe( 'rgba(0, 0, 0, 0)' );
 			await expect( item ).toContainText( 'Imageless collection' );
 
-			// A collection with an image isn't marked.
+			// Collections with an image are not marked.
 			await expect(
 				page.locator( '.galerio-cover-no-image' )
 			).toHaveCount( 1 );

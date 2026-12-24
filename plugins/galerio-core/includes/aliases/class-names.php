@@ -10,19 +10,17 @@ namespace Galerio\Core\Aliases;
 defined( 'ABSPATH' ) || exit;
 
 /**
- * Puts a site's names for its content types into text, through tokens.
+ * Replaces name tokens in text with the site's content type names.
  *
- * A token is a type's standard English name in braces, singular or plural,
- * and its case says how the name is written: "{Collections}" gives the
- * plural as the site names it ("Exhibitions"), "{collections}" the same in
- * lower case, for mid-sentence use, and "{Collection}" or "{collection}" the
- * singular. So "Featured {works}:" reads "Featured artworks:" on a site that
- * calls its works Artworks. Unknown tokens are left as they are.
+ * A token is a type's standard English name in braces. Number and case are
+ * preserved: with Collections renamed to Exhibitions, "{Collections}" gives
+ * "Exhibitions" and "{collection}" gives "exhibition". Unknown tokens are
+ * unchanged.
  */
 final class Names {
 
 	/**
-	 * Standard names, by kind and key: singular and plural.
+	 * Standard singular and plural names, by kind and key.
 	 *
 	 * @return array{types: array, taxonomies: array}
 	 */
@@ -44,7 +42,7 @@ final class Names {
 	}
 
 	/**
-	 * Translated fallbacks, for when a type hasn't been registered yet.
+	 * Translated names for types that are not registered yet.
 	 *
 	 * @param string $kind 'types' or 'taxonomies'.
 	 * @param string $key  Object or taxonomy short name.
@@ -66,7 +64,7 @@ final class Names {
 	}
 
 	/**
-	 * Every token and the name it stands for.
+	 * All tokens and their names.
 	 *
 	 * @return array<string, string> "{Token}" => name.
 	 */

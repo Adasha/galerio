@@ -8,20 +8,20 @@
 use Galerio\Core\Fields\Date_Words;
 
 /**
- * Works dated only in words are sorted by the period the words cover.
+ * Tests sorting of works dated only in words.
  *
  * @covers \Galerio\Core\Fields\Date_Words
  */
 class Test_Date_Words extends Galerio_TestCase {
 
 	/**
-	 * Words and the period they cover.
+	 * Dates in words and their periods.
 	 *
 	 * @return array[]
 	 */
 	public function data_periods() {
 		$periods = array(
-			// Centuries and their parts.
+			// Centuries and parts of centuries.
 			'17th century'                           => array( 1601, 1700 ),
 			'Seventeenth century'                    => array( 1601, 1700 ),
 			'19th-century'                           => array( 1801, 1900 ),
@@ -35,7 +35,7 @@ class Test_Date_Words extends Galerio_TestCase {
 			'second half of the 16th century'        => array( 1551, 1600 ),
 			'last quarter of the 15th century'       => array( 1476, 1500 ),
 			'21st century'                           => array( 2001, 2100 ),
-			// Ranges of them.
+			// Ranges of centuries.
 			'14th–17th century'                      => array( 1301, 1700 ),
 			'16th to 18th centuries'                 => array( 1501, 1800 ),
 			'fifteenth or sixteenth century'         => array( 1401, 1600 ),
@@ -70,7 +70,7 @@ class Test_Date_Words extends Galerio_TestCase {
 			'10,000 BCE'                             => array( -10000, -10000 ),
 			'New Kingdom, Dynasty 18, 1550–1295 BCE' => array( -1550, -1295 ),
 			'18th Dynasty, ca. 1390–1352 B.C.E.'     => array( -1390, -1352 ),
-			// Not dates, or not ones that can be placed.
+			// Unrecognised text.
 			'undated'                                => null,
 			'unknown'                                => null,
 			'Ming dynasty'                           => null,
@@ -93,7 +93,7 @@ class Test_Date_Words extends Galerio_TestCase {
 	}
 
 	/**
-	 * The period words cover.
+	 * Text is parsed to the expected period.
 	 *
 	 * @dataProvider data_periods
 	 *
@@ -105,7 +105,7 @@ class Test_Date_Words extends Galerio_TestCase {
 	}
 
 	/**
-	 * A work with a date in words.
+	 * Create a work with a date in words.
 	 *
 	 * @param string $words Words.
 	 * @return int
@@ -118,7 +118,8 @@ class Test_Date_Words extends Galerio_TestCase {
 	}
 
 	/**
-	 * The period's start is kept as the words are saved, changed and removed.
+	 * The start of the period is updated when the text is saved, changed or
+	 * removed.
 	 */
 	public function test_kept_on_save() {
 		$work  = $this->work( 'mid-19th century' );
@@ -138,7 +139,7 @@ class Test_Date_Words extends Galerio_TestCase {
 	}
 
 	/**
-	 * Works saved before this are read once.
+	 * Existing works are processed once.
 	 */
 	public function test_reads_existing_works() {
 		$work = $this->work( '17th century' );
@@ -154,7 +155,7 @@ class Test_Date_Words extends Galerio_TestCase {
 	}
 
 	/**
-	 * Other languages can be added.
+	 * The filter can add other languages.
 	 */
 	public function test_filter() {
 		$welsh = function ( $period, $words ) {
@@ -169,8 +170,8 @@ class Test_Date_Words extends Galerio_TestCase {
 	}
 
 	/**
-	 * The editor can ask how words are read, and visitors can't. The period
-	 * isn't given out as the work's date.
+	 * The REST route is limited to editors, and the period is not exposed as the
+	 * work's date.
 	 */
 	public function test_route() {
 		$request = new WP_REST_Request( 'GET', '/galerio/v1/date-period' );

@@ -1,12 +1,10 @@
 /**
- * The Exhibition Dates block: settings in the sidebar and a preview made in
- * the editor from the collection's `galerio_fields`, matching the server's
- * render.
+ * Exhibition Dates block: sidebar settings and a client-side preview that
+ * matches the server render.
  *
- * The preview sends no requests of its own. A Query Loop of collections has
- * already loaded their records, so a grid of cards costs nothing extra. (A
- * request per card, redone as the editor redraws, was enough to trip a
- * host's firewall.)
+ * The preview reads the collection's `galerio_fields` from the editor's store
+ * and sends no requests. Server-rendering each card in a Query Loop caused
+ * enough requests to trigger a host's firewall.
  */
 import { registerBlockType } from '@wordpress/blocks';
 import { __, _x } from '@wordpress/i18n';
@@ -20,8 +18,7 @@ import metadata from './block.json';
 import './style.scss';
 
 /**
- * A date as stored, or empty. Older sites can have an empty date stored as
- * "0000-00-00".
+ * Normalise a stored date. Older sites may store an empty date as "0000-00-00".
  *
  * @param {string|undefined} value Field value.
  * @return {string} "Y-m-d" or empty.
@@ -33,9 +30,7 @@ function cleanDate( value ) {
 }
 
 /**
- * A date in a PHP date format. The date is read and shown as UTC (midnight,
- * with the Z: without it, it is read in the browser's time zone), so it
- * never moves a day.
+ * Format a date. Parsed and displayed as UTC, to avoid time zone shifts.
  *
  * @param {string} date   "Y-m-d".
  * @param {string} format PHP date format.
@@ -50,8 +45,7 @@ function time( date, format ) {
 }
 
 /**
- * A translated string with its placeholders (%s, %1$s, %2$s) filled by
- * elements, in the order the translation puts them.
+ * Fill the placeholders of a translated string (%s, %1$s, %2$s) with elements.
  *
  * @param {string}    template Translated string.
  * @param {Element[]} values   Elements for %1$s, %2$s (or %s).
@@ -76,12 +70,12 @@ function fill( template, values ) {
 }
 
 /**
- * The dates, as Exhibition_Dates_Block::text() writes them.
+ * Format the dates, equivalent to Exhibition_Dates_Block::text().
  *
  * @param {string} start  "Y-m-d" or empty.
  * @param {string} end    "Y-m-d" or empty.
  * @param {string} format "site" or "short".
- * @return {Element|null} The dates, or null when there are none.
+ * @return {Element|null} The dates, or null for none.
  */
 function datesText( start, end, format ) {
 	if ( ! start && ! end ) {
@@ -138,7 +132,7 @@ function datesText( start, end, format ) {
 }
 
 /**
- * A collection's status, as Exhibitions::status() works it out.
+ * A collection's status, equivalent to Exhibitions::status().
  *
  * @param {string} start "Y-m-d" or empty.
  * @param {string} end   "Y-m-d" or empty.
@@ -149,7 +143,7 @@ function statusOf( start, end ) {
 		return '';
 	}
 
-	// Today in the site's time zone.
+	// Current date in the site's time zone.
 	const today = dateI18n( 'Y-m-d', new Date() );
 
 	if ( start > today ) {

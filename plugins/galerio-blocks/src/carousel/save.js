@@ -1,7 +1,6 @@
 /**
- * Saves only the wrapped Query Loop, when there is one. The server renders
- * the carousel around it, so changing the block's settings never invalidates
- * saved content.
+ * Saves only the wrapped Query Loop, if any. The carousel markup is rendered by
+ * the server, so changing settings does not invalidate saved content.
  */
 import { InnerBlocks } from '@wordpress/block-editor';
 

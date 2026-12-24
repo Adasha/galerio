@@ -1,7 +1,7 @@
 /**
- * ESLint: the WordPress defaults, plus the `@wordpress/*` packages that block
- * scripts import. Those are provided by WordPress at run time (the build maps
- * them to its `wp.*` globals), so they aren't installed here.
+ * ESLint configuration: WordPress defaults, plus the `@wordpress/*` packages
+ * imported by block scripts. WordPress provides these at run time as `wp.*`
+ * globals, so they are not installed.
  */
 const wordpress = require( '@wordpress/scripts/config/eslint.config.cjs' );
 

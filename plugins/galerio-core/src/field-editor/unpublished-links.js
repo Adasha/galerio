@@ -1,6 +1,6 @@
 /**
- * Before publishing: which linked items visitors won't see yet, as they aren't
- * published themselves.
+ * Pre-publish panel listing linked items that are unpublished and therefore
+ * hidden from visitors.
  */
 import { __ } from '@wordpress/i18n';
 import { ExternalLink } from '@wordpress/components';
@@ -14,15 +14,15 @@ import useFields from './use-fields';
 import useRefreshOnReturn from './use-refresh-on-return';
 
 /**
- * The panel, when there's something to say.
+ * Pre-publish panel.
  *
- * @return {Element|null} The panel.
+ * @return {Element|null} Panel, or null when nothing is unpublished.
  */
 export default function UnpublishedLinks() {
 	const { values } = useFields();
 
-	// Linked items by type, where this person may see unpublished ones. One item
-	// can be in several fields.
+	// Linked items by type, limited to types whose unpublished items the user can see.
+	// Deduplicated across fields.
 	const targets = {};
 	window.galerioFieldEditor.groups
 		.flatMap( ( { fields } ) => fields )

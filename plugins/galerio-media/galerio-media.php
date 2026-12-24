@@ -22,10 +22,7 @@ define( 'GALERIO_MEDIA_VERSION', '0.2.1-alpha.1' );
 define( 'GALERIO_MEDIA_FILE', __FILE__ );
 define( 'GALERIO_MEDIA_DIR', plugin_dir_path( __FILE__ ) );
 
-/*
- * Galerio Media works with or without Galerio Core: folders and upload
- * privacy are about the Media Library itself, whatever the site shows.
- */
+/* Galerio Core is optional. */
 
 require_once GALERIO_MEDIA_DIR . 'includes/class-settings.php';
 require_once GALERIO_MEDIA_DIR . 'includes/class-folders.php';
@@ -36,7 +33,7 @@ require_once GALERIO_MEDIA_DIR . 'includes/class-rest.php';
 require_once GALERIO_MEDIA_DIR . 'includes/class-library.php';
 require_once GALERIO_MEDIA_DIR . 'includes/class-folder-directories.php';
 
-// Galerio isn't hosted on WordPress.org, so its bundled translations in languages/ are loaded here.
+// Not hosted on WordPress.org, so bundled translations need loading explicitly.
 add_action(
 	'init',
 	function () {

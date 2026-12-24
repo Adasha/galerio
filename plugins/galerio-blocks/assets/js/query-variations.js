@@ -1,10 +1,9 @@
 /**
- * Query Loop variations for Galerio's content types: works, creators,
- * collections, and exhibitions filtered by date.
+ * Query Loop variations for works, creators, collections and exhibitions
+ * filtered by date.
  *
- * Each is a core Query Loop with a starting layout of cards, so it can be
- * changed like any other. The site's names for its content types come from
- * `window.galerioQueryVariations`, added by the Query_Variations class.
+ * Each is a core Query Loop with a starting layout of cards. Type names come
+ * from `window.galerioQueryVariations` (Query_Variations class).
  *
  * @param {Object} wp   WordPress's scripts.
  * @param {Object} data Settings from the server.
@@ -25,10 +24,10 @@
 	const EXHIBITIONS = 'galerio/exhibitions';
 
 	/**
-	 * A Query Loop's query for a content type.
+	 * Build the query attribute for a content type.
 	 *
 	 * @param {string} postType Post type.
-	 * @param {Object} extra    Settings that differ from the defaults.
+	 * @param {Object} extra    Overrides of the defaults.
 	 * @return {Object} Query.
 	 */
 	function query( postType, extra ) {
@@ -51,12 +50,11 @@
 	}
 
 	/**
-	 * A grid of cards: the theme's card for the type when it has one (such
-	 * as the Galerio theme's card-work), or else image and title, then the
-	 * blocks given.
+	 * Build a grid of cards, using the theme's card template part for the type
+	 * if available, or an image and title followed by the extra blocks.
 	 *
 	 * @param {string}  postType Post type.
-	 * @param {Array[]} extra    Inner blocks under the title.
+	 * @param {Array[]} extra    Inner blocks below the title.
 	 * @return {Array[]} Inner blocks of the Query Loop.
 	 */
 	function cards( postType, extra ) {
@@ -167,7 +165,7 @@
 					{ format: 'short', showStatus: true },
 				],
 			],
-			// The date filter sets the order.
+			// The date filter determines the order.
 			controls: [ 'postCount', 'taxQuery', 'search' ],
 		},
 	];
@@ -209,7 +207,7 @@
 		},
 	];
 
-	// The exhibitions variation's date filter, in the sidebar.
+	// Date filter of the exhibitions variation.
 	addFilter(
 		'editor.BlockEdit',
 		'galerio/exhibitions-status',
@@ -260,7 +258,7 @@
 		)
 	);
 
-	// The works variation's availability filter, while the catalogue is on.
+	// Availability filter of the works variation, while the catalogue is on.
 	const AVAILABILITY = Object.keys( data.availability || {} ).map(
 		( value ) => ( { label: data.availability[ value ], value } )
 	);

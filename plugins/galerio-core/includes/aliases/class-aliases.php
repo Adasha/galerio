@@ -10,13 +10,12 @@ namespace Galerio\Core\Aliases;
 defined( 'ABSPATH' ) || exit;
 
 /**
- * Lets a site rename Galerio's content types and taxonomies, and move their
- * addresses, e.g. Collections → Exhibitions at /exhibitions/.
+ * Renames Galerio's content types and taxonomies and changes their URL slugs,
+ * e.g. Collections → Exhibitions at /exhibitions/.
  *
- * Aliases are stored in an option and applied while the types are registered.
- * Internal names and field keys never change, so no data moves. An empty alias keeps
- * the registered value. When a slug changes, the old address is recorded and
- * redirected to the new one.
+ * Aliases are stored in an option and applied at registration. Internal names
+ * and field keys do not change. An empty alias keeps the registered value.
+ * Previous slugs are recorded and redirected.
  */
 final class Aliases {
 
@@ -31,7 +30,7 @@ final class Aliases {
 	const MOVED_OPTION = 'galerio_alias_redirects';
 
 	/**
-	 * Aliasable post types, by object name.
+	 * Aliasable post types: alias key => post type.
 	 *
 	 * @var array<string, string>
 	 */
@@ -43,7 +42,7 @@ final class Aliases {
 	);
 
 	/**
-	 * Aliasable taxonomies, by short name.
+	 * Aliasable taxonomies: alias key => taxonomy.
 	 *
 	 * @var array<string, string>
 	 */
@@ -92,7 +91,7 @@ final class Aliases {
 	}
 
 	/**
-	 * The stored aliases, with every property present.
+	 * Stored aliases, with every property present.
 	 *
 	 * @param mixed $value Option value to read instead of the stored one.
 	 * @return array{types: array, taxonomies: array, redirect: bool}
@@ -121,7 +120,7 @@ final class Aliases {
 	}
 
 	/**
-	 * The aliasable post types and taxonomies, by kind.
+	 * Aliasable post types and taxonomies, by kind.
 	 *
 	 * @return array{types: array<string, string>, taxonomies: array<string, string>}
 	 */
@@ -133,7 +132,7 @@ final class Aliases {
 	}
 
 	/**
-	 * The alias properties of a kind.
+	 * Alias properties of a kind.
 	 *
 	 * @param string $kind 'types' or 'taxonomies'.
 	 * @return string[]
@@ -143,24 +142,24 @@ final class Aliases {
 	}
 
 	/**
-	 * The registered value of a property before aliasing.
+	 * Registered value of a property before aliasing.
 	 *
 	 * @param string $kind     'types' or 'taxonomies'.
 	 * @param string $key      Object or taxonomy short name.
 	 * @param string $property Property.
-	 * @return string Empty when the type isn't registered, or has no such address.
+	 * @return string Empty when the type is not registered or has no such address.
 	 */
 	public static function original( $kind, $key, $property ) {
 		return isset( self::$originals[ $kind ][ $key ][ $property ] ) ? self::$originals[ $kind ][ $key ][ $property ] : '';
 	}
 
 	/**
-	 * The value of a property in use: the alias, or else the registered value.
+	 * Value of a property in use: the alias, or the registered value.
 	 *
 	 * @param string     $kind     'types' or 'taxonomies'.
 	 * @param string     $key      Object or taxonomy short name.
 	 * @param string     $property Property.
-	 * @param array|null $aliases  Aliases to read, from self::get(). Defaults to the stored ones.
+	 * @param array|null $aliases  Aliases from self::get(). Defaults to the stored ones.
 	 * @return string
 	 */
 	public static function effective( $kind, $key, $property, $aliases = null ) {
@@ -171,7 +170,7 @@ final class Aliases {
 	}
 
 	/**
-	 * Apply aliases to a Galerio post type as it is registered.
+	 * Apply aliases to a Galerio post type at registration.
 	 *
 	 * @param array  $args      Registration arguments.
 	 * @param string $post_type Post type.
@@ -209,7 +208,7 @@ final class Aliases {
 		if ( $archive && '' !== $aliases['types'][ $key ]['archive'] ) {
 			$args['has_archive'] = $aliases['types'][ $key ]['archive'];
 		} elseif ( $archive && true === $args['has_archive'] ) {
-			// An archive at the single slug moves with it.
+			// An archive at the single slug follows it.
 			$args['has_archive'] = self::effective( 'types', $key, 'slug', $aliases );
 		}
 
@@ -217,7 +216,7 @@ final class Aliases {
 	}
 
 	/**
-	 * Apply aliases to a Galerio taxonomy as it is registered.
+	 * Apply aliases to a Galerio taxonomy at registration.
 	 *
 	 * @param array  $args     Registration arguments.
 	 * @param string $taxonomy Taxonomy.
@@ -252,9 +251,8 @@ final class Aliases {
 	/**
 	 * Rename a type in its labels.
 	 *
-	 * Sets the name labels, and replaces the old names in every other label
-	 * the registration provides ("Add New Work" → "Add New Artwork"), in
-	 * capitalised and lower case.
+	 * Sets the name labels and replaces the old names in all other labels ("Add
+	 * New Work" → "Add New Artwork"), in capitalised and lower case.
 	 *
 	 * @param array  $args    Registration arguments.
 	 * @param string $kind    'types' or 'taxonomies'.
@@ -290,7 +288,7 @@ final class Aliases {
 		$labels = isset( $args['labels'] ) ? (array) $args['labels'] : array();
 
 		if ( $replace ) {
-			// Whole words only, longest first, so plurals win over singulars.
+			// Whole words only, longest first, so plurals match before singulars.
 			$words = array_keys( $replace );
 			usort(
 				$words,
@@ -332,7 +330,7 @@ final class Aliases {
 	}
 
 	/**
-	 * Lower-case a name, for mid-sentence use.
+	 * Lower-case a name for use mid-sentence.
 	 *
 	 * @param string $text Text.
 	 * @return string
@@ -342,7 +340,7 @@ final class Aliases {
 	}
 
 	/**
-	 * Upper-case a name, for labels in capitals.
+	 * Upper-case a name.
 	 *
 	 * @param string $text Text.
 	 * @return string
@@ -391,12 +389,12 @@ final class Aliases {
 
 		update_option( self::MOVED_OPTION, $moved, false );
 
-		// Rebuilt on the next request, once the types register with the new slugs.
+		// Rebuilt on the next request, after the types register with the new slugs.
 		delete_option( 'rewrite_rules' );
 	}
 
 	/**
-	 * The old slugs that redirect, old => new.
+	 * Redirected slugs, old => new.
 	 *
 	 * @return array<string, string>
 	 */
@@ -407,11 +405,10 @@ final class Aliases {
 	}
 
 	/**
-	 * Add a slug move to the redirect map.
+	 * Add a slug change to the redirect map.
 	 *
-	 * Earlier moves to the old slug follow it to the new one, so a slug
-	 * renamed twice still redirects in one step. A slug that is back in use
-	 * stops redirecting.
+	 * Earlier redirects to the old slug are updated to avoid chains. Slugs back
+	 * in use are removed.
 	 *
 	 * @param array<string, string> $moved Redirect map, old => new.
 	 * @param string                $from  Old slug.
@@ -438,14 +435,14 @@ final class Aliases {
 	}
 
 	/**
-	 * The new address for a path under an old slug.
+	 * New address for a path under an old slug.
 	 *
 	 * @param string                $path  Request path relative to the home URL, without slashes at either end.
 	 * @param array<string, string> $moved Redirect map, old => new.
-	 * @return string|null New path, or null when the path isn't under an old slug.
+	 * @return string|null New path, or null when the path is not under an old slug.
 	 */
 	public static function moved_path( $path, array $moved ) {
-		// Longest first, so "collection-category" isn't caught by "collection".
+		// Longest first, so "collection-category" is not matched by "collection".
 		uksort(
 			$moved,
 			function ( $a, $b ) {
@@ -467,8 +464,7 @@ final class Aliases {
 	/**
 	 * Redirect a request for an old address to the new one.
 	 *
-	 * Only requests that would otherwise be "not found" are redirected, so
-	 * anything now living at an old slug wins.
+	 * Only applies to 404s, so current content at an old slug takes precedence.
 	 */
 	public static function redirect() {
 		if ( ! is_404() || ! self::get()['redirect'] ) {

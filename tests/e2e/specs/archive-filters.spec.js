@@ -1,6 +1,6 @@
 /**
- * The archive filters: a search, dropdowns that apply as they change, and
- * a panel that opens while anything is in use.
+ * Archive filters: search, dropdowns that apply on change, and a panel that
+ * stays open while filters are in use.
  */
 const { test, expect } = require( '@wordpress/e2e-test-utils-playwright' );
 
@@ -16,7 +16,7 @@ test.describe( 'Archive filters', () => {
 		await expect( panel ).not.toHaveAttribute( 'open', '' );
 		await page.getByText( 'Filters', { exact: true } ).click();
 
-		// The Apply button is only for when scripts are off.
+		// The Apply button is only shown without JavaScript.
 		await expect(
 			page.locator( '.wp-block-galerio-archive-filters__apply' )
 		).toBeHidden();
@@ -30,7 +30,7 @@ test.describe( 'Archive filters', () => {
 			page.locator( '.wp-block-galerio-archive-filters__count' )
 		).toHaveText( '(1 in use)' );
 
-		// Going back to the default isn't clearing: the panel stays open.
+		// Selecting the default option keeps the panel open.
 		await Promise.all( [
 			page.waitForURL( /\?sort=$/ ),
 			page

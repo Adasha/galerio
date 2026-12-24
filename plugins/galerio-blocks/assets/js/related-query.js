@@ -1,11 +1,9 @@
 /**
- * The Query Loop's "Related items" panel: show the items a relationship field
- * of the current item points to, such as a creator's works, in the order
- * arranged on the item, at random, or in the Query Loop's own order.
+ * Adds the "Related items" panel to the Query Loop, which shows the items in a
+ * relationship field of the current item, in saved, random or the query's order.
  *
- * The panel appears where there is a current item: in single templates, and
- * in the content of a type with relationships. The relationships come from
- * `window.galerioRelatedQuery`, added by the Related_Query class.
+ * Available in single templates and in content of types with relationships. The
+ * relationships come from `window.galerioRelatedQuery` (Related_Query class).
  *
  * @param {Object} wp   WordPress's scripts.
  * @param {Object} data Settings from the server.
@@ -36,9 +34,9 @@
 	];
 
 	/**
-	 * The relationships to offer, given what is being edited: the item's own
-	 * type's, the single template's type's, or, in a custom template that
-	 * could be for any type, all of them. None elsewhere.
+	 * Relationships available in the current context: those of the edited item's
+	 * or single template's type, all of them in a generic custom template, or
+	 * none.
 	 *
 	 * @return {Object[]} Relationships.
 	 */
@@ -67,7 +65,7 @@
 		);
 	}
 
-	// For other blocks with the same choice, such as the Carousel.
+	// Shared with other blocks, such as the Carousel.
 	data.useRelations = useRelations;
 
 	addFilter(
@@ -83,10 +81,10 @@
 	);
 
 	/**
-	 * A Query Loop with the panel, where it has relationships to offer.
+	 * Query Loop with the panel, if relationships are available.
 	 *
 	 * @param {Object}                        root           Component props.
-	 * @param {import("react").ComponentType} root.BlockEdit The Query Loop's own editor.
+	 * @param {import("react").ComponentType} root.BlockEdit Query Loop's edit component.
 	 * @param {Object}                        root.props     Its props.
 	 * @return {Element} Element.
 	 */
@@ -110,7 +108,7 @@
 			options.push( known || { key: chosen, label: chosen } );
 		}
 
-		// In a template for any type, say which type each is for.
+		// In generic templates, include the content type in the labels.
 		const types = new Set(
 			options.map( ( relation ) => relation.postType )
 		);

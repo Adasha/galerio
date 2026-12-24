@@ -1,6 +1,6 @@
 /**
- * The folder tree: a column on the left of the Media Library (grid and list
- * views) and the media picker's library.
+ * Folder tree: left column in the Media Library (grid and list views) and media
+ * modal.
  */
 
 $width: 240px;
@@ -22,9 +22,9 @@ $width: 240px;
 	background: #fff;
 }
 
-// The picker positions its parts absolutely; the grid lays them out in flow.
-// Depending on the WordPress version, the wrapper or the list inside it is
-// the positioned one, so both move over.
+// The modal uses absolute positioning, the grid normal flow. Depending on the
+// WordPress version, the wrapper or the inner list is positioned, so offset
+// both.
 .media-modal .attachments-browser.has-galerio-folders {
 
 	.media-toolbar,
@@ -36,10 +36,8 @@ $width: 240px;
 	}
 }
 
-// The Media Library page lays the browser out in flow: the tree becomes a
-// sticky first column beside everything else. The frame around it clips or
-// scrolls its overflow, which would pin the tree to the frame instead of the
-// window.
+// In the grid, the tree is a sticky first column. Reset the overflow of the
+// surrounding frame, which would otherwise become the sticky container.
 #wp-media-grid .media-frame,
 #wp-media-grid .media-frame-content {
 	overflow: visible;
@@ -56,7 +54,7 @@ $width: 240px;
 		grid-column: 2;
 	}
 
-	// Level with the toolbar, which has the same top margin.
+	// Aligned with the toolbar's top margin.
 	> .galerio-folders-column {
 		position: sticky;
 		top: 46px;
@@ -69,7 +67,7 @@ $width: 240px;
 	}
 }
 
-// The list view: the tree beside the table, stacked above it on small screens.
+// List view: tree next to the table, stacked on small screens.
 .galerio-folders-layout {
 	display: grid;
 	grid-template-columns: $width minmax(0, 1fr);
@@ -97,9 +95,8 @@ $width: 240px;
 	}
 }
 
-// The tree narrows the table, and a narrow File column wraps its hidden row
-// actions onto several lines, which makes every row tall. The Folders column
-// holds a short name, so it gives up some width to the File column.
+// Give the File column some of the Folders column's width, so that its row
+// actions do not wrap and increase the row height.
 .galerio-folders-layout .wp-list-table {
 
 	.column-title {
@@ -200,7 +197,7 @@ $width: 240px;
 	white-space: nowrap;
 }
 
-// A new subfolder's form, lined up with the folders inside its parent.
+// Align the form with the parent's subfolders.
 .galerio-folders__inline .galerio-folders__form {
 	padding-left: calc(8px + var(--depth, 0) * 14px + 24px);
 }
@@ -229,8 +226,7 @@ $width: 240px;
 	}
 }
 
-// A person's own folders: their folder icons are amber, chosen or not, so
-// they stand apart from the shared folders.
+// Personal folders have amber icons to distinguish them from shared ones.
 .galerio-folders .is-personal .galerio-folders__icon.dashicons {
 	color: #b98900;
 }
@@ -239,7 +235,7 @@ $width: 240px;
 	background: #f6f7f7;
 }
 
-// A clicked folder shows as chosen; the focus ring is kept for the keyboard.
+// Show the focus ring for keyboard focus only.
 .galerio-folders__row .galerio-folders__item.components-button:focus:not(:focus-visible) {
 	outline: none;
 	box-shadow: none;
@@ -271,7 +267,7 @@ $width: 240px;
 	padding: 8px 16px 0;
 	border-top: 1px solid #f0f0f1;
 
-	// Set apart from the safe actions.
+	// Separate destructive actions from the others.
 	.is-destructive {
 		margin-left: auto;
 	}
@@ -281,7 +277,7 @@ $width: 240px;
 	margin: 8px 16px 0;
 	color: #646970;
 
-	// Stays in the page for screen readers, but takes no room until it speaks.
+	// Keep in the DOM for screen readers, without taking up space while empty.
 	&:empty {
 		margin: 0;
 	}

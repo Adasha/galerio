@@ -1,6 +1,6 @@
 <?php
 /**
- * A work's two titles.
+ * Works' titles.
  *
  * @package Galerio\Core
  */
@@ -12,12 +12,11 @@ use WP_Post;
 defined( 'ABSPATH' ) || exit;
 
 /**
- * Chooses between a work's title and its definitive title.
+ * Selects between a work's title and definitive title.
  *
- * The definitive title is used where the full name matters: the work's own
- * page, cards, carousel slides, search engine data and enquiries. The title is
- * used in passing: links, menus, feeds and lists of names. When a work has only
- * one of them, that one is used everywhere.
+ * The definitive title is used on the work's page, cards, carousel slides,
+ * structured data and enquiries. The title is used in links, menus, feeds and
+ * lists. Each falls back to the other.
  */
 final class Title {
 
@@ -30,10 +29,10 @@ final class Title {
 	}
 
 	/**
-	 * An item's full name: a work's definitive title, or else the title.
+	 * An item's full name: a work's definitive title, or the title.
 	 *
-	 * @param int|WP_Post|null $post Item, defaulting to the current one.
-	 * @return string HTML, as get_the_title() returns.
+	 * @param int|WP_Post|null $post Item. Defaults to the current one.
+	 * @return string HTML, as returned by get_the_title().
 	 */
 	public static function full( $post = null ) {
 		$post       = get_post( $post );
@@ -43,10 +42,10 @@ final class Title {
 	}
 
 	/**
-	 * Use the definitive title where a work has no title.
+	 * Use the definitive title for works without a title.
 	 *
 	 * @param string           $title Title.
-	 * @param int|WP_Post|null $post  Item. Some callers don't say.
+	 * @param int|WP_Post|null $post  Item. Not provided by all callers.
 	 * @return string
 	 */
 	public static function fill( $title, $post = null ) {

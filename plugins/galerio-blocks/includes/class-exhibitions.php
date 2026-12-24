@@ -10,18 +10,17 @@ namespace Galerio\Blocks;
 defined( 'ABSPATH' ) || exit;
 
 /**
- * When a collection is on, from its start and end dates in Galerio Core.
+ * Derives a collection's status from its Galerio Core start and end dates.
  *
- * A collection without a start date has no status. One without an end date
- * stays on from its start.
+ * No start date means no status. No end date means it stays current.
  */
 final class Exhibitions {
 
 	/**
-	 * A collection's dates, as "Y-m-d" or empty.
+	 * A collection's dates.
 	 *
 	 * @param int $post_id Collection.
-	 * @return array With `start` and `end`.
+	 * @return array `start` and `end`, each "Y-m-d" or empty.
 	 */
 	public static function dates( $post_id ) {
 		if ( ! function_exists( 'galerio_get_field' ) || 'galerio_collection' !== get_post_type( $post_id ) ) {
@@ -38,13 +37,13 @@ final class Exhibitions {
 	}
 
 	/**
-	 * Today, in the site's time zone.
+	 * Current date in the site's time zone.
 	 *
 	 * @return string "Y-m-d".
 	 */
 	public static function today() {
 		/**
-		 * Filters the date exhibition statuses are worked out for.
+		 * Filters the date used to determine exhibition statuses.
 		 *
 		 * @param string $today "Y-m-d".
 		 */
@@ -73,7 +72,7 @@ final class Exhibitions {
 	}
 
 	/**
-	 * A status's label.
+	 * Label for a status.
 	 *
 	 * @param string $status Status.
 	 * @return string

@@ -13,7 +13,7 @@ defined( 'ABSPATH' ) || exit;
 
 /**
  * Registers and renders the `galerio/exhibition-dates` block: a collection's
- * opening and closing dates, with an optional upcoming, on now or past label.
+ * opening and closing dates, with an optional status label.
  */
 final class Exhibition_Dates_Block {
 
@@ -70,11 +70,11 @@ final class Exhibition_Dates_Block {
 	}
 
 	/**
-	 * The dates as text with <time> elements.
+	 * Dates as text with <time> elements.
 	 *
 	 * @param string $start  "Y-m-d" or empty.
 	 * @param string $end    "Y-m-d" or empty.
-	 * @param string $format "site" for both dates in the site's format, "short" for a range such as "19 May – 16 June 2023".
+	 * @param string $format "site" for the site's date format, "short" for a range such as "19 May – 16 June 2023".
 	 * @return string HTML, or empty.
 	 */
 	public static function text( $start, $end, $format ) {
@@ -116,7 +116,7 @@ final class Exhibition_Dates_Block {
 	}
 
 	/**
-	 * A date in a <time> element.
+	 * Date in a <time> element.
 	 *
 	 * @param string $date   "Y-m-d".
 	 * @param string $format PHP date format.

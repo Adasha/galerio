@@ -1,14 +1,13 @@
 #!/usr/bin/env bash
 #
-# Prepare a wp-env site for Galerio development: activate Galerio and create
-# demo content. Safe to re-run.
+# Activate Galerio on a wp-env site and create demo content. Safe to re-run.
 #
 # Usage:
 #   tools/seed-demo.sh            seed the development environment (port 8888)
 #   tools/seed-demo.sh --test     seed the test environment (port 8889)
-#   tools/seed-demo.sh --reset    delete demo content, then seed again
-#   tools/seed-demo.sh --more     also add more demo content, for blocks that
-#                                 need many items (not for the test environment)
+#   tools/seed-demo.sh --reset    delete demo content before seeding
+#   tools/seed-demo.sh --more     add content for blocks that need many items
+#                                 (not for the test environment)
 
 set -euo pipefail
 

@@ -1,6 +1,6 @@
 <?php
 /**
- * What a collection's curators may do with it.
+ * Curators' access to collections.
  *
  * @package Galerio\Core
  */
@@ -13,34 +13,29 @@ use WP_Post;
 defined( 'ABSPATH' ) || exit;
 
 /**
- * Lets people edit the collections they curate as if they had added them.
+ * Lets curators edit the collections they curate as if they were the author.
  *
- * A collection has no author: it's credited to its curators, who are profiles.
- * A profile belongs to whoever is its author, so a person curates a collection
- * when a profile of theirs is among its curators. Their role still decides
- * what they can do, as it does with their own: nothing without access to
- * collections, and with Galerio Review their changes are held if they can't
- * publish. Deleting stays with whoever added the collection, and with people
- * who can delete others'.
+ * A user curates a collection when a profile they authored is among its
+ * curators. The user's role still determines what they can do, and deletion
+ * still requires being the author or having delete_others.
  *
- * Only the collection's own list counts, which takes permission to edit it.
- * The other side, a profile's curated collections, saves to that list too, so
- * it accepts only collections the person can already edit.
+ * Only the collection's own list is checked. The reverse field on profiles also
+ * writes to that list, so it only accepts collections the user can already edit.
  */
 final class Curators {
 
 	/**
-	 * The collection's list of curators.
+	 * Field listing a collection's curators.
 	 */
 	const FIELD = 'collection.curators';
 
 	/**
-	 * The other side of it, on profiles.
+	 * Reverse field on profiles.
 	 */
 	const INVERSE = 'profile.curated_collections';
 
 	/**
-	 * Post type they curate.
+	 * Curated post type.
 	 */
 	const TYPE = 'galerio_collection';
 
@@ -54,7 +49,7 @@ final class Curators {
 	}
 
 	/**
-	 * Whether a person is among a collection's curators.
+	 * Whether a user curates a collection.
 	 *
 	 * @param int         $user_id User.
 	 * @param int|WP_Post $post    Collection.
@@ -80,10 +75,10 @@ final class Curators {
 		}
 
 		/**
-		 * Filters whether a person may edit a collection as one of its curators.
-		 * Return false to make curators a credit only.
+		 * Filters whether a user may edit a collection as a curator. Return
+		 * false to make curators a credit only.
 		 *
-		 * @param bool    $is      Whether a profile of theirs is among its curators.
+		 * @param bool    $is      Whether the user curates the collection.
 		 * @param int     $user_id User.
 		 * @param WP_Post $post    Collection.
 		 */
@@ -91,7 +86,7 @@ final class Curators {
 	}
 
 	/**
-	 * The collections a person curates.
+	 * Collections a user curates.
 	 *
 	 * @param int $user_id User.
 	 * @return int[]
@@ -129,12 +124,12 @@ final class Curators {
 	}
 
 	/**
-	 * Ask of a curator what WordPress asks of an item's author.
+	 * Map a curator's capabilities to those of the item's author.
 	 *
-	 * @param string[] $caps    Permissions needed.
-	 * @param string   $cap     Permission asked about.
+	 * @param string[] $caps    Required primitive capabilities.
+	 * @param string   $cap     Requested capability.
 	 * @param int      $user_id User.
-	 * @param array    $args    The item, first.
+	 * @param array    $args    Arguments; the first is the item.
 	 * @return string[]
 	 */
 	public static function filter_caps( $caps, $cap, $user_id, $args ) {
@@ -144,7 +139,7 @@ final class Curators {
 
 		$post = get_post( $args[0] );
 
-		// Permission on a revision or an autosave is permission on its item.
+		// Revisions and autosaves use the parent's permissions.
 		if ( $post && 'revision' === $post->post_type ) {
 			$post = get_post( $post->post_parent );
 		}
@@ -153,7 +148,7 @@ final class Curators {
 			return $caps;
 		}
 
-		// Everyone can read what's published.
+		// Published items are readable by everyone.
 		if ( 0 === strpos( $cap, 'read_' ) && 'publish' === $post->post_status ) {
 			return $caps;
 		}
@@ -167,7 +162,7 @@ final class Curators {
 			? $type->cap->edit_published_posts
 			: $type->cap->edit_posts;
 
-		// Those who may edit everyone's keep the permissions they have.
+		// Users with edit_others keep their existing capabilities.
 		foreach ( $caps as $needed ) {
 			if ( ! user_can( $user_id, $needed ) ) {
 				return array( $own );
@@ -178,11 +173,11 @@ final class Curators {
 	}
 
 	/**
-	 * Keep whose collection it is when a curator saves it. WordPress's quick
-	 * edit would make it theirs, as collections have no author box to send.
+	 * Preserve the author when a curator saves a collection. Quick Edit would
+	 * otherwise assign it to the curator, as collections have no author field.
 	 *
-	 * @param array $data    Post data to be saved.
-	 * @param array $postarr Post data as given.
+	 * @param array $data    Post data to save.
+	 * @param array $postarr Submitted post data.
 	 * @return array
 	 */
 	public static function keep_author( $data, $postarr ) {
@@ -200,9 +195,9 @@ final class Curators {
 	}
 
 	/**
-	 * Let a curator save the boxes other plugins add under the editor. Their
-	 * form names the item's author, which WordPress refuses from someone who
-	 * can't edit others' items. The author is kept by keep_author().
+	 * Drop the submitted author when a curator saves legacy meta boxes.
+	 * WordPress rejects the request from users without edit_others.
+	 * keep_author() preserves the value.
 	 */
 	public static function drop_sent_author() {
 		// phpcs:disable WordPress.Security.NonceVerification.Missing -- Only removes a value, before WordPress checks the form.
@@ -216,14 +211,13 @@ final class Curators {
 	}
 
 	/**
-	 * A collection that saving a profile's list would add or remove, when the
-	 * current user can't edit it. Without this, people could make themselves
-	 * curators.
+	 * Find a collection that saving a profile's list would add or remove but the
+	 * current user cannot edit. Prevents users from making themselves curators.
 	 *
 	 * @param Field $field Field being saved.
 	 * @param mixed $value New value.
-	 * @param int   $id    Profile being saved, or 0 for a new one.
-	 * @return int Collection ID, or 0 when there's none.
+	 * @param int   $id    Profile being saved, or 0 when new.
+	 * @return int Collection ID, or 0 for none.
 	 */
 	public static function refused( Field $field, $value, $id ) {
 		if ( self::INVERSE !== $field->key ) {

@@ -1,6 +1,5 @@
 /**
- * Editor side of the Gallery block: settings in the sidebar and a preview
- * rendered by the server, as on the front end.
+ * Gallery block editor: sidebar settings and a server-rendered preview.
  */
 import { __, _n, sprintf } from '@wordpress/i18n';
 import {
@@ -23,12 +22,12 @@ import ServerSideRender from '@wordpress/server-side-render';
 const FIELDS = window.galerioGallery?.fields || [];
 
 /**
- * The image lists a gallery can show: those of the item it's in. A template
- * or pattern has no item yet, so it offers them all, with the content type
- * added where two share a name. Other content, such as a page, has none.
+ * Image-list fields available to a gallery: those of the current item's type.
+ * Templates and patterns list all fields, adding the content type to duplicate
+ * names. Other content types have none.
  *
- * @param {string|undefined} postType Content type the block is in.
- * @param {string}           selected Key of the field in use, always kept.
+ * @param {string|undefined} postType Content type of the block's context.
+ * @param {string}           selected Key of the current field, which is always included.
  * @return {Object[]} Options for the select control.
  */
 function fieldOptions( postType, selected ) {

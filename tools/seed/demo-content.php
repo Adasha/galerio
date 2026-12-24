@@ -1,12 +1,11 @@
 <?php
 /**
- * Create Galerio demo content.
+ * Creates Galerio demo content.
  *
  * Run with: wp eval-file wp-content/galerio-tools/seed/demo-content.php [reset]
  *
- * Every item created here is tagged with the `_galerio_demo` meta key, so it
- * can be found and removed again with the reset argument. Images are generated
- * with GD, so there are no licensing concerns.
+ * Items are tagged with the `_galerio_demo` meta key, which the reset argument
+ * uses to delete them. Images are generated with GD to avoid licensing issues.
  *
  * @package Galerio\Tools
  */
@@ -26,7 +25,7 @@ require_once ABSPATH . 'wp-admin/includes/image.php';
 const GALERIO_DEMO_META = '_galerio_demo';
 
 /**
- * Delete every post and attachment previously created by this script.
+ * Delete all content created by this script.
  */
 function galerio_demo_reset() {
 	$ids         = get_posts(
@@ -58,14 +57,14 @@ function galerio_demo_reset() {
 }
 
 /**
- * Generate an abstract placeholder artwork and add it to the media library.
+ * Generate an abstract placeholder image and add it to the Media Library.
  *
  * @param string $title   Attachment title.
- * @param int    $seed    Random seed, so the same image is produced every run.
+ * @param int    $seed    Random seed, for reproducible output.
  * @param int    $width   Image width in pixels.
  * @param int    $height  Image height in pixels.
- * @param string $credit  Free-text credit for the image's creator.
- * @param bool   $dark    A dark background, for testing light text and covers over dark images.
+ * @param string $credit  Image credit.
+ * @param bool   $dark    Whether to use a dark background, for testing light text and covers.
  * @return int Attachment ID, or 0 if GD is unavailable.
  */
 function galerio_demo_image( $title, $seed, $width = 1600, $height = 1200, $credit = '', $dark = false ) {
@@ -96,7 +95,7 @@ function galerio_demo_image( $title, $seed, $width = 1600, $height = 1200, $cred
 	$tmp = wp_tempnam( sanitize_title( $title ) . '.jpg' );
 	imagejpeg( $image, $tmp, 85 );
 
-	// Give attachments their own slug so they never take a work's permalink.
+	// Use a distinct slug, to avoid conflicts with the work's permalink.
 	$slug = sanitize_title( $title ) . '-image';
 	$file = array(
 		'name'     => $slug . '.jpg',
@@ -119,7 +118,7 @@ function galerio_demo_image( $title, $seed, $width = 1600, $height = 1200, $cred
 }
 
 /**
- * Block markup for an image, as the editor saves it.
+ * Block markup for an image.
  *
  * @param int    $id      Attachment ID.
  * @param string $caption Optional caption.
@@ -179,10 +178,10 @@ function galerio_demo_save( $object_name, $id, array $values ) {
 }
 
 /**
- * Add an item and tag it as demo content.
+ * Create an item and tag it as demo content.
  *
  * @param string $post_type Post type.
- * @param array  $data      Post fields, whose names start with "post_", and Galerio's fields.
+ * @param array  $data      Post fields (prefixed "post_") and Galerio fields.
  * @param array  $terms     Taxonomy => term names.
  * @return int Post ID.
  */
@@ -313,7 +312,7 @@ function galerio_demo_seed( array $args ) {
 
 	$works  = array();
 	$images = array();
-	// More details for some works, by index.
+	// Additional details, by work index.
 	$more = array(
 		0 => array(
 			'website' => array(
@@ -354,10 +353,10 @@ function galerio_demo_seed( array $args ) {
 				'galerio_label'  => array( 'Demo', $category ),
 			)
 		);
-		// No featured image: works fall back to their definitive image.
+		// No featured image, so that the fallback to the definitive image is used.
 	}
 
-	// Profiles show their work: a featured image of it, and an image in the main text.
+	// Profiles have a featured image and an image in the main text.
 	foreach ( array(
 		'ana'   => 0,
 		'tomos' => 2,
@@ -375,7 +374,7 @@ function galerio_demo_seed( array $args ) {
 		);
 	}
 
-	// Collections: one current exhibition and one permanent collection.
+	// Collections: a current exhibition and a permanent collection.
 	$exhibition_images = array_slice( $images, 0, 4 );
 	$exhibition        = galerio_demo_add(
 		'galerio_collection',
@@ -408,7 +407,7 @@ function galerio_demo_seed( array $args ) {
 			'post_excerpt' => 'Work from the Kiln Collective.',
 			'post_content' => galerio_demo_paragraph( 'Pieces from the collective\'s wood-fired kiln.' )
 				. galerio_demo_gallery_block( array_slice( $images, 4 ) ),
-			// One of this site's own pages, which embeds without a network request.
+			// A page of this site, which embeds without a network request.
 			'embeds'       => array( get_permalink( $works[4] ) ),
 			'profiles'     => array( $profiles['kiln'] ),
 			'curators'     => array( $profiles['ana'] ),
@@ -465,14 +464,12 @@ function galerio_demo_seed( array $args ) {
 }
 
 /**
- * More demo content, for trying blocks that need many items: Query Loops of
- * several rows, row limits and scrolling, carousels, and the exhibitions
- * lists. Four more creators, twelve works, twelve exhibitions (four on now,
- * four upcoming, four past, by today's date) and three articles. About half
- * the images are dark.
+ * Add demo content for blocks that need many items: four creators, twelve works,
+ * twelve exhibitions (four each current, upcoming and past, relative to today)
+ * and three articles. About half the images are dark.
  *
- * Added with `tools/seed-demo.sh --more`, after the main demo content. The
- * test environment doesn't get it, as its tests count the demo items.
+ * Run with `tools/seed-demo.sh --more` after the main content. Not used in the
+ * test environment, whose tests count the demo items.
  */
 function galerio_demo_more() {
 	if ( get_option( 'galerio_demo_more_seeded' ) ) {
@@ -559,8 +556,8 @@ function galerio_demo_more() {
 		}
 	}
 
-	// Exhibitions, by today's date: four on now, four upcoming, four past.
-	// Each is [ title, start, end or '', category, location ].
+	// Exhibitions relative to today: four current, four upcoming, four past. Each is [ title,
+	// start, end or '', category, location ].
 	$exhibitions = array(
 		array( 'Hill Farms', '-10 days', '+3 weeks', 'Exhibitions', 'Main Gallery' ),
 		array( 'Steel and Slate', '-5 weeks', '+10 days', 'Exhibitions', 'Gallery 2' ),
@@ -630,10 +627,9 @@ function galerio_demo_more() {
 }
 
 /**
- * A draft page of Galerio's Query Loops and carousel set up to try their
- * settings: current and upcoming exhibitions in two rows that scroll, works
- * in one row with the rest hidden, and a carousel of exhibitions. Made once;
- * delete the page to have it made again.
+ * Create a draft page for testing Query Loop and carousel settings: current and
+ * upcoming exhibitions in two scrolling rows, works limited to one row, and an
+ * exhibitions carousel. Only created once; delete the page to recreate it.
  */
 function galerio_demo_playground() {
 	if ( get_page_by_path( 'block-playground', OBJECT, 'page' ) ) {

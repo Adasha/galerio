@@ -1,6 +1,5 @@
 /**
- * What fields' values mean to the pane: whether there's one, which fields are
- * wanted because of them, and a section's contents in a line.
+ * Helpers for field values: emptiness, display conditions and section summaries.
  */
 import { __, sprintf } from '@wordpress/i18n';
 import { dateI18n, getSettings } from '@wordpress/date';
@@ -8,10 +7,10 @@ import { dateI18n, getSettings } from '@wordpress/date';
 import { yearText } from './year-field';
 
 /**
- * Whether a field has something in it.
+ * Whether a field has a value.
  *
  * @param {*} value Value.
- * @return {boolean} Whether it has a value. An empty link doesn't, and 0 does.
+ * @return {boolean} False for an empty link, true for 0.
  */
 export function hasValue( value ) {
 	if ( Array.isArray( value ) ) {
@@ -26,11 +25,11 @@ export function hasValue( value ) {
 }
 
 /**
- * Whether another field's value is one that a field waits for.
+ * Whether a field's display conditions are met.
  *
  * @param {Object} field  Field definition.
- * @param {Object} values The item's values by field name.
- * @return {boolean} Whether it's wanted, true for a field that waits for none.
+ * @param {Object} values Item's values by field name.
+ * @return {boolean} True if met, or if there are no conditions.
  */
 function isWanted( field, values ) {
 	return Object.entries( field.showIf ).every( ( [ name, wanted ] ) =>
@@ -41,14 +40,14 @@ function isWanted( field, values ) {
 }
 
 /**
- * The fields of a unit to show. Those that wait for something also show once
- * any of them has a value, so nothing entered is ever out of sight, and stay
- * until the item is saved, so clearing one doesn't take it away mid-edit.
+ * Fields of a unit to show. Conditional fields are also shown while any of them
+ * has a current or saved value, so that data is never hidden and clearing a
+ * field does not remove it mid-edit.
  *
  * @param {Object[]} unit     Fields of the unit.
- * @param {Object}   values   The item's values by field name.
- * @param {Object}   saved    Its values when last saved.
- * @param {boolean}  revealed Whether the person asked for the optional ones.
+ * @param {Object}   values   Item's values by field name.
+ * @param {Object}   saved    Last saved values.
+ * @param {boolean}  revealed Whether the optional fields were revealed.
  * @return {Object[]} Fields to show.
  */
 export function shownFields( unit, values, saved, revealed ) {
@@ -73,12 +72,12 @@ export function shownFields( unit, values, saved, revealed ) {
 }
 
 /**
- * One field's part of a summary: its name, with its value or how many it has
- * where that's short. Private values are left out.
+ * Summary of a field: its label, with a short value or count. Excludes private
+ * values.
  *
  * @param {Object} field Field definition.
  * @param {*}      value Value.
- * @return {string} Text.
+ * @return {string} Summary.
  */
 function summarizeField( field, value ) {
 	let short = '';
@@ -106,11 +105,11 @@ function summarizeField( field, value ) {
 }
 
 /**
- * What's in a group, in a line. Switches aren't counted, as many start on.
+ * One-line summary of a group. Switches are excluded, as many are on by default.
  *
  * @param {Object} group  Group.
- * @param {Object} values The item's values by field name.
- * @return {string} Text.
+ * @param {Object} values Item's values by field name.
+ * @return {string} Summary.
  */
 export function summarize( group, values ) {
 	const filled = group.fields.filter(

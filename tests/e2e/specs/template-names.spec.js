@@ -1,6 +1,6 @@
 /**
- * The theme's templates for content types and taxonomies have names, and
- * aren't offered in each item's Template menu.
+ * Templates for content types and taxonomies have titles, and are not offered in
+ * the item's Template menu.
  */
 const { test, expect } = require( '@wordpress/e2e-test-utils-playwright' );
 

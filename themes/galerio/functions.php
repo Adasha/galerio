@@ -23,14 +23,14 @@ add_filter( 'get_block_templates', 'galerio_name_saved_templates' );
 add_filter( 'pre_get_block_template', 'galerio_name_saved_template_early', 10, 3 );
 
 /**
- * Load the theme's bundled translations, from languages/.
+ * Load the theme's bundled translations.
  */
 function galerio_load_textdomain() {
 	load_theme_textdomain( 'galerio', get_template_directory() . '/languages' );
 }
 
 /**
- * Register the pattern category for the theme's own patterns.
+ * Register the theme's pattern category.
  */
 function galerio_register_pattern_category() {
 	register_block_pattern_category(
@@ -99,7 +99,7 @@ function galerio_register_block_styles() {
 }
 
 /**
- * Register the theme's scripts, loaded only by the blocks that need them.
+ * Register the theme's scripts. Blocks enqueue them as needed.
  */
 function galerio_register_scripts() {
 	wp_register_script(
@@ -115,9 +115,9 @@ function galerio_register_scripts() {
 }
 
 /**
- * Say when a plugin the theme requires isn't active, as WordPress can't make
- * a theme require plugins. Shown to people who can fix it, on the Dashboard,
- * Themes and Plugins screens, with this theme or a child theme of it.
+ * Show a notice when a required plugin is inactive, as WordPress has no plugin
+ * dependencies for themes. Shown on the Dashboard, Themes and Plugins screens to
+ * users who can activate plugins.
  */
 function galerio_missing_plugins_notice() {
 	$screen = get_current_screen();
@@ -149,7 +149,7 @@ function galerio_missing_plugins_notice() {
 }
 
 /**
- * Load the "Stays in view" column script on pages with such a column.
+ * Enqueue the script for "Stays in view" columns.
  *
  * @param string $content Rendered column.
  * @param array  $block   Parsed block.
@@ -165,10 +165,9 @@ function galerio_stays_in_view_script( $content, $block ) {
 
 if ( ! function_exists( 'galerio_theme_text' ) ) {
 	/**
-	 * Prepare a translated text from a pattern: name tokens such as
-	 * "{Collections}" become the site's names for its content types.
+	 * Replace name tokens such as "{Collections}" in translated pattern text.
 	 *
-	 * Without Galerio Core the tokens' braces are dropped, leaving the
+	 * Without Galerio Core, only the braces are removed, which leaves the
 	 * standard names.
 	 *
 	 * @param string $text Translated text.
@@ -183,8 +182,7 @@ if ( ! function_exists( 'galerio_theme_text' ) ) {
 
 if ( ! function_exists( 'galerio_theme_has_block' ) ) {
 	/**
-	 * Whether a block is available, such as one from the Galerio Blocks
-	 * plugin, so a pattern can fall back to another when it isn't.
+	 * Whether a block is registered, so that patterns can use a fallback.
 	 *
 	 * @param string $name Block name, e.g. "galerio/gallery".
 	 * @return bool
@@ -196,8 +194,8 @@ if ( ! function_exists( 'galerio_theme_has_block' ) ) {
 
 if ( ! function_exists( 'galerio_theme_has_related' ) ) {
 	/**
-	 * Whether Query Loops can show related items: Galerio Blocks' Related
-	 * items setting, with Galerio Core's fields.
+	 * Whether Query Loops support related items. Requires Galerio Blocks and
+	 * Galerio Core.
 	 *
 	 * @return bool
 	 */
@@ -208,13 +206,12 @@ if ( ! function_exists( 'galerio_theme_has_related' ) ) {
 
 if ( ! function_exists( 'galerio_related_query' ) ) {
 	/**
-	 * Echo a Query Loop of the current item's related items for a pattern:
-	 * a heading, then the related type's card (card-work, card-article…).
-	 * The whole loop is hidden when nothing is related.
+	 * Echo a Query Loop of related items for a pattern, using the related type's
+	 * card. Hidden when there are no related items.
 	 *
 	 * @param string $key     Relationship field key, e.g. "profile.works".
-	 * @param string $heading Heading, already translated; empty for the field's name.
-	 * @param int    $columns Columns in the grid; 1 for a list.
+	 * @param string $heading Translated heading. Defaults to the field's label.
+	 * @param int    $columns Grid columns; 1 for a list.
 	 */
 	function galerio_related_query( $key, $heading = '', $columns = 3 ) {
 		static $query_id = 100;
@@ -256,25 +253,23 @@ if ( ! function_exists( 'galerio_related_query' ) ) {
 
 if ( ! function_exists( 'galerio_theme_attr' ) ) {
 	/**
-	 * Echo a translated text as a quoted string for a block attribute in a
-	 * pattern's block comment, escaped as the block editor saves it.
-	 *
-	 * Name tokens are kept, for the block to replace as it renders.
+	 * Echo translated text as a quoted JSON string for a block attribute in a
+	 * pattern. Name tokens are kept for the block to replace.
 	 *
 	 * @param string $text Translated text.
 	 */
 	function galerio_theme_attr( $text ) {
-		// serialize_block_attributes() escapes for a block comment: quotes, <, >, & and "--".
+		// serialize_block_attributes() escapes quotes, <, >, & and "--" for block comments.
 		echo substr( serialize_block_attributes( array( (string) $text ) ), 1, -1 ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Escaped for a block comment.
 	}
 }
 
 /**
- * Name the templates WordPress picks by content type or taxonomy, such as
- * single-galerio_work, from the type's own labels.
+ * Set titles for type and taxonomy templates, such as single-galerio_work, based
+ * on the type's labels.
  *
- * Without this the Site Editor shows their file names, and WordPress offers
- * them in every item's Template menu as if they were custom templates.
+ * Otherwise the Site Editor shows their file names, and WordPress offers them as
+ * custom templates for every item.
  *
  * @param array $types Template types: slug => title and description.
  * @return array
@@ -317,8 +312,7 @@ function galerio_template_types( $types ) {
 }
 
 /**
- * Give an edited template still titled with its file name, as the Site
- * Editor saves it, the name from galerio_template_types().
+ * Set the title of an edited template that is still titled with its file name.
  *
  * @param WP_Block_Template|null $template Template.
  * @return WP_Block_Template|null
@@ -337,11 +331,11 @@ function galerio_name_saved_template( $template ) {
 }
 
 /**
- * Name an edited template fetched on its own, as the Site Editor does:
- * get_block_template() returns one saved in the database unfiltered, so
- * look it up here first; see galerio_name_saved_template().
+ * Set the title of an edited template requested individually.
+ * get_block_template() returns templates from the database unfiltered, so look
+ * it up here first.
  *
- * @param WP_Block_Template|null $template      Template found so far.
+ * @param WP_Block_Template|null $template      Template, if already found.
  * @param string                 $id            Template ID, theme//slug.
  * @param string                 $template_type wp_template or wp_template_part.
  * @return WP_Block_Template|null
@@ -361,7 +355,7 @@ function galerio_name_saved_template_early( $template, $id, $template_type ) {
 }
 
 /**
- * Name edited templates in a list; see galerio_name_saved_template().
+ * Set the titles of edited templates in a list.
  *
  * @param WP_Block_Template[] $templates Templates.
  * @return WP_Block_Template[]
@@ -371,12 +365,8 @@ function galerio_name_saved_templates( $templates ) {
 }
 
 /**
- * Mark a cover that shows its item's featured image but finds none, so the
- * theme can show a plain colour band in its place instead of nothing.
- *
- * Galerio Core first falls back to the item's own image (a work's
- * definitive image, a profile's portrait…), so this is for items with no
- * image at all, or whose fallback is turned off.
+ * Mark a cover whose item has no featured image, so that the theme can show a
+ * plain colour band. Runs after Galerio Core's fallback to the item's own image.
  *
  * @param string   $content Rendered cover.
  * @param array    $block   Parsed block.
@@ -403,9 +393,8 @@ function galerio_mark_imageless_cover( $content, $block, $instance ) {
 }
 
 /**
- * Leave out a template's gallery (one with the galerio-template-gallery
- * class) when the item's own content already has a gallery, so the images
- * aren't shown twice. Older sites often placed galleries in the content.
+ * Omit a template's gallery (class galerio-template-gallery) when the item's
+ * content already contains one.
  *
  * @param string   $content  Rendered gallery.
  * @param array    $block    Parsed block.
@@ -428,8 +417,8 @@ function galerio_skip_template_gallery( $content, $block, $instance ) {
 }
 
 /**
- * Leave out the portrait beside a profile's biography (the block with the
- * galerio-portrait class) when the banner above already shows that image.
+ * Omit the portrait next to a profile's biography (class galerio-portrait) when
+ * the banner already shows the same image.
  *
  * @param string   $content  Rendered portrait.
  * @param array    $block    Parsed block.
@@ -448,8 +437,8 @@ function galerio_skip_repeated_portrait( $content, $block, $instance ) {
 }
 
 /**
- * Show titles in the editor as they're typed. The theme puts them in capitals
- * on the site, which would hide whether a name was capitalised properly.
+ * Disable uppercase titles in the editor, so that their actual capitalisation is
+ * visible.
  *
  * @param array $settings Editor settings.
  * @return array
@@ -463,8 +452,7 @@ function galerio_editor_title_as_typed( $settings ) {
 }
 
 /**
- * Add a Card area for template parts, so the Site Editor keeps the cards
- * (card, card-work, card-collection…) apart from headers and footers.
+ * Add a Card area for template parts.
  *
  * @param array $areas Template part areas.
  * @return array
@@ -482,12 +470,12 @@ function galerio_template_part_areas( $areas ) {
 }
 
 /**
- * Draw each item in a list using the Card part with its own type's card,
- * such as card-work for a work, when the theme or the site has one. Lists
- * that mix types (term archives, carousels) then match each type's archive.
+ * Replace the generic Card part with the card of the item's type, e.g.
+ * card-work, if one exists. Keeps lists of mixed types consistent with each
+ * type's archive.
  *
- * The type's card is "card-" and the type's name without "galerio_", so a
- * site can add one for another type, e.g. card-post, in the Site Editor.
+ * The part name is "card-" plus the post type without "galerio_". Sites can add
+ * cards for other types, e.g. card-post.
  *
  * @param array $block Parsed block.
  * @return array
@@ -515,10 +503,10 @@ function galerio_card_for_item( $block ) {
 }
 
 /**
- * The card template part for a content type, if there is one.
+ * Card template part for a post type.
  *
  * @param string $post_type Post type.
- * @return string Part slug, or empty.
+ * @return string Part slug, or empty for none.
  */
 function galerio_card_slug( $post_type ) {
 	static $slugs = array();
@@ -532,13 +520,13 @@ function galerio_card_slug( $post_type ) {
 }
 
 /**
- * The content types whose images open in the lightbox by default.
+ * Post types whose images open in the lightbox by default.
  *
  * @return string[] Post types.
  */
 function galerio_lightbox_post_types() {
 	/**
-	 * Filters the content types whose images open in the lightbox by default.
+	 * Filters the post types whose images open in the lightbox by default.
 	 *
 	 * @param string[] $post_types Post types. Works, collections, articles and profiles.
 	 */
@@ -546,12 +534,10 @@ function galerio_lightbox_post_types() {
 }
 
 /**
- * On works, collections, articles and profiles, an image linked to its own
- * file (WordPress's old "Link to: Media file" for galleries) opens in the
- * lightbox instead, as unlinked images already do. Links to pages stay.
+ * Open images that link to their own file in the lightbox.
  *
- * A profile's own portrait, its featured image, keeps its link and stays out
- * of the lightbox. Images whose lightbox was switched off are left alone.
+ * Links to pages, profile portraits (the featured image) and images with the
+ * lightbox disabled are unchanged.
  *
  * @param array $block Parsed block.
  * @return array
@@ -564,7 +550,7 @@ function galerio_lightbox_linked_image( $block ) {
 	$attrs = $block['attrs'];
 	$link  = isset( $attrs['linkDestination'] ) ? $attrs['linkDestination'] : 'none';
 
-	// Without attachment pages, a link to one ends at the file too.
+	// With attachment pages disabled, attachment links redirect to the file.
 	$to_file = 'media' === $link || ( 'attachment' === $link && ! get_option( 'wp_attachment_pages_enabled' ) );
 
 	if ( ! $to_file || ( isset( $attrs['lightbox']['enabled'] ) && ! $attrs['lightbox']['enabled'] ) ) {

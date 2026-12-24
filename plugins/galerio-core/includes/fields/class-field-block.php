@@ -16,11 +16,9 @@ defined( 'ABSPATH' ) || exit;
 /**
  * Registers and renders the `galerio/field-display` block.
  *
- * Block bindings suit single values in core blocks. This block covers what
- * they can't: formatted text such as a biography, lists such as accolades or
- * related works, and sections that should disappear when empty. It shows the
- * same display HTML as galerio_get_field( $key, $post, 'display' ), and adds
- * images' credits below them.
+ * Covers cases block bindings do not support: formatted text, lists, and
+ * sections that are omitted when empty. Outputs the same HTML as
+ * galerio_get_field( $key, $post, 'display' ), plus image credits.
  */
 final class Field_Block {
 
@@ -69,7 +67,7 @@ final class Field_Block {
 			return '';
 		}
 
-		// The Buttons style needs one link per item, so it always uses a list.
+		// The Buttons style requires one link per item, so it always uses a list.
 		$buttons = isset( $attributes['className'] ) && preg_match( '/(^|\s)is-style-buttons(\s|$)/', $attributes['className'] );
 
 		if ( 'list' === $attributes['layout'] || $buttons ) {
@@ -101,11 +99,11 @@ final class Field_Block {
 	}
 
 	/**
-	 * The heading text: "{field}" becomes the field's label, and name tokens
-	 * such as "{Collections}" the site's names for its types.
+	 * Heading text. "{field}" is replaced with the field's label, and name
+	 * tokens with the site's type names.
 	 *
-	 * @param string $text  Heading as written in the block.
-	 * @param Field  $field Field shown.
+	 * @param string $text  Heading saved in the block.
+	 * @param Field  $field Displayed field.
 	 * @return string
 	 */
 	public static function label( $text, Field $field ) {

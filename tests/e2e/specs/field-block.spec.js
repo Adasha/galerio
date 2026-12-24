@@ -1,5 +1,5 @@
 /**
- * The Galerio Field block in the block editor.
+ * The Field block in the editor.
  */
 const { test, expect } = require( '@wordpress/e2e-test-utils-playwright' );
 

@@ -1,5 +1,5 @@
 /**
- * Choosing which image stands for an item: its featured image or its own.
+ * Selecting the image that represents an item: its featured image or its own.
  */
 const { test, expect } = require( '@wordpress/e2e-test-utils-playwright' );
 
@@ -13,7 +13,7 @@ test.describe( 'Image choice', () => {
 			params: { per_page: 1, search: 'Low Tide' },
 		} );
 		original = work.featured_media;
-		// A featured image as well as its definitive image: another work's.
+		// Use another work's image as the featured image.
 		const [ other ] = await requestUtils.rest( {
 			path: '/wp/v2/galerio_work',
 			params: { per_page: 1, search: 'Copperworks I' },

@@ -8,16 +8,15 @@
 use Galerio\Core\Fields\Reference;
 
 /**
- * The field reference in docs/, generated from the registry.
+ * Tests the generated field reference.
  *
  * @covers \Galerio\Core\Fields\Reference
  */
 class Test_Reference extends Galerio_TestCase {
 
 	/**
-	 * The field reference in docs/ matches the registry.
-	 *
-	 * Run `npm run docs:fields` to regenerate it after changing fields.
+	 * The field reference document matches the registry. Regenerate it with
+	 * `npm run docs:fields`.
 	 */
 	public function test_document_is_up_to_date() {
 		// phpcs:ignore WordPress.WP.AlternativeFunctions.file_get_contents_file_get_contents -- Local file.
@@ -34,7 +33,7 @@ class Test_Reference extends Galerio_TestCase {
 	}
 
 	/**
-	 * Every registered field is listed, with its type in words.
+	 * Every registered field is listed with its type.
 	 */
 	public function test_rows() {
 		$rows = array_column( Reference::rows( galerio_fields() ), null, 'key' );

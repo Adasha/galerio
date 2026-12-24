@@ -1,11 +1,11 @@
 /**
- * An item's fields, in the pane under the editor.
+ * Field editor in the pane under the editor.
  *
- * Groups and fields come from `window.galerioFieldEditor`, added by the
- * Field_Editor class. Changes are edits to the item's `galerio_fields` property
- * holding only the fields that changed, so they're saved with the item, count
- * towards its unsaved changes, and never touch fields this person can't edit.
- * A field with a `meta` key is a setting saved in the item's `meta` instead.
+ * Groups and fields come from `window.galerioFieldEditor` (Field_Editor class).
+ * Changes are stored as edits to the item's `galerio_fields` property with only
+ * the changed fields, so they are saved with the item, mark it as unsaved and do
+ * not affect fields the user cannot edit. Fields with a `meta` key are saved to
+ * the item's `meta` instead.
  */
 import { __, sprintf } from '@wordpress/i18n';
 import {
@@ -37,7 +37,7 @@ import './style.scss';
 
 const PREFERENCES = 'galerio/field-editor';
 
-// The pane starts open, leaving part of the editor showing, until someone changes it.
+// Open the pane by default, leaving part of the editor visible.
 const { setDefaults } = dispatch( preferencesStore );
 setDefaults( 'core/edit-post', {
 	metaBoxesMainIsOpen: true,
@@ -46,7 +46,7 @@ setDefaults( 'core/edit-post', {
 setDefaults( PREFERENCES, { openGroups: [ 'details' ] } );
 
 /**
- * A list of values, one control each, with a way to add and remove them.
+ * List of values with a control each, and buttons to add and remove them.
  *
  * @param {Object}   props              Props.
  * @param {string}   props.label        Field label.
@@ -54,7 +54,7 @@ setDefaults( PREFERENCES, { openGroups: [ 'details' ] } );
  * @param {string[]} props.value        Values.
  * @param {Function} props.onChange     Called with the new values.
  * @param {Function} props.Control      Control for one value.
- * @param {Object}   props.controlProps More props for the control.
+ * @param {Object}   props.controlProps Additional props for the control.
  * @return {Element} The list.
  */
 function ListField( { label, help, value, onChange, Control, controlProps } ) {
@@ -105,7 +105,7 @@ function ListField( { label, help, value, onChange, Control, controlProps } ) {
 }
 
 /**
- * One field's control.
+ * Control for a field.
  *
  * @param {Object}   props          Props.
  * @param {Object}   props.field    Field definition.
@@ -273,10 +273,10 @@ function Field( { field, value, onChange } ) {
 }
 
 /**
- * Whether a field takes the whole width of its unit.
+ * Whether a field uses the full width of its unit.
  *
  * @param {Object} field Field definition.
- * @return {boolean} Whether it's wide.
+ * @return {boolean} Whether the field is wide.
  */
 function isWide( field ) {
 	if ( 'relation' === field.type ) {
@@ -289,18 +289,18 @@ function isWide( field ) {
 }
 
 /**
- * Whether a field is a switch, which goes on a row of its own in its unit.
+ * Whether a field is a switch, which has its own row in its unit.
  *
  * @param {Object} field Field definition.
- * @return {boolean} Whether it's a switch.
+ * @return {boolean} Whether the field is a switch.
  */
 function isSwitch( field ) {
 	return 'boolean' === field.type;
 }
 
 /**
- * Sort a group's fields into layout units: fields next to each other with the
- * same unit go together, and any other field is a unit of its own.
+ * Group fields into layout units: adjacent fields with the same unit are
+ * combined, and others form their own.
  *
  * @param {Object[]} fields Field definitions, in order.
  * @return {Object[][]} Lists of fields.
@@ -322,11 +322,11 @@ function toUnits( fields ) {
 }
 
 /**
- * A unit's class. A unit with a heading, a wide field or several short fields
- * takes the whole row, and its fields line up with the columns around it.
+ * CSS class of a unit. Units with a heading, a wide field or several short
+ * fields span the whole row, aligned to the surrounding columns.
  *
  * @param {Object[]} unit    Fields of the unit.
- * @param {string}   heading Its heading, if any.
+ * @param {string}   heading Unit's heading, if any.
  * @return {string} Class.
  */
 function unitClass( unit, heading ) {
@@ -344,14 +344,14 @@ function unitClass( unit, heading ) {
 }
 
 /**
- * A field in the pane, with its help behind a button next to its label.
+ * Field with a help button next to its label.
  *
  * @param {Object}   props           Props.
  * @param {Object}   props.field     Field definition.
  * @param {*}        props.value     Value.
- * @param {boolean}  props.isPrivate Whether to mark it private.
+ * @param {boolean}  props.isPrivate Whether to show the private marker.
  * @param {Function} props.onChange  Called with the new value.
- * @param {Element}  props.children  Anything to add under it.
+ * @param {Element}  props.children  Additional content below the field.
  * @return {Element} The field.
  */
 function Item( { field, value, isPrivate, onChange, children } ) {
@@ -369,8 +369,7 @@ function Item( { field, value, isPrivate, onChange, children } ) {
 				.filter( Boolean )
 				.join( ' ' ) }
 		>
-			{ /* The control draws its own label, so its text is repeated here,
-			     unseen, to place the button after it. */ }
+			{ /* Hidden copy of the control's label, to position the button. */ }
 			<div
 				className="galerio-field-editor__extras"
 				data-label={ field.label }
@@ -409,15 +408,15 @@ function Item( { field, value, isPrivate, onChange, children } ) {
 }
 
 /**
- * A unit of fields, as a named set when it has a heading. Fields that don't
- * apply to the item are left out, and ones few items need wait for a button.
+ * Unit of fields, rendered as a fieldset when it has a heading. Fields that do
+ * not apply are omitted, and rarely used ones are behind a button.
  *
  * @param {Object}   props          Props.
  * @param {Object[]} props.unit     Fields of the unit.
  * @param {Object}   props.values   The item's values by field name.
- * @param {Object}   props.saved    Its values when last saved.
+ * @param {Object}   props.saved    Last saved values.
  * @param {Function} props.setValue Called with a field and its new value.
- * @return {Element|null} The unit, if any of it applies.
+ * @return {Element|null} Unit, or null if no field applies.
  */
 function Unit( { unit, values, saved, setValue } ) {
 	const [ revealed, setRevealed ] = useState( false );
@@ -429,7 +428,7 @@ function Unit( { unit, values, saved, setValue } ) {
 		( field ) => field.reveal && ! shown.includes( field )
 	);
 
-	// The button goes once it's used, so move on to what it showed.
+	// The button is removed after use, so move focus to the revealed field.
 	useEffect( () => {
 		if ( revealed ) {
 			element.current
@@ -484,9 +483,9 @@ function Unit( { unit, values, saved, setValue } ) {
 }
 
 /**
- * The groups of fields.
+ * Field groups.
  *
- * @return {Element} The panels.
+ * @return {Element} Panels.
  */
 function FieldEditor() {
 	const { values, saved, setValue } = useFields();

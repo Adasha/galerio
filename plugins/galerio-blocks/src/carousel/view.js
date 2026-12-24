@@ -1,19 +1,18 @@
 /**
- * Front end of the Carousel block: turns the server's markup into an Embla
- * carousel with arrows, dots, autoplay and a pause button.
+ * Carousel block front end: initialises Embla with arrows, dots, autoplay and a
+ * pause button.
  *
- * Settings and translated labels come from the wrapper's
- * `data-galerio-carousel` attribute. Without this script the slides scroll
- * sideways, so nothing is lost.
+ * Settings and translated labels come from the wrapper's `data-galerio-carousel`
+ * attribute. Without this script the slides scroll horizontally.
  *
- * Themes and plugins can change a carousel through `wp.hooks` (load your
- * script with the `wp-hooks` dependency):
+ * Extensible through `wp.hooks` (requires the `wp-hooks` dependency):
  *
- * - `galerio.carousel.options` filters Embla's options ( options, element, settings ).
- * - `galerio.carousel.plugins` filters Embla's plugins ( plugins, element, settings ),
- *   for example to add a transition offered through the PHP
+ * - `galerio.carousel.options` filters Embla's options ( options, element,
+ *   settings ).
+ * - `galerio.carousel.plugins` filters Embla's plugins ( plugins, element,
+ *   settings ), e.g. to implement a transition added with the PHP
  *   `galerio_carousel_transitions` filter.
- * - `galerio.carousel.init` runs once a carousel is ready ( embla, element ).
+ * - `galerio.carousel.init` fires when a carousel is ready ( embla, element ).
  */
 import EmblaCarousel from 'embla-carousel';
 import Fade from 'embla-carousel-fade';
@@ -21,7 +20,7 @@ import Fade from 'embla-carousel-fade';
 const BLOCK = 'wp-block-galerio-carousel';
 
 /**
- * Run a `wp.hooks` filter when hooks are loaded on the page.
+ * Apply a `wp.hooks` filter, if hooks are loaded.
  *
  * @param {string}     name  Filter name.
  * @param {unknown}    value Value to filter.
@@ -34,7 +33,7 @@ function applyFilters( name, value, ...args ) {
 }
 
 /**
- * Put a number into a translated label such as "Go to slide %d".
+ * Insert numbers into a translated label, e.g. "Go to slide %d".
  *
  * @param {string}    label   Label with `%d` or `%1$d`, `%2$d` placeholders.
  * @param {...number} numbers Numbers, in order.
@@ -48,9 +47,9 @@ function format( label, ...numbers ) {
 }
 
 /**
- * Bring one carousel to life.
+ * Initialise a carousel.
  *
- * @param {HTMLElement} root The block's wrapper.
+ * @param {HTMLElement} root Block wrapper.
  */
 function init( root ) {
 	let settings;
@@ -93,7 +92,7 @@ function init( root ) {
 	const plugins = settings.transition === 'fade' ? [ Fade() ] : [];
 	const options = {
 		container,
-		// A slide counts as in view once half of it shows.
+		// A slide is in view when at least half of it is visible.
 		inViewThreshold: 0.5,
 		loop: !! settings.loop,
 		duration: settings.duration || 25,
@@ -120,7 +119,7 @@ function init( root ) {
 		button.addEventListener( 'click', () => embla.scrollNext() )
 	);
 
-	// One dot per stop, which is one per slide unless several are in view.
+	// One dot per scroll snap.
 	function buildDots() {
 		if ( ! dotsBox ) {
 			return;
@@ -142,7 +141,7 @@ function init( root ) {
 		} );
 	}
 
-	// The dots and arrows follow the selected stop.
+	// Sync the dots and arrows with the selected snap.
 	function update() {
 		const selected = embla.selectedScrollSnap();
 
@@ -161,8 +160,8 @@ function init( root ) {
 		} );
 	}
 
-	// Slides out of view can't be tabbed into or read out. Faded slides all
-	// sit in the same place, so there only the selected one counts.
+	// Make slides out of view inert. With fade, all slides overlap, so only the selected one is
+	// active.
 	function hideOutOfView() {
 		const inView = new Set(
 			settings.transition === 'fade'
@@ -175,11 +174,9 @@ function init( root ) {
 		} );
 	}
 
-	// Autoplay waits while the pointer is over the carousel (by default only
-	// over a link or control: a carousel that fills the screen usually has the
-	// pointer on it from the start), while keyboard focus is in it, while the
-	// tab is hidden, and for good once someone presses pause. It starts paused
-	// for people who prefer reduced motion.
+	// Autoplay pauses while the pointer is over a link or control (or anywhere on the carousel, if
+	// configured), while focus is inside, and while the tab is hidden. The pause button stops it
+	// permanently. It starts paused with prefers-reduced-motion.
 	let timer = null;
 	let hovering = false;
 	let focused = false;
@@ -221,7 +218,7 @@ function init( root ) {
 	}
 
 	if ( settings.autoplay ) {
-		// A linked image covers the whole slide, so it doesn't count as a control.
+		// Exclude linked images, which cover the whole slide.
 		const interactive = `:is(a, button, input, select, textarea):not(.${ BLOCK }__image-link)`;
 		root.addEventListener( 'pointerover', ( event ) => {
 			let over = false;
@@ -293,8 +290,8 @@ function init( root ) {
 }
 
 /**
- * Whether this page is the block editor, which loads front-end scripts too.
- * Its previews stay still, so blocks can be selected.
+ * Whether the page is the block editor, where previews stay static so that
+ * blocks can be selected.
  *
  * @return {boolean} True in the editor.
  */

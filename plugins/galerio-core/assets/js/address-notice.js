@@ -1,9 +1,9 @@
 /**
- * The editor's warning about a page hidden by an archive (see
- * class-address-notice.php). It follows the title and slug as they change.
+ * Editor warning about a page hidden by an archive (see
+ * class-address-notice.php). Updates with the title and slug.
  *
  * @param {Object} wp   WordPress's scripts.
- * @param {Object} data Archives and the home page, from the server.
+ * @param {Object} data Archives and front page, from the server.
  */
 ( function ( wp, data ) {
 	if ( ! wp || ! data ) {
@@ -14,7 +14,7 @@
 	const { __, sprintf } = wp.i18n;
 
 	const NOTICE = 'galerio-address-notice';
-	// Long enough that typing "Workshops" doesn't warn about "Works".
+	// Debounce, so that typing "Workshops" does not trigger a warning for "Works".
 	const DELAY = 800;
 
 	const normalize = ( url ) => {
@@ -22,7 +22,7 @@
 		try {
 			address = decodeURI( url );
 		} catch {
-			// Kept as it is.
+			// Malformed URI: keep the encoded form.
 		}
 		return address.replace( /\/+$/, '' ).toLowerCase();
 	};
@@ -35,7 +35,7 @@
 			return null;
 		}
 
-		// The address only follows a new parent once it is saved.
+		// The permalink only reflects a new parent after saving.
 		const parent = editor.getEditedPostAttribute( 'parent' ) || 0;
 		if ( parent !== ( editor.getCurrentPostAttribute( 'parent' ) || 0 ) ) {
 			return null;
@@ -58,7 +58,7 @@
 	const update = () => {
 		const archive = hiddenBy();
 
-		// Unchanged, so a notice that was closed stays closed.
+		// Unchanged, so a dismissed notice stays dismissed.
 		if ( archive === shown ) {
 			return;
 		}
@@ -83,7 +83,7 @@
 		);
 	};
 
-	// Every store: the title and slug are kept in another one than core/editor.
+	// Subscribe to all stores, as the title and slug are not stored in core/editor.
 	let last;
 	let timer;
 	subscribe( () => {

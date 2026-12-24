@@ -8,14 +8,14 @@
 use Galerio\Core\Media\Media_Fields;
 
 /**
- * A file's fields show in its details and save from them.
+ * Tests Galerio's fields in attachment details.
  *
  * @covers \Galerio\Core\Media\Media_Fields
  */
 class Test_Media_Fields extends Galerio_TestCase {
 
 	/**
-	 * A file.
+	 * Create a file.
 	 *
 	 * @return int
 	 */
@@ -29,7 +29,7 @@ class Test_Media_Fields extends Galerio_TestCase {
 	}
 
 	/**
-	 * The fields are offered with their values, and save.
+	 * The fields show their values and are saved.
 	 */
 	public function test_fields_show_and_save() {
 		wp_set_current_user( self::factory()->user->create( array( 'role' => 'administrator' ) ) );
@@ -52,7 +52,8 @@ class Test_Media_Fields extends Galerio_TestCase {
 	}
 
 	/**
-	 * Fields not sent are left alone, and people who can't edit the file change nothing.
+	 * Fields not submitted are unchanged, and saving requires permission to edit
+	 * the file.
 	 */
 	public function test_save_limits() {
 		wp_set_current_user( self::factory()->user->create( array( 'role' => 'administrator' ) ) );

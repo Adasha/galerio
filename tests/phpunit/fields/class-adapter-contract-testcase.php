@@ -1,6 +1,6 @@
 <?php
 /**
- * Tests every storage adapter must pass.
+ * Tests shared by all storage adapters.
  *
  * @package Galerio\Tests
  */
@@ -11,8 +11,8 @@ use Galerio\Core\Fields\Field;
 /**
  * Round-trips values of every field type through an adapter.
  *
- * Subclasses provide the adapter. The fields used here are Galerio's own, so
- * storage-backed adapters can save them for real.
+ * Subclasses provide the adapter. Uses Galerio's own fields, so that adapters
+ * can store them.
  */
 abstract class Galerio_Adapter_Contract_TestCase extends Galerio_TestCase {
 
@@ -74,14 +74,14 @@ abstract class Galerio_Adapter_Contract_TestCase extends Galerio_TestCase {
 	}
 
 	/**
-	 * The adapter reports that it can be used.
+	 * The adapter reports as available.
 	 */
 	public function test_is_available() {
 		$this->assertTrue( $this->adapter->is_available() );
 	}
 
 	/**
-	 * Values of each type come back in canonical form.
+	 * Values are returned in canonical form.
 	 *
 	 * @dataProvider data_round_trip
 	 *
@@ -203,7 +203,7 @@ abstract class Galerio_Adapter_Contract_TestCase extends Galerio_TestCase {
 	}
 
 	/**
-	 * Fields that were never saved read as their empty value.
+	 * Unsaved fields return their empty value.
 	 *
 	 * @dataProvider data_unsaved_fields
 	 *
@@ -250,7 +250,7 @@ abstract class Galerio_Adapter_Contract_TestCase extends Galerio_TestCase {
 	}
 
 	/**
-	 * Values belong to one post only.
+	 * Values are stored per post.
 	 */
 	public function test_values_are_per_post() {
 		$field = $this->field( 'work.definitive_title' );
@@ -265,7 +265,7 @@ abstract class Galerio_Adapter_Contract_TestCase extends Galerio_TestCase {
 	}
 
 	/**
-	 * Reading from a post that does not exist returns the empty value.
+	 * Reading from a missing post returns the empty value.
 	 */
 	public function test_missing_post_is_empty() {
 		$field = $this->field( 'work.definitive_title' );

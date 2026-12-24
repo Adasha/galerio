@@ -24,12 +24,12 @@ define( 'GALERIO_CORE_DIR', plugin_dir_path( __FILE__ ) );
 define( 'GALERIO_CORE_URL', plugin_dir_url( __FILE__ ) );
 
 /*
- * This plugin registers the content types (Galerio\Core\Types\Content_Types)
- * and stores fields as post meta. Templates and blocks read fields through the
- * field API below, never from post meta directly.
+ * Registers the content types (Galerio\Core\Types\Content_Types) and stores
+ * fields as post meta. Templates and blocks must read fields through the field
+ * API below, not from post meta.
  *
- * A site can rename the types and move their addresses (Settings → Galerio
- * content types). The aliases are applied while the types are registered.
+ * Aliases (Settings → Galerio content types) are applied while the types are
+ * registered.
  */
 
 require_once GALERIO_CORE_DIR . 'includes/types/class-content-types.php';
@@ -80,7 +80,7 @@ require_once GALERIO_CORE_DIR . 'includes/feeds/class-sitemaps.php';
 require_once GALERIO_CORE_DIR . 'includes/feeds/class-reading-settings.php';
 require_once GALERIO_CORE_DIR . 'includes/terms/class-term-mover.php';
 
-// Galerio isn't hosted on WordPress.org, so its bundled translations in languages/ are loaded here.
+// Not hosted on WordPress.org, so bundled translations need loading explicitly.
 add_action(
 	'init',
 	function () {

@@ -1,7 +1,6 @@
 /**
- * The Exhibition Dates block. The status is a small label a theme can
- * restyle through `.wp-block-galerio-exhibition-dates__status` and its
- * `is-upcoming`, `is-current` and `is-past` classes.
+ * Exhibition Dates block. Themes can restyle the status through this class and
+ * its `is-upcoming`, `is-current` and `is-past` modifiers.
  */
 .wp-block-galerio-exhibition-dates__status {
 	display: inline-block;

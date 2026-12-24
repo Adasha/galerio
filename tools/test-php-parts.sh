@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 #
-# Run PHPUnit for several lists of test classes side by side, each with its own
+# Run PHPUnit for several lists of test classes in parallel, each with its own
 # database tables. Runs inside the test site's container; see test-php.sh.
 #
 # Usage: tools/test-php-parts.sh <Class|Class> [<Class|Class>...]

@@ -1,5 +1,5 @@
 /**
- * Linked drafts: shown in previews, marked, and listed before publishing.
+ * Linked drafts: shown and marked in previews, and listed before publishing.
  */
 const { test, expect } = require( '@wordpress/e2e-test-utils-playwright' );
 
@@ -64,7 +64,7 @@ test.describe( 'Linked drafts', () => {
 			)
 		).toContain( 'Draft: not visible to visitors' );
 
-		// Once the show is public, the draft is in its preview only.
+		// After publication, the draft only appears in the preview.
 		const { link } = await requestUtils.rest( {
 			method: 'POST',
 			path: `/wp/v2/galerio_collection/${ show }`,
@@ -125,7 +125,7 @@ test.describe( 'Linked drafts', () => {
 				path: `/wp/v2/galerio_work/${ id }`,
 				data: { status: 'publish' },
 			} );
-		// Tabs never go to the background in a headless browser.
+		// Simulated, as tabs are never hidden in a headless browser.
 		const comeBack = () =>
 			page.evaluate( () =>
 				document.dispatchEvent( new Event( 'visibilitychange' ) )
@@ -180,7 +180,7 @@ test.describe( 'Linked drafts', () => {
 			fields.getByText( 'Second to publish', { exact: true } )
 		).toBeVisible();
 
-		// Nothing left to check, so coming back asks for nothing.
+		// With no unpublished items left, returning sends no requests.
 		const requests = [];
 		page.on( 'request', ( request ) => {
 			if ( request.url().includes( 'galerio_work' ) ) {

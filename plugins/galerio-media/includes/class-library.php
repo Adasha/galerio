@@ -1,6 +1,6 @@
 <?php
 /**
- * The folder tree in the Media Library and the media picker.
+ * Folder tree in the Media Library and media modal.
  *
  * @package Galerio\Media
  */
@@ -10,13 +10,11 @@ namespace Galerio\Media;
 defined( 'ABSPATH' ) || exit;
 
 /**
- * Loads the folder tree wherever WordPress's media views run (the Media
- * Library grid and the media picker), and connects it to them: the folder
- * chosen in the tree narrows the files shown, and files uploaded while a
- * folder is open go into it.
+ * Loads the folder tree with WordPress's media views. The selected folder
+ * filters the files, and new uploads are assigned to it.
  *
- * The choice travels as `query[galerio_folder]` with the Media Library's own
- * requests: a folder ID, "unfiled" for files in no shared folder, or nothing.
+ * The selection is sent as `query[galerio_folder]`: a folder ID, "unfiled" for
+ * files in no shared folder, or empty.
  */
 final class Library {
 
@@ -33,8 +31,8 @@ final class Library {
 	}
 
 	/**
-	 * Load the tree on the Media Library's list view too, which WordPress
-	 * builds without the media views.
+	 * Enqueue the tree on the Media Library's list view, which does not use the
+	 * media views.
 	 *
 	 * @param string $hook Admin page.
 	 */
@@ -45,16 +43,16 @@ final class Library {
 	}
 
 	/**
-	 * Load the tree's script and styles with the media views.
+	 * Enqueue the tree's script and styles.
 	 *
-	 * @param array $deps Extra script dependencies; the media views by default.
+	 * @param array $deps Script dependencies. Defaults to the media views.
 	 */
 	public static function enqueue( $deps = array( 'media-views' ) ) {
 		if ( ! current_user_can( 'upload_files' ) ) {
 			return;
 		}
 
-		// wp_enqueue_media passes no arguments, but don't rely on it.
+		// do_action() passes an empty string when the action has no arguments.
 		$deps = is_array( $deps ) ? $deps : array( 'media-views' );
 
 		$asset_file = GALERIO_MEDIA_DIR . 'build/folders.asset.php';
@@ -76,9 +74,9 @@ final class Library {
 	}
 
 	/**
-	 * The folder chosen in the tree.
+	 * Selected folder.
 	 *
-	 * @return int|string A folder ID, "unfiled", or 0 for all files.
+	 * @return int|string Folder ID, "unfiled", or 0 for all files.
 	 */
 	private static function chosen() {
 		// phpcs:ignore WordPress.Security.NonceVerification.Recommended, WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- The Media Library's query, nonce-checked by WordPress; parse_choice() sanitises.
@@ -86,7 +84,7 @@ final class Library {
 	}
 
 	/**
-	 * Narrow the Media Library's files to the chosen folder.
+	 * Filter the Media Library query by the selected folder.
 	 *
 	 * @param array $args Query arguments.
 	 * @return array
@@ -102,7 +100,7 @@ final class Library {
 	}
 
 	/**
-	 * Send the uploader's folder field with every upload; the tree sets it.
+	 * Add the folder parameter to uploads. The tree sets its value.
 	 *
 	 * @param array $params Upload parameters.
 	 * @return array
@@ -113,8 +111,8 @@ final class Library {
 	}
 
 	/**
-	 * On the Add New Media File page, opened from the list view with a folder
-	 * open, send that folder with the uploads.
+	 * Pass the folder open in the list view to the Add New Media File page's
+	 * uploads.
 	 *
 	 * @param array $params Upload parameters.
 	 * @return array
@@ -131,7 +129,7 @@ final class Library {
 	}
 
 	/**
-	 * File a new upload in the folder that was open when it was uploaded.
+	 * Assign a new upload to the folder it was uploaded into.
 	 *
 	 * @param int $attachment_id New file.
 	 */

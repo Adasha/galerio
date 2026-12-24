@@ -1,7 +1,7 @@
 /**
- * A Query Loop of cards whose Cover uses the featured image: with one dark
- * image and one light, the cards' shared template part flipped its Cover's
- * `isDark` back and forth, redrawing the editor without end.
+ * Regression test for an infinite render loop in the editor: a dark and a light
+ * featured image toggled `isDark` on the Cover in the cards' shared template
+ * part.
  */
 const fs = require( 'fs' );
 const os = require( 'os' );
@@ -10,11 +10,11 @@ const zlib = require( 'zlib' );
 const { test, expect } = require( '@wordpress/e2e-test-utils-playwright' );
 
 /**
- * A PNG of one grey, written to a temporary file.
+ * Write a single-colour greyscale PNG to a temporary file.
  *
  * @param {string} name  File name.
- * @param {number} value Grey, 0 to 255.
- * @return {string} The file's path.
+ * @param {number} value Grey level, 0 to 255.
+ * @return {string} File path.
  */
 function png( name, value ) {
 	const size = 32;
@@ -129,7 +129,7 @@ test.describe( 'Covers in Query Loops', () => {
 		).toBeVisible();
 		await page.waitForTimeout( 2000 );
 
-		// No redrawing once the images are in.
+		// No re-rendering after the images have loaded.
 		const changes = await editor.canvas.locator( 'body' ).evaluate(
 			( body ) =>
 				new Promise( ( resolve ) => {

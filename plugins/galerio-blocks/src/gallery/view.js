@@ -1,17 +1,15 @@
 /**
- * Front end of the Gallery block: a lightbox for galleries that have one.
+ * Gallery block front end: a lightbox with captions, navigation buttons, arrow
+ * keys and swipes. One dialog is shared by all galleries on the page.
  *
- * Each image already links to its full-size file, so without this script
- * visitors still get the large image. With it, the link opens a dialog with
- * the image, its caption, previous and next buttons, arrow keys, swipes and
- * Escape to close. One dialog serves every gallery on the page.
+ * Without this script, images link to the full-size file.
  */
 const BLOCK = 'wp-block-galerio-gallery';
 
 let dialog = null;
 
 /**
- * Put numbers into a translated label such as "%1$d of %2$d".
+ * Insert numbers into a translated label, e.g. "%1$d of %2$d".
  *
  * @param {string}    label   Label.
  * @param {...number} numbers Numbers, in order.
@@ -24,7 +22,7 @@ function format( label, ...numbers ) {
 }
 
 /**
- * Make an icon button for the dialog.
+ * Create an icon button for the dialog.
  *
  * @param {string} className Modifier class.
  * @param {string} label     Accessible name.
@@ -41,10 +39,10 @@ function button( className, label, path ) {
 }
 
 /**
- * The page's lightbox dialog, made the first time it's needed.
+ * The page's lightbox dialog, created on first use.
  *
  * @param {Object} labels Translated labels.
- * @return {Object} The dialog and its parts.
+ * @return {Object} Dialog and its elements.
  */
 function lightbox( labels ) {
 	if ( dialog ) {
@@ -103,7 +101,7 @@ function lightbox( labels ) {
 	prev.addEventListener( 'click', () => show( dialog.index - 1 ) );
 	next.addEventListener( 'click', () => show( dialog.index + 1 ) );
 
-	// A click on the backdrop, outside the image, closes it.
+	// Close when the backdrop is clicked.
 	element.addEventListener( 'click', ( event ) => {
 		if ( event.target === element ) {
 			element.close();
@@ -141,7 +139,7 @@ function lightbox( labels ) {
 		{ passive: true }
 	);
 
-	// Focus goes back to the image that opened the lightbox.
+	// Return focus to the image that opened the lightbox.
 	element.addEventListener( 'close', () => {
 		document.documentElement.classList.remove( 'has-galerio-lightbox' );
 		dialog.links[ dialog.index ]?.focus();
@@ -151,9 +149,9 @@ function lightbox( labels ) {
 }
 
 /**
- * Show one of the current gallery's images, wrapping round at the ends.
+ * Show an image of the current gallery, wrapping at the ends.
  *
- * @param {number} index Image position.
+ * @param {number} index Image index.
  */
 function show( index ) {
 	const { links } = dialog;
@@ -210,8 +208,8 @@ function init( gallery ) {
 }
 
 /**
- * Whether this page is the block editor, which loads front-end scripts too.
- * Its previews stay still, so blocks can be selected.
+ * Whether the page is the block editor, where previews stay static so that
+ * blocks can be selected.
  *
  * @return {boolean} True in the editor.
  */

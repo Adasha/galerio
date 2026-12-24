@@ -17,64 +17,52 @@ use WP_Query;
 defined( 'ABSPATH' ) || exit;
 
 /**
- * Lets visitors narrow and sort the archives of Galerio's content types, and
- * sites set how many items each archive shows per page.
+ * Filtering, sorting, search and page size for content type archives.
  *
- * Filters are in the page's address, e.g. /works/?medium=oil&sort=title, so
- * a filtered list can be shared and works without JavaScript. The keys are
- * the taxonomies' names without "galerio_" (medium, label, group, role,
- * collection_category, article_category), "q" for words to search for and
- * "sort". They're applied to the page's main query, so a Query Loop that
- * inherits it follows, pages included. Filtered, searched and sorted pages
- * ask search engines not to index them.
+ * State is held in the URL, e.g. /works/?medium=oil&sort=title, and works
+ * without JavaScript. Keys are the taxonomy names without "galerio_", "q" for
+ * search, "sort", and "type" (individual or collective) for profiles while
+ * collective fields are shown. They apply to the main query, so Query Loops that
+ * inherit it follow. Filtered, searched and sorted pages are noindex. Term pages
+ * support sorting only.
  *
- * Profiles also have "type", individual or collective, while the site shows
- * its collective fields.
+ * Search extends WordPress's own through posts_search to public text fields,
+ * term names and related profiles' names (see search_fields()). Every word must
+ * match; a leading "-" excludes a word. Stored values are queried without an
+ * index, which suits up to a few thousand items. WordPress's "s" parameter is
+ * not used because it would load the search results template.
  *
- * The search is WordPress's own (title, excerpt and content, best matches
- * first), widened through its posts_search hook to the type's public text
- * fields, its terms' names and the names of profiles it relates to, such as
- * a work's creator (see search_fields()).
+ * Extend with galerio_archive_filters (taxonomies), galerio_archive_sorts and
+ * the galerio_archive_sort action (orders), and galerio_archive_search_fields
+ * (search).
  *
- * Themes and plugins can change what's offered: galerio_archive_filters (the
- * taxonomies), galerio_archive_sorts with the galerio_archive_sort action
- * (the orders), and galerio_archive_search_fields (what the search looks in).
- * The address works without the block too, e.g. a row of links to
- * ?medium=oil. Each word must match somewhere; a word starting with "-"
- * must not. It reads the stored values directly, with no index, which suits
- * archives of up to a few thousand items. WordPress's "s" isn't used, as it
- * would turn the archive into the search results page.
- *
- * Term pages, such as a medium's, can be sorted but not filtered.
- *
- * The `galerio/archive-filters` block shows the filters as dropdowns that
- * apply as soon as they change.
+ * The `galerio/archive-filters` block renders the controls.
  */
 final class Archives {
 
 	/**
-	 * The page size option: post type => items per page, 0 for WordPress's
-	 * own setting.
+	 * Page size option: post type => items per page, 0 for the WordPress
+	 * setting.
 	 */
 	const PER_PAGE_OPTION = 'galerio_settings_per_page';
 
 	/**
-	 * The sort key in the address.
+	 * URL key for sorting.
 	 */
 	const SORT = 'sort';
 
 	/**
-	 * The search key in the address.
+	 * URL key for searching.
 	 */
 	const SEARCH = 'q';
 
 	/**
-	 * The key in the address for individuals or collectives.
+	 * URL key for individuals or collectives.
 	 */
 	const TYPE = 'type';
 
 	/**
-	 * Longest search, in characters.
+	 * Maximum search length, in characters.
 	 */
 	const MAX_SEARCH = 100;
 
@@ -103,7 +91,7 @@ final class Archives {
 	}
 
 	/**
-	 * The Galerio post type whose archive a query is, if any.
+	 * Galerio post type of an archive query.
 	 *
 	 * @param WP_Query $query Query.
 	 * @return string Post type, or empty.
@@ -151,11 +139,10 @@ final class Archives {
 	}
 
 	/**
-	 * The taxonomies a type's archive can be filtered by: key in the
-	 * address => taxonomy.
+	 * Taxonomies available as filters on a type's archive.
 	 *
 	 * @param string $post_type Post type.
-	 * @return array<string, string>
+	 * @return array<string, string> URL key => taxonomy.
 	 */
 	public static function filters( $post_type ) {
 		$filters = array();
@@ -166,7 +153,7 @@ final class Archives {
 			}
 		}
 
-		// The most telling first: what a work is made of, then its style.
+		// Most specific first.
 		$order = array_flip( array( 'medium', 'role', 'collection_category', 'article_category', 'label', 'group' ) );
 		uksort(
 			$filters,
@@ -176,21 +163,20 @@ final class Archives {
 		);
 
 		/**
-		 * Filters the taxonomies a Galerio archive can be filtered by.
+		 * Filters the taxonomies available on a Galerio archive.
 		 *
-		 * @param array<string, string> $filters   Key in the address => taxonomy.
+		 * @param array<string, string> $filters   URL key => taxonomy.
 		 * @param string                $post_type Post type.
 		 */
 		return (array) apply_filters( 'galerio_archive_filters', $filters, $post_type );
 	}
 
 	/**
-	 * The kinds of profile an archive can be narrowed to: value in the
-	 * address => label.
+	 * Kinds of profile available as a filter.
 	 *
 	 * @param string $post_type Post type, or empty for a term page.
-	 * @return array<string, string> Empty for other types, and while the site
-	 *                               hides its collective fields.
+	 * @return array<string, string> URL value => label. Empty for other types, and while
+	 *                               collective fields are hidden.
 	 */
 	public static function kinds( $post_type ) {
 		if ( 'galerio_profile' !== $post_type || ! Features::enabled( 'show_collective_fields' ) ) {
@@ -204,10 +190,9 @@ final class Archives {
 	}
 
 	/**
-	 * The meta query for a kind of profile. Those never marked either way are
-	 * individuals.
+	 * Meta query for a kind of profile. Unmarked profiles are individuals.
 	 *
-	 * @param string $type One of the keys of kinds().
+	 * @param string $type Key from kinds().
 	 * @return array
 	 */
 	private static function kind_query( $type ) {
@@ -235,8 +220,7 @@ final class Archives {
 	}
 
 	/**
-	 * Whether a type has published items of every kind, so that choosing one
-	 * narrows the archive.
+	 * Whether a type has published items of every kind.
 	 *
 	 * @param string $post_type Post type.
 	 * @return bool
@@ -265,7 +249,7 @@ final class Archives {
 	}
 
 	/**
-	 * The post type a term page lists, when its taxonomy has just one.
+	 * Post type of a term page, when its taxonomy has only one.
 	 *
 	 * @return string Post type, or empty.
 	 */
@@ -277,15 +261,15 @@ final class Archives {
 	}
 
 	/**
-	 * The orders an archive can be sorted in: key => label. The first is the
-	 * default: best match while searching, else the last added.
+	 * Available archive sort orders. The first is the default: relevance while
+	 * searching, otherwise date added.
 	 *
-	 * Dates are when an item was added to the site, which only articles call
-	 * their own, so other types' labels say so.
+	 * Labels for types other than articles state that the date is when the item
+	 * was added to the site.
 	 *
 	 * @param string $post_type Post type, or empty for a term page.
 	 * @param bool   $searching Whether the archive is being searched.
-	 * @return array<string, string>
+	 * @return array<string, string> Key => label.
 	 */
 	public static function sorts( $post_type, $searching = false ) {
 		$sorts = $searching ? array( 'relevance' => __( 'Best match', 'galerio-core' ) ) : array();
@@ -312,11 +296,12 @@ final class Archives {
 		}
 
 		/**
-		 * Filters the orders a Galerio archive can be sorted in. The first is
-		 * the default, applied by WordPress's own order. Apply a sort of your
-		 * own with the galerio_archive_sort action.
+		 * Filters the sort orders of a Galerio archive.
 		 *
-		 * @param array<string, string> $sorts     Key in the address => label.
+		 * The first is the default and uses WordPress's own order. Apply custom
+		 * orders with the galerio_archive_sort action.
+		 *
+		 * @param array<string, string> $sorts     URL key => label.
 		 * @param string                $post_type Post type, or empty for a term page.
 		 * @param bool                  $searching Whether the archive is being searched.
 		 */
@@ -324,8 +309,7 @@ final class Archives {
 	}
 
 	/**
-	 * The filters, search and sort the address asks for, checked: only
-	 * known keys and types, and terms that exist.
+	 * Validated filters, search and sort from the URL.
 	 *
 	 * @param string $post_type Post type, or empty for a term page.
 	 * @return array{terms: array<string, \WP_Term>, type: string, search: string, sort: string}
@@ -358,9 +342,9 @@ final class Archives {
 	}
 
 	/**
-	 * How many filters, searches and sorts are in use.
+	 * Number of filters, searches and sorts in use.
 	 *
-	 * @param array $current As from current().
+	 * @param array $current Value from current().
 	 * @return int
 	 */
 	private static function active( array $current ) {
@@ -368,8 +352,8 @@ final class Archives {
 	}
 
 	/**
-	 * Whether the filters were used to get to this page, even if every one is
-	 * back at its default, as in "?sort=".
+	 * Whether any filter key is in the URL, including empty ones such as
+	 * "?sort=".
 	 *
 	 * @param string $post_type Post type, or empty for a term page.
 	 * @return bool
@@ -389,7 +373,7 @@ final class Archives {
 	 * Items per page for a type's archive.
 	 *
 	 * @param string $post_type Post type.
-	 * @return int 0 for WordPress's own setting.
+	 * @return int 0 for the WordPress setting.
 	 */
 	public static function per_page( $post_type ) {
 		$sizes = (array) get_option( self::PER_PAGE_OPTION, array() );
@@ -398,7 +382,7 @@ final class Archives {
 	}
 
 	/**
-	 * Apply the page size, filters and sort to an archive's main query.
+	 * Apply page size, filters and sort to an archive's main query.
 	 *
 	 * @param WP_Query $query Query.
 	 */
@@ -442,8 +426,8 @@ final class Archives {
 		}
 
 		if ( '' !== $current['search'] ) {
-			// Set now, the archive stays an archive rather than becoming the
-			// search results page; search_sql() widens what's searched.
+			// Set at this stage, "s" does not switch the query to the search results template.
+			// search_sql() extends the search.
 			$query->set( 's', $current['search'] );
 			$query->set( 'galerio_search', $post_type );
 		}
@@ -466,7 +450,7 @@ final class Archives {
 
 			case 'year':
 			case 'year_oldest':
-				// Works with the same year or none are in the default order.
+				// Secondary order for works with the same year or none.
 				$query->set( 'orderby', 'date' );
 				$query->set( 'order', 'DESC' );
 				$query->set( 'galerio_year_order', 'year' === $current['sort'] ? 'DESC' : 'ASC' );
@@ -475,8 +459,8 @@ final class Archives {
 			default:
 				if ( '' !== $current['sort'] ) {
 					/**
-					 * Apply a sort added with the galerio_archive_sorts filter,
-					 * e.g. by setting the query's orderby.
+					 * Applies a custom sort registered with the
+					 * galerio_archive_sorts filter.
 					 *
 					 * @param WP_Query $query     The archive's main query.
 					 * @param string   $sort      Sort key.
@@ -488,10 +472,10 @@ final class Archives {
 	}
 
 	/**
-	 * Break ties between items that sort equally by their ID, so each page of
-	 * an archive continues where the last stopped. Items imported together
-	 * share a date, and without this MySQL can order them differently for each
-	 * page, repeating some and skipping others.
+	 * Add the ID as a final sort key.
+	 *
+	 * Without it, MySQL may order items with equal values (such as imports
+	 * sharing a date) differently on each page, causing repeats and omissions.
 	 *
 	 * @param string   $orderby ORDER BY clause.
 	 * @param WP_Query $query   Query.
@@ -510,10 +494,11 @@ final class Archives {
 	}
 
 	/**
-	 * Put works in order of the year they were made, those without one last
-	 * whichever way round. Years are stored as "1887-01-01", or
-	 * "-0664-01-01" for 664 BCE, and zeros for none. A work dated only in words
-	 * goes by the start of the period they cover (see Date_Words).
+	 * Order works by year, with undated works last in either direction.
+	 *
+	 * Years are stored as "1887-01-01", or "-0664-01-01" for 664 BCE, and zeros
+	 * for none. Works dated only in words use the start of that period (see
+	 * Date_Words).
 	 *
 	 * @param string   $orderby ORDER BY clause.
 	 * @param WP_Query $query   Query.
@@ -528,7 +513,7 @@ final class Archives {
 			return $orderby;
 		}
 
-		// The first number in what's stored is the year.
+		// The year is the first number in the stored value.
 		$year = $wpdb->prepare(
 			"COALESCE(
 				(SELECT MAX(NULLIF(CAST(galerio_y.meta_value AS SIGNED), 0)) FROM {$wpdb->postmeta} galerio_y WHERE galerio_y.post_id = {$wpdb->posts}.ID AND galerio_y.meta_key = %s),
@@ -542,10 +527,11 @@ final class Archives {
 	}
 
 	/**
-	 * The fields an archive's search looks in, besides the title, excerpt
-	 * and content: by default the type's public text fields and its
-	 * relationships to profiles, whose names it matches. Catalogue fields
-	 * count only while the catalogue is on.
+	 * Fields searched in addition to the title, excerpt and content.
+	 *
+	 * Defaults to the type's public text fields and its relationships to
+	 * profiles, matched by name. Catalogue fields are included only while the
+	 * catalogue is on.
 	 *
 	 * @param string $post_type Post type.
 	 * @return string[] Field keys, such as "work.description".
@@ -561,10 +547,11 @@ final class Archives {
 		}
 
 		/**
-		 * Filters the fields a Galerio archive's search looks in. Text fields
-		 * match their words, relationships the titles of the items they point
-		 * to. Private fields, fields worked out from others, and catalogue
-		 * fields while the catalogue is off are left out whatever this says.
+		 * Filters the fields searched on a Galerio archive.
+		 *
+		 * Text fields match on content, relationships on the titles of their
+		 * items. Private and computed fields, and catalogue fields while the
+		 * catalogue is off, are always excluded.
 		 *
 		 * @param string[] $keys      Field keys, such as "work.description".
 		 * @param string   $post_type Post type.
@@ -589,11 +576,9 @@ final class Archives {
 	}
 
 	/**
-	 * Widen an archive's search: each word may match the title, excerpt or
-	 * content, as WordPress searches, or one of search_fields(), or a term's
-	 * name.
+	 * Extend an archive's search to search_fields() and term names.
 	 *
-	 * @param string   $search The search's SQL, from WordPress.
+	 * @param string   $search Search SQL from WordPress.
 	 * @param WP_Query $query  Query.
 	 * @return string
 	 */
@@ -659,8 +644,8 @@ final class Archives {
 	}
 
 	/**
-	 * Filtered, searched and sorted archives ask search engines not to index
-	 * them, as they repeat the archive's items.
+	 * Set noindex on filtered, searched and sorted archives, which duplicate the
+	 * archive's items.
 	 *
 	 * @param array $robots Robots directives.
 	 * @return array
@@ -681,8 +666,8 @@ final class Archives {
 	}
 
 	/**
-	 * When filters leave an archive empty, its No results block says so,
-	 * with a way back, rather than that there's nothing yet.
+	 * Replace the No results message when filters leave an archive empty, with a
+	 * link to clear them.
 	 *
 	 * @param string   $content  Rendered block.
 	 * @param array    $block    Parsed block.
@@ -715,10 +700,10 @@ final class Archives {
 	}
 
 	/**
-	 * Render the block: the filters and sort for the archive being viewed.
+	 * Render the filters and sort for the current archive.
 	 *
 	 * @param array $attributes Block attributes.
-	 * @return string Empty when the page isn't a Galerio archive.
+	 * @return string Empty when the page is not a Galerio archive.
 	 */
 	public static function render( $attributes ) {
 		global $wp_query;
@@ -760,7 +745,7 @@ final class Archives {
 			foreach ( ( $post_type ? self::filters( $post_type ) : array() ) as $key => $taxonomy ) {
 				$terms = self::terms_in_use( $taxonomy, $post_type );
 
-				// A filter with one choice or none can't narrow anything.
+				// A single term cannot narrow the results.
 				if ( count( $terms ) < 2 ) {
 					continue;
 				}
@@ -812,8 +797,7 @@ final class Archives {
 				)
 				: '';
 
-			// Open once the filters are used, until they're cleared, so the
-			// visitor sees what's chosen and can choose again.
+			// Open while filters are in use, so the selection stays visible.
 			$form = sprintf(
 				'<details class="wp-block-galerio-archive-filters__toggle"%1$s><summary class="wp-block-galerio-archive-filters__summary">%2$s%3$s</summary>%4$s</details>',
 				self::used( $post_type ) ? ' open' : '',
@@ -827,7 +811,7 @@ final class Archives {
 	}
 
 	/**
-	 * The terms of a taxonomy that published items of a type have, by name.
+	 * Terms of a taxonomy used by published items of a type, by name.
 	 *
 	 * @param string $taxonomy  Taxonomy.
 	 * @param string $post_type Post type.
@@ -846,8 +830,8 @@ final class Archives {
 			return array();
 		}
 
-		// A taxonomy shared by several types counts every type's items, so
-		// keep only the terms this type's items have.
+		// hide_empty counts items of every type sharing the taxonomy, so limit to this type's
+		// terms.
 		$used = get_posts(
 			array(
 				'post_type'      => $post_type,
@@ -878,9 +862,9 @@ final class Archives {
 	}
 
 	/**
-	 * One dropdown.
+	 * Render a dropdown.
 	 *
-	 * @param string $name     Key in the address.
+	 * @param string $name     URL key.
 	 * @param string $label    Label.
 	 * @param array  $options  Value => text; the empty value is the default.
 	 * @param string $selected Selected value.
@@ -904,11 +888,11 @@ final class Archives {
 	}
 
 	/**
-	 * The block's script and styles. The script applies a dropdown's choice
-	 * as soon as it's made and leaves defaults out of the address, but for one
-	 * when there's nothing else, which keeps the panel open; without it, the
-	 * Apply button does. A search is sent with its own button or
-	 * Enter.
+	 * Register the block's script and styles.
+	 *
+	 * The script applies dropdown changes immediately and omits default values
+	 * from the URL, except for one when no others remain, which keeps the panel
+	 * open. Search is submitted with its button or Enter.
 	 */
 	private static function assets() {
 		if ( wp_script_is( 'galerio-archive-filters' ) ) {
@@ -944,7 +928,7 @@ final class Archives {
 		wp_enqueue_style( 'galerio-archive-filters' );
 		wp_add_inline_style(
 			'galerio-archive-filters',
-			// Layout only, at no specificity, so a theme's styles win.
+			// Layout only, with zero specificity so that theme styles take precedence.
 			':where(.wp-block-galerio-archive-filters__form){display:flex;flex-wrap:wrap;align-items:flex-end;gap:0.75em 1.5em;}
 			:where(.wp-block-galerio-archive-filters__toggle) > :where(.wp-block-galerio-archive-filters__form){margin-top:0.75em;}
 			:where(.wp-block-galerio-archive-filters__field){margin:0;}
@@ -963,7 +947,7 @@ final class Archives {
 	}
 
 	/**
-	 * The page size settings on Settings → Reading.
+	 * Register the page size settings on Settings → Reading.
 	 */
 	public static function register_settings() {
 		register_setting(
@@ -986,7 +970,7 @@ final class Archives {
 	}
 
 	/**
-	 * Keep whole numbers for Galerio's types only.
+	 * Keep integers for Galerio's types only.
 	 *
 	 * @param mixed $value Submitted value.
 	 * @return array<string, int>
@@ -1006,7 +990,7 @@ final class Archives {
 	}
 
 	/**
-	 * The page size fields.
+	 * Render the page size fields.
 	 */
 	public static function per_page_field() {
 		echo '<fieldset>';
@@ -1034,7 +1018,7 @@ final class Archives {
 	}
 
 	/**
-	 * Galerio's post types with archives.
+	 * Galerio post types with archives.
 	 *
 	 * @return string[]
 	 */

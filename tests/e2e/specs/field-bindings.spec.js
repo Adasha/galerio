@@ -1,5 +1,5 @@
 /**
- * The `galerio/field` block bindings source in the block editor.
+ * The `galerio/field` block bindings source in the editor.
  */
 const { test, expect } = require( '@wordpress/e2e-test-utils-playwright' );
 

@@ -10,19 +10,19 @@ namespace Galerio\Review;
 defined( 'ABSPATH' ) || exit;
 
 /**
- * Starts Galerio Review if Galerio Core is recent enough. Before 0.29.0 it could
- * keep its data in Pods, which copies relationships between items as they're
- * saved, so a held copy wasn't safe.
+ * Starts Galerio Review if the Galerio Core version is supported. Versions
+ * before 0.29.0 could store data in Pods, which syncs relationships on save and
+ * is incompatible with held copies.
  */
 final class Plugin {
 
 	/**
-	 * Oldest Galerio Core it works with.
+	 * Minimum Galerio Core version.
 	 */
 	const CORE = '0.29.0-alpha.1';
 
 	/**
-	 * Start, or explain why not.
+	 * Initialise the plugin, or show a notice if requirements are not met.
 	 */
 	public static function boot() {
 		if ( self::ready() ) {
@@ -33,7 +33,7 @@ final class Plugin {
 	}
 
 	/**
-	 * Hook every part into WordPress.
+	 * Initialise all components.
 	 */
 	public static function init() {
 		Access::init();
@@ -49,7 +49,7 @@ final class Plugin {
 	}
 
 	/**
-	 * Whether the site has what the plugin needs.
+	 * Whether the requirements are met.
 	 *
 	 * @return bool
 	 */
@@ -58,7 +58,7 @@ final class Plugin {
 	}
 
 	/**
-	 * Say that changes aren't being held, so no one relies on it.
+	 * Warn that changes are not being held.
 	 */
 	public static function notice() {
 		if ( ! current_user_can( 'activate_plugins' ) ) {

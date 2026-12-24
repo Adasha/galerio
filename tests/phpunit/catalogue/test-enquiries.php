@@ -8,14 +8,14 @@
 use Galerio\Core\Catalogue\Enquiries;
 
 /**
- * The enquiry form on works for sale, sent by email.
+ * Tests the enquiry form and its email.
  *
  * @covers \Galerio\Core\Catalogue\Enquiries
  */
 class Test_Enquiries extends Galerio_TestCase {
 
 	/**
-	 * Turn the catalogue on and catch mail.
+	 * Turn the catalogue on and capture mail.
 	 */
 	public function set_up() {
 		parent::set_up();
@@ -24,7 +24,7 @@ class Test_Enquiries extends Galerio_TestCase {
 	}
 
 	/**
-	 * Leave the settings as they were.
+	 * Restore the settings.
 	 */
 	public function tear_down() {
 		delete_option( 'galerio_settings_catalogue' );
@@ -34,7 +34,7 @@ class Test_Enquiries extends Galerio_TestCase {
 	}
 
 	/**
-	 * A published work with catalogue values.
+	 * Create a published work with catalogue values.
 	 *
 	 * @param array $values Field name => value.
 	 * @return int Work ID.
@@ -56,7 +56,7 @@ class Test_Enquiries extends Galerio_TestCase {
 	}
 
 	/**
-	 * The block as rendered for a work.
+	 * Render the block for a work.
 	 *
 	 * @param int $work Work ID.
 	 * @return string
@@ -74,10 +74,10 @@ class Test_Enquiries extends Galerio_TestCase {
 	}
 
 	/**
-	 * A signed time the form was shown at.
+	 * Signed render time of a form.
 	 *
 	 * @param int $work    Work ID.
-	 * @param int $seconds How long ago.
+	 * @param int $seconds Age in seconds.
 	 * @return string
 	 */
 	private function shown( $work, $seconds ) {
@@ -89,10 +89,10 @@ class Test_Enquiries extends Galerio_TestCase {
 	}
 
 	/**
-	 * A filled-in form.
+	 * Valid form fields.
 	 *
 	 * @param int   $work  Work ID.
-	 * @param array $extra Fields that differ.
+	 * @param array $extra Fields to override.
 	 * @return array
 	 */
 	private function fields( $work, array $extra = array() ) {
@@ -109,7 +109,7 @@ class Test_Enquiries extends Galerio_TestCase {
 	}
 
 	/**
-	 * The form shows only for works for sale with no dealer, while the
+	 * The form is only shown for works for sale without a dealer, while the
 	 * catalogue is on.
 	 */
 	public function test_shown_for_works_for_sale() {
@@ -140,7 +140,7 @@ class Test_Enquiries extends Galerio_TestCase {
 	}
 
 	/**
-	 * After sending, the visitor sees a thank-you or what went wrong.
+	 * The result of a submission is shown.
 	 */
 	public function test_result_messages() {
 		$work = $this->work( array( 'availability' => 'available' ) );
@@ -159,7 +159,7 @@ class Test_Enquiries extends Galerio_TestCase {
 	}
 
 	/**
-	 * An enquiry is emailed with the work's details, to answer by replying.
+	 * The email contains the work's details and a Reply-To address.
 	 */
 	public function test_sends_email() {
 		update_option( 'galerio_settings_enquiry_email', 'sales@gallery.example' );
@@ -185,7 +185,7 @@ class Test_Enquiries extends Galerio_TestCase {
 	}
 
 	/**
-	 * Without an address of its own, enquiries go to the site's admin.
+	 * Enquiries go to the site administrator if no address is set.
 	 */
 	public function test_recipient_fallback() {
 		$this->assertSame( get_option( 'admin_email' ), Enquiries::recipient() );
@@ -195,8 +195,8 @@ class Test_Enquiries extends Galerio_TestCase {
 	}
 
 	/**
-	 * Spam looks sent but isn't: the hidden field filled in, sent too soon,
-	 * or a time that wasn't signed for this work.
+	 * Spam reports success but is not sent: honeypot filled in, sent too soon,
+	 * or an invalid signature.
 	 */
 	public function test_spam_is_dropped() {
 		$work  = $this->work( array( 'availability' => 'available' ) );
@@ -218,7 +218,7 @@ class Test_Enquiries extends Galerio_TestCase {
 	}
 
 	/**
-	 * Missing or wrong details are sent back.
+	 * Missing and invalid fields are rejected.
 	 */
 	public function test_invalid() {
 		$work = $this->work( array( 'availability' => 'available' ) );

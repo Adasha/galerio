@@ -1,5 +1,5 @@
 /**
- * One link or a list of them: an address and optional display text.
+ * Link field with one or multiple links, each a URL with optional display text.
  */
 import { __ } from '@wordpress/i18n';
 import {
@@ -12,11 +12,11 @@ import {
 const EMPTY = { url: '', label: '', offline: false };
 
 /**
- * The field.
+ * Link field.
  *
  * @param {Object} props          Props.
  * @param {Object} props.field    Field definition.
- * @param {*}      props.value    A link or a list of links.
+ * @param {*}      props.value    Link or list of links.
  * @param {Object} props.onChange Called with the new value.
  * @return {Element} The field.
  */

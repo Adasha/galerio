@@ -8,15 +8,15 @@
 use Galerio\Core\Feeds\Feeds;
 
 /**
- * Feeds carry images, real creators, key details and clean content, and the
- * main feed can include articles.
+ * Tests images, creators, details and content in feeds, and articles in the main
+ * feed.
  *
  * @covers \Galerio\Core\Feeds\Feeds
  */
 class Test_Feeds extends Galerio_TestCase {
 
 	/**
-	 * Leave the setting as it was.
+	 * Restore the setting.
 	 */
 	public function tear_down() {
 		delete_option( Feeds::ARTICLES_OPTION );
@@ -24,9 +24,9 @@ class Test_Feeds extends Galerio_TestCase {
 	}
 
 	/**
-	 * A work by a profile, in a given year.
+	 * Create a work with a creator and year.
 	 *
-	 * @return int[] Work and creator.
+	 * @return int[] Work and creator IDs.
 	 */
 	private function work() {
 		$creator = self::factory()->post->create(
@@ -48,7 +48,7 @@ class Test_Feeds extends Galerio_TestCase {
 	}
 
 	/**
-	 * Load a feed and step its loop to an item, as the feed template does.
+	 * Load a feed and advance its loop to an item.
 	 *
 	 * @param string $url  Feed.
 	 * @param int    $post Item.
@@ -65,7 +65,7 @@ class Test_Feeds extends Galerio_TestCase {
 	}
 
 	/**
-	 * Interactive markup is left out of feed content.
+	 * Interactive markup is removed from feed content.
 	 */
 	public function test_clean() {
 		$html = '<figure data-wp-interactive="core/image" class="wp-lightbox-container"><img data-wp-on--click="actions.showLightbox" src="a.jpg" alt="" /><button
@@ -82,7 +82,7 @@ class Test_Feeds extends Galerio_TestCase {
 	}
 
 	/**
-	 * A work's details lead its content, and its creator is its dc:creator.
+	 * Content starts with the work's details, and dc:creator is its creator.
 	 */
 	public function test_work_item() {
 		list( $work ) = $this->work();
@@ -97,7 +97,7 @@ class Test_Feeds extends Galerio_TestCase {
 	}
 
 	/**
-	 * An item with nobody named is by the site, not the user who posted it.
+	 * Items without a credited person use the site name, not the post author.
 	 */
 	public function test_author_falls_back_to_site() {
 		$collection = self::factory()->post->create( array( 'post_type' => 'galerio_collection' ) );
@@ -126,7 +126,7 @@ class Test_Feeds extends Galerio_TestCase {
 	}
 
 	/**
-	 * The main feed lists articles only when the setting is on.
+	 * The main feed includes articles only when enabled.
 	 */
 	public function test_articles_in_main_feed() {
 		self::factory()->post->create( array( 'post_type' => 'galerio_article' ) );
@@ -141,14 +141,14 @@ class Test_Feeds extends Galerio_TestCase {
 		$this->assertContains( 'galerio_article', $types );
 		$this->assertContains( 'post', $types );
 
-		// Other feeds are left alone.
+		// Other feeds are unchanged.
 		$this->go_to( get_post_type_archive_feed_link( 'galerio_work' ) );
 		$this->assertSame( 'galerio_work', $GLOBALS['wp_query']->get( 'post_type' ) );
 	}
 
 	/**
-	 * The exhibitions feed is in order of opening date, latest first, with
-	 * undated ones last.
+	 * The collections feed is ordered by opening date, descending, with undated
+	 * ones last.
 	 */
 	public function test_exhibitions_order() {
 		$start   = galerio_fields()->get( 'collection.start_date' );

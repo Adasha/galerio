@@ -11,7 +11,7 @@ use Galerio\Core\Fields\Field;
 use Galerio\Core\Fields\Field_Block;
 
 /**
- * Type names in labels, through tokens such as "{Collections}".
+ * Tests name tokens in labels, e.g. "{Collections}".
  *
  * @covers \Galerio\Core\Aliases\Names
  * @covers \Galerio\Core\Fields\Field_Block::label
@@ -49,14 +49,14 @@ class Test_Names extends Galerio_TestCase {
 	}
 
 	/**
-	 * Without aliases, tokens give the registered names.
+	 * Without aliases, tokens expand to the registered names.
 	 */
 	public function test_registered_names() {
 		$this->assertSame( 'Collections: related works', Names::expand( '{Collections}: related {works}' ) );
 	}
 
 	/**
-	 * Tokens give the site's names, in the token's case.
+	 * Tokens expand to the site's names, preserving case.
 	 */
 	public function test_aliased_names() {
 		$this->alias();
@@ -69,7 +69,7 @@ class Test_Names extends Galerio_TestCase {
 	}
 
 	/**
-	 * Themes reach the names through galerio_expand_names().
+	 * Expands tokens with galerio_expand_names().
 	 */
 	public function test_expand_names_function() {
 		$this->alias();
@@ -78,7 +78,7 @@ class Test_Names extends Galerio_TestCase {
 	}
 
 	/**
-	 * Unknown tokens and other text are left alone.
+	 * Unknown tokens and other text are unchanged.
 	 */
 	public function test_unknown_tokens() {
 		$this->assertSame( '{Things} and {field} {WORKS}', Names::expand( '{Things} and {field} {WORKS}' ) );
@@ -97,7 +97,7 @@ class Test_Names extends Galerio_TestCase {
 	}
 
 	/**
-	 * The Field block's heading takes "{field}" and name tokens.
+	 * The Field block's heading supports "{field}" and name tokens.
 	 */
 	public function test_field_block_heading() {
 		$this->alias();

@@ -1,6 +1,6 @@
 /**
- * Editor side of the Carousel block: settings in the sidebar, with a preview
- * rendered by the server for the block's own query, or the wrapped Query Loop.
+ * Carousel block editor: sidebar settings, and a server-rendered preview or the
+ * wrapped Query Loop.
  */
 import { __, _x } from '@wordpress/i18n';
 import {
@@ -22,7 +22,7 @@ import { useState } from '@wordpress/element';
 import ServerSideRender from '@wordpress/server-side-render';
 
 /**
- * A Query Loop to start from, with a featured image and title per item.
+ * Default Query Loop, with a featured image and title per item.
  */
 const LOOP_TEMPLATE = [
 	[
@@ -89,9 +89,9 @@ const RELATED_ORDERS = [
 const NO_RELATIONS = () => EMPTY;
 
 /**
- * The current item's relationships, as the Query Loop's Related items
- * setting offers them, when Galerio Core is active. That script loads
- * first, so the choice is the same on every render.
+ * Relationships of the current item, from the Query Loop's Related items panel.
+ * Requires Galerio Core. That script loads first, so the hook is constant
+ * between renders.
  *
  * @return {Object[]} Relationships.
  */
@@ -100,7 +100,7 @@ function useRelations() {
 }
 
 /**
- * The transitions offered, including any added by the PHP filter.
+ * Available transitions, including those added by the PHP filter.
  *
  * @return {Object[]} Options with `label` and `value`.
  */
@@ -114,15 +114,15 @@ function transitionOptions() {
 }
 
 /**
- * Pick records by name in a token field, storing their IDs in order.
+ * Token field for selecting records by name. Stores their IDs in order.
  *
  * @param {Object}                  props
  * @param {string}                  props.label    Field label.
  * @param {string}                  props.help     Help text.
  * @param {Object[]}                props.records  Known records, each with `id` and `name`.
- * @param {number[]}                props.value    Chosen IDs.
+ * @param {number[]}                props.value    Selected IDs.
  * @param {(ids: number[]) => void} props.onChange Receives the new IDs.
- * @param {(text: string) => void}  props.onSearch Receives the text typed so far.
+ * @param {(text: string) => void}  props.onSearch Receives the current input.
  */
 function RecordTokens( { label, help, records, value, onChange, onSearch } ) {
 	const byId = new Map( records.map( ( record ) => [ record.id, record ] ) );
@@ -312,17 +312,17 @@ function QuerySettings( { attributes, setAttributes } ) {
 }
 
 /**
- * The settings for latest or chosen items: content type, chosen items,
- * number, order and terms.
+ * Settings for the latest or selected items: content type, selection, number,
+ * order and terms.
  *
  * @param {Object}                 props
  * @param {Object}                 props.attributes    Block attributes.
  * @param {(next: Object) => void} props.setAttributes Attribute setter.
- * @param {Object[]}               props.postTypes     Content types to offer.
- * @param {Object[]}               props.posts         Items to choose from.
+ * @param {Object[]}               props.postTypes     Available content types.
+ * @param {Object[]}               props.posts         Available items.
  * @param {Object[]}               props.taxonomies    The type's taxonomies.
  * @param {Object[]}               props.termRecords   The taxonomy's terms.
- * @param {(text: string) => void} props.setSearch     Search for items.
+ * @param {(text: string) => void} props.setSearch     Item search setter.
  */
 function UnrelatedSettings( {
 	attributes,
@@ -433,7 +433,7 @@ function UnrelatedSettings( {
 }
 
 /**
- * Template parts a slide can be drawn from: any but headers and footers.
+ * Template parts available for slides, excluding headers and footers.
  *
  * @return {Object[]} Options with `label` and `value`.
  */

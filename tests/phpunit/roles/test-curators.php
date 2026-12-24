@@ -9,7 +9,7 @@ use Galerio\Core\Roles\Curators;
 use Galerio\Core\Roles\Type_Capabilities;
 
 /**
- * Curators can edit the collections they curate.
+ * Tests curators' access to collections.
  *
  * @covers \Galerio\Core\Roles\Curators
  * @covers \Galerio\Core\Fields\Rest
@@ -17,28 +17,28 @@ use Galerio\Core\Roles\Type_Capabilities;
 class Test_Curators extends Galerio_TestCase {
 
 	/**
-	 * Someone who curates.
+	 * Curator.
 	 *
 	 * @var int
 	 */
 	private $curator;
 
 	/**
-	 * Their profile.
+	 * The curator's profile.
 	 *
 	 * @var int
 	 */
 	private $profile;
 
 	/**
-	 * A published collection added by someone else.
+	 * Published collection by another author.
 	 *
 	 * @var int
 	 */
 	private $collection;
 
 	/**
-	 * Make a curator and a collection, not yet linked.
+	 * Create a curator and an unrelated collection.
 	 */
 	public function set_up() {
 		parent::set_up();
@@ -71,7 +71,7 @@ class Test_Curators extends Galerio_TestCase {
 	}
 
 	/**
-	 * Credit profiles as curators.
+	 * Set a collection's curators.
 	 *
 	 * @param int   $collection Collection.
 	 * @param int[] $profiles   Profiles.
@@ -81,7 +81,7 @@ class Test_Curators extends Galerio_TestCase {
 	}
 
 	/**
-	 * Being credited opens the collection for editing, and nothing else.
+	 * Curators can edit the collection but not delete it.
 	 */
 	public function test_curators_edit_but_do_not_delete() {
 		$this->assertFalse( user_can( $this->curator, 'edit_post', $this->collection ) );
@@ -97,7 +97,7 @@ class Test_Curators extends Galerio_TestCase {
 	}
 
 	/**
-	 * Featured profiles have no say in it.
+	 * Featured profiles do not grant access.
 	 */
 	public function test_featured_people_are_not_curators() {
 		galerio_fields()->save( galerio_fields()->get( 'collection.profiles' ), $this->collection, array( $this->profile ) );
@@ -106,7 +106,7 @@ class Test_Curators extends Galerio_TestCase {
 	}
 
 	/**
-	 * A curator can do only what their role lets them do with their own.
+	 * Curators' access is limited by their role.
 	 */
 	public function test_the_role_sets_the_limit() {
 		$draft   = $this->item( 'galerio_collection', 1, 'draft' );
@@ -140,7 +140,7 @@ class Test_Curators extends Galerio_TestCase {
 	}
 
 	/**
-	 * It's the profile's author who curates, and a site can turn it off.
+	 * Access belongs to the profile's author and can be filtered.
 	 */
 	public function test_follows_the_profile_and_the_filter() {
 		$this->credit( $this->collection, array( $this->profile ) );
@@ -179,8 +179,8 @@ class Test_Curators extends Galerio_TestCase {
 	}
 
 	/**
-	 * People can't make themselves curators, nor drop out of a collection they
-	 * can't edit, from their profile.
+	 * Users cannot add or remove themselves as curators of a collection they
+	 * cannot edit.
 	 */
 	public function test_nobody_makes_themselves_a_curator() {
 		$own = $this->item( 'galerio_collection', $this->curator );
@@ -195,7 +195,7 @@ class Test_Curators extends Galerio_TestCase {
 
 		$this->assertSame( 200, $this->save_curated( $this->profile, array( $own ) )->get_status() );
 
-		// Stored on their profile only, the link gives nothing.
+		// A link stored only on the profile grants no access.
 		add_post_meta( $this->profile, 'curated_collections', $this->collection );
 		$this->assertFalse( user_can( $this->curator, 'edit_post', $this->collection ) );
 		$this->assertNotContains( $this->collection, Curators::curated( $this->curator ) );
@@ -207,8 +207,8 @@ class Test_Curators extends Galerio_TestCase {
 	}
 
 	/**
-	 * The profile's box offers only what the person could choose, and lists
-	 * include the drafts they curate.
+	 * The profile field only offers collections the user can edit, and lists
+	 * include drafts they curate.
 	 */
 	public function test_lists_match_what_curators_can_edit() {
 		$own   = $this->item( 'galerio_collection', $this->curator );
@@ -241,8 +241,8 @@ class Test_Curators extends Galerio_TestCase {
 	}
 
 	/**
-	 * Saving doesn't make the collection the curator's: neither quick edit,
-	 * which sends no author, nor other plugins' boxes, which send the author.
+	 * Saving preserves the collection's author, whether the request omits it
+	 * (Quick Edit) or includes it (meta boxes).
 	 */
 	public function test_saving_keeps_who_added_it() {
 		$this->credit( $this->collection, array( $this->profile ) );

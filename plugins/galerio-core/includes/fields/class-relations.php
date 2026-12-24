@@ -1,6 +1,6 @@
 <?php
 /**
- * Keeps both sides of two-way relationships in step.
+ * Synchronisation of two-way relationships.
  *
  * @package Galerio\Core
  */
@@ -10,41 +10,42 @@ namespace Galerio\Core\Fields;
 defined( 'ABSPATH' ) || exit;
 
 /**
- * Each item keeps its own list of what it's linked to, in its own order, so
- * the data stays plain post meta that exports, imports and queries can see.
- * Saving one side updates the other here. Plugins that write post meta
- * directly bypass this, which `wp galerio fields check` reports.
+ * Keeps both sides of two-way relationships in sync.
+ *
+ * Each item stores its own ordered list as post meta. Saving one side updates
+ * the other. Direct meta writes bypass this; `wp galerio fields check` reports
+ * the differences.
  */
 final class Relations {
 
 	/**
-	 * Issue: one side lists the other, which doesn't list it back.
+	 * Issue: one side lists the other without a reverse link.
 	 */
 	const ONE_WAY = 'one-way';
 
 	/**
-	 * Issue: a list names an item that doesn't exist or is of another type.
+	 * Issue: a list refers to an item that does not exist or has the wrong type.
 	 */
 	const MISSING = 'missing';
 
 	/**
-	 * Issue: a list claims an item whose single-item field names something else,
-	 * such as a profile listing a work credited to another creator.
+	 * Issue: a list includes an item whose single-item field refers to another,
+	 * e.g. a profile listing a work credited to another creator.
 	 */
 	const CONFLICT = 'conflict';
 
 	/**
-	 * Update the other side of a relation after one item's list changed.
+	 * Update the other side of a relation after a change.
 	 *
 	 * @param Field $field   Relation field.
-	 * @param int   $id      Item whose list changed.
-	 * @param int[] $before  IDs it listed.
-	 * @param int[] $after   IDs it lists now.
+	 * @param int   $id      Changed item.
+	 * @param int[] $before  Previous IDs.
+	 * @param int[] $after   New IDs.
 	 */
 	public static function sync( Field $field, $id, array $before, array $after ) {
 		$inverse = self::inverse( $field );
 
-		// A revision or the like isn't really part of the relationship.
+		// Ignore revisions and other post types.
 		if ( ! $inverse || wp_is_post_revision( $id ) || get_post_type( $id ) !== Registry::OBJECTS[ $field->object ] ) {
 			return;
 		}
@@ -61,7 +62,7 @@ final class Relations {
 	}
 
 	/**
-	 * Take a deleted item out of the lists of everything it's linked to.
+	 * Remove a deleted item from all related lists.
 	 *
 	 * @param int $id Item.
 	 */
@@ -80,9 +81,7 @@ final class Relations {
 	}
 
 	/**
-	 * Find links the two sides disagree about, from the stored rows.
-	 *
-	 * Reads the database directly, as it goes through every item at once.
+	 * Find inconsistent links by querying the stored rows directly.
 	 *
 	 * @return array[] Each with issue, field, id, target and inverse.
 	 */
@@ -153,9 +152,8 @@ final class Relations {
 	}
 
 	/**
-	 * Fix what the audit finds: a link only one side has is added to the other,
-	 * a link to something that no longer exists is removed, and a single-item
-	 * field wins over a list that disagrees with it.
+	 * Repair audit issues: add missing reverse links, remove links to missing
+	 * items, and let single-item fields override conflicting lists.
 	 *
 	 * @param array[] $issues Issues from audit().
 	 */
@@ -180,7 +178,7 @@ final class Relations {
 	}
 
 	/**
-	 * The field on the other side of a relation.
+	 * Field on the other side of a relation.
 	 *
 	 * @param Field $field Relation field.
 	 * @return Field|null
@@ -190,7 +188,7 @@ final class Relations {
 	}
 
 	/**
-	 * The IDs in a relation field, as a list.
+	 * IDs in a relation field, as a list.
 	 *
 	 * @param Field $field Relation field.
 	 * @param int   $id    Item.
@@ -201,12 +199,12 @@ final class Relations {
 	}
 
 	/**
-	 * Add an item to a list, at the end. A field holding one item moves it,
-	 * so the item that held it before lets go.
+	 * Append an item to a list. If the reverse field holds a single item, it is
+	 * removed from its previous list.
 	 *
 	 * @param Field $inverse Field to add to.
-	 * @param Field $field   The field on the other side.
-	 * @param int   $target  Item holding the list.
+	 * @param Field $field   Field on the other side.
+	 * @param int   $target  Item that holds the list.
 	 * @param int   $id      Item to add.
 	 */
 	private static function add( Field $inverse, Field $field, $target, $id ) {
@@ -233,7 +231,7 @@ final class Relations {
 	 * Remove an item from a list.
 	 *
 	 * @param Field $field  Field to remove from.
-	 * @param int   $target Item holding the list.
+	 * @param int   $target Item that holds the list.
 	 * @param int   $id     Item to remove.
 	 */
 	private static function remove( Field $field, $target, $id ) {

@@ -1,5 +1,5 @@
 /**
- * The field editor under the editor's canvas.
+ * Field editor in the pane under the editor.
  */
 const { test, expect } = require( '@wordpress/e2e-test-utils-playwright' );
 
@@ -95,7 +95,7 @@ test.describe( 'Field editor', () => {
 		await page.keyboard.press( 'Enter' );
 		await page.keyboard.type( 'Mud.' );
 
-		// The editor shows it without a reload.
+		// The editor updates without a reload.
 		await save();
 		await expect.poll( excerpt ).toBe( 'Salt & tide. Mud.' );
 
@@ -134,7 +134,7 @@ test.describe( 'Field editor', () => {
 			.getByRole( 'textbox', { name: 'Year', exact: true } )
 			.fill( '1984' );
 
-		// A relationship, by search.
+		// Relationship, by search.
 		const creator = fields.getByRole( 'combobox', { name: 'Creator' } );
 		await creator.fill( 'Published' );
 		await page.getByRole( 'option', { name: 'Published Painter' } ).click();
@@ -147,7 +147,7 @@ test.describe( 'Field editor', () => {
 			.getByRole( 'button', { name: 'Description and link' } )
 			.click();
 
-		// A link.
+		// Link.
 		await fields
 			.getByRole( 'textbox', { name: 'URL' } )
 			.fill( 'https://example.org/work' );
@@ -159,7 +159,7 @@ test.describe( 'Field editor', () => {
 		await page.keyboard.press( 'Enter' );
 		await page.keyboard.type( 'Second paragraph.' );
 
-		// A draft can be chosen, and says so.
+		// Drafts can be selected and show their status.
 		await sections.getByRole( 'button', { name: 'Relationships' } ).click();
 		await fields
 			.getByRole( 'combobox', { name: 'Collections' } )
@@ -195,7 +195,7 @@ test.describe( 'Field editor', () => {
 		);
 		expect( work.galerio_fields.collections ).toEqual( [ draft.id ] );
 
-		// Both relationships reached the other side.
+		// Both relationships are updated on the other side.
 		const other = await requestUtils.rest( {
 			path: `/wp/v2/galerio_profile/${ profile.id }`,
 			params: { context: 'edit' },
@@ -208,7 +208,7 @@ test.describe( 'Field editor', () => {
 		} );
 		expect( show.galerio_fields.works ).toContain( Number( id ) );
 
-		// Everything is still there after a reload.
+		// All values persist after a reload.
 		await page.reload();
 		await expect(
 			fields.getByRole( 'textbox', { name: 'Definitive title' } )
@@ -222,7 +222,7 @@ test.describe( 'Field editor', () => {
 				.locator( 'body' )
 		).toContainText( 'Second paragraph.' );
 
-		// Opening an item changes nothing, so it isn't marked as unsaved.
+		// Opening an item does not mark it as unsaved.
 		await page.waitForTimeout( 500 );
 		expect(
 			await page.evaluate( () =>
@@ -242,7 +242,7 @@ test.describe( 'Field editor', () => {
 		page,
 		requestUtils,
 	} ) => {
-		// Which sections are open is remembered, so start from the default.
+		// Reset the stored state of the sections.
 		await requestUtils.resetPreferences();
 		await admin.createNewPost( { postType: 'galerio_work' } );
 
@@ -261,13 +261,13 @@ test.describe( 'Field editor', () => {
 		).toBeInViewport();
 		await expect( fields.getByText( 'Cataloging' ).last() ).toBeFocused();
 
-		// Its link only ever opens a section: the heading closes it.
+		// The link only opens a section; the heading closes it.
 		await link.click();
 		await expect(
 			fields.getByRole( 'textbox', { name: 'Current owner' } )
 		).toBeVisible();
 
-		// The location starts private, and is marked while it is.
+		// The location is private by default, and marked as such.
 		const location = fields
 			.locator( '.galerio-field-editor__field' )
 			.filter( { has: page.getByLabel( 'Location', { exact: true } ) } );
@@ -304,7 +304,7 @@ test.describe( 'Field editor', () => {
 		} );
 		const yearTo = fields.getByRole( 'textbox', { name: 'Year to' } );
 
-		// A range waits for its button, which hands over to it.
+		// The range fields replace their button when revealed.
 		await expect( year ).toBeVisible();
 		await expect( yearTo ).toBeHidden();
 		await fields
@@ -322,7 +322,7 @@ test.describe( 'Field editor', () => {
 		await expect( help ).toHaveAttribute( 'aria-expanded', 'true' );
 		await expect( year ).toHaveAccessibleDescription( /first year/ );
 
-		// A closed section says what's in it.
+		// Closed sections show a summary.
 		await year.fill( '1984' );
 		const about = fields.getByRole( 'button', {
 			name: 'About',
@@ -335,13 +335,13 @@ test.describe( 'Field editor', () => {
 			fields.getByText( 'Nothing added yet' ).first()
 		).toBeVisible();
 
-		// An empty creator isn't listed, nor an empty image.
+		// Empty creators and images are not listed.
 		await expect( fields.getByText( /^Year: 1984$/ ) ).toBeVisible();
 		await expect(
 			fields.getByText( 'Definitive image', { exact: true } )
 		).toHaveCount( 0 );
 
-		// A private value stays out of the summary.
+		// Private values are excluded from the summary.
 		await fields
 			.getByRole( 'navigation', { name: 'Sections' } )
 			.getByRole( 'button', { name: 'Cataloging' } )
@@ -387,7 +387,7 @@ test.describe( 'Field editor', () => {
 		await expect( year ).toHaveValue( '664 BCE' );
 		expect( await edited() ).toBe( -664 );
 
-		// What isn't a year says so and leaves the last one alone.
+		// Invalid input shows an error and keeps the previous year.
 		await year.fill( 'ancient' );
 		await year.press( 'Tab' );
 		await expect( year ).toHaveAccessibleDescription( /isn’t a year/ );
@@ -462,7 +462,7 @@ test.describe( 'Field editor', () => {
 			name: 'Use portrait in banner, lists and shared links',
 		} );
 
-		// It waits for a portrait that shows.
+		// Requires a visible portrait.
 		await expect( show ).toBeChecked();
 		await expect( use ).toBeHidden();
 		await page.evaluate( ( id ) => {
@@ -481,7 +481,7 @@ test.describe( 'Field editor', () => {
 		await show.click();
 		await use.click();
 
-		// It isn't also under the Featured image panel.
+		// Not duplicated in the Featured image panel.
 		await editor.openDocumentSettingsSidebar();
 		await expect(
 			page.getByRole( 'checkbox', { name: /Use the “Portrait”/ } )

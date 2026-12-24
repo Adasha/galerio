@@ -1,21 +1,17 @@
 <?php
 /**
- * Galerio's own field definitions.
+ * Default field definitions.
  *
- * Keys are the names templates and blocks use, and each field's name is also
- * the meta key its values are stored under, so renaming one needs a migration
- * for existing sites' data.
+ * A field's name is also its meta key, so renaming one requires a data
+ * migration. Fields are listed in editor order.
  *
- * Fields are listed in the order the editor shows them. A field's `group` is
- * its box in the editor, and fields without one aren't edited there. Fields
- * next to each other with the same `unit` stay together in the editor's layout,
- * such as a field and the switch that shows it. Some units have a heading, in
- * Registry::units(). `roles`
- * limits who sees and edits it in the editor; administrators always can.
- * `private_if` names the switch that keeps a field private, and `shown_by` the
- * switch without which REST gives it as empty. `show_if` and
- * `reveal` keep a field out of the way until it's wanted, unless it has a value.
- * `offer_if` limits which items a relationship offers.
+ * - `group`: editor group. Fields without one are not edited there.
+ * - `unit`: keeps adjacent fields together. Headings are in Registry::units().
+ * - `roles`: limits who sees and edits the field. Administrators always can.
+ * - `private_if`: switch that makes the field private.
+ * - `shown_by`: switch required for the REST API to return the field.
+ * - `show_if`, `reveal`: hide the field until needed or filled.
+ * - `offer_if`: limits the items a relationship offers.
  *
  * @package Galerio\Core
  */

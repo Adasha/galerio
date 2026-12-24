@@ -8,14 +8,14 @@
 use Galerio\Blocks\Carousel_Block;
 
 /**
- * The Carousel block's query and markup.
+ * Tests the Carousel block's query and markup.
  *
  * @covers \Galerio\Blocks\Carousel_Block
  */
 class Test_Carousel_Block extends Galerio_TestCase {
 
 	/**
-	 * Collections, oldest first.
+	 * Collection IDs, oldest first.
 	 *
 	 * @var int[]
 	 */
@@ -43,10 +43,10 @@ class Test_Carousel_Block extends Galerio_TestCase {
 	}
 
 	/**
-	 * Render the block from its attributes and, for a Query Loop, inner markup.
+	 * Render the block.
 	 *
 	 * @param array  $attributes Block attributes.
-	 * @param string $inner      Inner blocks' markup.
+	 * @param string $inner      Inner blocks' markup, for a Query Loop.
 	 * @return string
 	 */
 	private function render( $attributes, $inner = '' ) {
@@ -56,14 +56,14 @@ class Test_Carousel_Block extends Galerio_TestCase {
 	}
 
 	/**
-	 * The block registers from its compiled metadata.
+	 * The block is registered from its compiled metadata.
 	 */
 	public function test_block_is_registered() {
 		$this->assertTrue( WP_Block_Type_Registry::get_instance()->is_registered( 'galerio/carousel' ), 'Run `npm run build` before the tests.' );
 	}
 
 	/**
-	 * By default the block shows the latest items, newest first.
+	 * The default is the latest items, newest first.
 	 */
 	public function test_latest_items_newest_first() {
 		$html = $this->render( array( 'perPage' => 2 ) );
@@ -75,7 +75,7 @@ class Test_Carousel_Block extends Galerio_TestCase {
 	}
 
 	/**
-	 * Chosen items show in the order chosen, whatever the other settings say.
+	 * Selected items keep their order, regardless of other settings.
 	 */
 	public function test_chosen_items_keep_their_order() {
 		list( $shore, $harbour, $lighthouse ) = $this->collections;
@@ -98,7 +98,7 @@ class Test_Carousel_Block extends Galerio_TestCase {
 	}
 
 	/**
-	 * Settings from the block are checked before they reach the query.
+	 * Block settings are validated before the query.
 	 */
 	public function test_query_settings_are_checked() {
 		$args = Carousel_Block::query_args(
@@ -117,7 +117,7 @@ class Test_Carousel_Block extends Galerio_TestCase {
 	}
 
 	/**
-	 * Terms filter the items only when their taxonomy belongs to the content type.
+	 * Terms only apply when their taxonomy belongs to the content type.
 	 */
 	public function test_terms_filter_by_the_types_taxonomy() {
 		$taxonomy = get_object_taxonomies( 'galerio_collection' )[0];
@@ -141,8 +141,8 @@ class Test_Carousel_Block extends Galerio_TestCase {
 	}
 
 	/**
-	 * With a button, the title is plain and the button's name includes it;
-	 * without one, the title is the link.
+	 * With a button, the title is plain text and included in the button's
+	 * accessible name. Without one, the title is the link.
 	 */
 	public function test_button_or_linked_title() {
 		$link = get_permalink( $this->collections[2] );
@@ -162,7 +162,7 @@ class Test_Carousel_Block extends Galerio_TestCase {
 	}
 
 	/**
-	 * A slide names a work in full, as its card does.
+	 * Slides use a work's definitive title.
 	 */
 	public function test_work_slides_use_the_definitive_title() {
 		$work = self::factory()->post->create(
@@ -184,7 +184,8 @@ class Test_Carousel_Block extends Galerio_TestCase {
 	}
 
 	/**
-	 * The wrapper describes itself to assistive technology and to view.js.
+	 * The wrapper has the attributes required by assistive technology and
+	 * view.js.
 	 */
 	public function test_wrapper_and_controls() {
 		$html = $this->render(
@@ -203,9 +204,9 @@ class Test_Carousel_Block extends Galerio_TestCase {
 		$this->assertStringContainsString( 'aria-label="Latest exhibitions"', $html );
 		$this->assertStringContainsString( 'wp-block-galerio-carousel__pause', $html );
 		$this->assertStringContainsString( '--galerio-carousel-height:60vh', $html );
-		// A fade shows one slide at a time.
+		// Fades show one slide at a time.
 		$this->assertStringContainsString( '--galerio-carousel-per-view:1', $html );
-		// Arrows sit on each slide's caption instead of at the sides.
+		// Arrows are placed in each slide's caption.
 		$this->assertSame( 3, substr_count( $html, 'wp-block-galerio-carousel__caption"><div class="wp-block-galerio-carousel__nav"' ) );
 		$this->assertStringContainsString( 'has-arrows-caption', $html );
 
@@ -217,7 +218,7 @@ class Test_Carousel_Block extends Galerio_TestCase {
 	}
 
 	/**
-	 * A height that isn't a plain CSS length is ignored.
+	 * Heights that are not a plain CSS length are ignored.
 	 */
 	public function test_unsafe_height_is_ignored() {
 		$html = $this->render( array( 'height' => '1px;background:url(x)' ) );
@@ -227,7 +228,7 @@ class Test_Carousel_Block extends Galerio_TestCase {
 	}
 
 	/**
-	 * Nothing shows when there are no items, or no Query Loop inside.
+	 * Nothing is rendered without items or an inner Query Loop.
 	 */
 	public function test_nothing_to_show() {
 		$this->assertSame( '', trim( $this->render( array( 'postType' => 'page' ) ) ) );
@@ -235,7 +236,7 @@ class Test_Carousel_Block extends Galerio_TestCase {
 	}
 
 	/**
-	 * A Query Loop's output goes inside the carousel's viewport.
+	 * A Query Loop's output is placed inside the viewport.
 	 */
 	public function test_query_loop_source() {
 		$html = $this->render( array( 'source' => 'loop' ), '<div class="wp-block-query"><ul class="wp-block-post-template"><li>One</li></ul></div>' );
@@ -246,11 +247,11 @@ class Test_Carousel_Block extends Galerio_TestCase {
 	}
 
 	/**
-	 * A template part draws each slide, for its own item; a part that doesn't
-	 * exist falls back to the built-in caption.
+	 * A template part renders each slide for its item. A missing part falls back
+	 * to the built-in caption.
 	 */
 	public function test_slide_part() {
-		// A part saved in the Site Editor, as the theme's own would be.
+		// A part saved in the Site Editor.
 		$part = self::factory()->post->create(
 			array(
 				'post_type'    => 'wp_template_part',
@@ -277,8 +278,8 @@ class Test_Carousel_Block extends Galerio_TestCase {
 	}
 
 	/**
-	 * A carousel can show the current item's related items, as arranged on
-	 * the item or in another order, and is hidden when there are none.
+	 * Related items are shown in saved or another order, and nothing is rendered
+	 * without any.
 	 */
 	public function test_related_items() {
 		$fields  = galerio_fields();
@@ -327,7 +328,7 @@ class Test_Carousel_Block extends Galerio_TestCase {
 	}
 
 	/**
-	 * Without a relationship, "as arranged" isn't an order.
+	 * Saved order is ignored without a relationship.
 	 */
 	public function test_saved_order_needs_a_relationship() {
 		$args = Carousel_Block::query_args( array( 'orderBy' => 'post__in' ) );

@@ -10,19 +10,16 @@ namespace Galerio\Core\Fields;
 defined( 'ABSPATH' ) || exit;
 
 /**
- * Decides whether a page may show an item that another links to.
+ * Determines whether a page may show a linked item.
  *
- * Published items always show. While a single item is previewed, its linked
- * items that aren't published show too, marked, to people who can edit them,
- * so a whole exhibition can be prepared and looked at before any of it is
- * public. Everything that shows linked items asks visible() or uses
- * galerio_get_related(), which does.
+ * Published items are always shown. Previews of a single item also show linked
+ * unpublished items, marked as such, to users who can edit them. Code that
+ * outputs linked items must call visible() or galerio_get_related().
  */
 final class Draft_Preview {
 
 	/**
-	 * Statuses of items that aren't public but can show in a preview. Items in
-	 * the bin, and ones the editor has only just started, never do.
+	 * Unpublished statuses allowed in previews. Excludes trash and auto-draft.
 	 */
 	const STATUSES = array( 'draft', 'pending', 'future', 'private' );
 
@@ -34,22 +31,22 @@ final class Draft_Preview {
 	}
 
 	/**
-	 * Whether the page is a preview of a single item, for someone signed in.
-	 * This alone shows nothing: visible() also checks each linked item.
+	 * Whether the page is a preview of a single item for a logged-in user.
+	 * visible() also checks permission for each linked item.
 	 *
 	 * @return bool
 	 */
 	public static function active() {
-		// Before the page's query, and outside pages (the REST API, feeds, WP-CLI), there's no preview.
+		// Previews only apply to front-end pages, after the main query.
 		if ( ! did_action( 'wp' ) || ! is_user_logged_in() || ! is_singular() || is_feed() ) {
 			return false;
 		}
 
 		/**
-		 * Filters whether the page is a preview, for plugins with previews of
-		 * their own. People still see only the unpublished items they can edit.
+		 * Filters whether the page is a preview, for plugins with custom
+		 * previews. Permission to edit each unpublished item is still required.
 		 *
-		 * @param bool $preview Whether it is.
+		 * @param bool $preview Whether the page is a preview.
 		 */
 		return (bool) apply_filters( 'galerio_is_preview', is_preview() );
 	}
@@ -68,11 +65,10 @@ final class Draft_Preview {
 	}
 
 	/**
-	 * A linked item's name, saying so if it isn't published, as the editor's
-	 * relationship fields do.
+	 * A linked item's title, with its status if unpublished.
 	 *
 	 * @param int $post_id Linked item.
-	 * @return string Plain title, which may hold WordPress's own title markup.
+	 * @return string Title, which may contain WordPress title markup.
 	 */
 	public static function title( $post_id ) {
 		$title = get_the_title( $post_id );
@@ -80,7 +76,7 @@ final class Draft_Preview {
 			'draft'   => __( 'draft', 'galerio-core' ),
 			'pending' => __( 'pending', 'galerio-core' ),
 			'future'  => __( 'scheduled', 'galerio-core' ),
-			// WordPress itself puts "Private:" before private titles.
+			// WordPress already prefixes private titles with "Private:".
 		);
 		$status = get_post_status( $post_id );
 
@@ -91,8 +87,7 @@ final class Draft_Preview {
 	}
 
 	/**
-	 * Mark unpublished items in lists and carousels, by the status class that
-	 * WordPress and Galerio's carousel give each.
+	 * Mark unpublished items in lists and carousels, using their status class.
 	 */
 	public static function styles() {
 		if ( ! self::active() ) {
@@ -111,7 +106,7 @@ final class Draft_Preview {
 			$css .= sprintf(
 				':is(.wp-block-post, .wp-block-galerio-carousel__slide).status-%1$s::before { content: "%2$s"; }',
 				$status,
-				// A CSS string: no quotes, backslashes, tags or new lines of its own.
+				// Escape for a CSS string.
 				str_replace( array( '\\', '"', "\n" ), array( '', '”', ' ' ), wp_strip_all_tags( $text ) )
 			);
 		}

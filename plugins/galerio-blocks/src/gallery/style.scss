@@ -1,11 +1,11 @@
 /**
- * The Gallery block and its lightbox.
+ * Gallery block and lightbox.
  *
- * A theme can restyle them through these custom properties:
+ * Custom properties for theming:
  *
  * --galerio-gallery-gap           Space between images.
- * --galerio-lightbox-background   Behind the image in the lightbox.
- * --galerio-lightbox-color        The lightbox's text and buttons.
+ * --galerio-lightbox-background   Lightbox background.
+ * --galerio-lightbox-color        Lightbox text and buttons.
  */
 
 $block: ".wp-block-galerio-gallery";
@@ -44,12 +44,12 @@ $block: ".wp-block-galerio-gallery";
 	font-size: var(--wp--preset--font-size--small, 0.875em);
 }
 
-/* On its own line, in the lightbox too. */
+/* On its own line, including in the lightbox. */
 #{$block}__credit {
 	display: block;
 }
 
-/* Grid: equal columns, images cropped to the chosen shape. */
+/* Grid: equal columns with cropped images. */
 #{$block}.is-layout-grid #{$block}__items {
 	display: grid;
 	grid-template-columns: repeat(var(--galerio-gallery-columns, 3), minmax(0, 1fr));
@@ -61,7 +61,7 @@ $block: ".wp-block-galerio-gallery";
 	object-fit: cover;
 }
 
-/* Masonry: columns of images at their own shapes. */
+/* Masonry: columns of uncropped images. */
 #{$block}.is-layout-masonry #{$block}__items {
 	column-count: var(--galerio-gallery-columns, 3);
 	column-gap: var(--galerio-gallery-gap);
@@ -72,7 +72,7 @@ $block: ".wp-block-galerio-gallery";
 	break-inside: avoid;
 }
 
-/* Linear: one image after another, each at full width. */
+/* Linear: full-width images in a single column. */
 #{$block}.is-layout-linear #{$block}__items {
 	display: grid;
 	gap: calc(var(--galerio-gallery-gap) * 2);
@@ -92,7 +92,7 @@ $block: ".wp-block-galerio-gallery";
 	cursor: zoom-in;
 }
 
-/* The lightbox. */
+/* Lightbox. */
 .galerio-lightbox {
 	--galerio-lightbox-background: rgba(0, 0, 0, 0.92);
 	--galerio-lightbox-color: #fff;

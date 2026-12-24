@@ -9,14 +9,15 @@ use Galerio\Core\Settings\Features;
 use Galerio\Core\Settings\Settings_Page;
 
 /**
- * The page stores what Features reads.
+ * Tests that settings are stored in the format Features expects.
  *
  * @covers \Galerio\Core\Settings\Settings_Page
  */
 class Test_Settings_Page extends Galerio_TestCase {
 
 	/**
-	 * A switch left unticked is saved as off, not as missing, which would read as on.
+	 * Unchecked switches are saved as off, not as missing, which would read as
+	 * on.
 	 */
 	public function test_switch_off_stays_off() {
 		update_option( Features::PREFIX . 'show_portraits', Settings_Page::sanitize( null, 'switch' ) );
@@ -29,7 +30,7 @@ class Test_Settings_Page extends Galerio_TestCase {
 	}
 
 	/**
-	 * Other values are cleaned.
+	 * Other values are sanitised.
 	 */
 	public function test_sanitize() {
 		$this->assertSame( 'EUR', Settings_Page::sanitize( 'EUR', 'currency' ) );

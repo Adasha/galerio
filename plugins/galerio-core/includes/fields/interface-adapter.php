@@ -12,10 +12,8 @@ defined( 'ABSPATH' ) || exit;
 /**
  * Reads and writes field values in a storage backend.
  *
- * Every adapter must return values in the canonical form produced by
- * Field::normalise(), so templates and blocks never see backend-specific
- * shapes. tests/phpunit/fields/class-adapter-contract-testcase.php holds the
- * tests every adapter must pass.
+ * Values must be in the canonical form produced by Field::normalise(). Shared
+ * tests are in tests/phpunit/fields/class-adapter-contract-testcase.php.
  */
 interface Adapter {
 

@@ -1,6 +1,6 @@
 /**
- * The child theme starter: its colours, fonts, footer pattern and top header
- * layout take effect over Galerio's, and everything else is inherited.
+ * Child theme starter: its colours, fonts, footer pattern and top header layout
+ * override Galerio's, and everything else is inherited.
  */
 const { test, expect } = require( '@wordpress/e2e-test-utils-playwright' );
 
@@ -36,17 +36,16 @@ test.describe( 'Child theme starter', () => {
 			/Georgia/
 		);
 
-		// The child's pattern replaces Galerio's footer credit.
+		// The child theme's pattern replaces the footer credit.
 		const footer = page.locator( 'footer' ).last();
 		await expect( footer ).toContainText( '© ' );
 		await expect( footer ).not.toContainText( 'Powered by' );
 
-		// The child's templates put the site title and menu in a bar across the
-		// top, instead of Galerio's side menu column.
+		// The child theme's templates use a top bar instead of the side menu column.
 		await expect( page.locator( '.galerio-header-bar' ) ).toBeVisible();
 		await expect( page.locator( '.galerio-site-header' ) ).toHaveCount( 0 );
 
-		// Galerio's templates and fields are inherited.
+		// Templates and fields are inherited.
 		await expect(
 			page.getByRole( 'heading', {
 				level: 1,
@@ -85,7 +84,7 @@ test.describe( 'Child theme starter', () => {
 				const first = await columns.first().boundingBox();
 				const last = await columns.last().boundingBox();
 
-				// Side by side on a wide page; one above the other on a phone.
+				// Side by side on wide screens, stacked on phones.
 				if ( stacked ) {
 					expect( last.y ).toBeGreaterThan( first.y );
 				} else {

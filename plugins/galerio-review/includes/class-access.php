@@ -1,6 +1,6 @@
 <?php
 /**
- * Who is reviewed, and by whom.
+ * Review permissions.
  *
  * @package Galerio\Review
  */
@@ -13,28 +13,27 @@ use WP_Post;
 defined( 'ABSPATH' ) || exit;
 
 /**
- * Keeps people who can't publish from changing what's published.
+ * Prevents users without publishing rights from changing published items.
  *
- * Someone who may edit published items of a type but not publish them is
- * refused WordPress's permission to edit or delete those items themselves, and
- * gets permission to edit a held change to them instead (see Changes). As it's
- * the permission that's refused, every way of editing that asks for it is
- * covered: the editor, quick edit, the REST API, restoring a revision.
+ * Users who can edit published items of a type but not publish them are denied
+ * the edit and delete capabilities for the item, and granted editing of a held
+ * change instead (see Changes). Filtering capabilities covers all editing
+ * routes: the editor, Quick Edit, the REST API and revision restore.
  */
 final class Access {
 
 	/**
-	 * Statuses of items the public sees, or will without anyone acting.
+	 * Statuses of public items, and of scheduled ones.
 	 */
 	const LIVE = array( 'publish', 'future' );
 
 	/**
-	 * Permissions on one item that are refused or passed on.
+	 * Meta capabilities that are filtered.
 	 */
 	const CAPS = array( 'edit_post', 'edit_page', 'delete_post', 'delete_page', 'read_post', 'read_page' );
 
 	/**
-	 * Whether to answer as WordPress would without this plugin.
+	 * Whether capability filtering is disabled.
 	 *
 	 * @var bool
 	 */
@@ -49,16 +48,16 @@ final class Access {
 	}
 
 	/**
-	 * Answer as WordPress would without this plugin, or stop doing so.
+	 * Disable or re-enable capability filtering.
 	 *
-	 * @param bool $paused Whether to.
+	 * @param bool $paused Whether to disable it.
 	 */
 	public static function pause( $paused ) {
 		self::$paused = (bool) $paused;
 	}
 
 	/**
-	 * Whether changes to an item by a user are held for review.
+	 * Whether a user's changes to an item are held for review.
 	 *
 	 * @param int     $user_id User.
 	 * @param WP_Post $post    Item.
@@ -71,8 +70,8 @@ final class Access {
 	}
 
 	/**
-	 * Whether a user reviews a type: they can publish it, and edit what others
-	 * made. Reviewers approve changes and flag items.
+	 * Whether a user reviews a type. Requires permission to publish it and edit
+	 * others' items.
 	 *
 	 * @param int    $user_id   User.
 	 * @param string $post_type Post type.
@@ -85,11 +84,11 @@ final class Access {
 	}
 
 	/**
-	 * Whether a user may publish a type, by the permissions they hold.
+	 * Whether a user's roles allow publishing a type.
 	 *
-	 * Asking WordPress alone isn't enough. While someone edits a published item,
-	 * PublishPress Capabilities answers that anyone who may edit it may also
-	 * publish, to please the editor, which would let their changes go live.
+	 * Avoids current_user_can(), which is unreliable here: while a published
+	 * item is being edited, PublishPress Capabilities grants publishing to
+	 * anyone who can edit it, which would bypass review.
 	 *
 	 * @param int    $user_id   User.
 	 * @param string $post_type Post type.
@@ -107,8 +106,8 @@ final class Access {
 	}
 
 	/**
-	 * Whether a user may work on a change to an item: anyone their role would
-	 * let edit the item, were changes not held.
+	 * Whether a user can work on a change to an item. Requires permission to
+	 * edit the item, disregarding review.
 	 *
 	 * @param int $user_id User.
 	 * @param int $post_id Item.
@@ -125,7 +124,8 @@ final class Access {
 	}
 
 	/**
-	 * The permissions WordPress asks for to edit an item, without this plugin.
+	 * Primitive capabilities required to edit an item, without this plugin's
+	 * filtering.
 	 *
 	 * @param int $user_id User.
 	 * @param int $post_id Item.
@@ -143,13 +143,13 @@ final class Access {
 	}
 
 	/**
-	 * Refuse editing of held items, and open a change to whoever could
-	 * otherwise edit the item it's for.
+	 * Deny editing of held items, and allow editing of a change to users who
+	 * could otherwise edit its item.
 	 *
-	 * @param string[] $caps    Permissions needed.
-	 * @param string   $cap     Permission asked about.
+	 * @param string[] $caps    Required primitive capabilities.
+	 * @param string   $cap     Requested capability.
 	 * @param int      $user_id User.
-	 * @param array    $args    The item, first.
+	 * @param array    $args    Arguments; the first is the item.
 	 * @return string[]
 	 */
 	public static function filter_caps( $caps, $cap, $user_id, $args ) {
@@ -163,7 +163,7 @@ final class Access {
 
 		$post = get_post( $args[0] );
 
-		// Permission on a revision or an autosave is permission on its item.
+		// Revisions and autosaves use the parent's permissions.
 		if ( $post && 'revision' === $post->post_type ) {
 			$post = get_post( $post->post_parent );
 		}
@@ -184,9 +184,9 @@ final class Access {
 	}
 
 	/**
-	 * The permission that lets someone use the editor on changes at all: that
-	 * of any of the items' types. The editor needs it to describe its sidebar.
-	 * It opens no change by itself, as each is checked through its item.
+	 * Capability to use the editor on changes, required to load its sidebar.
+	 * Based on edit access to any of the item types. Access to each change is
+	 * checked through its item.
 	 *
 	 * @param int $user_id User.
 	 * @return string[]
@@ -204,9 +204,9 @@ final class Access {
 	}
 
 	/**
-	 * Say on Settings → Galerio access that changes wait for approval.
+	 * Mention approval in the level descriptions on Settings → Galerio access.
 	 *
-	 * @param array<string, string[]> $levels Name and explanation of each level.
+	 * @param array<string, string[]> $levels Name and description of each level.
 	 * @return array<string, string[]>
 	 */
 	public static function reword_levels( $levels ) {

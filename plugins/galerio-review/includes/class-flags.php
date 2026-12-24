@@ -12,14 +12,13 @@ use WP_Error;
 defined( 'ABSPATH' ) || exit;
 
 /**
- * Marks a published item as needing a look, for sites that check things after
- * they're published. The flag is kept beside the item and isn't a status, so
- * the item stays on the site, and nothing public shows it.
+ * Marks published items for attention. The flag is stored as meta, not as a
+ * status, so the item stays published. It is not shown publicly.
  */
 final class Flags {
 
 	/**
-	 * Meta holding an item's flag.
+	 * Meta: an item's flag.
 	 */
 	const META = '_galerio_review_flag';
 
@@ -29,12 +28,12 @@ final class Flags {
 	const STATUSES = array( 'publish', 'future', 'private' );
 
 	/**
-	 * Flag an item, replacing any flag it has. An automatic flag keeps saying
-	 * what raised it, and gets the note as well.
+	 * Flag an item, replacing any existing flag. An automatic flag keeps its
+	 * event and gains the note.
 	 *
 	 * @param int    $post_id    Item.
-	 * @param string $note       What needs attention.
-	 * @param bool   $tell_owner Whether the item's author is to see the flag.
+	 * @param string $note       Reviewer's note.
+	 * @param bool   $tell_owner Whether the flag is visible to the item's author.
 	 * @return true|WP_Error
 	 */
 	public static function raise( $post_id, $note = '', $tell_owner = true ) {
@@ -69,7 +68,7 @@ final class Flags {
 			return true;
 		}
 
-		// Without a checked version, what's shown later is what changed since now.
+		// Without a checked version, use the current state as the baseline.
 		if ( ! Checked::get( $post_id ) ) {
 			Checked::save( $post_id, Submissions::parts( get_post( $post_id ) ), 0 );
 		}
@@ -87,11 +86,10 @@ final class Flags {
 	}
 
 	/**
-	 * Email an item's author about its flag, if they're to see it and haven't
-	 * been told the same already.
+	 * Email the author about a flag, if visible to them and changed.
 	 *
 	 * @param int        $post_id Item.
-	 * @param array|null $before  Its flag before.
+	 * @param array|null $before  Previous flag.
 	 */
 	private static function tell( $post_id, $before ) {
 		$flag = self::get( $post_id );
@@ -102,11 +100,11 @@ final class Flags {
 	}
 
 	/**
-	 * Flag an item because its author published or changed it. Only reviewers
-	 * see the flag. See Auto_Flag for when.
+	 * Flag an item after its author published or changed it. Only visible to
+	 * reviewers. See Auto_Flag.
 	 *
 	 * @param int    $post_id Item.
-	 * @param string $event   What its author did: published or changed.
+	 * @param string $event   Author's action: published or changed.
 	 */
 	public static function raise_automatically( $post_id, $event ) {
 		self::save(
@@ -122,7 +120,7 @@ final class Flags {
 	 * Store a flag.
 	 *
 	 * @param int   $post_id Item.
-	 * @param array $flag    What differs from a flag raised now, without a note.
+	 * @param array $flag    Values that override the defaults (current user and time, no note).
 	 */
 	private static function save( $post_id, array $flag ) {
 		update_post_meta(
@@ -142,7 +140,7 @@ final class Flags {
 	}
 
 	/**
-	 * Whether an item is flagged, whoever may know of it.
+	 * Whether an item is flagged, regardless of visibility.
 	 *
 	 * @param int $post_id Item.
 	 * @return bool
@@ -152,13 +150,12 @@ final class Flags {
 	}
 
 	/**
-	 * An item's flag, if the current user may know of it: reviewers, and the
-	 * item's author when they're to be told.
+	 * An item's flag, if visible to the current user: reviewers, and the author
+	 * when tell_owner is set.
 	 *
 	 * @param int $post_id Item.
-	 * @return array|null Note, tell_owner, user, time, and for an automatic
-	 *                    flag its event, published or changed, and event_user,
-	 *                    who did that.
+	 * @return array|null Note, tell_owner, user and time. Automatic flags add event (published
+	 *                    or changed) and event_user.
 	 */
 	public static function get( $post_id ) {
 		if ( ! self::exists( $post_id ) ) {
@@ -176,7 +173,7 @@ final class Flags {
 	}
 
 	/**
-	 * Flagged items of the types the current user reviews, longest flagged first.
+	 * Flagged items of the types the current user reviews, oldest flag first.
 	 *
 	 * @return \WP_Post[]
 	 */
@@ -208,11 +205,10 @@ final class Flags {
 	}
 
 	/**
-	 * Clear an item's flag: it has been checked, as it is now.
+	 * Clear an item's flag and mark its current state as checked.
 	 *
 	 * @param int         $post_id Item.
-	 * @param string|null $version The Submissions::version() the reviewer was
-	 *                             shown. It isn't checked if it's no longer that.
+	 * @param string|null $version Submissions::version() shown to the reviewer. If it no longer matches, the item is not marked as checked.
 	 * @return true|WP_Error
 	 */
 	public static function clear( $post_id, $version = null ) {
@@ -233,7 +229,7 @@ final class Flags {
 	}
 
 	/**
-	 * Why the current user can't flag an item, if they can't.
+	 * Reason the current user cannot flag an item, if any.
 	 *
 	 * @param int $post_id Item.
 	 * @return WP_Error|null

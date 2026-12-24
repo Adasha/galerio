@@ -9,14 +9,14 @@ use Galerio\Core\Fields\Featured_Image;
 use Galerio\Core\Fields\Field_Editor;
 
 /**
- * What the editor is given to draw.
+ * Tests the data passed to the field editor.
  *
  * @covers \Galerio\Core\Fields\Field_Editor
  */
 class Test_Field_Editor extends Galerio_TestCase {
 
 	/**
-	 * The names of the fields a user sees on an object.
+	 * Names of the fields visible to a role.
 	 *
 	 * @param string $object_name Object name.
 	 * @param string $role        User's role.
@@ -35,7 +35,7 @@ class Test_Field_Editor extends Galerio_TestCase {
 	}
 
 	/**
-	 * Fields are in the groups' order, and worked-out fields aren't editable.
+	 * Fields follow the group order, and computed fields are excluded.
 	 */
 	public function test_groups() {
 		wp_set_current_user( self::factory()->user->create( array( 'role' => 'administrator' ) ) );
@@ -48,7 +48,8 @@ class Test_Field_Editor extends Galerio_TestCase {
 	}
 
 	/**
-	 * A student doesn't see what's limited to other roles, and an editor does.
+	 * Role-restricted fields are hidden from contributors and visible to
+	 * editors.
 	 */
 	public function test_roles() {
 		$student = $this->visible( 'profile', 'contributor' );
@@ -65,8 +66,7 @@ class Test_Field_Editor extends Galerio_TestCase {
 	}
 
 	/**
-	 * The switch for using the portrait as the profile's image follows Show
-	 * portrait, and is saved as post meta.
+	 * The portrait image switch follows Show portrait and is saved as post meta.
 	 */
 	public function test_portrait_switch() {
 		$names = $this->visible( 'profile', 'contributor' );
@@ -83,7 +83,7 @@ class Test_Field_Editor extends Galerio_TestCase {
 	}
 
 	/**
-	 * Unpublished items can be picked only by people who can edit that type.
+	 * Unpublished items are only selectable by users who can edit the type.
 	 */
 	public function test_relationship_statuses() {
 		$statuses = function ( $role ) {
@@ -101,7 +101,7 @@ class Test_Field_Editor extends Galerio_TestCase {
 	}
 
 	/**
-	 * Fields of a unit are next to each other in one group, so they stay together.
+	 * Fields of a unit are adjacent and in one group.
 	 */
 	public function test_units_stay_together() {
 		wp_set_current_user( self::factory()->user->create( array( 'role' => 'administrator' ) ) );
@@ -132,7 +132,7 @@ class Test_Field_Editor extends Galerio_TestCase {
 	}
 
 	/**
-	 * Private fields say so, but not the switches that make others private.
+	 * Private fields are marked, but the switches that control privacy are not.
 	 */
 	public function test_private_fields() {
 		wp_set_current_user( self::factory()->user->create( array( 'role' => 'administrator' ) ) );
@@ -150,7 +150,7 @@ class Test_Field_Editor extends Galerio_TestCase {
 	}
 
 	/**
-	 * Fields wait only for fields of their own group that the user has too.
+	 * Conditions only refer to fields in the same group that the user can edit.
 	 */
 	public function test_conditions() {
 		update_option( 'galerio_settings_catalogue', '1' );
@@ -185,8 +185,7 @@ class Test_Field_Editor extends Galerio_TestCase {
 	}
 
 	/**
-	 * A condition on a field the user can't edit is left out, as the editor
-	 * couldn't tell whether it's met.
+	 * Conditions on fields the user cannot edit are omitted.
 	 */
 	public function test_condition_on_a_field_out_of_reach() {
 		galerio_fields()->register(
@@ -222,7 +221,7 @@ class Test_Field_Editor extends Galerio_TestCase {
 	}
 
 	/**
-	 * Every unit with a heading has fields in the editor.
+	 * Every unit heading has at least one field.
 	 */
 	public function test_unit_headings() {
 		foreach ( array( 'work', 'profile', 'collection', 'article' ) as $object_name ) {

@@ -1,6 +1,6 @@
 <?php
 /**
- * The Settings → Galerio access page.
+ * Settings → Galerio access screen.
  *
  * @package Galerio\Core
  */
@@ -12,13 +12,13 @@ use Galerio\Core\Aliases\Aliases;
 defined( 'ABSPATH' ) || exit;
 
 /**
- * Chooses what each role can do with each Galerio content type, and which
- * roles can upload files, which image fields need.
+ * Sets each role's access to each Galerio content type, and which roles can
+ * upload files.
  *
- * It reads and changes the roles themselves, so it agrees with plugins such
- * as PublishPress Capabilities. Permissions that match none of the levels show
- * as Custom and are kept until another level is chosen. Administrators always
- * have full access and aren't listed.
+ * Role capabilities are read and changed directly, so the page stays consistent
+ * with plugins such as PublishPress Capabilities. Capabilities that match no
+ * level are shown as Custom and kept until another level is selected.
+ * Administrators always have full access and are not listed.
  */
 final class Access_Page {
 
@@ -28,7 +28,7 @@ final class Access_Page {
 	const SLUG = 'galerio-access';
 
 	/**
-	 * Permission to upload files.
+	 * File upload capability.
 	 */
 	const UPLOAD = 'upload_files';
 
@@ -41,7 +41,7 @@ final class Access_Page {
 	}
 
 	/**
-	 * Add the page under Settings, unless Galerio leaves permissions alone.
+	 * Add the page under Settings, unless Galerio's capabilities are disabled.
 	 */
 	public static function add_page() {
 		if ( ! Type_Capabilities::enabled() ) {
@@ -58,9 +58,9 @@ final class Access_Page {
 	}
 
 	/**
-	 * The levels, as the page words them.
+	 * Labels of the access levels.
 	 *
-	 * @return array<string, string[]> Name and explanation of each.
+	 * @return array<string, string[]> Name and description of each.
 	 */
 	private static function levels() {
 		$levels = array(
@@ -72,16 +72,15 @@ final class Access_Page {
 		);
 
 		/**
-		 * Filters how the levels of access are worded, for plugins that change
-		 * what a level means.
+		 * Filters the labels of the access levels.
 		 *
-		 * @param array<string, string[]> $levels Name and explanation of each.
+		 * @param array<string, string[]> $levels Name and description of each.
 		 */
 		return apply_filters( 'galerio_access_levels', $levels );
 	}
 
 	/**
-	 * The roles listed.
+	 * Roles listed on the page.
 	 *
 	 * @return array<string, string> Names by slug.
 	 */
@@ -110,7 +109,7 @@ final class Access_Page {
 	}
 
 	/**
-	 * Apply submitted access. A role that isn't in it is left alone.
+	 * Apply submitted access. Roles not included are unchanged.
 	 *
 	 * @param array $access By role: a level for each post type, and whether it can upload.
 	 */
@@ -139,7 +138,7 @@ final class Access_Page {
 	}
 
 	/**
-	 * The page's address.
+	 * Page URL.
 	 *
 	 * @return string
 	 */
@@ -148,7 +147,7 @@ final class Access_Page {
 	}
 
 	/**
-	 * Print the page.
+	 * Render the page.
 	 */
 	public static function render() {
 		$types    = array();
@@ -223,7 +222,7 @@ final class Access_Page {
 	}
 
 	/**
-	 * Print the choice of level for a role and type.
+	 * Render the level dropdown for a role and type.
 	 *
 	 * @param string $role      Role slug.
 	 * @param string $post_type Post type.

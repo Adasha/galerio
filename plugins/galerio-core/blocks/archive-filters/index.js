@@ -1,7 +1,6 @@
 /**
- * Editor side of the Archive Filters block: what to show, in the sidebar,
- * and a still preview. The real dropdowns depend on the archive being
- * viewed, which the page shows.
+ * Archive Filters block editor: sidebar settings and a static preview, since the
+ * actual dropdowns depend on the viewed archive.
  *
  * @param {Object} wp WordPress's scripts.
  */
@@ -17,10 +16,10 @@
 	const { __ } = wp.i18n;
 
 	/**
-	 * A still dropdown for the preview.
+	 * Static dropdown for the preview.
 	 *
 	 * @param {string} label Label.
-	 * @param {string} value Shown choice.
+	 * @param {string} value Displayed option.
 	 * @return {Object} Element.
 	 */
 	function preview( label, value ) {
@@ -33,7 +32,7 @@
 	}
 
 	/**
-	 * The block in the editor.
+	 * Edit component.
 	 *
 	 * @param {Object}                       props               Block props.
 	 * @param {Object}                       props.attributes    Attributes.

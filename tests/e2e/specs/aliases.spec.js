@@ -1,13 +1,13 @@
 /**
- * Settings → Galerio content types: renaming types through a preset, and
- * redirecting their old addresses.
+ * Settings → Galerio content types: renaming types with a preset, and redirects
+ * from old addresses.
  */
 const { test, expect } = require( '@wordpress/e2e-test-utils-playwright' );
 
 const SCREEN = 'options-general.php?page=galerio-content-types';
 
 /**
- * Empty every box and save, putting the registered names back.
+ * Clear all fields and save, restoring the registered names.
  *
  * @param {import('@playwright/test').Page} page Page.
  */
@@ -44,7 +44,7 @@ test.describe( 'Content type aliases', () => {
 		} );
 		await expect( plural ).toHaveValue( 'Exhibitions' );
 
-		// A preset is only a starting point: edit before saving.
+		// Preset values can be edited before saving.
 		await page
 			.getByRole( 'textbox', { name: 'Profiles: Name (plural)' } )
 			.fill( 'Makers' );
@@ -67,7 +67,7 @@ test.describe( 'Content type aliases', () => {
 			} )
 		).toBeVisible();
 
-		// The archive lives at the new address, under the new name.
+		// The archive uses the new address and name.
 		await page.goto( '/exhibitions/' );
 		await expect(
 			page.getByRole( 'heading', { level: 1, name: 'Exhibitions' } )
@@ -79,11 +79,11 @@ test.describe( 'Content type aliases', () => {
 			page.getByRole( 'heading', { name: 'Featured artworks' } )
 		).toBeVisible();
 
-		// So does the theme's own wording that names a taxonomy or type.
+		// Theme text that names a taxonomy or type uses the new names.
 		await page.goto( '/artwork/low-tide-rhossili/' );
 		await expect( page.getByText( 'Mediums:' ) ).toBeVisible();
 
-		// The old address redirects permanently.
+		// The old address has a permanent redirect.
 		const old = await request.get( '/collections/', { maxRedirects: 0 } );
 		expect( old.status() ).toBe( 301 );
 		expect( old.headers().location ).toMatch( /\/exhibitions\/$/ );
@@ -151,7 +151,7 @@ test.describe( 'Content type aliases', () => {
 		await page.setViewportSize( { width: 375, height: 800 } );
 		await page.goto( `/wp-admin/${ SCREEN }` );
 
-		// Nothing scrolls sideways.
+		// No horizontal overflow.
 		const overflow = await page.evaluate(
 			() =>
 				document.documentElement.scrollWidth -

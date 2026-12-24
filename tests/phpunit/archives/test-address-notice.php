@@ -8,14 +8,14 @@
 use Galerio\Core\Archives\Address_Notice;
 
 /**
- * The warnings about a page hidden by an archive.
+ * Tests warnings about pages hidden by an archive.
  *
  * @covers \Galerio\Core\Archives\Address_Notice
  */
 class Test_Address_Notice extends Galerio_TestCase {
 
 	/**
-	 * Forget the script and the screen.
+	 * Reset the script and screen.
 	 */
 	public function tear_down() {
 		wp_dequeue_script( 'galerio-address-notice' );
@@ -25,7 +25,7 @@ class Test_Address_Notice extends Galerio_TestCase {
 	}
 
 	/**
-	 * The archives are given by the site's name for them and full address.
+	 * Archives are listed by the site's name and full address.
 	 */
 	public function test_lists_the_archives() {
 		$this->set_permalink_structure( '/%postname%/' );
@@ -48,7 +48,7 @@ class Test_Address_Notice extends Galerio_TestCase {
 	}
 
 	/**
-	 * Addresses can't clash with plain permalinks.
+	 * Nothing is listed with plain permalinks, where addresses cannot conflict.
 	 */
 	public function test_nothing_with_plain_permalinks() {
 		$this->set_permalink_structure( '' );
@@ -57,7 +57,7 @@ class Test_Address_Notice extends Galerio_TestCase {
 	}
 
 	/**
-	 * The script loads for pages and posts, not for Galerio's own types.
+	 * The script loads for pages and posts, but not for Galerio's types.
 	 */
 	public function test_loads_for_pages_and_posts() {
 		$this->set_permalink_structure( '/%postname%/' );
@@ -75,7 +75,7 @@ class Test_Address_Notice extends Galerio_TestCase {
 	}
 
 	/**
-	 * The home page is named, as its slug isn't its address.
+	 * The front page is identified, as its slug is not its address.
 	 */
 	public function test_names_the_home_page() {
 		$this->set_permalink_structure( '/%postname%/' );
@@ -89,7 +89,7 @@ class Test_Address_Notice extends Galerio_TestCase {
 	}
 
 	/**
-	 * Only published pages and posts at an archive's own address are hidden.
+	 * Only published pages and posts at an archive's exact address are hidden.
 	 */
 	public function test_finds_hidden_pages() {
 		$this->set_permalink_structure( '/%postname%/' );
@@ -127,7 +127,7 @@ class Test_Address_Notice extends Galerio_TestCase {
 		$this->assertSame( array( $hidden, $post ), wp_list_pluck( wp_list_pluck( $found, 'post' ), 'ID' ) );
 		$this->assertSame( 'Collections', $found[0]['archive']['name'] );
 
-		// A post whose address has more in it isn't in the way.
+		// Posts with a longer permalink do not conflict.
 		$this->set_permalink_structure( '/news/%postname%/' );
 		$this->assertSame( array( $hidden ), wp_list_pluck( wp_list_pluck( Address_Notice::hidden(), 'post' ), 'ID' ) );
 	}

@@ -1,6 +1,6 @@
 <?php
 /**
- * Dependencies of the Field block's editor script, which has no build step.
+ * Editor script dependencies. The Field block has no build step.
  *
  * @package Galerio\Core
  */

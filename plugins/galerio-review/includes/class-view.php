@@ -1,6 +1,6 @@
 <?php
 /**
- * Shows the parts of an item to a reviewer.
+ * Rendering of item parts for review.
  *
  * @package Galerio\Review
  */
@@ -15,13 +15,13 @@ use Galerio\Core\Styles\Page_Style;
 defined( 'ABSPATH' ) || exit;
 
 /**
- * Words and draws values for the review screen. Unlike on the site, links to
- * unpublished items are shown, and say so.
+ * Formats values for the review screen. Links to unpublished items are shown,
+ * with their status.
  */
 final class View {
 
 	/**
-	 * What a part is called.
+	 * Label of a part.
 	 *
 	 * @param string $part      Part.
 	 * @param string $post_type Type of the item.
@@ -53,7 +53,7 @@ final class View {
 	}
 
 	/**
-	 * Whether a part has nothing in it.
+	 * Whether a part is empty.
 	 *
 	 * @param mixed $value Value.
 	 * @return bool
@@ -63,8 +63,8 @@ final class View {
 	}
 
 	/**
-	 * Whether the current user may see a part. A private field can be limited
-	 * to other roles.
+	 * Whether the current user may see a part. Private fields can be limited to
+	 * certain roles.
 	 *
 	 * @param string $part      Part.
 	 * @param string $post_type Type of the item.
@@ -77,7 +77,7 @@ final class View {
 	}
 
 	/**
-	 * A part's value.
+	 * Render a part's value.
 	 *
 	 * @param string $part      Part.
 	 * @param string $post_type Type of the item.
@@ -99,7 +99,7 @@ final class View {
 	}
 
 	/**
-	 * What a change does to a part.
+	 * Render the difference between two values of a part.
 	 *
 	 * @param string $part      Part.
 	 * @param string $post_type Type of the item.
@@ -138,8 +138,8 @@ final class View {
 	}
 
 	/**
-	 * Show a text's changes word by word. Only the words are compared, unless
-	 * they're the same and it's the formatting or the blocks that changed.
+	 * Render a word-level text diff. If the words are identical, compares the
+	 * markup instead.
 	 *
 	 * @param string $before Text before.
 	 * @param string $after  Text after.
@@ -169,7 +169,7 @@ final class View {
 	}
 
 	/**
-	 * The addresses in a text's images, links and embeds, which its words don't show.
+	 * URLs of images, links and embeds, which are not visible in plain text.
 	 *
 	 * @param string $html HTML.
 	 * @return string[]
@@ -181,7 +181,7 @@ final class View {
 	}
 
 	/**
-	 * A formatted text's words, a paragraph to a line.
+	 * Plain text of formatted text, one line per paragraph.
 	 *
 	 * @param string $html HTML.
 	 * @return string
@@ -195,7 +195,7 @@ final class View {
 	}
 
 	/**
-	 * Two values side by side.
+	 * Render two values side by side.
 	 *
 	 * @param string $before HTML.
 	 * @param string $after  HTML.
@@ -212,7 +212,7 @@ final class View {
 	}
 
 	/**
-	 * Entries of one list that another doesn't have.
+	 * Entries of one list that are missing from another.
 	 *
 	 * @param array $of   List.
 	 * @param array $from Other list.
@@ -232,7 +232,7 @@ final class View {
 	}
 
 	/**
-	 * Whether a part is a text to compare word by word.
+	 * Whether a part is compared as text.
 	 *
 	 * @param string $part      Part.
 	 * @param string $post_type Type of the item.
@@ -247,7 +247,7 @@ final class View {
 	}
 
 	/**
-	 * Whether a part is a switch, for which off is a value.
+	 * Whether a part is a switch, where off counts as a value.
 	 *
 	 * @param string $part      Part.
 	 * @param string $post_type Type of the item.
@@ -260,7 +260,7 @@ final class View {
 	}
 
 	/**
-	 * A list of entries.
+	 * Render a list of entries.
 	 *
 	 * @param string $part      Part.
 	 * @param string $post_type Type of the item.
@@ -278,7 +278,7 @@ final class View {
 	}
 
 	/**
-	 * One entry of a part.
+	 * Render an entry of a part.
 	 *
 	 * @param string $part      Part.
 	 * @param string $post_type Type of the item.
@@ -302,7 +302,7 @@ final class View {
 	}
 
 	/**
-	 * One value of a field.
+	 * Render a field value.
 	 *
 	 * @param Field $field Field.
 	 * @param mixed $value Value.
@@ -316,7 +316,7 @@ final class View {
 			case 'relation':
 				return self::related( $value );
 
-			// Not loaded here: an embed runs another site's code.
+			// Not loaded, as embeds run third-party code.
 			case 'embed':
 			case 'url':
 				return sprintf( '<a href="%1$s">%2$s</a>', esc_url( $value ), esc_html( $value ) );
@@ -336,7 +336,7 @@ final class View {
 	}
 
 	/**
-	 * A linked item, and its status unless it's published.
+	 * Render a linked item, with its status if unpublished.
 	 *
 	 * @param int $post_id Item.
 	 * @return string HTML.
@@ -354,7 +354,7 @@ final class View {
 	}
 
 	/**
-	 * A small image.
+	 * Render a thumbnail.
 	 *
 	 * @param int $image_id Attachment.
 	 * @return string HTML.
@@ -366,7 +366,7 @@ final class View {
 	}
 
 	/**
-	 * An editor setting's stored rows.
+	 * Render an editor setting's stored rows.
 	 *
 	 * @param mixed $value Rows.
 	 * @return string HTML.

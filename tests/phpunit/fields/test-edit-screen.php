@@ -8,14 +8,14 @@
 use Galerio\Core\Fields\Edit_Screen;
 
 /**
- * The meta box pane is named after the content type, with a stronger title.
+ * Tests the name and style of the meta box pane.
  *
  * @covers \Galerio\Core\Fields\Edit_Screen
  */
 class Test_Edit_Screen extends Galerio_TestCase {
 
 	/**
-	 * Leave the screen and scripts as they were.
+	 * Reset the screen and scripts.
 	 */
 	public function tear_down() {
 		wp_dequeue_script( 'galerio-edit-screen' );
@@ -27,7 +27,8 @@ class Test_Edit_Screen extends Galerio_TestCase {
 	}
 
 	/**
-	 * On a work's edit screen, "Meta Boxes" becomes "<the site's name for a work> details".
+	 * On a work's edit screen, "Meta Boxes" is replaced with "<site's name for a
+	 * work> details".
 	 */
 	public function test_pane_label() {
 		set_current_screen( 'galerio_work' );
@@ -42,7 +43,7 @@ class Test_Edit_Screen extends Galerio_TestCase {
 	}
 
 	/**
-	 * Other post types keep WordPress's name for the pane.
+	 * Other post types keep the default pane name.
 	 */
 	public function test_pane_label_elsewhere() {
 		set_current_screen( 'page' );
@@ -52,7 +53,7 @@ class Test_Edit_Screen extends Galerio_TestCase {
 	}
 
 	/**
-	 * The pane title's styles are added on a profile's edit screen only.
+	 * Pane styles are added on the edit screen, but not the list screen.
 	 */
 	public function test_styles() {
 		set_current_screen( 'galerio_profile' );

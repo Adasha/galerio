@@ -1,18 +1,18 @@
 /**
- * Formatted text, in WordPress's classic editor, stored as that editor stores
- * it: paragraphs as blank lines, which the site turns back into paragraphs.
+ * Formatted text field using the classic editor, stored in its native format:
+ * blank lines for paragraphs, converted by wpautop() on output.
  */
 import { BaseControl } from '@wordpress/components';
 import { useEffect, useRef } from '@wordpress/element';
 
 /**
- * Run a function once the pane holds the field. WordPress moves meta boxes into
- * the pane after loading, and an editor started before that would break, as
- * moving its frame empties it.
+ * Run a function once the element is in the editor's pane. WordPress moves meta
+ * boxes after loading, which would empty the iframe of an editor initialised
+ * earlier.
  *
  * @param {Element} element Element in the meta box.
- * @param {Object}  run     Function to run.
- * @return {Object} Cancels the wait.
+ * @param {Object}  run     Callback.
+ * @return {Object} Function that cancels the wait.
  */
 function whenInPane( element, run ) {
 	let frame;
@@ -31,7 +31,7 @@ function whenInPane( element, run ) {
 }
 
 /**
- * The field.
+ * Formatted text field.
  *
  * @param {Object} props          Props.
  * @param {Object} props.field    Field definition.
@@ -57,7 +57,7 @@ export default function HtmlField( { field, value, onChange } ) {
 				mediaButtons: true,
 				tinymce: {
 					wpautop: true,
-					// Short to start with, growing with the text up to a point.
+					// Start small and grow with the content, up to a limit.
 					wp_autoresize_on: true,
 					autoresize_min_height: 100,
 					autoresize_max_height: 400,
@@ -92,7 +92,7 @@ export default function HtmlField( { field, value, onChange } ) {
 		};
 	}, [ id ] );
 
-	// A change from elsewhere, such as the editor's Undo.
+	// Apply external changes, such as Undo.
 	useEffect( () => {
 		const next = value ?? '';
 

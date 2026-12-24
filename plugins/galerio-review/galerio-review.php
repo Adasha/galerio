@@ -25,9 +25,8 @@ define( 'GALERIO_REVIEW_DIR', plugin_dir_path( __FILE__ ) );
 define( 'GALERIO_REVIEW_URL', plugin_dir_url( __FILE__ ) );
 
 /*
- * Who is reviewed follows from the roles' own permissions, so there's nothing
- * to set up: someone who may edit published items of a type but not publish
- * them has their changes held. See Galerio\Review\Access.
+ * Review requires no setup. Changes are held for users who can edit but not
+ * publish a type's published items. See Galerio\Review\Access.
  */
 
 require_once GALERIO_REVIEW_DIR . 'includes/class-access.php';
@@ -47,7 +46,7 @@ require_once GALERIO_REVIEW_DIR . 'includes/class-editor.php';
 require_once GALERIO_REVIEW_DIR . 'includes/class-lists.php';
 require_once GALERIO_REVIEW_DIR . 'includes/class-plugin.php';
 
-// Galerio isn't hosted on WordPress.org, so its bundled translations in languages/ are loaded here.
+// Not hosted on WordPress.org, so bundled translations need loading explicitly.
 add_action(
 	'init',
 	function () {

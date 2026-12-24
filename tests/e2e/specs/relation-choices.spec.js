@@ -1,11 +1,11 @@
 /**
- * Relationship and image fields, for someone who can't edit what they link to.
+ * Relationship and image fields for a user who cannot edit the linked items.
  */
 const path = require( 'path' );
 const { test, expect } = require( '@wordpress/e2e-test-utils-playwright' );
 
 const ACCESS = '/wp-admin/options-general.php?page=galerio-access';
-// Any picture will do.
+// Any image.
 const IMAGE = path.resolve( 'themes/galerio/screenshot.png' );
 const STUDENT = {
 	username: 'galerio-relation-student',
@@ -23,7 +23,7 @@ test.describe( 'Relationship choices', () => {
 	let image;
 	let before;
 
-	// Profiles too: someone who can draft them searches unpublished ones as well.
+	// Includes profiles, as users who can draft them also search unpublished ones.
 	const TYPES = [ 'Works', 'Profiles' ];
 	const setLevels = async ( browser, baseURL, levels ) => {
 		const admin = await browser.newPage( {
@@ -60,7 +60,7 @@ test.describe( 'Relationship choices', () => {
 			return item;
 		};
 
-		// All made by the administrator.
+		// Created by the administrator.
 		image = await requestUtils.uploadMedia( IMAGE );
 		made.push( `/wp/v2/media/${ image.id }` );
 		chosen = await make( 'galerio_profile', {
@@ -113,7 +113,7 @@ test.describe( 'Relationship choices', () => {
 		} );
 		const page = await context.newPage();
 		await page.goto( '/wp-login.php' );
-		// WordPress puts the cursor here shortly after loading, wherever it was.
+		// WordPress moves focus here shortly after loading.
 		await expect(
 			page.getByLabel( 'Username or Email Address' )
 		).toBeFocused();
@@ -127,13 +127,13 @@ test.describe( 'Relationship choices', () => {
 		await page.waitForURL( /wp-admin/ );
 
 		await page.goto( `/wp-admin/post.php?post=${ work.id }&action=edit` );
-		// WordPress welcomes people the first time they open the editor.
+		// Dismiss the editor's welcome guide.
 		await page
 			.getByRole( 'dialog' )
 			.getByRole( 'button', { name: 'Close' } )
 			.click();
 
-		// The one already chosen has its name, not its number.
+		// The selected item shows its name, not its ID.
 		const names = page.locator( '.galerio-field-relation__name' );
 		await expect(
 			names.filter( { hasText: 'Relation Chosen' } )
@@ -146,7 +146,7 @@ test.describe( 'Relationship choices', () => {
 		await creator.fill( 'Relation' );
 		const option = page.getByRole( 'option', { name: 'Relation Other' } );
 		await expect( option ).toBeVisible();
-		// Someone else's draft stays out of sight.
+		// Other users' drafts are hidden.
 		await expect(
 			page.getByRole( 'option', { name: /Relation Unfinished/ } )
 		).toHaveCount( 0 );
@@ -160,7 +160,7 @@ test.describe( 'Relationship choices', () => {
 			page.getByRole( 'button', { name: 'Saved', exact: true } )
 		).toBeVisible();
 
-		// Someone else's image has a preview, not its number.
+		// Other users' images show a preview, not their ID.
 		await page
 			.getByRole( 'navigation', { name: 'Sections' } )
 			.getByRole( 'button', { name: 'Images' } )

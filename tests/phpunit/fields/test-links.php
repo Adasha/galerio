@@ -9,7 +9,7 @@ use Galerio\Core\Fields\Display;
 use Galerio\Core\Fields\Field;
 
 /**
- * The link field type: normalising, display and bindings.
+ * Tests normalisation, display and bindings of link fields.
  *
  * @covers \Galerio\Core\Fields\Field
  * @covers \Galerio\Core\Fields\Display
@@ -17,7 +17,7 @@ use Galerio\Core\Fields\Field;
 class Test_Links extends Galerio_TestCase {
 
 	/**
-	 * A link as the field API returns it.
+	 * Build a link as returned by the field API.
 	 *
 	 * @param string $url     URL.
 	 * @param string $label   Display text.
@@ -33,7 +33,7 @@ class Test_Links extends Galerio_TestCase {
 	}
 
 	/**
-	 * Stored and submitted values normalise to link arrays.
+	 * Stored and submitted values are normalised to link arrays.
 	 *
 	 * @dataProvider data_normalise
 	 *
@@ -72,7 +72,7 @@ class Test_Links extends Galerio_TestCase {
 	}
 
 	/**
-	 * Links show their display text, else their service's name, else their address.
+	 * Link text is the display text, the service name or the URL.
 	 */
 	public function test_link_text() {
 		$this->assertSame( 'My site', Display::link_text( $this->link( 'https://instagram.com/me', 'My site' ) ) );
@@ -82,7 +82,7 @@ class Test_Links extends Galerio_TestCase {
 	}
 
 	/**
-	 * Sites can add services.
+	 * The services can be filtered.
 	 */
 	public function test_services_filter() {
 		$filter = function ( $services ) {
@@ -97,7 +97,8 @@ class Test_Links extends Galerio_TestCase {
 	}
 
 	/**
-	 * Links render with a class per service; offline links aren't linked; several links make a list.
+	 * Links have a class per service, offline links are plain text, and multiple
+	 * links form a list.
 	 */
 	public function test_display() {
 		$profile = self::factory()->post->create( array( 'post_type' => 'galerio_profile' ) );
@@ -118,8 +119,7 @@ class Test_Links extends Galerio_TestCase {
 	}
 
 	/**
-	 * Saving drops unsafe and empty links and tags in the display text, and
-	 * stores the rest as JSON.
+	 * Saving removes unsafe and empty links and strips tags, and stores JSON.
 	 */
 	public function test_saving_cleans_links() {
 		$profile = self::factory()->post->create( array( 'post_type' => 'galerio_profile' ) );
@@ -135,7 +135,7 @@ class Test_Links extends Galerio_TestCase {
 	}
 
 	/**
-	 * A Button bound to a link gets its URL and its text.
+	 * A Button bound to a link gets its URL and text.
 	 */
 	public function test_button_binding() {
 		$work = self::factory()->post->create( array( 'post_type' => 'galerio_work' ) );
@@ -168,7 +168,7 @@ class Test_Links extends Galerio_TestCase {
 	}
 
 	/**
-	 * REST describes links as objects.
+	 * The REST schema describes links as objects.
 	 */
 	public function test_rest_schema() {
 		$response = rest_do_request( new WP_REST_Request( 'OPTIONS', '/wp/v2/galerio_profile' ) );

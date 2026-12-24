@@ -10,28 +10,28 @@ use Galerio\Media\Folders;
 use Galerio\Media\Settings;
 
 /**
- * New uploads saved into their shared folder's directory.
+ * Tests upload directories based on shared folders.
  *
  * @covers \Galerio\Media\Folder_Directories
  */
 class Test_Folder_Directories extends Galerio_TestCase {
 
 	/**
-	 * The collections › visions folder.
+	 * Folder collections › visions.
 	 *
 	 * @var int
 	 */
 	private $visions;
 
 	/**
-	 * Saved files, removed afterwards.
+	 * Saved files, deleted in tear_down().
 	 *
 	 * @var string[]
 	 */
 	private $saved = array();
 
 	/**
-	 * Create a nested shared folder, as an editor, with the setting on.
+	 * Create a nested shared folder as an editor, with the setting on.
 	 */
 	public function set_up() {
 		parent::set_up();
@@ -43,7 +43,7 @@ class Test_Folder_Directories extends Galerio_TestCase {
 	}
 
 	/**
-	 * Remove saved files and the request.
+	 * Delete saved files and reset the request.
 	 */
 	public function tear_down() {
 		foreach ( $this->saved as $file ) {
@@ -54,7 +54,7 @@ class Test_Folder_Directories extends Galerio_TestCase {
 	}
 
 	/**
-	 * Save a copy of the test image as an upload, with a folder chosen.
+	 * Upload a copy of the test image to a folder.
 	 *
 	 * @param int $folder Folder, or 0.
 	 * @return string Saved file path.
@@ -81,15 +81,15 @@ class Test_Folder_Directories extends Galerio_TestCase {
 	}
 
 	/**
-	 * A folder's directory follows its path.
+	 * The directory matches the folder's path.
 	 */
 	public function test_path() {
 		$this->assertSame( '/collections/visions', Folder_Directories::path( $this->visions ) );
 	}
 
 	/**
-	 * An upload into a shared folder is saved in its directory, and later
-	 * uploads go back to the usual one.
+	 * Uploads to a shared folder use its directory, and later uploads the
+	 * default.
 	 */
 	public function test_upload_into_folder_directory() {
 		$uploads = wp_upload_dir();
@@ -100,7 +100,7 @@ class Test_Folder_Directories extends Galerio_TestCase {
 	}
 
 	/**
-	 * Personal folders keep the year and month directories.
+	 * Personal folders use the year and month directories.
 	 */
 	public function test_personal_folders_keep_dated_directories() {
 		update_option( Settings::PERSONAL_FOLDERS, true );
@@ -111,7 +111,7 @@ class Test_Folder_Directories extends Galerio_TestCase {
 	}
 
 	/**
-	 * With the setting off, nothing changes.
+	 * Directories are unchanged with the setting off.
 	 */
 	public function test_setting_off() {
 		update_option( Settings::FOLDER_DIRECTORIES, false );
@@ -120,7 +120,7 @@ class Test_Folder_Directories extends Galerio_TestCase {
 	}
 
 	/**
-	 * Folders the person can't use are ignored.
+	 * Folders the user cannot use are ignored.
 	 */
 	public function test_folder_not_allowed() {
 		wp_set_current_user( self::factory()->user->create( array( 'role' => 'subscriber' ) ) );

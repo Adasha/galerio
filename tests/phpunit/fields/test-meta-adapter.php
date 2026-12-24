@@ -10,7 +10,7 @@ use Galerio\Core\Fields\Meta_Adapter;
 use Galerio\Core\Fields\Relations;
 
 /**
- * Runs the adapter contract against plain post meta.
+ * Runs the adapter contract against post meta.
  *
  * @covers \Galerio\Core\Fields\Meta_Adapter
  */
@@ -26,7 +26,7 @@ class Test_Meta_Adapter extends Galerio_Adapter_Contract_TestCase {
 	}
 
 	/**
-	 * Years BCE are stored with four digits, and come back negative.
+	 * BCE years are stored with four digits and returned as negative.
 	 */
 	public function test_years_bce() {
 		$work  = self::factory()->post->create( array( 'post_type' => 'galerio_work' ) );
@@ -38,7 +38,7 @@ class Test_Meta_Adapter extends Galerio_Adapter_Contract_TestCase {
 	}
 
 	/**
-	 * The stored rows of a field, straight from the table.
+	 * A field's stored rows, read directly from the table.
 	 *
 	 * @param int    $id  Post.
 	 * @param string $key Meta key.
@@ -52,14 +52,13 @@ class Test_Meta_Adapter extends Galerio_Adapter_Contract_TestCase {
 	}
 
 	/**
-	 * What each kind of value is stored as. Live sites hold their data in this
-	 * form, so changing it needs a migration.
+	 * Stored format of each value type. Changing it requires a data migration.
 	 *
 	 * @dataProvider stored_rows
 	 *
 	 * @param string   $key   Field key.
 	 * @param mixed    $value Value to save.
-	 * @param string[] $rows  Rows stored.
+	 * @param string[] $rows  Expected rows.
 	 */
 	public function test_stored_rows( $key, $value, $rows ) {
 		$field = $this->field( $key );
@@ -109,7 +108,7 @@ class Test_Meta_Adapter extends Galerio_Adapter_Contract_TestCase {
 	}
 
 	/**
-	 * Quotes and backslashes in values survive being saved.
+	 * Quotes and backslashes are preserved.
 	 */
 	public function test_slashes_survive() {
 		$text = $this->field( 'work.definitive_title' );
@@ -132,7 +131,7 @@ class Test_Meta_Adapter extends Galerio_Adapter_Contract_TestCase {
 	}
 
 	/**
-	 * Saving a relation updates the other side, and unlinking removes it.
+	 * Saving a relation updates the other side, including removals.
 	 */
 	public function test_relation_updates_other_side() {
 		$collection = $this->make_object( 'collection' );
@@ -149,7 +148,7 @@ class Test_Meta_Adapter extends Galerio_Adapter_Contract_TestCase {
 	}
 
 	/**
-	 * Adding to a list keeps the other item's own order.
+	 * Adding to a list preserves its order.
 	 */
 	public function test_relation_keeps_other_sides_order() {
 		$profile = $this->make_object( 'profile' );
@@ -164,7 +163,7 @@ class Test_Meta_Adapter extends Galerio_Adapter_Contract_TestCase {
 	}
 
 	/**
-	 * A work has one creator, so giving it to another profile takes it from the first.
+	 * Assigning a work to another profile removes it from the first.
 	 */
 	public function test_single_side_moves() {
 		$work  = $this->make_object( 'work' );
@@ -181,7 +180,8 @@ class Test_Meta_Adapter extends Galerio_Adapter_Contract_TestCase {
 	}
 
 	/**
-	 * A related-items list links both ways within one field, and not to itself.
+	 * A symmetric relation links both ways within one field, excluding the item
+	 * itself.
 	 */
 	public function test_symmetric_relation() {
 		$one = $this->make_object( 'work' );
@@ -211,7 +211,7 @@ class Test_Meta_Adapter extends Galerio_Adapter_Contract_TestCase {
 	}
 
 	/**
-	 * A one-way relation leaves the other item alone.
+	 * A one-way relation does not modify the other item.
 	 */
 	public function test_one_way_relation() {
 		$field = new Field(
@@ -232,8 +232,7 @@ class Test_Meta_Adapter extends Galerio_Adapter_Contract_TestCase {
 	}
 
 	/**
-	 * A collection's curators have it among those they curated, and not among
-	 * those they're featured in.
+	 * Curators' profiles list the collection as curated, not as featured in.
 	 */
 	public function test_curators() {
 		$collection = $this->make_object( 'collection' );
@@ -248,7 +247,7 @@ class Test_Meta_Adapter extends Galerio_Adapter_Contract_TestCase {
 	}
 
 	/**
-	 * Curators chosen before profiles listed them are added by a repair.
+	 * Repair adds curators saved before the reverse field existed.
 	 */
 	public function test_repair_adds_earlier_curators() {
 		$collection = $this->make_object( 'collection' );
@@ -261,7 +260,7 @@ class Test_Meta_Adapter extends Galerio_Adapter_Contract_TestCase {
 	}
 
 	/**
-	 * A deleted item leaves the lists of what it was linked to.
+	 * A deleted item is removed from related lists.
 	 */
 	public function test_forget() {
 		$profile = $this->make_object( 'profile' );
@@ -276,7 +275,7 @@ class Test_Meta_Adapter extends Galerio_Adapter_Contract_TestCase {
 	}
 
 	/**
-	 * Add a stored row directly, as a plugin writing post meta would.
+	 * Add a stored row directly, bypassing the field API.
 	 *
 	 * @param int    $id    Post.
 	 * @param string $key   Meta key.
@@ -287,7 +286,7 @@ class Test_Meta_Adapter extends Galerio_Adapter_Contract_TestCase {
 	}
 
 	/**
-	 * A link only one side has is added to the other.
+	 * Repair adds a missing reverse link.
 	 */
 	public function test_repair_adds_missing_side() {
 		$profile    = $this->make_object( 'profile' );
@@ -305,7 +304,7 @@ class Test_Meta_Adapter extends Galerio_Adapter_Contract_TestCase {
 	}
 
 	/**
-	 * A link to something that no longer exists is removed.
+	 * Repair removes links to missing items.
 	 */
 	public function test_repair_removes_missing_links() {
 		$profile = $this->make_object( 'profile' );
@@ -322,7 +321,7 @@ class Test_Meta_Adapter extends Galerio_Adapter_Contract_TestCase {
 	}
 
 	/**
-	 * A work's creator wins over another profile's list that claims the work.
+	 * Repair keeps a work's creator over another profile's list.
 	 */
 	public function test_repair_keeps_single_item_field() {
 		$work     = $this->make_object( 'work' );
@@ -344,7 +343,8 @@ class Test_Meta_Adapter extends Galerio_Adapter_Contract_TestCase {
 	}
 
 	/**
-	 * Two profiles claiming a creatorless work: the first gets it, the other lets go.
+	 * When two profiles list a work without a creator, repair assigns it to the
+	 * first.
 	 */
 	public function test_repair_with_two_claims() {
 		$work   = $this->make_object( 'work' );
@@ -363,7 +363,7 @@ class Test_Meta_Adapter extends Galerio_Adapter_Contract_TestCase {
 	}
 
 	/**
-	 * Agreed relationships aren't touched, and their order stays.
+	 * Repair does not modify consistent relationships or their order.
 	 */
 	public function test_repair_leaves_agreed_links_alone() {
 		$collection = $this->make_object( 'collection' );

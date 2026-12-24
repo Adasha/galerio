@@ -14,39 +14,35 @@ use WP_HTML_Tag_Processor;
 defined( 'ABSPATH' ) || exit;
 
 /**
- * The switches on Settings → Galerio, each keeping something off the site's
- * pages. They change what is shown, not the fields: every field stays in the
- * editor, keeps its value and can still be used directly, e.g. in a Field
- * block or a query. A switch that was never saved counts as on.
+ * Display switches on Settings → Galerio.
  *
- * - Featured images: an item's own page leaves out its featured image (the
- *   banner at the top of profiles and articles, or a Post Featured Image
- *   block). Cards, archives and carousels still show them.
- * - Image credits: no image shows its Credit and Copyright
- *   (Galerio\Core\Media\Image_Credit).
- * - Nationality and birth/death years: no profile shows them, whatever its
- *   own Show nationality or Show lifespan says. Everything that respects
- *   those (the profile template, Schema.org data) follows.
- * - Portraits: a profile's own page leaves out its portrait, whatever its
- *   Show portrait says, including the portrait standing in for its featured
- *   image. Cards elsewhere still show it.
- * - Collective fields: profile pages leave out Is a collective, Members and
- *   Member of, in Field blocks or bound blocks.
+ * Switches affect output only. Fields remain editable, keep their values and can
+ * still be used directly, e.g. in a Field block. Unsaved switches default to on.
  *
- * The catalogue's switch is on the same page, but works the other way
- * round: it's off until a site turns it on (Galerio\Core\Catalogue).
+ * - Featured images: omitted from the item's own page. Cards, archives and
+ *   carousels are unaffected.
+ * - Image credits: omitted everywhere (Galerio\Core\Media\Image_Credit).
+ * - Nationality and birth/death years: omitted everywhere, overriding the
+ *   profile's own switches.
+ * - Portraits: omitted from the profile's own page, including when used as its
+ *   featured image. Cards are unaffected.
+ * - Collective fields: Is a collective, Members and Member of are omitted from
+ *   profile pages.
  *
- * The switches are stored as galerio_settings_{name} options.
+ * The catalogue switch is on the same page but defaults to off
+ * (Galerio\Core\Catalogue).
+ *
+ * Stored as galerio_settings_{name} options.
  */
 final class Features {
 
 	/**
-	 * Prefix of the options holding the settings.
+	 * Option name prefix.
 	 */
 	const PREFIX = 'galerio_settings_';
 
 	/**
-	 * Switches that turn off a profile's own display switch: switch => field.
+	 * Switches that override a profile's own display switch: switch => field.
 	 */
 	const PROFILE_SWITCHES = array(
 		'show_nationality'        => 'profile.show_nationality',
@@ -55,7 +51,7 @@ final class Features {
 	);
 
 	/**
-	 * Fields profile pages leave out while a switch is off: switch => fields.
+	 * Fields omitted from profile pages while a switch is off: switch => fields.
 	 */
 	const PROFILE_PAGE_FIELDS = array(
 		'show_collective_fields' => array( 'profile.is_collective', 'profile.members', 'profile.member_of' ),
@@ -82,7 +78,7 @@ final class Features {
 		$on    = null === $value || '' === $value || (bool) (int) $value;
 
 		/**
-		 * Filters whether a Galerio display switch is on.
+		 * Filters whether a display switch is on.
 		 *
 		 * @param bool   $on   Whether the switch is on.
 		 * @param string $name Switch, e.g. show_featured_images.
@@ -91,12 +87,12 @@ final class Features {
 	}
 
 	/**
-	 * Switches that apply only on the profile's own page.
+	 * Switches that only apply on the profile's own page.
 	 */
 	const OWN_PAGE_ONLY = array( 'show_portraits' );
 
 	/**
-	 * A profile's own display switch reads as off while the site's is off.
+	 * Turn off a profile's display switch while the site's is off.
 	 *
 	 * @param mixed $value     Value.
 	 * @param Field $field     Field.
@@ -118,7 +114,7 @@ final class Features {
 	}
 
 	/**
-	 * Field keys profile pages leave out.
+	 * Fields omitted from profile pages.
 	 *
 	 * @return string[]
 	 */
@@ -135,8 +131,8 @@ final class Features {
 	}
 
 	/**
-	 * On a profile's page, leave out Field blocks and bound blocks that show
-	 * a field the switches hide there.
+	 * Remove Field blocks and bound blocks that show a hidden field on a
+	 * profile's page.
 	 *
 	 * @param string $content Rendered block.
 	 * @param array  $block   Parsed block.
@@ -177,7 +173,7 @@ final class Features {
 	}
 
 	/**
-	 * Whether a block shows the featured image of the page being viewed.
+	 * Whether a block shows the current page's featured image.
 	 *
 	 * @param WP_Block $instance Block instance.
 	 * @return bool
@@ -193,9 +189,8 @@ final class Features {
 	}
 
 	/**
-	 * A cover showing the page's own featured image loses the image, or goes
-	 * altogether when it has nothing else to show (the banner at the top of
-	 * profiles and articles).
+	 * Remove the image from a Cover showing the page's own featured image, or
+	 * the whole block if it has no other content.
 	 *
 	 * @param string   $content  Rendered cover.
 	 * @param array    $block    Parsed block.
@@ -222,7 +217,7 @@ final class Features {
 	}
 
 	/**
-	 * A Post Featured Image block showing the page's own item goes.
+	 * Remove a Post Featured Image block showing the page's own item.
 	 *
 	 * @param string   $content  Rendered block.
 	 * @param array    $block    Parsed block.

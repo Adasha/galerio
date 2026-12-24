@@ -8,14 +8,14 @@
 use Galerio\Core\Feeds\Sitemaps;
 
 /**
- * Sites can leave content types, taxonomies and users out of the sitemap.
+ * Tests exclusion of content types, taxonomies and users from the sitemap.
  *
  * @covers \Galerio\Core\Feeds\Sitemaps
  */
 class Test_Sitemaps extends Galerio_TestCase {
 
 	/**
-	 * Leave the setting as it was.
+	 * Restore the setting.
 	 */
 	public function tear_down() {
 		delete_option( Sitemaps::OPTION );
@@ -23,7 +23,7 @@ class Test_Sitemaps extends Galerio_TestCase {
 	}
 
 	/**
-	 * What's chosen is left out; the rest stays.
+	 * Only the selected entries are excluded.
 	 */
 	public function test_exclusions() {
 		update_option( Sitemaps::OPTION, array( 'post:galerio_profile', 'taxonomy:galerio_role', 'users' ) );
@@ -49,7 +49,7 @@ class Test_Sitemaps extends Galerio_TestCase {
 	}
 
 	/**
-	 * Nothing is left out until chosen.
+	 * Nothing is excluded by default.
 	 */
 	public function test_nothing_by_default() {
 		$this->assertSame( array( 'galerio_profile' => 1 ), Sitemaps::post_types( array( 'galerio_profile' => 1 ) ) );
@@ -57,7 +57,7 @@ class Test_Sitemaps extends Galerio_TestCase {
 	}
 
 	/**
-	 * Only things the sitemap can list are kept, under the site's names.
+	 * Only valid sitemap entries are kept, labelled with the site's names.
 	 */
 	public function test_sanitize_and_choices() {
 		$this->assertSame( array( 'users', 'post:galerio_work' ), Sitemaps::sanitize( array( 'users', 'post:galerio_work', 'post:nope', '' ) ) );

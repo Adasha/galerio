@@ -1,6 +1,6 @@
 <?php
 /**
- * Folders in the Media Library's list view and in a file's details.
+ * Folders in the Media Library's list view and attachment details.
  *
  * @package Galerio\Media
  */
@@ -13,15 +13,14 @@ use WP_Query;
 defined( 'ABSPATH' ) || exit;
 
 /**
- * The list view's folder filter (the folder tree replaces its dropdown when
- * JavaScript runs) and Folders column, and the folder dropdowns in each file's
- * details, which file it in a shared folder and, when people have their own,
- * in one of theirs.
+ * Adds a folder filter and Folders column to the list view, and folder dropdowns
+ * to attachment details. The folder tree replaces the filter when JavaScript is
+ * available.
  */
 final class List_View {
 
 	/**
-	 * Query parameter of the list view's filter.
+	 * Query parameter of the list view filter.
 	 */
 	const PARAM = 'galerio_folder';
 
@@ -38,7 +37,7 @@ final class List_View {
 	}
 
 	/**
-	 * A dropdown of the folders a person sees.
+	 * Render a dropdown of folders.
 	 *
 	 * @param string $name     Field name.
 	 * @param int    $selected Selected folder.
@@ -64,7 +63,7 @@ final class List_View {
 	}
 
 	/**
-	 * The folder filter above the list view.
+	 * Render the folder filter.
 	 *
 	 * @param string $post_type Post type of the list.
 	 */
@@ -115,7 +114,7 @@ final class List_View {
 	}
 
 	/**
-	 * The folders a file is in, among those the person sees.
+	 * Render a file's folders, limited to those visible to the user.
 	 *
 	 * @param string $column        Column.
 	 * @param int    $attachment_id File.
@@ -136,8 +135,8 @@ final class List_View {
 	}
 
 	/**
-	 * Folder dropdowns in a file's details: a shared folder, and one of the
-	 * person's own when they have them.
+	 * Add dropdowns for the shared folder and, if any exist, the user's personal
+	 * folder.
 	 *
 	 * @param array   $fields Fields.
 	 * @param WP_Post $post   File.

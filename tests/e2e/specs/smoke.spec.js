@@ -1,5 +1,5 @@
 /**
- * Smoke tests: the seeded demo site renders its main archives and singles
+ * Smoke tests: the main archives and single pages of the demo site render
  * without PHP errors.
  */
 const { test, expect } = require( '@playwright/test' );
@@ -87,10 +87,10 @@ test.describe( 'Images', () => {
 } );
 
 /**
- * The text CSS adds after an element, such as the comma `.galerio-comma-after` adds.
+ * An element's ::after content, e.g. the comma added by `.galerio-comma-after`.
  *
  * @param {import('@playwright/test').Locator} locator Element.
- * @return {Promise<string>} The ::after content, e.g. '","', or 'none'.
+ * @return {Promise<string>} Content, e.g. '","', or 'none'.
  */
 function afterContent( locator ) {
 	return locator.evaluate(
@@ -107,7 +107,7 @@ test.describe( 'Field details', () => {
 			await afterContent( main.locator( '.galerio-comma-after' ) )
 		).toBe( '","' );
 		await expect( main ).toContainText( 'Oil on canvas' );
-		// The description, then the main text.
+		// Description, then the main text.
 		await expect( main.locator( 'article' ).first() ).toContainText(
 			/About Low Tide, Rhossili: a short description.*A demo work by Ana Morgan\./s
 		);
@@ -117,7 +117,7 @@ test.describe( 'Field details', () => {
 		await expect(
 			details.getByRole( 'link', { name: 'About Low Tide' } )
 		).toBeVisible();
-		// Nothing was entered, so there's no row.
+		// Rows without a value are omitted.
 		await expect( details.getByText( 'Duration' ) ).toBeHidden();
 		await expect(
 			main.getByRole( 'link', { name: 'Shorelines', exact: true } )
@@ -179,7 +179,7 @@ test.describe( 'Field details', () => {
 			main.getByRole( 'heading', { name: 'Tomos Price' } )
 		).toBeVisible();
 
-		// What they curated has a list of its own.
+		// Curated collections have a separate list.
 		const curated = main.locator( '.wp-block-query' ).filter( {
 			has: page.getByRole( 'heading', { name: 'Curated collections' } ),
 		} );
@@ -281,7 +281,7 @@ test.describe( 'Phone layout', () => {
 	test( 'a work page fits a phone screen', async ( { page } ) => {
 		await page.goto( '/work/low-tide-rhossili/' );
 
-		// The header is a bar: the menu button sits beside the site title.
+		// The header is a bar, with the menu button next to the site title.
 		const title = await page
 			.locator( '.galerio-site-header .wp-block-site-title' )
 			.boundingBox();
@@ -297,13 +297,13 @@ test.describe( 'Phone layout', () => {
 			page.locator( '.galerio-site-header .wp-block-site-tagline' )
 		).toBeHidden();
 
-		// The image box fits its image rather than most of the screen.
+		// The image box fits its image.
 		const imageBox = await page
 			.locator( '.is-style-image-box' )
 			.boundingBox();
 		expect( imageBox.height ).toBeLessThan( 844 * 0.5 );
 
-		// Nothing is wider than the screen.
+		// No horizontal overflow.
 		const overflow = await page.evaluate(
 			() => document.documentElement.scrollWidth - window.innerWidth
 		);

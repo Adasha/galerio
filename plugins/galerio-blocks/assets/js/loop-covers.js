@@ -1,19 +1,14 @@
 /**
- * Stops a Cover that uses the featured image from redrawing a Query Loop
- * without end.
+ * Prevents an infinite render loop caused by Covers with a featured image in
+ * Query Loops.
  *
- * A Cover with "Use featured image" works out from the image whether it is
- * dark, and saves that as its `isDark` attribute. In a Query Loop each item
- * has its own image, but the blocks inside, and a template part's above all,
- * are shared by every item: a dark image sets `isDark`, a light one clears
- * it, and each change redraws all of them, which sets it again. On
- * swansea.art, collection cards over a mix of dark and light images
- * flickered without end.
+ * Such a Cover derives its `isDark` attribute from the image's brightness. In a
+ * Query Loop, all items share the same inner blocks, so dark and light images
+ * set conflicting values and each change re-renders every item.
  *
- * Inside a Query Loop, such a Cover keeps the `isDark` it was saved with
- * (one value can't suit every item anyway), and its updates that change
- * nothing are dropped: in a template part each one would be an edit to the
- * part, which redraws every item, whose Covers update again.
+ * Here these Covers keep their saved `isDark`. Updates that change nothing are
+ * also dropped, because in a template part each one counts as an edit and
+ * re-renders every item.
  *
  * @param {Object} wp WordPress's scripts.
  */
@@ -32,10 +27,9 @@
 		'galerio/loop-covers',
 		createHigherOrderComponent(
 			( BlockEdit ) => ( props ) => {
-				// A Cover showing another item's featured image than the
-				// post being edited's: one of a Query Loop's items. (Those
-				// not being edited are previews, outside the Query Loop's
-				// blocks, so its context is what tells.)
+				// Whether the Cover shows the featured image of an item other than the edited
+				// post, i.e. is in a Query Loop. Uses the block context, as non-active items are
+				// previews outside the Query Loop's block tree.
 				const itemId =
 					props.name === 'core/cover' &&
 					props.attributes.useFeaturedImage
@@ -51,9 +45,8 @@
 				const { attributes, setAttributes } = props;
 				const keepIsDark = useCallback(
 					( next ) => {
-						// Leave out isDark, and anything already so: inside a
-						// template part, even an update that changes nothing
-						// is an edit to the part, which redraws every item.
+						// Drop isDark and unchanged values. In a template part, even a no-op
+						// update counts as an edit and re-renders every item.
 						const changes = {};
 						Object.keys( next || {} ).forEach( ( key ) => {
 							if (

@@ -12,8 +12,8 @@ use Galerio\Core\Archives\Address_Notice;
 defined( 'ABSPATH' ) || exit;
 
 /**
- * Settings → Galerio content types: the names and addresses of Galerio's
- * content types and taxonomies.
+ * Settings → Galerio content types: names and slugs of Galerio's content types
+ * and taxonomies.
  */
 final class Settings_Page {
 
@@ -23,7 +23,7 @@ final class Settings_Page {
 	const SLUG = 'galerio-content-types';
 
 	/**
-	 * Slugs WordPress uses for its own addresses.
+	 * Slugs reserved by WordPress.
 	 *
 	 * @var string[]
 	 */
@@ -38,13 +38,13 @@ final class Settings_Page {
 	}
 
 	/**
-	 * The presets, filtered.
+	 * Filtered presets.
 	 *
 	 * @return array
 	 */
 	public static function presets() {
 		/**
-		 * Filters the alias presets offered on the settings screen.
+		 * Filters the alias presets on the settings screen.
 		 *
 		 * @param array $presets Presets by slug: label, plus types and taxonomies as stored.
 		 */
@@ -85,9 +85,8 @@ final class Settings_Page {
 	}
 
 	/**
-	 * Narrow the alias fields, which hold short names and slugs, and let
-	 * the tables shrink to fit them. On phones each row stacks, with the
-	 * column name above each field, as WordPress's own list tables do.
+	 * Enqueue styles for the alias tables. Rows stack on small screens, as in
+	 * WordPress list tables.
 	 */
 	public static function enqueue_style() {
 		wp_register_style( 'galerio-aliases', false, array(), GALERIO_CORE_VERSION );
@@ -129,8 +128,8 @@ final class Settings_Page {
 	/**
 	 * Sanitise submitted aliases.
 	 *
-	 * A slug that clashes with another type's, or with one WordPress uses,
-	 * is reported and the previous value kept.
+	 * A slug that conflicts with another type or a reserved slug is reported,
+	 * and the previous value kept.
 	 *
 	 * @param mixed $value Submitted value.
 	 * @return array
@@ -158,7 +157,7 @@ final class Settings_Page {
 			}
 		}
 
-		// Each address may belong to one type only: a type's archive may share its own single slug.
+		// Each address belongs to one type, but an archive may share its type's single slug.
 		$owners = array();
 
 		foreach ( Aliases::kinds() as $kind => $keys ) {
@@ -200,7 +199,7 @@ final class Settings_Page {
 	}
 
 	/**
-	 * Labels for the rows of the form.
+	 * Row labels for the form.
 	 *
 	 * @return array{types: array<string, string>, taxonomies: array<string, string>}
 	 */

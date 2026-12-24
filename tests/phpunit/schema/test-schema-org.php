@@ -9,14 +9,14 @@ use Galerio\Core\Aliases\Aliases;
 use Galerio\Core\Schema\Schema_Org;
 
 /**
- * Structured data for works, profiles and collections.
+ * Tests structured data for works, profiles and collections.
  *
  * @covers \Galerio\Core\Schema\Schema_Org
  */
 class Test_Schema_Org extends Galerio_TestCase {
 
 	/**
-	 * A published post of a type.
+	 * Create a published item.
 	 *
 	 * @param string $type  Post type.
 	 * @param string $title Title.
@@ -35,7 +35,7 @@ class Test_Schema_Org extends Galerio_TestCase {
 	}
 
 	/**
-	 * A medium term.
+	 * Create a medium term.
 	 *
 	 * @param string $name      Name.
 	 * @param int    $parent_id Parent term ID.
@@ -54,8 +54,8 @@ class Test_Schema_Org extends Galerio_TestCase {
 	}
 
 	/**
-	 * The main text describes an item whose description is empty, unless it's
-	 * behind a password.
+	 * The main text is used when the description is empty, unless
+	 * password-protected.
 	 */
 	public function test_main_text_stands_in_for_the_description() {
 		foreach ( array(
@@ -88,7 +88,7 @@ class Test_Schema_Org extends Galerio_TestCase {
 	}
 
 	/**
-	 * An album is told apart from a recording.
+	 * Albums and recordings have different types.
 	 */
 	public function test_albums() {
 		$this->assertSame( 'MusicAlbum', Schema_Org::term_type( $this->medium( 'Studio album' ) ) );
@@ -98,8 +98,8 @@ class Test_Schema_Org extends Galerio_TestCase {
 	}
 
 	/**
-	 * A collection with dates is an exhibition unless its categories, or the
-	 * site's name for collections, say it's another kind of event.
+	 * Dated collections are exhibitions unless their categories or the site's
+	 * slug indicate another event type.
 	 *
 	 * @dataProvider events
 	 *
@@ -134,7 +134,7 @@ class Test_Schema_Org extends Galerio_TestCase {
 	}
 
 	/**
-	 * Categories, the site's slug and the type they give.
+	 * Categories, slugs and the resulting event types.
 	 *
 	 * @return array[]
 	 */
@@ -150,8 +150,8 @@ class Test_Schema_Org extends Galerio_TestCase {
 	}
 
 	/**
-	 * A medium's type: its own setting, its parent's, a guess from the name,
-	 * or none.
+	 * A medium's type is its own setting, inherited, derived from its slug, or
+	 * empty.
 	 */
 	public function test_term_type() {
 		$music = $this->medium( 'Sound Art' );
@@ -170,7 +170,7 @@ class Test_Schema_Org extends Galerio_TestCase {
 	}
 
 	/**
-	 * A work's type follows its medium, and is a general creative work without one.
+	 * A work's type follows its medium, and defaults to CreativeWork.
 	 */
 	public function test_work_type() {
 		$work = $this->item( 'galerio_work', 'Tide Song' );
@@ -186,7 +186,7 @@ class Test_Schema_Org extends Galerio_TestCase {
 	}
 
 	/**
-	 * Visual works carry their medium, and link to their creator.
+	 * Visual works include their medium and creator.
 	 */
 	public function test_visual_work() {
 		$fields  = galerio_fields();
@@ -209,7 +209,7 @@ class Test_Schema_Org extends Galerio_TestCase {
 	}
 
 	/**
-	 * A profile leaves out what it hides on the site.
+	 * Hidden profile details are omitted.
 	 */
 	public function test_profile_respects_its_switches() {
 		$fields  = galerio_fields();
@@ -234,7 +234,7 @@ class Test_Schema_Org extends Galerio_TestCase {
 	}
 
 	/**
-	 * A collective is an organisation, listing its published members.
+	 * Collectives are organisations that list their published members.
 	 */
 	public function test_collective() {
 		$fields     = galerio_fields();
@@ -258,7 +258,7 @@ class Test_Schema_Org extends Galerio_TestCase {
 	}
 
 	/**
-	 * A collection with dates is an exhibition; without, a collection.
+	 * Collections with dates are exhibitions; others are collections.
 	 */
 	public function test_collection() {
 		$fields     = galerio_fields();
@@ -281,7 +281,7 @@ class Test_Schema_Org extends Galerio_TestCase {
 	}
 
 	/**
-	 * The data is printed on single pages, and can be switched off.
+	 * Data is output on single pages and can be disabled.
 	 */
 	public function test_output() {
 		$work = $this->item( 'galerio_work', 'Low Tide' );

@@ -1,5 +1,5 @@
 /**
- * Settings → Galerio access: what a role can do with each content type.
+ * Settings → Galerio access: a role's access to each content type.
  */
 const { test, expect } = require( '@wordpress/e2e-test-utils-playwright' );
 
@@ -79,7 +79,7 @@ test.describe( 'Role access', () => {
 			.frameLocator( '[name="editor-canvas"]' )
 			.getByRole( 'textbox', { name: 'Add title' } )
 			.fill( 'A student work' );
-		// WordPress welcomes people the first time they open the editor.
+		// Dismiss the editor's welcome guide.
 		await student
 			.getByRole( 'dialog' )
 			.getByRole( 'button', { name: 'Close' } )

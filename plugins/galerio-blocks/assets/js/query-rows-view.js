@@ -1,19 +1,16 @@
 /**
- * Query Loops limited to so many rows (the Rows panel): items after the last
- * row are hidden.
+ * Hides Query Loop items beyond the configured number of rows (Rows panel).
  *
- * Rows are counted as laid out, so the limit holds as the grid's columns
- * change with the screen's width. Without this script every item shows.
- *
- * It runs in the editor's canvas too, where Query Loops come and go and
- * their settings change, so there it watches the whole canvas.
+ * Rows are counted from the rendered layout, so the limit follows responsive
+ * column counts. All items are shown without JavaScript. In the editor, the
+ * whole canvas is observed for changes.
  */
 ( function () {
 	/**
-	 * Fit one Query Loop's list to its rows.
+	 * Apply the row limit to a Query Loop's list.
 	 *
-	 * @param {HTMLElement} list The Post Template's list.
-	 * @param {number}      rows Rows to show.
+	 * @param {HTMLElement} list Post Template list.
+	 * @param {number}      rows Number of rows.
 	 */
 	function fit( list, rows ) {
 		const items = Array.from( list.children );
@@ -22,8 +19,8 @@
 
 		const top = ( item ) => Math.round( item.getBoundingClientRect().top );
 
-		// The top of each row, in order. Items that aren't laid out are left
-		// out, such as the editor's hidden copy of the item being edited.
+		// Top offset of each row, in order. Skips items without layout, such as the editor's
+		// hidden copy of the edited item.
 		const shown = items.filter( ( item ) => item.getClientRects().length );
 		const tops = Array.from( new Set( shown.map( top ) ) ).sort(
 			( a, b ) => a - b
@@ -41,8 +38,8 @@
 	}
 
 	/**
-	 * In the editor: fit every limited Query Loop whenever the canvas
-	 * changes, and show every item again in one no longer limited.
+	 * Refit limited Query Loops when the editor canvas changes, and reset those
+	 * no longer limited.
 	 */
 	function initEditor() {
 		let fitted = new Set();
@@ -80,9 +77,8 @@
 			frame = window.requestAnimationFrame( fitAll );
 		};
 
-		// Blocks added, removed or redrawn, the rows setting changed, and
-		// styles added to the head, such as the grid's layout. Not `hidden`,
-		// which is what fitting changes.
+		// Observes block changes, the rows setting and styles added to the head. Excludes
+		// `hidden`, which this script sets.
 		new window.MutationObserver( refit ).observe(
 			document.documentElement,
 			{
@@ -100,8 +96,7 @@
 	}
 
 	function init() {
-		// Set by Query_Rows::canvas_assets(). The canvas's classes come too
-		// late to tell.
+		// Set by Query_Rows::canvas_assets(), as the canvas's classes are added too late.
 		if ( window.galerioQueryRowsEditor ) {
 			initEditor();
 			return;
@@ -127,8 +122,7 @@
 				};
 
 				if ( window.ResizeObserver ) {
-					// The columns change with the width. Only the width: the
-					// block's height is what this script changes.
+					// Only react to width changes, since this script changes the height.
 					new window.ResizeObserver( () => {
 						if ( block.clientWidth !== width ) {
 							width = block.clientWidth;
@@ -139,7 +133,7 @@
 					window.addEventListener( 'resize', refit );
 				}
 
-				// Images that load late change the rows' heights.
+				// Late-loading images change row heights.
 				list.addEventListener( 'load', refit, true );
 
 				fit( list, rows );

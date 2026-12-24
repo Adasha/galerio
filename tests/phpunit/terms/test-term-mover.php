@@ -8,7 +8,7 @@
 use Galerio\Core\Terms\Term_Mover;
 
 /**
- * A term moves with the terms under it, keeping its ID and its items.
+ * Tests moving, merging and tidying terms.
  *
  * @covers \Galerio\Core\Terms\Term_Mover
  */
@@ -29,7 +29,7 @@ class Test_Term_Mover extends Galerio_TestCase {
 	private $profiles = array();
 
 	/**
-	 * Make the groups and profiles.
+	 * Create the groups and profiles.
 	 */
 	public function set_up() {
 		parent::set_up();
@@ -98,8 +98,8 @@ class Test_Term_Mover extends Galerio_TestCase {
 	}
 
 	/**
-	 * Moving to another taxonomy takes the terms under it, keeps IDs, parents
-	 * and items, and leaves the other terms where they were.
+	 * Moving to another taxonomy includes descendants, preserves IDs, parents
+	 * and items, and leaves other terms unchanged.
 	 */
 	public function test_moves_a_branch_to_another_taxonomy() {
 		$rows = Term_Mover::move( get_term( $this->groups['staff'] ), 'galerio_role' );
@@ -132,7 +132,7 @@ class Test_Term_Mover extends Galerio_TestCase {
 	}
 
 	/**
-	 * A term can leave its parent for the top level of its own taxonomy.
+	 * A term can be moved to the top level of its taxonomy.
 	 */
 	public function test_moves_to_the_top_level() {
 		Term_Mover::move( get_term( $this->groups['fellows'] ), 'galerio_group', 0 );
@@ -142,7 +142,7 @@ class Test_Term_Mover extends Galerio_TestCase {
 	}
 
 	/**
-	 * A term can move under a parent in the taxonomy it moves to.
+	 * A term can be moved under a parent in the target taxonomy.
 	 */
 	public function test_moves_under_a_parent() {
 		$people = self::factory()->term->create(
@@ -172,7 +172,7 @@ class Test_Term_Mover extends Galerio_TestCase {
 	}
 
 	/**
-	 * A slug already in the target taxonomy stops the move before anything changes.
+	 * A slug conflict in the target taxonomy prevents the move.
 	 */
 	public function test_refuses_a_slug_clash() {
 		self::factory()->term->create(
@@ -190,7 +190,7 @@ class Test_Term_Mover extends Galerio_TestCase {
 	}
 
 	/**
-	 * Items of a type the target taxonomy isn't used for stop the move.
+	 * Items of a type not supported by the target taxonomy prevent the move.
 	 */
 	public function test_refuses_items_the_taxonomy_does_not_cover() {
 		$work = self::factory()->post->create( array( 'post_type' => 'galerio_work' ) );
@@ -200,14 +200,14 @@ class Test_Term_Mover extends Galerio_TestCase {
 	}
 
 	/**
-	 * A term can't go under itself or one of its children.
+	 * A term cannot be moved under itself or a descendant.
 	 */
 	public function test_refuses_a_loop() {
 		$this->assertWPError( Term_Mover::move( get_term( $this->groups['staff'] ), 'galerio_group', $this->groups['academics'] ) );
 	}
 
 	/**
-	 * A term with terms under it can't go to a taxonomy without parents.
+	 * A term with children cannot be moved to a flat taxonomy.
 	 */
 	public function test_refuses_a_branch_into_a_flat_taxonomy() {
 		$this->assertWPError( Term_Mover::move( get_term( $this->groups['staff'] ), 'galerio_label' ) );
@@ -218,8 +218,7 @@ class Test_Term_Mover extends Galerio_TestCase {
 	}
 
 	/**
-	 * A merge gives the term's items and children to the other term and
-	 * deletes it.
+	 * Merging reassigns the term's items and children and deletes it.
 	 */
 	public function test_merges_into_another_term() {
 		$visiting = self::factory()->term->create(
@@ -241,8 +240,8 @@ class Test_Term_Mover extends Galerio_TestCase {
 	}
 
 	/**
-	 * A dry run of a merge changes nothing, and a term can't merge into one
-	 * under it or into another taxonomy.
+	 * A dry run changes nothing. Merging into a descendant or another taxonomy
+	 * is rejected.
 	 */
 	public function test_merge_dry_run_and_refusals() {
 		Term_Mover::merge( get_term( $this->groups['academics'] ), get_term( $this->groups['alumni'] ), true );
@@ -260,8 +259,8 @@ class Test_Term_Mover extends Galerio_TestCase {
 	}
 
 	/**
-	 * A tidy drops a tag when the item has a term under it, and leaves items
-	 * without one alone.
+	 * Terms are removed from items that also have a descendant term. Other items
+	 * are unchanged.
 	 */
 	public function test_tidies_redundant_parents() {
 		$only_staff = self::factory()->post->create( array( 'post_type' => 'galerio_profile' ) );

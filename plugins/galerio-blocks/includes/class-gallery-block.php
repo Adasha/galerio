@@ -14,16 +14,15 @@ defined( 'ABSPATH' ) || exit;
 /**
  * Registers and renders the `galerio/gallery` block.
  *
- * Its images come from an image-list field of the current item, read
- * through Galerio Core (a collection's or a work's images, by default), or
- * from images chosen in the block. They show as a grid, a masonry wall or
- * one after another (the "linear" layout), with captions and a lightbox.
- * Each image links to its full-size file, so it works without JavaScript.
+ * Images come from an image-list field of the current item, read through Galerio
+ * Core, or from a selection in the block. Layouts are grid, masonry and linear,
+ * with captions and a lightbox. Images link to the full-size file, so JavaScript
+ * is optional.
  */
 final class Gallery_Block {
 
 	/**
-	 * Aspect ratios a grid can crop to. "auto" keeps each image's own.
+	 * Aspect ratios for grid cropping. "auto" disables cropping.
 	 */
 	const RATIOS = array( 'auto', '1', '4/3', '3/4', '3/2', '2/3', '16/9' );
 
@@ -50,7 +49,7 @@ final class Gallery_Block {
 	}
 
 	/**
-	 * Image-list fields, from Galerio Core when it's active.
+	 * Image-list fields, when Galerio Core is active.
 	 *
 	 * @return array[] Each with `key`, `label`, `postType` and `typeLabel`.
 	 */
@@ -89,12 +88,12 @@ final class Gallery_Block {
 	}
 
 	/**
-	 * The field a gallery reads: the one chosen, or the current item's first
-	 * image list.
+	 * Field a gallery reads: the selected one, or the first image list of the
+	 * current item's type.
 	 *
-	 * @param string $key       Chosen field key, or empty.
+	 * @param string $key       Selected field key, or empty.
 	 * @param string $post_type Current item's post type.
-	 * @return string Field key, or empty when there's none.
+	 * @return string Field key, or empty for none.
 	 */
 	public static function field_for( $key, $post_type ) {
 		$fields = self::fields();
@@ -115,7 +114,7 @@ final class Gallery_Block {
 	}
 
 	/**
-	 * The gallery's image IDs, in the order they'll show.
+	 * The gallery's image IDs, in display order.
 	 *
 	 * @param array $attributes Block attributes.
 	 * @param int   $post_id    Current item.
@@ -142,7 +141,7 @@ final class Gallery_Block {
 
 		$shuffle = 'random' === $attributes['order'];
 
-		// Automatic order follows a collection's own "Shuffle images" switch.
+		// Automatic order follows the collection's "Shuffle images" switch.
 		if ( 'auto' === $attributes['order'] && $post_id && 'galerio_collection' === get_post_type( $post_id ) && function_exists( 'galerio_get_field' ) ) {
 			$shuffle = (bool) galerio_get_field( 'collection.shuffle_images', $post_id );
 		}
@@ -217,7 +216,7 @@ final class Gallery_Block {
 	}
 
 	/**
-	 * One image.
+	 * Render an image.
 	 *
 	 * @param int   $id         Attachment ID.
 	 * @param int   $columns    Columns in view.
@@ -260,8 +259,7 @@ final class Gallery_Block {
 	}
 
 	/**
-	 * An image's caption: its caption, or its title and caption, then its
-	 * credit line from Galerio Core 0.23.0 or later.
+	 * Image caption, followed by its credit line (Galerio Core 0.23.0+).
 	 *
 	 * @param int    $id   Attachment ID.
 	 * @param string $kind "none", "caption" or "title".
@@ -288,7 +286,7 @@ final class Gallery_Block {
 	}
 
 	/**
-	 * The attributes' defaults, from the block's metadata.
+	 * Attribute defaults from the block metadata.
 	 *
 	 * @return array
 	 */
@@ -306,7 +304,7 @@ final class Gallery_Block {
 	}
 
 	/**
-	 * Whether the block is being previewed in the editor.
+	 * Whether the block is being rendered for the editor.
 	 *
 	 * @return bool
 	 */

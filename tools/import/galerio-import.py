@@ -2,9 +2,9 @@
 """Import a content manifest into a Galerio site through the REST API.
 
 The manifest (see demo-masters.json) lists taxonomy terms, profiles, works and
-collections, each with the source of its facts and image. The import is
-idempotent: items are matched by slug, so running it again updates what it made
-and creates what is missing. Nothing is written unless --apply is given.
+collections, with the sources of their data and images. The import is idempotent:
+items are matched by slug, and updated or created. Nothing is written without
+--apply.
 
 Usage:
   tools/import/galerio-import.py MANIFEST [--env FILE | --url URL --user USER]
@@ -37,7 +37,7 @@ LOCAL_HOSTS = ('localhost', '127.0.0.1')
 
 
 class Api:
-	"""A small REST client for one site."""
+	"""REST client for a site."""
 
 	def __init__(self, url, user, password, apply):
 		self.url = url.rstrip('/')
@@ -119,7 +119,7 @@ class Importer:
 		self.taxonomies = {slug: tax['rest_base'] for slug, tax in data.items()}
 
 	def preflight_field_writes(self):
-		"""Refuse to go on if the site can't save fields over REST yet."""
+		"""Abort if the site does not support saving fields over REST."""
 		status, post = self.api.call('POST', '/wp/v2/galerio_work', {
 			'title': 'galerio-import preflight', 'status': 'draft', 'galerio_fields': {'year': 1234},
 		})
@@ -200,7 +200,7 @@ class Importer:
 						self.terms.setdefault((taxonomy, entry_name), term_id)
 
 	def fetch_image(self, urls):
-		"""Download the first image that works and return (bytes, filename, mime)."""
+		"""Download the first available image and return (bytes, filename, mime)."""
 		from PIL import Image
 		for url in urls:
 			try:
@@ -221,7 +221,7 @@ class Importer:
 		return None
 
 	def stage_folders(self):
-		"""Make the Media Library folders the manifest's images are filed in."""
+		"""Create the Media Library folders used in the manifest."""
 		log('== Media folders')
 		status, data = self.api.call('GET', '/galerio-media/v1/folders')
 		if status != 200:
@@ -256,7 +256,7 @@ class Importer:
 					self.fail(f'folder {"/".join(sub)}: HTTP {status} {data.get("message")}')
 
 	def file_image(self, work, attachment):
-		"""Put an uploaded image in its work's folder."""
+		"""Assign an uploaded image to its work's folder."""
 		folder = self.folders.get(tuple(work.get('folder', ())))
 		if not folder:
 			return
@@ -265,7 +265,7 @@ class Importer:
 			self.fail(f'filing the image for {work["key"]}: HTTP {status} {data.get("message")}')
 
 	def find_media(self, work):
-		"""The ID of a work's image if it has been uploaded already, else 0."""
+		"""Return the ID of a work's uploaded image, or 0."""
 		stem = slugify(work['key']) + '-image'
 		status, data = self.api.call('GET', f'/wp/v2/media?search={urllib.parse.quote(stem)}&_fields=id,source_url')
 		pattern = re.compile(rf'^{re.escape(stem)}(-scaled|-\d+)?\.jpg$')
@@ -273,7 +273,7 @@ class Importer:
 		return found[0] if found else 0
 
 	def load_media(self):
-		"""Find the images already uploaded, when the media stage isn't run."""
+		"""Look up existing uploads when the media stage is skipped."""
 		for work in self.m['works']:
 			if work.get('image') and work['key'] not in self.media:
 				found = self.find_media(work)
@@ -286,7 +286,7 @@ class Importer:
 			image = work.get('image')
 			if not image:
 				continue
-			# The suffix keeps the attachment's slug from clashing with the work's.
+			# The suffix prevents a slug conflict with the work.
 			filename = slugify(work['key']) + '-image.jpg'
 			already = self.find_media(work)
 			if already:
@@ -323,7 +323,7 @@ class Importer:
 		log('== Profiles')
 		for profile in self.m['profiles']:
 			payload = {'title': profile['title'], 'status': 'publish', 'galerio_fields': profile.get('fields', {})}
-			# No portrait is available, so a profile shows one of the creator's works.
+			# There are no portraits, so use one of the creator's works.
 			own = [self.media[w['key']] for w in self.m['works'] if w['creator'] == profile['key'] and self.media.get(w['key'])]
 			if own:
 				payload['featured_media'] = own[0]
@@ -359,7 +359,7 @@ class Importer:
 			self.ids['work'][work['key']] = self.save_post('work', work['key'], payload)
 
 	def lookup_profile(self, key):
-		"""Find a profile that already exists on the site by its slug."""
+		"""Find an existing profile by slug."""
 		return self.find_post('profile', slugify(key))
 
 	def stage_collections(self):
@@ -390,7 +390,7 @@ class Importer:
 				self.fail(f'related works for {work["key"]}: HTTP {status} {data.get("message")}')
 
 	def preload_ids(self):
-		"""Fill ID maps from the site when stages are run separately."""
+		"""Load ID maps from the site when stages are run separately."""
 		for kind, items in (('profile', self.m['profiles']), ('work', self.m['works']), ('collection', self.m['collections'])):
 			for item in items:
 				self.ids[kind].setdefault(item['key'], self.find_post(kind, slugify(item['key'])) or 0)

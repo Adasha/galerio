@@ -15,21 +15,19 @@ use WP_Term;
 defined( 'ABSPATH' ) || exit;
 
 /**
- * Describes Galerio's content to search engines as JSON-LD.
+ * Outputs Schema.org data as JSON-LD.
  *
- * - A work is the creative work type its medium suggests, since works aren't
- *   only visual: a painting, a photograph, a piece of music, a film. Each
- *   medium term can set the type, and terms inherit their parent's.
- * - A profile is a Person, or an Organization for collectives. Anything the
- *   profile hides (portrait, nationality, lifespan, links) is left out.
- * - A collection with dates is an ExhibitionEvent, or an Event when its
- *   category or the site's name for collections says so, such as a tour.
- *   One without dates is a Collection.
+ * - Works use a creative work type based on their medium. Medium terms can set
+ *   the type, and inherit it from their parent.
+ * - Profiles are a Person, or an Organization for collectives. Hidden details
+ *   are omitted.
+ * - Collections with dates are an ExhibitionEvent, or an Event if their category
+ *   or the site's name for collections indicates it. Others are a Collection.
  */
 final class Schema_Org {
 
 	/**
-	 * Term meta holding a medium's Schema.org type.
+	 * Term meta: a medium's Schema.org type.
 	 */
 	const TERM_META = 'galerio_schema_type';
 
@@ -51,13 +49,13 @@ final class Schema_Org {
 	}
 
 	/**
-	 * The creative work types a medium can choose, with their labels.
+	 * Creative work types available to mediums, with labels.
 	 *
 	 * @return array<string, string>
 	 */
 	public static function types() {
 		/**
-		 * Filters the Schema.org types a medium can give its works.
+		 * Filters the Schema.org types available to mediums.
 		 *
 		 * @param array<string, string> $types Type => label.
 		 */
@@ -82,9 +80,9 @@ final class Schema_Org {
 	}
 
 	/**
-	 * Types guessed from a medium's slug when it doesn't set one.
+	 * Default types, by medium slug pattern.
 	 *
-	 * @return array<string, string> Pattern => type, tried in order.
+	 * @return array<string, string> Pattern => type, in order of precedence.
 	 */
 	private static function defaults() {
 		return array(
@@ -122,11 +120,10 @@ final class Schema_Org {
 	}
 
 	/**
-	 * The type a medium term gives its works: its own, an ancestor's, or one
-	 * guessed from the slugs.
+	 * A medium term's type: its own, inherited, or derived from the slugs.
 	 *
 	 * @param WP_Term $term Medium term.
-	 * @return string Empty when nothing applies.
+	 * @return string Empty for none.
 	 */
 	public static function term_type( WP_Term $term ) {
 		$chain = array_merge( array( $term->term_id ), get_ancestors( $term->term_id, self::MEDIUM, 'taxonomy' ) );
@@ -151,7 +148,7 @@ final class Schema_Org {
 	}
 
 	/**
-	 * A work's type, from the first of its mediums that gives one.
+	 * A work's type, from its first medium that has one.
 	 *
 	 * @param WP_Post $post Work.
 	 * @return string
@@ -170,7 +167,7 @@ final class Schema_Org {
 	}
 
 	/**
-	 * The structured data for a post, or null when it has none.
+	 * A post's structured data, or null.
 	 *
 	 * @param WP_Post $post Post.
 	 * @return array|null
@@ -191,7 +188,7 @@ final class Schema_Org {
 		}
 
 		/**
-		 * Filters a post's Schema.org data. Return null to leave it out.
+		 * Filters a post's Schema.org data. Return null to omit it.
 		 *
 		 * @param array|null $data Data, without @context.
 		 * @param WP_Post    $post Post.
@@ -202,14 +199,14 @@ final class Schema_Org {
 	}
 
 	/**
-	 * Print the current page's data.
+	 * Output the current page's structured data.
 	 */
 	public static function output() {
 		/**
-		 * Filters whether Galerio prints Schema.org data, for sites whose SEO
-		 * plugin already describes this content.
+		 * Filters whether Schema.org data is output, e.g. to avoid duplicating
+		 * an SEO plugin.
 		 *
-		 * @param bool $enabled Whether to print it.
+		 * @param bool $enabled Whether to output it.
 		 */
 		if ( ! is_singular() || ! apply_filters( 'galerio_schema_enabled', true ) ) {
 			return;
@@ -223,7 +220,7 @@ final class Schema_Org {
 	}
 
 	/**
-	 * A work.
+	 * Structured data for a work.
 	 *
 	 * @param WP_Post $post Work.
 	 * @return array
@@ -264,7 +261,7 @@ final class Schema_Org {
 	}
 
 	/**
-	 * A profile.
+	 * Structured data for a profile.
 	 *
 	 * @param WP_Post $post Profile.
 	 * @return array
@@ -316,8 +313,8 @@ final class Schema_Org {
 	}
 
 	/**
-	 * The type of a collection with dates, from the slugs of its categories or,
-	 * when those don't say, the site's slug for collections.
+	 * Event type of a dated collection, from its category slugs or the site's
+	 * slug for collections.
 	 *
 	 * @param WP_Post $post Collection.
 	 * @return string
@@ -330,7 +327,7 @@ final class Schema_Org {
 			return 'ExhibitionEvent';
 		}
 
-		// A virtual tour is a way to see an exhibition.
+		// A virtual tour is not a tour event.
 		$slugs   = preg_grep( '/virtual/', $slugs, PREG_GREP_INVERT );
 		$slugs[] = Aliases::effective( 'types', 'collection', 'slug' );
 
@@ -338,7 +335,7 @@ final class Schema_Org {
 	}
 
 	/**
-	 * A collection: an exhibition or another event when it has dates.
+	 * Structured data for a collection.
 	 *
 	 * @param WP_Post $post Collection.
 	 * @return array
@@ -382,8 +379,8 @@ final class Schema_Org {
 	}
 
 	/**
-	 * What an item is about: the start of its description field, or else of
-	 * its main text, which password-protected items keep to themselves.
+	 * An item's description: its field, or its main text unless
+	 * password-protected.
 	 *
 	 * @param WP_Post $post Item.
 	 * @param string  $key  Field key.
@@ -396,7 +393,7 @@ final class Schema_Org {
 			return $summary;
 		}
 
-		// As for WordPress's own excerpts: text blocks only, so nothing from galleries, lists of items and the like.
+		// Text blocks only, as in WordPress's excerpts.
 		$text = excerpt_remove_blocks( strip_shortcodes( $post->post_content ) );
 
 		return self::summary( preg_replace( '#</(?:p|h[1-6]|li|blockquote|div)>#i', '$0 ', $text ) );
@@ -413,7 +410,7 @@ final class Schema_Org {
 	}
 
 	/**
-	 * A short reference to another Galerio item: its type, name and address.
+	 * Short reference to an item: type, name and URL.
 	 *
 	 * @param int $id Post ID.
 	 * @return array|null Null unless published.
@@ -449,7 +446,7 @@ final class Schema_Org {
 	}
 
 	/**
-	 * References to several items, leaving out unpublished ones.
+	 * References to several items, excluding unpublished ones.
 	 *
 	 * @param int[]|int $ids Post IDs.
 	 * @return array[]
@@ -459,7 +456,7 @@ final class Schema_Org {
 	}
 
 	/**
-	 * An image's address, at a size search engines accept.
+	 * Image URL at a size accepted by search engines.
 	 *
 	 * @param int $id Attachment ID.
 	 * @return string|null
@@ -471,7 +468,7 @@ final class Schema_Org {
 	}
 
 	/**
-	 * Plain text from formatted text, cut to about 60 words.
+	 * Plain text of formatted text, limited to about 60 words.
 	 *
 	 * @param string $html Formatted text.
 	 * @return string|null
@@ -483,7 +480,7 @@ final class Schema_Org {
 	}
 
 	/**
-	 * Drop empty values, so the data says only what's known.
+	 * Remove empty values.
 	 *
 	 * @param array $data Data.
 	 * @return array
@@ -498,7 +495,7 @@ final class Schema_Org {
 	}
 
 	/**
-	 * The type setting on the Add Medium form.
+	 * Render the type setting on the Add Medium form.
 	 */
 	public static function add_term_field() {
 		?>
@@ -511,7 +508,7 @@ final class Schema_Org {
 	}
 
 	/**
-	 * The type setting on the Edit Medium form.
+	 * Render the type setting on the Edit Medium form.
 	 *
 	 * @param WP_Term $term Term being edited.
 	 */
@@ -539,7 +536,7 @@ final class Schema_Org {
 	}
 
 	/**
-	 * The type dropdown.
+	 * Render the type dropdown.
 	 *
 	 * @param string $value Selected type.
 	 */
@@ -554,7 +551,7 @@ final class Schema_Org {
 	}
 
 	/**
-	 * Save the type setting from the medium forms.
+	 * Save the type setting.
 	 *
 	 * @param int $term_id Term ID.
 	 */

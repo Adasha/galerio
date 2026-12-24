@@ -1,4 +1,4 @@
-// The pane's title says what the box would, so the box itself is left plain.
+// The pane already has a title, so remove the meta box styling.
 #galerio-fields {
 	background: none;
 	border: 0;
@@ -14,9 +14,8 @@
 	}
 }
 
-// Three levels, each plainly different: a section is a white card with a
-// large heading, a unit inside it is tinted with a small heading, and labels
-// are light.
+// Visual hierarchy: white section cards with large headings, tinted units with
+// small headings, and light labels.
 #galerio-fields {
 	--galerio-nav-height: 48px;
 
@@ -27,7 +26,7 @@
 		padding: 0;
 	}
 
-	// WordPress's meta box styles would otherwise move the sections' headings.
+	// Override WordPress's meta box heading styles.
 	.components-panel__body-title {
 		border-radius: 4px;
 		font-size: inherit;
@@ -63,7 +62,7 @@
 	.components-input-control__label,
 	.galerio-field-list__label {
 		color: #50575e;
-		// Some controls set their size and weight through variables, inline.
+		// Some controls set size and weight through inline variables.
 		font-size: 12px !important;
 		font-weight: 500 !important;
 		line-height: 1.4;
@@ -71,8 +70,7 @@
 	}
 }
 
-// The pane can be resized, so the layout follows its width rather than the
-// window's.
+// The pane is resizable, so use container queries.
 .galerio-field-editor {
 	background: #f0f0f1;
 	container-type: inline-size;
@@ -114,8 +112,8 @@
 	}
 }
 
-// Each unit is one cell, or a row with the same columns as the grid around it,
-// so fields line up from row to row.
+// Units are a single cell, or a row with the same columns as the outer grid, to
+// keep fields aligned.
 .galerio-field-editor__grid,
 .galerio-field-editor__unit {
 	align-items: start;
@@ -135,7 +133,7 @@
 	grid-column: 1 / -1;
 }
 
-// The tint reaches past the fields, which stay in line with the rest.
+// Extend the background beyond the fields, which stay aligned.
 .galerio-field-editor__unit.has-heading {
 	background: #f6f7f7;
 	border-radius: 4px;
@@ -163,12 +161,13 @@
 	position: relative;
 }
 
-// What goes next to a field's label, over the control's own: its help button,
-// after the width of the label, and its private mark at the end.
+// Overlay on the control's label: help button after the label text, private
+// marker at the end.
 .galerio-field-editor__extras {
 	align-items: center;
 	display: flex;
-	// The components' own font, so the label's copy is as wide as the label.
+	// Matches the components' font, so that the hidden label copy has the same
+	// width.
 	font-family: -apple-system, system-ui, "Segoe UI", Roboto, Oxygen-Sans, Ubuntu, Cantarell, "Helvetica Neue", sans-serif;
 	font-size: 12px;
 	font-weight: 500;
@@ -190,7 +189,7 @@
 	.is-switch > &::before {
 		font-size: 13px;
 		font-weight: 400;
-		// The switch, and the gap after it.
+		// Width of the switch and its gap.
 		padding-inline-start: 40px;
 	}
 }
@@ -280,7 +279,7 @@
 	white-space: nowrap;
 }
 
-// Its frame is see-through, which shows in a tinted unit.
+// Its default background is transparent.
 .galerio-field-relation .components-combobox-control__suggestions-container {
 	background: #fff;
 }

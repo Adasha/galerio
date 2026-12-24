@@ -13,15 +13,15 @@ use WP_Post;
 defined( 'ABSPATH' ) || exit;
 
 /**
- * Holds every logical field and reads values through the active adapter.
+ * Holds all fields and reads values through the active adapter.
  *
- * Use galerio_fields() to get the shared instance. Other plugins and child
- * themes add fields on the `galerio_register_fields` action.
+ * Use galerio_fields() for the shared instance. Register additional fields on
+ * the `galerio_register_fields` action.
  */
 final class Registry {
 
 	/**
-	 * Objects that carry fields, and the post type of each.
+	 * Objects with fields, and their post types.
 	 *
 	 * @var array<string, string>
 	 */
@@ -34,7 +34,7 @@ final class Registry {
 	);
 
 	/**
-	 * Groups added on top of the standard ones: object => name => label.
+	 * Additional groups: object => name => label.
 	 *
 	 * @var array<string, array<string, string>>
 	 */
@@ -55,14 +55,14 @@ final class Registry {
 	private $adapter;
 
 	/**
-	 * Whether the default fields and the registration hook have run.
+	 * Whether default fields are loaded and the registration hook has run.
 	 *
 	 * @var bool
 	 */
 	private $loaded = false;
 
 	/**
-	 * Field definitions waiting to be loaded.
+	 * Field definitions pending load.
 	 *
 	 * @var array
 	 */
@@ -72,7 +72,7 @@ final class Registry {
 	 * Create a registry.
 	 *
 	 * @param Adapter $adapter  Storage adapter.
-	 * @param array   $defaults Field definitions to load on first use, keyed by field key.
+	 * @param array   $defaults Field definitions by key, loaded on first use.
 	 */
 	public function __construct( Adapter $adapter, array $defaults = array() ) {
 		$this->adapter  = $adapter;
@@ -111,10 +111,10 @@ final class Registry {
 	}
 
 	/**
-	 * Add a group of fields to an object's editor, after the standard ones.
+	 * Add a field group to an object's editor, after the standard ones.
 	 *
 	 * @param string $object_name Object name, e.g. "profile".
-	 * @param string $name        Group name, as fields' `group` gives it.
+	 * @param string $name        Group name, as used in a field's `group`.
 	 * @param string $label       Heading.
 	 */
 	public function register_group( $object_name, $name, $label ) {
@@ -122,7 +122,7 @@ final class Registry {
 	}
 
 	/**
-	 * An object's groups in the editor, in order.
+	 * An object's editor groups, in order.
 	 *
 	 * @param string $object_name Object name.
 	 * @return array<string, string> Headings by group name.
@@ -167,7 +167,7 @@ final class Registry {
 		}
 
 		/**
-		 * Filters the groups an object's fields are shown in, in the editor.
+		 * Filters an object's editor groups.
 		 *
 		 * @param array<string, string> $groups      Headings by group name.
 		 * @param string                $object_name Object name.
@@ -176,8 +176,7 @@ final class Registry {
 	}
 
 	/**
-	 * Headings for units of fields that need one in the editor. A unit without
-	 * a heading, such as a field and its switch, speaks for itself.
+	 * Headings for units of fields. Units without one are shown unlabelled.
 	 *
 	 * @param string $object_name Object name.
 	 * @return array<string, string> Headings by unit name.
@@ -200,7 +199,7 @@ final class Registry {
 		);
 
 		/**
-		 * Filters the headings of an object's units of fields, in the editor.
+		 * Filters the headings of an object's units.
 		 *
 		 * @param array<string, string> $units       Headings by unit name.
 		 * @param string                $object_name Object name.
@@ -231,7 +230,7 @@ final class Registry {
 	}
 
 	/**
-	 * All fields, optionally limited to one object.
+	 * All fields, optionally for one object.
 	 *
 	 * @param string $object_name Object name, or an empty string for all.
 	 * @return array<string, Field>
@@ -264,9 +263,8 @@ final class Registry {
 	}
 
 	/**
-	 * Find the field a key refers to for a given post.
-	 *
-	 * A bare name such as "year" is looked up on the post's own object.
+	 * Resolve a key for a post. Bare names such as "year" refer to the post's
+	 * own object.
 	 *
 	 * @param string  $key  Field key or bare name.
 	 * @param WP_Post $post Post.
@@ -285,8 +283,8 @@ final class Registry {
 	}
 
 	/**
-	 * Read a field's value as stored, for editing: before privacy switches,
-	 * features or filters change what the site shows.
+	 * Read a field's stored value for editing, before privacy switches, features
+	 * and filters apply.
 	 *
 	 * @param Field $field     Field.
 	 * @param int   $object_id Post ID.
@@ -299,7 +297,7 @@ final class Registry {
 	}
 
 	/**
-	 * Whether a field's privacy switch is on for an item.
+	 * Whether a field's privacy switch is on.
 	 *
 	 * @param Field $field     Field.
 	 * @param int   $object_id Post ID.
@@ -312,7 +310,7 @@ final class Registry {
 	}
 
 	/**
-	 * Read a field's raw value, as the site shows it.
+	 * Read a field's raw value, as shown on the site.
 	 *
 	 * @param Field $field     Field.
 	 * @param int   $object_id Post ID.
@@ -338,7 +336,7 @@ final class Registry {
 	}
 
 	/**
-	 * Clean a value before it's stored, whoever sent it.
+	 * Sanitise a value for storage.
 	 *
 	 * @param Field $field Field.
 	 * @param mixed $value Value.
@@ -367,8 +365,7 @@ final class Registry {
 	}
 
 	/**
-	 * Sanitise and save a field's value. Fields worked out from others can't
-	 * be saved.
+	 * Sanitise and save a field's value. Computed fields cannot be saved.
 	 *
 	 * @param Field $field     Field.
 	 * @param int   $object_id Post ID.
@@ -384,11 +381,11 @@ final class Registry {
 	}
 
 	/**
-	 * Sanitise a link field's value, dropping links whose URL isn't safe.
+	 * Sanitise a link field's value and drop unsafe URLs.
 	 *
 	 * @param Field $field Link field.
 	 * @param mixed $value Value.
-	 * @return array|null A list of links, a link, or null.
+	 * @return array|null List of links, a link, or null.
 	 */
 	private static function sanitize_links( Field $field, $value ) {
 		$links = array();
@@ -410,7 +407,7 @@ final class Registry {
 	}
 
 	/**
-	 * Load the default fields, then let others register theirs.
+	 * Load the default fields and fire the registration hook.
 	 */
 	private function load() {
 		if ( $this->loaded ) {
@@ -426,9 +423,9 @@ final class Registry {
 		$this->defaults = array();
 
 		/**
-		 * Fires once, when the field registry is first used.
+		 * Fires once, when the registry is first used.
 		 *
-		 * @param Registry $registry Registry to add fields to.
+		 * @param Registry $registry Field registry.
 		 */
 		do_action( 'galerio_register_fields', $this );
 	}

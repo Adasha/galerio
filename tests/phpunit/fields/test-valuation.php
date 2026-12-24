@@ -8,14 +8,14 @@
 use Galerio\Core\Fields\Display;
 
 /**
- * A work's valuation: private catalogue fields for editors and administrators.
+ * Tests the private valuation fields.
  *
  * @coversNothing
  */
 class Test_Valuation extends Galerio_TestCase {
 
 	/**
-	 * Valuation fields keep their values.
+	 * Valuation fields are saved and read back.
 	 */
 	public function test_values_round_trip() {
 		$fields = galerio_fields();
@@ -34,7 +34,7 @@ class Test_Valuation extends Galerio_TestCase {
 	}
 
 	/**
-	 * Numbers show with decimals only when they have them.
+	 * Decimals are only shown when present.
 	 */
 	public function test_number_display() {
 		$field = galerio_fields()->get( 'work.valuation' );
@@ -44,7 +44,7 @@ class Test_Valuation extends Galerio_TestCase {
 	}
 
 	/**
-	 * The valuation is private: never in public REST responses.
+	 * The valuation is never included in public REST responses.
 	 */
 	public function test_private() {
 		foreach ( array( 'valuation', 'valuation_date', 'valued_by', 'valuation_notes' ) as $name ) {
@@ -64,7 +64,7 @@ class Test_Valuation extends Galerio_TestCase {
 	}
 
 	/**
-	 * Only editors and administrators can edit them.
+	 * Only editors and administrators can edit the valuation.
 	 */
 	public function test_hidden_from_other_roles() {
 		$field = galerio_fields()->get( 'work.valuation' );

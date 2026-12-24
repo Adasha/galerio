@@ -1,8 +1,8 @@
 /**
- * Column style "Stays in view": a column shorter than the window stays at the
- * top while the page scrolls; a taller one scrolls with the page until its end
- * is in view, then stays there. The CSS makes the column sticky; this sets how
- * far from the top it sticks, which needs the column's height.
+ * "Stays in view" column style. Columns shorter than the viewport stick to the
+ * top; taller ones scroll until their end is in view, then stick. The CSS sets
+ * position: sticky, and this script sets the offset based on the column's
+ * height.
  */
 ( function () {
 	const columns = document.querySelectorAll(
@@ -18,7 +18,7 @@
 
 		const style = window.getComputedStyle( column );
 
-		// Not sticky, e.g. on phones where columns stack.
+		// Not sticky, e.g. on phones, where columns are stacked.
 		if ( 'sticky' !== style.position ) {
 			return;
 		}

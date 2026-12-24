@@ -10,7 +10,7 @@ use Galerio\Core\Roles\Type_Capabilities;
 use Galerio\Core\Settings\Features;
 
 /**
- * Saving fields through the galerio_fields REST property.
+ * Tests saving fields through the galerio_fields REST property.
  *
  * @covers \Galerio\Core\Fields\Rest
  */
@@ -38,7 +38,7 @@ class Test_Rest extends Galerio_TestCase {
 	}
 
 	/**
-	 * Named fields are saved and read back.
+	 * Fields in the request are saved and readable.
 	 */
 	public function test_fields_are_saved() {
 		$response = $this->create_work(
@@ -55,7 +55,7 @@ class Test_Rest extends Galerio_TestCase {
 	}
 
 	/**
-	 * Unknown fields and fields worked out from others are refused.
+	 * Unknown and computed fields are rejected.
 	 */
 	public function test_unsaveable_fields_are_refused() {
 		$this->assertSame( 400, $this->create_work( array( 'price_label' => 'x' ) )->get_status() );
@@ -63,7 +63,7 @@ class Test_Rest extends Galerio_TestCase {
 	}
 
 	/**
-	 * A profile's details as a REST request gives them.
+	 * A profile's fields from a REST request.
 	 *
 	 * @param int $profile Profile.
 	 * @return array
@@ -78,7 +78,7 @@ class Test_Rest extends Galerio_TestCase {
 	}
 
 	/**
-	 * Details a profile hides are only for people who can edit it.
+	 * Hidden profile details are only returned to users who can edit it.
 	 */
 	public function test_hidden_details_are_for_editors() {
 		$owner    = self::factory()->user->create( array( 'role' => 'administrator' ) );
@@ -138,7 +138,8 @@ class Test_Rest extends Galerio_TestCase {
 	}
 
 	/**
-	 * Links to unpublished items are hidden from people who can't edit the item.
+	 * Links to unpublished items are only returned to users who can edit the
+	 * item.
 	 */
 	public function test_unpublished_links_are_for_editors() {
 		$profile   = self::factory()->post->create( array( 'post_type' => 'galerio_profile' ) );
@@ -175,7 +176,7 @@ class Test_Rest extends Galerio_TestCase {
 	}
 
 	/**
-	 * Private fields are read and saved by people editing the item, and nobody else.
+	 * Private fields can only be read and saved by users who can edit the item.
 	 */
 	public function test_private_fields_are_for_the_editor() {
 		$response = $this->create_work( array( 'owner' => 'A collector' ) );
@@ -190,8 +191,7 @@ class Test_Rest extends Galerio_TestCase {
 	}
 
 	/**
-	 * A location kept private is left out everywhere the site shows it, and
-	 * stays there for people editing the work.
+	 * A private location is hidden everywhere except when editing the work.
 	 */
 	public function test_private_location() {
 		$fields = array(
@@ -218,7 +218,7 @@ class Test_Rest extends Galerio_TestCase {
 	}
 
 	/**
-	 * A field limited to other roles can't be read or saved by this user.
+	 * Role-restricted fields cannot be read or saved by other roles.
 	 */
 	public function test_roles_limit_fields() {
 		wp_set_current_user( self::factory()->user->create( array( 'role' => 'editor' ) ) );
@@ -246,9 +246,8 @@ class Test_Rest extends Galerio_TestCase {
 	}
 
 	/**
-	 * Listing a work on a profile makes that profile its creator, so someone who
-	 * can't edit the work can't take it from the creator it has. They can still
-	 * save the works already listed, leave one out, and add their own.
+	 * A user cannot reassign a work they cannot edit by listing it on a profile.
+	 * They can still save, remove and add other works.
 	 */
 	public function test_works_are_not_taken_from_their_creator() {
 		$author  = self::factory()->user->create( array( 'role' => 'author' ) );
@@ -303,8 +302,8 @@ class Test_Rest extends Galerio_TestCase {
 	}
 
 	/**
-	 * Lists count only the items the person can read: the editor shows nothing
-	 * when fewer arrive than were counted.
+	 * Result counts only include readable items. The editor shows nothing when
+	 * the counts differ.
 	 */
 	public function test_lists_count_readable_items() {
 		Type_Capabilities::set_level( get_role( 'contributor' ), 'galerio_profile', 'draft' );
@@ -347,7 +346,7 @@ class Test_Rest extends Galerio_TestCase {
 	}
 
 	/**
-	 * Member of offers only collectives, and other lists aren't affected.
+	 * Member of only offers collectives. Other lists are unaffected.
 	 */
 	public function test_member_of_offers_collectives() {
 		wp_set_current_user( self::factory()->user->create( array( 'role' => 'editor' ) ) );

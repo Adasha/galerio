@@ -9,15 +9,14 @@ use Galerio\Core\Catalogue\Catalogue;
 use Galerio\Core\Schema\Schema_Org;
 
 /**
- * Works for sale: availability, price, edition and dealer, behind the
- * catalogue switch.
+ * Tests availability, price, edition and dealer, and the catalogue switch.
  *
  * @covers \Galerio\Core\Catalogue\Catalogue
  */
 class Test_Catalogue extends Galerio_TestCase {
 
 	/**
-	 * Turn the catalogue on, as most tests need it.
+	 * Turn the catalogue on.
 	 */
 	public function set_up() {
 		parent::set_up();
@@ -25,7 +24,7 @@ class Test_Catalogue extends Galerio_TestCase {
 	}
 
 	/**
-	 * Leave the settings as they were.
+	 * Restore the settings.
 	 */
 	public function tear_down() {
 		delete_option( 'galerio_settings_catalogue' );
@@ -35,7 +34,7 @@ class Test_Catalogue extends Galerio_TestCase {
 	}
 
 	/**
-	 * A published work with catalogue values.
+	 * Create a published work with catalogue values.
 	 *
 	 * @param array $values Field name => value.
 	 * @return int Work ID.
@@ -56,7 +55,7 @@ class Test_Catalogue extends Galerio_TestCase {
 	}
 
 	/**
-	 * A choice must be one of its options.
+	 * Choices must match an option.
 	 */
 	public function test_choice_values() {
 		$field = galerio_fields()->get( 'work.availability' );
@@ -68,8 +67,8 @@ class Test_Catalogue extends Galerio_TestCase {
 	}
 
 	/**
-	 * While the catalogue is off, its fields read as empty, though their
-	 * values are kept, and the editor leaves out the Sales boxes.
+	 * While the catalogue is off, its fields read as empty but keep their
+	 * values, and the editor omits the Sales group.
 	 */
 	public function test_off() {
 		$work = $this->work(
@@ -98,7 +97,7 @@ class Test_Catalogue extends Galerio_TestCase {
 	}
 
 	/**
-	 * The price shows while the work is for sale, in its currency.
+	 * The price is shown in the work's currency while it is for sale.
 	 */
 	public function test_price() {
 		$work = $this->work(
@@ -124,7 +123,7 @@ class Test_Catalogue extends Galerio_TestCase {
 	}
 
 	/**
-	 * Price on application shows instead of the price, which stays private.
+	 * "Price on application" replaces the price, which stays private.
 	 */
 	public function test_price_on_application() {
 		$work = $this->work(
@@ -141,7 +140,7 @@ class Test_Catalogue extends Galerio_TestCase {
 		$response = rest_do_request( new WP_REST_Request( 'GET', "/wp/v2/galerio_work/$work" ) );
 		$this->assertNull( ( (array) $response->get_data()['galerio_fields'] )['price'] );
 
-		// The field editor needs the price as stored.
+		// The field editor receives the stored price.
 		wp_set_current_user( self::factory()->user->create( array( 'role' => 'administrator' ) ) );
 		$request = new WP_REST_Request( 'GET', "/wp/v2/galerio_work/$work" );
 		$request->set_param( 'context', 'edit' );
@@ -158,8 +157,8 @@ class Test_Catalogue extends Galerio_TestCase {
 	}
 
 	/**
-	 * An edition shows its size and what's left, and reads as sold when
-	 * none is left.
+	 * Editions show their size and available count, and read as sold when none
+	 * are left.
 	 */
 	public function test_edition() {
 		$work = $this->work(
@@ -181,8 +180,8 @@ class Test_Catalogue extends Galerio_TestCase {
 	}
 
 	/**
-	 * Available from falls back to the creator's dealer, and goes when the
-	 * work isn't for sale.
+	 * Available from falls back to the creator's dealer, and is empty when the
+	 * work is not for sale.
 	 */
 	public function test_dealer() {
 		$creator = self::factory()->post->create(
@@ -216,8 +215,8 @@ class Test_Catalogue extends Galerio_TestCase {
 	}
 
 	/**
-	 * Works in Query Loops get a class for their availability, and sold or
-	 * reserved ones a marker.
+	 * Works in Query Loops get an availability class, and sold or reserved ones
+	 * a marker.
 	 */
 	public function test_cards() {
 		$sold      = $this->work( array( 'availability' => 'sold' ) );
@@ -238,8 +237,8 @@ class Test_Catalogue extends Galerio_TestCase {
 	}
 
 	/**
-	 * Query Loops can show only available or only sold works, counting an
-	 * edition with none left as sold.
+	 * Query Loops can filter by availability. An edition with none left counts
+	 * as sold.
 	 */
 	public function test_query_filter() {
 		$available = $this->work( array( 'availability' => 'available' ) );
@@ -285,8 +284,7 @@ class Test_Catalogue extends Galerio_TestCase {
 	}
 
 	/**
-	 * A works Query Loop with the availability filter shows only matching
-	 * works, and marks the sold ones.
+	 * A filtered Query Loop shows only matching works, with sold ones marked.
 	 */
 	public function test_query_loop() {
 		$sold = $this->work( array( 'availability' => 'sold' ) );
@@ -308,8 +306,8 @@ class Test_Catalogue extends Galerio_TestCase {
 	}
 
 	/**
-	 * A work for sale has an Offer in its Schema.org data, with its dealer
-	 * as the seller.
+	 * Schema.org data for a work for sale has an Offer with the dealer as
+	 * seller.
 	 */
 	public function test_schema() {
 		$work = $this->work(

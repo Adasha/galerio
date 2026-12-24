@@ -16,29 +16,25 @@ use WP_Post;
 defined( 'ABSPATH' ) || exit;
 
 /**
- * A work's availability, price, edition and dealer, for sites that sell.
+ * Availability, price, edition and dealer fields for works.
  *
- * The catalogue is a switch on Settings → Galerio, off until a site turns it
- * on. While it's off the fields read as empty everywhere (pages, REST, block
- * bindings, Schema.org) and their Sales boxes leave the editor. Values are
- * kept, so turning it on again brings them back.
+ * Off by default (Settings → Galerio). While off, the fields read as empty
+ * everywhere and their editor group is hidden, but stored values are kept.
  *
- * While it's on:
- * - A work with an edition and none left available reads as sold.
- * - The price reads as empty unless the work is available or reserved, and
- *   while it's "on application", so it's never shown by mistake.
- *   `work.price_label` is the price as shown: the amount in its currency, or
- *   "Price on application".
+ * While on:
+ * - A work whose edition has none available reads as sold.
+ * - The price reads as empty unless the work is available or reserved, and while
+ *   it is "on application". `work.price_label` is the displayed price.
  * - Available from falls back to the creator's Represented by, and reads as
  *   empty unless the work is available or reserved.
- * - Works in Query Loops have a class for their availability, and sold or
- *   reserved ones a marker on their card.
- * - The work's Schema.org data has an Offer and its inventory number.
+ * - Works in Query Loops have an availability class, and sold or reserved ones a
+ *   marker.
+ * - Schema.org data includes an Offer and the inventory number.
  */
 final class Catalogue {
 
 	/**
-	 * The catalogue's fields.
+	 * Catalogue fields.
 	 */
 	const FIELDS = array(
 		'work.availability',
@@ -55,17 +51,17 @@ final class Catalogue {
 	);
 
 	/**
-	 * Availabilities a work is for sale in.
+	 * Availabilities that count as for sale.
 	 */
 	const FOR_SALE = array( 'available', 'reserved' );
 
 	/**
-	 * Availabilities that mark a work's card.
+	 * Availabilities shown as a marker on cards.
 	 */
 	const MARKED = array( 'sold', 'reserved' );
 
 	/**
-	 * The site currency when none is chosen.
+	 * Default site currency.
 	 */
 	const DEFAULT_CURRENCY = 'GBP';
 
@@ -82,7 +78,7 @@ final class Catalogue {
 	}
 
 	/**
-	 * Whether the catalogue is on. It's off until a site turns it on.
+	 * Whether the catalogue is on.
 	 *
 	 * @return bool
 	 */
@@ -94,7 +90,7 @@ final class Catalogue {
 	}
 
 	/**
-	 * Currencies a site or work can use: ISO 4217 code => name.
+	 * Supported currencies: ISO 4217 code => name.
 	 *
 	 * @return array<string, string>
 	 */
@@ -120,7 +116,7 @@ final class Catalogue {
 	}
 
 	/**
-	 * The site's currency, from Settings → Galerio.
+	 * Site currency, from Settings → Galerio.
 	 *
 	 * @return string ISO 4217 code.
 	 */
@@ -131,7 +127,7 @@ final class Catalogue {
 	}
 
 	/**
-	 * A work's currency: its own, or else the site's.
+	 * A work's currency, falling back to the site's.
 	 *
 	 * @param int $post_id Work.
 	 * @return string ISO 4217 code.
@@ -143,11 +139,10 @@ final class Catalogue {
 	}
 
 	/**
-	 * A work's availability, with an edition that has none left reading as
-	 * sold.
+	 * A work's availability. An edition with none left reads as sold.
 	 *
 	 * @param int $post_id Work.
-	 * @return string One of the availability field's options, or empty.
+	 * @return string Availability option, or empty.
 	 */
 	public static function availability( $post_id ) {
 		return self::enabled() ? (string) galerio_get_field( 'work.availability', $post_id ) : '';
@@ -164,11 +159,11 @@ final class Catalogue {
 	}
 
 	/**
-	 * Format an amount of money for the site's language.
+	 * Format an amount for the site's locale.
 	 *
 	 * @param float  $amount   Amount.
 	 * @param string $currency ISO 4217 code.
-	 * @return string Plain text, such as "£1,250".
+	 * @return string Plain text, e.g. "£1,250".
 	 */
 	public static function format_price( $amount, $currency ) {
 		$whole = floor( $amount ) === (float) $amount;
@@ -199,12 +194,11 @@ final class Catalogue {
 	}
 
 	/**
-	 * `work.price_label`: the price as shown.
+	 * `work.price_label`: the displayed price.
 	 *
 	 * @param int $post_id Work.
-	 * @return string Plain text: the amount in its currency, "Price on
-	 *                application", or empty when the work isn't for sale or
-	 *                has no price.
+	 * @return string Plain text: the formatted amount, "Price on application", or empty when the
+	 *                work is not for sale or has no price.
 	 */
 	public static function price_label( $post_id ) {
 		if ( ! self::for_sale( $post_id ) ) {
@@ -221,8 +215,7 @@ final class Catalogue {
 	}
 
 	/**
-	 * A field's value as stored, before this class or anything else changes
-	 * it.
+	 * Stored value of a field, before filtering.
 	 *
 	 * @param string $key     Field key.
 	 * @param int    $post_id Post.
@@ -233,8 +226,7 @@ final class Catalogue {
 	}
 
 	/**
-	 * The catalogue's fields read as empty while it's off, and as described
-	 * on the class while it's on.
+	 * Filter the catalogue fields' values, as described on the class.
 	 *
 	 * @param mixed $value   Value.
 	 * @param Field $field   Field.
@@ -268,7 +260,7 @@ final class Catalogue {
 	}
 
 	/**
-	 * Whether a work is in an edition that has none left available.
+	 * Whether a work's edition has none available.
 	 *
 	 * @param int $post_id Work.
 	 * @return bool
@@ -281,7 +273,7 @@ final class Catalogue {
 	}
 
 	/**
-	 * The Represented by link of a work's creator.
+	 * Represented by link of a work's creator.
 	 *
 	 * @param int $post_id Work.
 	 * @return array|null Link.
@@ -293,7 +285,7 @@ final class Catalogue {
 	}
 
 	/**
-	 * An edition shows as "Edition of 10, 3 available".
+	 * Display an edition as "Edition of 10, 3 available".
 	 *
 	 * @param string $html    Display HTML.
 	 * @param Field  $field   Field.
@@ -319,7 +311,7 @@ final class Catalogue {
 	}
 
 	/**
-	 * While the catalogue is off, the editor leaves out the Sales group.
+	 * Remove the Sales group from the editor while the catalogue is off.
 	 *
 	 * @param array<string, string> $groups Headings by group name.
 	 * @return array<string, string>
@@ -333,10 +325,10 @@ final class Catalogue {
 	}
 
 	/**
-	 * A work's availability as a class, such as galerio-availability-sold.
+	 * Add an availability class, e.g. galerio-availability-sold.
 	 *
 	 * @param string[] $classes Classes.
-	 * @param string[] $css     Classes asked for.
+	 * @param string[] $css     Requested classes.
 	 * @param int      $post_id Post.
 	 * @return string[]
 	 */
@@ -353,8 +345,7 @@ final class Catalogue {
 	}
 
 	/**
-	 * Works in a Query Loop that are sold or reserved get a marker on their
-	 * card, such as "Sold".
+	 * Add a marker, e.g. "Sold", to sold and reserved works in a Query Loop.
 	 *
 	 * @param string $content Rendered Post Template.
 	 * @return string
@@ -389,8 +380,7 @@ final class Catalogue {
 	}
 
 	/**
-	 * The markers' styles: a small label in the card's top corner. A theme
-	 * can restyle .galerio-availability-marker.
+	 * Marker styles. Themes can restyle .galerio-availability-marker.
 	 */
 	private static function marker_styles() {
 		if ( wp_style_is( 'galerio-catalogue' ) ) {
@@ -407,7 +397,7 @@ final class Catalogue {
 	}
 
 	/**
-	 * Filters a works query can use: value => label.
+	 * Availability filters for a works query: value => label.
 	 *
 	 * @return array<string, string>
 	 */
@@ -419,12 +409,11 @@ final class Catalogue {
 	}
 
 	/**
-	 * Query arguments for works with an availability, counting an edition
-	 * with none left as sold, as the field does.
+	 * Query arguments for works with an availability. An edition with none left
+	 * counts as sold.
 	 *
-	 * @param string $filter One of filters().
-	 * @return array A meta_query, or nothing for an unknown filter or while
-	 *               the catalogue is off.
+	 * @param string $filter Key from filters().
+	 * @return array A meta_query, or empty for an unknown filter or while the catalogue is off.
 	 */
 	public static function query_args( $filter ) {
 		if ( ! self::enabled() || ! isset( self::filters()[ $filter ] ) ) {
@@ -444,7 +433,7 @@ final class Catalogue {
 		$size = $key( 'edition_size' );
 		$left = $key( 'editions_available' );
 
-		// An edition is sold out when it has a size, and a count of those left that is 0.
+		// Sold out: an edition size is set and the available count is 0.
 		$sold_out = array(
 			'relation' => 'AND',
 			array(
@@ -515,8 +504,8 @@ final class Catalogue {
 	}
 
 	/**
-	 * A work's Schema.org data gets its inventory number and, with a price
-	 * shown, an Offer.
+	 * Add the inventory number and, when a price is shown, an Offer to a work's
+	 * Schema.org data.
 	 *
 	 * @param array|null $data Data.
 	 * @param WP_Post    $post Post.

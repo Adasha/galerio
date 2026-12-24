@@ -1,6 +1,6 @@
 <?php
 /**
- * The last checked version of an item.
+ * Last checked version of an item.
  *
  * @package Galerio\Review
  */
@@ -15,24 +15,22 @@ use WP_Post;
 defined( 'ABSPATH' ) || exit;
 
 /**
- * Keeps a copy of an item as a reviewer last checked it, Galerio's fields
- * included, which WordPress's revisions leave out. The flag page compares the
- * item with it, and can put parts of it back.
+ * Stores a copy of an item as last checked by a reviewer, including Galerio's
+ * fields, which revisions omit. The flag page compares the item with it and can
+ * restore parts.
  *
- * An item flagged before anyone has checked it gets a copy of how it was then,
- * so there's still something to compare with. Items that are never flagged
- * have no copy.
+ * Items flagged before their first check store their state at that time. Items
+ * never flagged have no copy.
  */
 final class Checked {
 
 	/**
-	 * Meta holding the copy: the parts as JSON, who checked it, or 0 when
-	 * nobody has, and when it was made.
+	 * Meta: the parts as JSON, the reviewer (0 if unchecked) and the time.
 	 */
 	const META = '_galerio_review_checked';
 
 	/**
-	 * An item's copy.
+	 * An item's checked copy.
 	 *
 	 * @param int $post_id Item.
 	 * @return array{parts: array<string, mixed>, user: int, time: int}|null
@@ -53,7 +51,7 @@ final class Checked {
 			}
 		}
 
-		// Copies from before 0.1.2 hold the item's own image where it had no featured image.
+		// Copies made before 0.1.2 stored the item's own image when there was no featured image.
 		if ( ! empty( $parts['thumbnail'] ) && Featured_Image::own( $post_id ) === $parts['thumbnail'] && ! Featured_Image::stored( $post_id ) ) {
 			$parts['thumbnail'] = 0;
 		}
@@ -62,12 +60,12 @@ final class Checked {
 	}
 
 	/**
-	 * Keep a copy, replacing any before it.
+	 * Store a copy, replacing any existing one.
 	 *
 	 * @param int                  $post_id Item.
 	 * @param array<string, mixed> $parts   Values by part, from Submissions::parts().
-	 * @param int                  $user_id Who checked it, or 0 when nobody has.
-	 * @param int                  $time    When, or 0 for now.
+	 * @param int                  $user_id Reviewer, or 0 if unchecked.
+	 * @param int                  $time    Timestamp, or 0 for now.
 	 */
 	public static function save( $post_id, array $parts, $user_id, $time = 0 ) {
 		update_post_meta(
@@ -84,7 +82,7 @@ final class Checked {
 	}
 
 	/**
-	 * Keep a copy of an item as it is now, as checked by the current user.
+	 * Store an item's current state as checked by the current user.
 	 *
 	 * @param int $post_id Item.
 	 */
@@ -93,12 +91,12 @@ final class Checked {
 	}
 
 	/**
-	 * Count what a reviewer has just changed as checked. A part that someone
-	 * else had already changed still shows as changed.
+	 * Add a reviewer's own changes to the checked copy. Parts already changed by
+	 * others still count as unchecked.
 	 *
 	 * @param int                  $post_id Item.
-	 * @param array<string, mixed> $before  Its parts before.
-	 * @param array<string, mixed> $after   Its parts now.
+	 * @param array<string, mixed> $before  Parts before the change.
+	 * @param array<string, mixed> $after   Parts after the change.
 	 */
 	public static function accept( $post_id, array $before, array $after ) {
 		$copy = self::get( $post_id );
@@ -119,8 +117,8 @@ final class Checked {
 	}
 
 	/**
-	 * What differs between an item and its copy. Parts only one of them has
-	 * are left out, such as a field added to Galerio since.
+	 * Differences between an item and its checked copy. Parts missing from
+	 * either, such as newly added fields, are ignored.
 	 *
 	 * @param WP_Post $post Item.
 	 * @return array<string, array{checked: mixed, live: mixed}> By part.
@@ -142,12 +140,12 @@ final class Checked {
 	}
 
 	/**
-	 * Why the current user can't put a part back, if they can't: they can do
-	 * here only what they could in the editor.
+	 * Reason the current user cannot restore a part, if any. Requires the same
+	 * permissions as the editor.
 	 *
 	 * @param string  $part  Part.
 	 * @param WP_Post $post  Item.
-	 * @param mixed   $value Value to put back.
+	 * @param mixed   $value Value to restore.
 	 * @return WP_Error|null
 	 */
 	public static function error( $part, WP_Post $post, $value ) {
@@ -169,12 +167,12 @@ final class Checked {
 	}
 
 	/**
-	 * Put parts of an item back as they were in its copy.
+	 * Restore parts of an item from its checked copy.
 	 *
 	 * @param int      $post_id Item.
 	 * @param string[] $parts   Parts.
-	 * @param string   $version The Submissions::version() the reviewer was shown.
-	 * @return true|WP_Error Nothing is put back when one of them can't be.
+	 * @param string   $version Submissions::version() shown to the reviewer.
+	 * @return true|WP_Error True, or an error if nothing was restored.
 	 */
 	public static function put_back( $post_id, array $parts, $version ) {
 		$post = get_post( $post_id );
@@ -205,7 +203,7 @@ final class Checked {
 	}
 
 	/**
-	 * The error for an item that's no longer as the reviewer was shown it.
+	 * Error for an item modified since the reviewer loaded it.
 	 *
 	 * @return WP_Error
 	 */

@@ -9,14 +9,14 @@ use Galerio\Core\Media\Focal_Point;
 use Galerio\Core\Media\Focal_Point_Field;
 
 /**
- * The Focal point field in an image's details.
+ * Tests the Focal point field in image details.
  *
  * @covers \Galerio\Core\Media\Focal_Point_Field
  */
 class Test_Focal_Point_Field extends Galerio_TestCase {
 
 	/**
-	 * An image attachment.
+	 * Create an image attachment.
 	 *
 	 * @return int
 	 */
@@ -38,7 +38,7 @@ class Test_Focal_Point_Field extends Galerio_TestCase {
 	}
 
 	/**
-	 * Images get the field, with their point filled in; other files don't.
+	 * Only images have the field, filled with their focal point.
 	 */
 	public function test_field_for_images_only() {
 		$image = $this->image();
@@ -65,7 +65,7 @@ class Test_Focal_Point_Field extends Galerio_TestCase {
 	}
 
 	/**
-	 * An image without a point leaves the numbers empty.
+	 * The inputs are empty without a focal point.
 	 */
 	public function test_field_empty_without_point() {
 		$image  = $this->image();
@@ -75,8 +75,8 @@ class Test_Focal_Point_Field extends Galerio_TestCase {
 	}
 
 	/**
-	 * Saving the percentages stores the point; one left empty is the middle;
-	 * both empty clears it.
+	 * Saving stores the point. One empty value defaults to the centre, and two
+	 * clear it.
 	 */
 	public function test_save() {
 		$image = $this->image();
@@ -108,7 +108,7 @@ class Test_Focal_Point_Field extends Galerio_TestCase {
 	}
 
 	/**
-	 * A form without the field leaves the point alone.
+	 * A form without the field does not change the point.
 	 */
 	public function test_save_without_field() {
 		$image = $this->image();
@@ -126,7 +126,7 @@ class Test_Focal_Point_Field extends Galerio_TestCase {
 	}
 
 	/**
-	 * Someone who can't edit the image can't change its point.
+	 * Saving requires permission to edit the image.
 	 */
 	public function test_save_needs_edit_permission() {
 		$image = $this->image();

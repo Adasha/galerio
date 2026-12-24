@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 #
-# Run Composer for this repository: the host's Composer if it is installed
-# (with the PHP extensions PHPCS needs), otherwise the official Docker image.
+# Run Composer on the host if it is installed with the PHP extensions PHPCS
+# requires, otherwise in the official Docker image.
 #
 # Usage: tools/composer.sh <composer arguments>, e.g. tools/composer.sh lint
 

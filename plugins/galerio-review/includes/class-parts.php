@@ -1,6 +1,6 @@
 <?php
 /**
- * The parts of an item that a change can hold.
+ * Item parts covered by a change.
  *
  * @package Galerio\Review
  */
@@ -15,18 +15,17 @@ use WP_Post;
 defined( 'ABSPATH' ) || exit;
 
 /**
- * Reads, compares, merges and writes an item part by part: its title, content,
- * excerpt and featured image, the terms of each taxonomy (`terms:…`), each
- * setting the editor saves as post meta (`meta:…`) and each Galerio field
- * (`field:…`).
+ * Reads, compares, merges and writes an item by part: title, content, excerpt,
+ * featured image, taxonomy terms (`terms:…`), editable post meta (`meta:…`) and
+ * Galerio fields (`field:…`).
  *
- * An item's address, author, date, order and template aren't among them, so a
- * held change never touches those.
+ * Slug, author, date, order and template are not covered, so changes never
+ * modify them.
  */
 final class Parts {
 
 	/**
-	 * Parts kept in the post itself, and their columns.
+	 * Parts stored in post columns.
 	 */
 	const COLUMNS = array(
 		'title'   => 'post_title',
@@ -35,7 +34,7 @@ final class Parts {
 	);
 
 	/**
-	 * Every part of an item except its fields.
+	 * All parts of an item except its fields.
 	 *
 	 * @param WP_Post $post      Item, or a change to one.
 	 * @param string  $post_type Type of the item.
@@ -48,12 +47,12 @@ final class Parts {
 			$parts[ $part ] = $post->$column;
 		}
 
-		// One Galerio Core made from a field isn't anyone's work, and follows the field by itself.
+		// Generated excerpts are ignored, as they follow their source field.
 		if ( class_exists( Excerpt::class ) ) {
 			$parts['excerpt'] = Excerpt::written( $post );
 		}
 
-		// As stored: Galerio Core answers with the item's own image when there's none.
+		// Read the stored value, bypassing Galerio Core's fallback to the item's own image.
 		$parts['thumbnail'] = (int) get_metadata_raw( 'post', $post->ID, '_thumbnail_id', true );
 
 		foreach ( get_object_taxonomies( $post_type ) as $taxonomy ) {
@@ -63,7 +62,7 @@ final class Parts {
 		}
 
 		foreach ( self::meta_keys( $post_type ) as $key ) {
-			// Only what's stored: a setting's default isn't a value of its own.
+			// Stored values only, excluding registered defaults.
 			$parts[ "meta:$key" ] = (array) get_metadata_raw( 'post', $post->ID, $key, false );
 		}
 
@@ -71,7 +70,7 @@ final class Parts {
 	}
 
 	/**
-	 * Settings the editor saves as post meta, from Galerio or any other plugin.
+	 * Post meta editable in the editor, from any plugin.
 	 *
 	 * @param string $post_type Post type.
 	 * @return string[]
@@ -87,16 +86,16 @@ final class Parts {
 		}
 
 		/**
-		 * Filters which post meta a held change covers.
+		 * Filters the post meta covered by held changes.
 		 *
-		 * @param string[] $keys      Meta keys, by default all the editor can save.
+		 * @param string[] $keys      Meta keys. Defaults to all that the editor can save.
 		 * @param string   $post_type Type of the item.
 		 */
 		return array_values( array_unique( apply_filters( 'galerio_review_meta_keys', $keys, $post_type ) ) );
 	}
 
 	/**
-	 * The field a part stands for.
+	 * Field represented by a part.
 	 *
 	 * @param string $part      Part.
 	 * @param string $post_type Type of the item.
@@ -109,11 +108,11 @@ final class Parts {
 	}
 
 	/**
-	 * One part of an item as it is now.
+	 * Current value of a part.
 	 *
 	 * @param string               $part Part.
 	 * @param WP_Post              $post Item.
-	 * @param array<string, mixed> $read The item's parts, from read().
+	 * @param array<string, mixed> $read Parts from read().
 	 * @return mixed
 	 */
 	public static function current( $part, WP_Post $post, array $read ) {
@@ -127,7 +126,7 @@ final class Parts {
 	}
 
 	/**
-	 * Whether two values of a part are the same.
+	 * Whether two values of a part are equal.
 	 *
 	 * @param string $part Part.
 	 * @param mixed  $a    Value.
@@ -144,16 +143,16 @@ final class Parts {
 	}
 
 	/**
-	 * Whether someone left a part as it was.
+	 * Whether a part was left unchanged.
 	 *
-	 * WordPress takes out of a text what a person isn't allowed to write, such
-	 * as an embed an administrator put there, whenever they save any part of
-	 * the item. A text that differs only by that is one they didn't touch, and
-	 * must not cost the published item its embed.
+	 * On save, WordPress strips markup the user is not allowed to write, such as
+	 * an embed added by an administrator. Text that differs only by that
+	 * filtering counts as unchanged, so that approval does not remove the
+	 * markup.
 	 *
 	 * @param string $part     Part.
-	 * @param mixed  $base     Value before.
-	 * @param mixed  $proposed Value now.
+	 * @param mixed  $base     Original value.
+	 * @param mixed  $proposed New value.
 	 * @return bool
 	 */
 	public static function untouched( $part, $base, $proposed ) {
@@ -165,7 +164,7 @@ final class Parts {
 	}
 
 	/**
-	 * Whether a part is a list that two people can add to without clashing.
+	 * Whether a part is a list that supports merging.
 	 *
 	 * @param string $part      Part.
 	 * @param string $post_type Type of the item.
@@ -178,7 +177,7 @@ final class Parts {
 	}
 
 	/**
-	 * Whether a part is a taxonomy's terms.
+	 * Whether a part holds a taxonomy's terms.
 	 *
 	 * @param string $part Part.
 	 * @return bool
@@ -188,13 +187,12 @@ final class Parts {
 	}
 
 	/**
-	 * Bring a changed list together with what others did to it meanwhile: the
-	 * proposed list in its order, without what they removed and followed by
-	 * what they added.
+	 * Three-way merge of a list: the proposed order, without entries removed
+	 * from the live list, followed by entries added to it.
 	 *
-	 * @param array $base     List the change started from.
-	 * @param array $proposed List as changed.
-	 * @param array $live     List as it is now.
+	 * @param array $base     Original list.
+	 * @param array $proposed Proposed list.
+	 * @param array $live     Current list.
 	 * @return array
 	 */
 	public static function merge( array $base, array $proposed, array $live ) {
@@ -205,11 +203,10 @@ final class Parts {
 	}
 
 	/**
-	 * A list without the entries another has. Entries can be links, which are
-	 * arrays.
+	 * Array difference that supports array entries, such as links.
 	 *
 	 * @param array $entries Entries.
-	 * @param array $drop    Entries to leave out.
+	 * @param array $drop    Entries to remove.
 	 * @return array
 	 */
 	private static function without( array $entries, array $drop ) {
@@ -226,7 +223,7 @@ final class Parts {
 	}
 
 	/**
-	 * Write a part that isn't one of the post's own columns.
+	 * Write a part that is not a post column.
 	 *
 	 * @param string  $part  Part.
 	 * @param WP_Post $post  Item, or a change to one.
@@ -251,7 +248,7 @@ final class Parts {
 				return ! is_wp_error( wp_set_object_terms( $post->ID, $value, $name ) );
 
 			case 'meta':
-				// Replacing a value lets filters weigh it against the old one, as for a page's own CSS.
+				// Updating in place lets filters compare against the old value, as for page CSS.
 				if ( 1 === count( $value ) && 1 === count( get_post_meta( $post->ID, $name, false ) ) ) {
 					update_post_meta( $post->ID, $name, wp_slash( $value[0] ) );
 					return true;
@@ -267,7 +264,7 @@ final class Parts {
 			case 'field':
 				$field = self::field( $part, $post->post_type );
 
-				// A field that a plugin no longer provides has nowhere to go.
+				// The field may no longer be registered.
 				return ! $field || galerio_fields()->save( $field, $post->ID, self::existing( $field, $value ) );
 		}
 
@@ -275,7 +272,7 @@ final class Parts {
 	}
 
 	/**
-	 * A field's value without items deleted since it was chosen.
+	 * Remove deleted items from a field's value.
 	 *
 	 * @param Field $field Field.
 	 * @param mixed $value Value.

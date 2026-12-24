@@ -9,7 +9,7 @@ use Galerio\Core\Fields\Field;
 use Galerio\Core\Fields\Registry;
 
 /**
- * Registry, Field and the public field functions.
+ * Tests Registry, Field and the public field functions.
  *
  * @covers \Galerio\Core\Fields\Registry
  * @covers \Galerio\Core\Fields\Field
@@ -17,7 +17,7 @@ use Galerio\Core\Fields\Registry;
 class Test_Registry extends Galerio_TestCase {
 
 	/**
-	 * A registry over the in-memory adapter.
+	 * Create a registry with the in-memory adapter.
 	 *
 	 * @param array $defaults Default field definitions.
 	 * @return Registry
@@ -55,7 +55,7 @@ class Test_Registry extends Galerio_TestCase {
 	}
 
 	/**
-	 * Defaults and the registration hook load on first use, once.
+	 * Defaults and the registration hook load once, on first use.
 	 */
 	public function test_loads_defaults_and_runs_hook_once() {
 		$calls    = 0;
@@ -77,7 +77,7 @@ class Test_Registry extends Galerio_TestCase {
 	}
 
 	/**
-	 * Fields registered before first use are not overwritten by the defaults.
+	 * Defaults do not overwrite fields registered earlier.
 	 */
 	public function test_early_registration_overrides_defaults() {
 		$registry = $this->registry( array( 'work.year' => array( 'type' => 'year' ) ) );
@@ -169,7 +169,7 @@ class Test_Registry extends Galerio_TestCase {
 	}
 
 	/**
-	 * The galerio_get_field() function reads through the shared registry.
+	 * Reads through the shared registry with galerio_get_field().
 	 */
 	public function test_get_field() {
 		$work = self::factory()->post->create( array( 'post_type' => 'galerio_work' ) );
@@ -196,7 +196,7 @@ class Test_Registry extends Galerio_TestCase {
 	}
 
 	/**
-	 * Reading a deprecated field warns developers.
+	 * Reading a deprecated field triggers a notice.
 	 */
 	public function test_deprecated_field_warns() {
 		$this->setExpectedIncorrectUsage( 'galerio_get_field' );
@@ -207,7 +207,7 @@ class Test_Registry extends Galerio_TestCase {
 	}
 
 	/**
-	 * Values are sanitised by type when saved.
+	 * Values are sanitised by type on save.
 	 *
 	 * @dataProvider data_sanitise
 	 *
@@ -226,8 +226,8 @@ class Test_Registry extends Galerio_TestCase {
 	}
 
 	/**
-	 * Script tags never survive in an html field. WordPress 7.2 and later drop
-	 * the script's contents too; earlier versions leave them as plain text.
+	 * Script tags are removed from html fields. WordPress 7.2+ also removes
+	 * their contents; earlier versions keep them as plain text.
 	 */
 	public function test_save_removes_script_tags() {
 		$field    = galerio_fields()->get( 'work.description' );
@@ -312,7 +312,7 @@ class Test_Registry extends Galerio_TestCase {
 	}
 
 	/**
-	 * Related posts come back in saved order, published only.
+	 * Related posts are returned in saved order, published only.
 	 */
 	public function test_get_related() {
 		$work  = self::factory()->post->create( array( 'post_type' => 'galerio_work' ) );
@@ -332,7 +332,7 @@ class Test_Registry extends Galerio_TestCase {
 	}
 
 	/**
-	 * REST responses carry public fields only.
+	 * REST responses only include public fields.
 	 */
 	public function test_rest_field() {
 		$work = self::factory()->post->create(
@@ -352,7 +352,8 @@ class Test_Registry extends Galerio_TestCase {
 	}
 
 	/**
-	 * A site can add a group, and Sales is left out while the catalogue is off.
+	 * Custom groups can be added, and Sales is omitted while the catalogue is
+	 * off.
 	 */
 	public function test_groups() {
 		$registry = galerio_fields();
@@ -369,8 +370,7 @@ class Test_Registry extends Galerio_TestCase {
 	}
 
 	/**
-	 * Galerio's two-way relationships name each other, and each side links to
-	 * the other's type.
+	 * Two-way relationships refer to each other and to the correct types.
 	 */
 	public function test_two_way_relationships_are_mutual() {
 		$fields = galerio_fields()->all();
@@ -395,7 +395,7 @@ class Test_Registry extends Galerio_TestCase {
 	}
 
 	/**
-	 * Every field's group exists, so the editor shows it.
+	 * Every field's group exists.
 	 */
 	public function test_groups_exist() {
 		update_option( 'galerio_settings_catalogue', '1' );

@@ -1,7 +1,6 @@
 /**
- * Editor side of the Enquiry block: the button's words in the sidebar, and
- * a still preview of the button. The preview makes no requests, as the form
- * depends on the work and the catalogue, which the page shows.
+ * Enquiry block editor: button text setting and a static preview, since the form
+ * depends on the work and the catalogue.
  *
  * @param {Object} wp WordPress's scripts.
  */
@@ -17,7 +16,7 @@
 	const { __ } = wp.i18n;
 
 	/**
-	 * The block in the editor.
+	 * Edit component.
 	 *
 	 * @param {Object}                       props               Block props.
 	 * @param {Object}                       props.attributes    Attributes.

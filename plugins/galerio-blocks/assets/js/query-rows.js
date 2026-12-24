@@ -1,10 +1,9 @@
 /**
- * The Query Loop's "Rows" panel: show only so many rows of items and hide
- * the rest.
+ * Adds the "Rows" panel to the Query Loop, which limits the number of visible
+ * rows.
  *
- * The setting is the `galerioRows` attribute, added to the Query Loop here.
- * The Query Loop is marked for it in the editor as on the site, and
- * query-rows-view.js hides the extra items in both.
+ * Registers the `galerioRows` attribute and marks the block in the editor.
+ * query-rows-view.js hides the extra items in the editor and on the site.
  *
  * @param {Object} wp WordPress's scripts.
  */
@@ -20,7 +19,7 @@
 	const { createElement: el, Fragment } = wp.element;
 	const { __ } = wp.i18n;
 
-	// Most rows the panel offers, as Query_Rows::MAX.
+	// Same as Query_Rows::MAX.
 	const MAX = 10;
 
 	addFilter(
@@ -36,7 +35,7 @@
 					} )
 	);
 
-	// Mark the Query Loop in the editor as the server does on the site.
+	// Mark the Query Loop in the editor, equivalent to the server-side markup.
 	addFilter(
 		'editor.BlockListBlock',
 		'galerio/query-rows-wrapper',

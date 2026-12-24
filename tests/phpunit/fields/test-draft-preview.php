@@ -9,21 +9,21 @@ use Galerio\Core\Fields\Draft_Preview;
 use Galerio\Core\Roles\Type_Capabilities;
 
 /**
- * Who sees linked items that aren't published, and where.
+ * Tests visibility of linked unpublished items.
  *
  * @covers \Galerio\Core\Fields\Draft_Preview
  */
 class Test_Draft_Preview extends Galerio_TestCase {
 
 	/**
-	 * A draft exhibition.
+	 * Draft exhibition.
 	 *
 	 * @var int
 	 */
 	private $show;
 
 	/**
-	 * Its works by status. All are an editor's.
+	 * Its works by status, authored by an editor.
 	 *
 	 * @var array<string, int>
 	 */
@@ -35,7 +35,7 @@ class Test_Draft_Preview extends Galerio_TestCase {
 	public function set_up() {
 		parent::set_up();
 
-		// As on a new site.
+		// Matches the defaults of a new site.
 		Type_Capabilities::set_level( get_role( 'contributor' ), 'galerio_work', 'draft' );
 		Type_Capabilities::set_level( get_role( 'author' ), 'galerio_work', 'publish' );
 
@@ -64,7 +64,7 @@ class Test_Draft_Preview extends Galerio_TestCase {
 	}
 
 	/**
-	 * Become a new user, or no one.
+	 * Log in as a new user, or log out.
 	 *
 	 * @param string $role Role, or empty for a visitor.
 	 */
@@ -73,7 +73,7 @@ class Test_Draft_Preview extends Galerio_TestCase {
 	}
 
 	/**
-	 * Publish the exhibition, with an address of its own.
+	 * Publish the exhibition with a slug.
 	 */
 	private function publish() {
 		wp_update_post(
@@ -86,7 +86,7 @@ class Test_Draft_Preview extends Galerio_TestCase {
 	}
 
 	/**
-	 * Statuses of the works the exhibition's page may show.
+	 * Statuses of the works visible on the exhibition's page.
 	 *
 	 * @return string[]
 	 */
@@ -97,8 +97,8 @@ class Test_Draft_Preview extends Galerio_TestCase {
 	}
 
 	/**
-	 * An editor previewing a draft sees everything but the bin and unstarted
-	 * items, in order and marked.
+	 * An editor's preview shows all but trashed and auto-draft items, in order
+	 * and marked.
 	 */
 	public function test_editor_previews_drafts() {
 		$this->be( 'editor' );
@@ -115,8 +115,8 @@ class Test_Draft_Preview extends Galerio_TestCase {
 	}
 
 	/**
-	 * Asking for a preview of a public page isn't enough: visitors, and people
-	 * who can't edit the works, see only what's published.
+	 * Visitors, and users who cannot edit the works, only see published items,
+	 * even with the preview parameter.
 	 */
 	public function test_others_see_published_only() {
 		$this->publish();
@@ -131,7 +131,7 @@ class Test_Draft_Preview extends Galerio_TestCase {
 	}
 
 	/**
-	 * A person sees their own drafts, and not others'.
+	 * Users see their own drafts, but not those of others.
 	 */
 	public function test_contributor_sees_own_drafts() {
 		$this->publish();
@@ -148,7 +148,7 @@ class Test_Draft_Preview extends Galerio_TestCase {
 	}
 
 	/**
-	 * Outside a preview, an editor sees what visitors see.
+	 * Outside previews, editors see the same as visitors.
 	 */
 	public function test_published_page_unchanged() {
 		$this->publish();
@@ -163,7 +163,7 @@ class Test_Draft_Preview extends Galerio_TestCase {
 	}
 
 	/**
-	 * The marks are only on previews.
+	 * Status markers are only output in previews.
 	 */
 	public function test_styles() {
 		$this->be( 'editor' );

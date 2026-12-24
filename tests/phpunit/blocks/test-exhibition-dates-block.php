@@ -9,7 +9,7 @@ use Galerio\Blocks\Exhibition_Dates_Block;
 use Galerio\Blocks\Exhibitions;
 
 /**
- * A collection's dates and status.
+ * Tests a collection's dates and status.
  *
  * @covers \Galerio\Blocks\Exhibition_Dates_Block
  * @covers \Galerio\Blocks\Exhibitions
@@ -17,14 +17,15 @@ use Galerio\Blocks\Exhibitions;
 class Test_Exhibition_Dates_Block extends Galerio_TestCase {
 
 	/**
-	 * Collection used by most tests.
+	 * Default collection.
 	 *
 	 * @var int
 	 */
 	private $collection;
 
 	/**
-	 * Create a collection open from 19 May to 16 June 2023, and fix "today".
+	 * Create a collection open from 19 May to 16 June 2023, and fix the current
+	 * date.
 	 */
 	public function set_up() {
 		parent::set_up();
@@ -41,7 +42,7 @@ class Test_Exhibition_Dates_Block extends Galerio_TestCase {
 	}
 
 	/**
-	 * Remove the fixed "today".
+	 * Remove the fixed date.
 	 */
 	public function tear_down() {
 		remove_all_filters( 'galerio_exhibition_today' );
@@ -60,7 +61,7 @@ class Test_Exhibition_Dates_Block extends Galerio_TestCase {
 	}
 
 	/**
-	 * Pretend today is a given date.
+	 * Set the current date.
 	 *
 	 * @param string $date "Y-m-d".
 	 */
@@ -88,7 +89,7 @@ class Test_Exhibition_Dates_Block extends Galerio_TestCase {
 	}
 
 	/**
-	 * Both dates in the site's format, as <time> elements.
+	 * The site format outputs both dates as <time> elements.
 	 */
 	public function test_site_format() {
 		$this->assertSame(
@@ -98,7 +99,7 @@ class Test_Exhibition_Dates_Block extends Galerio_TestCase {
 	}
 
 	/**
-	 * A short range leaves out what the two dates share.
+	 * The short format omits parts shared by both dates.
 	 *
 	 * @dataProvider data_short_format
 	 *
@@ -124,7 +125,7 @@ class Test_Exhibition_Dates_Block extends Galerio_TestCase {
 	}
 
 	/**
-	 * One date: a single day, open-ended, or closing only.
+	 * Single day, open-ended and closing-only dates.
 	 */
 	public function test_single_dates() {
 		$this->assertSame( 'May 19, 2023', wp_strip_all_tags( Exhibition_Dates_Block::text( '2023-05-19', '2023-05-19', 'site' ) ) );
@@ -134,7 +135,7 @@ class Test_Exhibition_Dates_Block extends Galerio_TestCase {
 	}
 
 	/**
-	 * Upcoming before the opening, on now through the closing day, past after.
+	 * Status before opening, up to and including the closing day, and after it.
 	 */
 	public function test_status() {
 		foreach ( array(
@@ -156,7 +157,7 @@ class Test_Exhibition_Dates_Block extends Galerio_TestCase {
 	}
 
 	/**
-	 * The block shows the status label when asked, and nothing without dates.
+	 * The status label is optional, and nothing is rendered without dates.
 	 */
 	public function test_render() {
 		$html = $this->render( array( 'showStatus' => true ) );

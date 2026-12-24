@@ -1,6 +1,6 @@
 <?php
 /**
- * Emails about reviews.
+ * Review emails.
  *
  * @package Galerio\Review
  */
@@ -15,14 +15,14 @@ use WP_User;
 defined( 'ABSPATH' ) || exit;
 
 /**
- * Tells people by email when their new item or change is approved or sent
- * back, or their published item flagged, unless it was their own doing. Where an address is set, tells it when
- * something is submitted.
+ * Notifies authors when their new item or change is approved or returned, or
+ * their published item is flagged, unless they performed the action. Also
+ * notifies an optional address of submissions.
  */
 final class Emails {
 
 	/**
-	 * Option holding the address told of submissions. Empty for none.
+	 * Option: address notified of submissions. Empty for none.
 	 */
 	const OPTION = 'galerio_review_email';
 
@@ -55,7 +55,7 @@ final class Emails {
 	}
 
 	/**
-	 * Print the setting.
+	 * Render the setting.
 	 */
 	public static function render() {
 		printf(
@@ -67,8 +67,8 @@ final class Emails {
 	}
 
 	/**
-	 * A new item or a change was submitted, or a new item approved, here or in
-	 * the editor.
+	 * Notify on submission of a new item or change, and on approval of a new
+	 * item, including from the editor.
 	 *
 	 * @param string  $new_status New status.
 	 * @param string  $old_status Old status.
@@ -89,7 +89,7 @@ final class Emails {
 	}
 
 	/**
-	 * Tell the address in the settings that something is waiting.
+	 * Notify the configured address of a submission.
 	 *
 	 * @param WP_Post $post New item or change.
 	 */
@@ -125,10 +125,10 @@ final class Emails {
 	}
 
 	/**
-	 * Tell someone that their new item or change was approved.
+	 * Notify the author that their new item or change was approved.
 	 *
-	 * @param WP_Post      $item   Item, as published.
-	 * @param WP_Post|null $change Change, if that's what was approved.
+	 * @param WP_Post      $item   Published item.
+	 * @param WP_Post|null $change Approved change, if any.
 	 */
 	public static function approved( WP_Post $item, $change = null ) {
 		self::tell_author(
@@ -162,14 +162,14 @@ final class Emails {
 	}
 
 	/**
-	 * Tell someone that some of their change was approved, and the rest sent
-	 * back.
+	 * Notify the author that part of their change was approved and the rest
+	 * returned.
 	 *
 	 * @param WP_Post  $item      Item.
 	 * @param WP_Post  $change    Change.
-	 * @param string[] $approved  Parts approved.
-	 * @param string[] $sent_back Parts sent back.
-	 * @param string   $note      The reviewer's note.
+	 * @param string[] $approved  Approved parts.
+	 * @param string[] $sent_back Returned parts.
+	 * @param string   $note      Reviewer's note.
 	 */
 	public static function partly_approved( WP_Post $item, WP_Post $change, array $approved, array $sent_back, $note ) {
 		self::tell_author(
@@ -207,10 +207,10 @@ final class Emails {
 	}
 
 	/**
-	 * Tell someone that their new item or change was sent back.
+	 * Notify the author that their new item or change was returned.
 	 *
 	 * @param int    $post_id New item or change.
-	 * @param string $note    The reviewer's note.
+	 * @param string $note    Reviewer's note.
 	 */
 	public static function sent_back( $post_id, $note ) {
 		$post = get_post( $post_id );
@@ -245,10 +245,10 @@ final class Emails {
 	}
 
 	/**
-	 * Tell someone that their published item was flagged.
+	 * Notify the author that their published item was flagged.
 	 *
 	 * @param WP_Post $item Item.
-	 * @param string  $note The reviewer's note.
+	 * @param string  $note Reviewer's note.
 	 */
 	public static function flagged( WP_Post $item, $note ) {
 		self::tell_author(
@@ -265,7 +265,7 @@ final class Emails {
 							/* translators: 1: a person's name. 2: an item's title. */
 							sprintf( __( '%1$s flagged “%2$s” as needing a look. It’s still on the site, and visitors don’t see the flag.', 'galerio-review' ), wp_get_current_user()->display_name, $title ),
 							'' === $note ? '' : __( 'Their note:', 'galerio-review' ) . "\n" . $note,
-							// Some people can't change what they wrote once it's published.
+							// Authors may lack permission to change their published items.
 							Access::can_change( (int) $item->post_author, $item->ID )
 								? __( 'Edit it here:', 'galerio-review' ) . "\n" . Editor::url( $item->ID )
 								: __( 'See it here:', 'galerio-review' ) . "\n" . get_permalink( $item ),
@@ -277,12 +277,11 @@ final class Emails {
 	}
 
 	/**
-	 * Email the author of a new item or change, in their own language, unless
-	 * they did it themselves.
+	 * Email an author in their own locale, unless they performed the action.
 	 *
 	 * @param WP_Post  $post  New item or change.
-	 * @param string   $event What happened.
-	 * @param callable $words Gives the subject, and the message's paragraphs.
+	 * @param string   $event Event name.
+	 * @param callable $words Callback returning the subject and the message paragraphs.
 	 */
 	private static function tell_author( WP_Post $post, $event, callable $words ) {
 		$author = get_userdata( (int) $post->post_author );
@@ -302,7 +301,7 @@ final class Emails {
 	}
 
 	/**
-	 * An item's title, as plain text.
+	 * An item's title as plain text.
 	 *
 	 * @param WP_Post $item Item.
 	 * @return string
@@ -318,9 +317,8 @@ final class Emails {
 	 *
 	 * @param string   $to         Address.
 	 * @param string   $subject    Subject.
-	 * @param string[] $paragraphs Message.
-	 * @param string   $event      What happened: submitted, approved, partly_approved,
-	 *                             sent_back or flagged.
+	 * @param string[] $paragraphs Message paragraphs.
+	 * @param string   $event      Event name: submitted, approved, partly_approved, sent_back or flagged.
 	 * @param WP_Post  $post       New item or change.
 	 */
 	private static function send( $to, $subject, array $paragraphs, $event, WP_Post $post ) {
@@ -332,10 +330,10 @@ final class Emails {
 		);
 
 		/**
-		 * Filters an email about a review. Return false not to send it.
+		 * Filters a review email. Return false to cancel it.
 		 *
 		 * @param array|false $email To, subject and message.
-		 * @param string      $event What happened: submitted, approved, partly_approved, sent_back or flagged.
+		 * @param string      $event Event name: submitted, approved, partly_approved, sent_back or flagged.
 		 * @param WP_Post     $post  New item or change.
 		 */
 		$email = apply_filters( 'galerio_review_email', $email, $event, $post );
