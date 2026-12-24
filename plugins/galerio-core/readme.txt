@@ -4,7 +4,7 @@ Tags: gallery, art, artist, exhibition, portfolio
 Requires at least: 6.6
 Tested up to: 7.2
 Requires PHP: 7.4
-Stable tag: 0.28.0-alpha.1
+Stable tag: 0.28.1-alpha.1
 License: GPL-2.0-or-later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -21,6 +21,11 @@ Documentation: https://github.com/Adasha/galerio/tree/main/docs
 Galerio is in alpha. Breaking changes are possible.
 
 == Changelog ==
+
+= 0.28.1-alpha.1 =
+* Fixed: restoring a revision could leave an item with an old excerpt that no longer followed its field. So could an editor that was open while the field changed, or an excerpt that failed to save.
+* An excerpt is never made from a field that visitors don't see: one that isn't public, that the item's own switch hides, or that the filter `galerio_field_value` empties.
+* Existing items are filled a batch at a time, and only by administrators and editors opening admin pages. Before, a visitor's request could start it, and on a large site it could run out of time. Updating checks every item once more.
 
 = 0.28.0-alpha.1 =
 * An empty Excerpt is filled with the start of a work's Description, a profile's Biography, or a collection's Standfirst or Description, so search results, link previews and SEO plugins have something to show. It follows the field until someone writes their own. Items already on the site are filled once, when an administrator or editor next opens the admin area. New filter `galerio_excerpt`.

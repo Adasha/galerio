@@ -17,28 +17,30 @@ defined( 'ABSPATH' ) || exit;
  * WordPress's excerpt, so an empty one is given the start of the item's
  * description.
  *
- * It's saved in the excerpt itself, as most plugins read it from there. A
- * fingerprint of what was written tells it from a person's own: Galerio's
- * follows the description, and anyone else's is left alone. An item without
- * a description keeps an empty excerpt, which WordPress and SEO plugins fill
- * from the main text.
+ * It's saved in the excerpt itself, as most plugins read it from there.
+ * Fingerprints of what Galerio wrote tell it from a person's own: Galerio's
+ * follows the description, and anyone else's is left alone. Earlier ones are
+ * kept too, as an old excerpt can come back, from a revision or from an editor
+ * that was open meanwhile. An item without a description keeps an empty
+ * excerpt, which WordPress and SEO plugins fill from the main text.
  */
 final class Excerpt {
 
 	/**
-	 * Hidden post meta: a fingerprint of the excerpt Galerio wrote.
+	 * Hidden post meta: a fingerprint of each excerpt Galerio wrote, one a row.
 	 */
 	const META = '_galerio_excerpt';
 
 	/**
-	 * Option: the version of the rules every item was last filled with.
+	 * Option: the version of the rules every item was last filled with. While
+	 * they're being filled, it's followed by a colon and the last ID done.
 	 */
 	const VERSION_OPTION = 'galerio_excerpt_version';
 
 	/**
 	 * Raise when the rules change, so items are filled again.
 	 */
-	const VERSION = '1';
+	const VERSION = '2';
 
 	/**
 	 * Words in an excerpt, as in WordPress's own.
@@ -63,7 +65,7 @@ final class Excerpt {
 		add_action( 'deleted_post_meta', array( __CLASS__, 'on_field' ), 10, 3 );
 		// Before the revision is made, so it has the excerpt too.
 		add_action( 'wp_after_insert_post', array( __CLASS__, 'on_save' ), 5, 2 );
-		add_action( 'admin_init', array( __CLASS__, 'fill_all' ) );
+		add_action( 'admin_init', array( __CLASS__, 'on_admin_page' ) );
 	}
 
 	/**
@@ -75,11 +77,33 @@ final class Excerpt {
 	public static function written( WP_Post $post ) {
 		$text = $post->post_excerpt;
 
-		return '' === trim( $text ) || self::fingerprint( $text ) === get_metadata_raw( 'post', $post->ID, self::META, true ) ? '' : $text;
+		return '' === trim( $text ) || self::is_known( $post->ID, $text ) ? '' : $text;
 	}
 
 	/**
-	 * Follow a field as it's saved, however that happens.
+	 * The excerpt an item gets while nobody has written one.
+	 *
+	 * @param WP_Post $post Item.
+	 * @return string Plain text, safe as HTML. Empty when there's nothing to say.
+	 */
+	public static function made( WP_Post $post ) {
+		return isset( self::FIELDS[ $post->post_type ] ) ? self::text( $post ) : '';
+	}
+
+	/**
+	 * Whether Galerio gave an item this excerpt, now or before.
+	 *
+	 * @param int    $post_id Post.
+	 * @param string $text    Excerpt.
+	 * @return bool
+	 */
+	private static function is_known( $post_id, $text ) {
+		return in_array( self::fingerprint( $text ), (array) get_metadata_raw( 'post', $post_id, self::META, false ), true );
+	}
+
+	/**
+	 * Follow a field, and the switches that hide it, as they're saved, however
+	 * that happens.
 	 *
 	 * @param int|int[] $meta_id Meta row or rows.
 	 * @param int       $post_id Post.
@@ -89,9 +113,11 @@ final class Excerpt {
 		foreach ( self::FIELDS[ get_post_type( $post_id ) ] ?? array() as $name ) {
 			$field = galerio_fields()->get( $name );
 
-			if ( $field && $field->source === $key ) {
-				self::fill( $post_id );
-				return;
+			foreach ( $field ? array( $field, self::other( $field, $field->private_if ), self::other( $field, $field->shown_by ) ) : array() as $source ) {
+				if ( $source && $source->source === $key ) {
+					self::fill( $post_id );
+					return;
+				}
 			}
 		}
 	}
@@ -128,16 +154,14 @@ final class Excerpt {
 		}
 
 		if ( '' !== self::written( $post ) ) {
-			delete_post_meta( $post_id, self::META );
 			return;
 		}
 
 		$text = self::text( $post );
 
-		if ( '' === $text ) {
-			delete_post_meta( $post_id, self::META );
-		} else {
-			update_post_meta( $post_id, self::META, self::fingerprint( $text ) );
+		// Noted first: if the excerpt then can't be saved, both it and the old one are known.
+		if ( '' !== $text && ! self::is_known( $post_id, $text ) ) {
+			add_post_meta( $post_id, self::META, self::fingerprint( $text ) );
 		}
 
 		if ( self::fingerprint( $text ) === self::fingerprint( $post->post_excerpt ) ) {
@@ -162,7 +186,7 @@ final class Excerpt {
 		// Behind a password, the excerpt would give the words away.
 		foreach ( '' === $post->post_password ? self::FIELDS[ $post->post_type ] : array() as $name ) {
 			$field = galerio_fields()->get( $name );
-			$text  = $field ? self::plain( (string) galerio_fields()->stored( $field, $post->ID ) ) : '';
+			$text  = $field ? self::plain( self::shown( $field, $post->ID ) ) : '';
 
 			if ( '' !== $text ) {
 				break;
@@ -177,6 +201,34 @@ final class Excerpt {
 		 * @param WP_Post $post Work, profile or collection.
 		 */
 		return (string) apply_filters( 'galerio_excerpt', $text, $post );
+	}
+
+	/**
+	 * A field's text, unless visitors don't see it: an excerpt is public.
+	 *
+	 * @param Field $field   Field.
+	 * @param int   $post_id Item.
+	 * @return string
+	 */
+	private static function shown( Field $field, $post_id ) {
+		$switch = self::other( $field, $field->shown_by );
+
+		if ( ! $field->public || ( $switch && ! galerio_fields()->value( $switch, $post_id ) ) ) {
+			return '';
+		}
+
+		return (string) galerio_fields()->value( $field, $post_id );
+	}
+
+	/**
+	 * Another field of the same item.
+	 *
+	 * @param Field  $field Field.
+	 * @param string $name  The other's name, or an empty string.
+	 * @return Field|null
+	 */
+	private static function other( Field $field, $name ) {
+		return $name ? galerio_fields()->get( "{$field->object}.$name" ) : null;
 	}
 
 	/**
@@ -205,28 +257,51 @@ final class Excerpt {
 	}
 
 	/**
-	 * Fill every item's empty excerpt once, for items saved before this or by
-	 * older rules.
+	 * Fill items as an administrator or editor opens admin pages. Visitors can
+	 * reach admin-ajax.php and admin-post.php, and shouldn't set it off.
 	 */
-	public static function fill_all() {
-		if ( self::VERSION === get_option( self::VERSION_OPTION ) || ! galerio_fields()->adapter()->is_available() ) {
+	public static function on_admin_page() {
+		if ( ! wp_doing_ajax() && current_user_can( 'edit_others_posts' ) ) {
+			self::fill_all();
+		}
+	}
+
+	/**
+	 * Fill every item's empty excerpt once, for items saved before this or by
+	 * older rules. A large site takes several calls, each going on from the last.
+	 *
+	 * @param float $seconds When to stop, after the batch being filled.
+	 * @param int   $batch   Items in a batch.
+	 */
+	public static function fill_all( $seconds = 2, $batch = 50 ) {
+		global $wpdb;
+
+		$state = (string) get_option( self::VERSION_OPTION );
+
+		if ( self::VERSION === $state || ! galerio_fields()->adapter()->is_available() ) {
 			return;
 		}
 
-		$ids = get_posts(
-			array(
-				'post_type'        => array_keys( self::FIELDS ),
-				'post_status'      => array_diff( array_keys( get_post_stati() ), array( 'auto-draft', 'inherit' ) ),
-				'numberposts'      => -1,
-				'fields'           => 'ids',
-				'suppress_filters' => true, // Every item, whoever is looking.
-			)
-		);
+		list( $version, $last ) = explode( ':', $state . ':0' );
 
-		foreach ( $ids as $id ) {
-			self::fill( $id );
-		}
+		$last  = self::VERSION === $version ? (int) $last : 0;
+		$types = array_keys( self::FIELDS );
+		$marks = implode( ', ', array_fill( 0, count( $types ), '%s' ) );
+		$until = microtime( true ) + $seconds;
 
-		update_option( self::VERSION_OPTION, self::VERSION );
+		do {
+			// phpcs:ignore WordPress.DB.DirectDatabaseQuery, WordPress.DB.PreparedSQL.InterpolatedNotPrepared, WordPress.DB.PreparedSQLPlaceholders -- Every item once, whoever is looking.
+			$ids = $wpdb->get_col( $wpdb->prepare( "SELECT ID FROM {$wpdb->posts} WHERE post_type IN ( $marks ) AND post_status NOT IN ( 'auto-draft', 'inherit' ) AND ID > %d ORDER BY ID LIMIT %d", array_merge( $types, array( $last, $batch ) ) ) );
+
+			_prime_post_caches( $ids, false, true );
+
+			foreach ( $ids as $id ) {
+				self::fill( (int) $id );
+				$last = (int) $id;
+			}
+
+			$done = count( $ids ) < $batch;
+			update_option( self::VERSION_OPTION, $done ? self::VERSION : self::VERSION . ":$last" );
+		} while ( ! $done && microtime( true ) < $until );
 	}
 }

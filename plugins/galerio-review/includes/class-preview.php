@@ -7,6 +7,7 @@
 
 namespace Galerio\Review;
 
+use Galerio\Core\Fields\Excerpt;
 use Galerio\Core\Fields\Meta_Adapter;
 use WP_Post;
 
@@ -207,6 +208,11 @@ final class Preview {
 		add_filter( 'get_the_terms', array( __CLASS__, 'terms' ), 5, 3 );
 		add_filter( 'the_title', array( __CLASS__, 'title' ), 1, 2 );
 		add_filter( 'get_the_excerpt', array( __CLASS__, 'excerpt' ), 1, 2 );
+
+		// An excerpt nobody wrote follows the fields, so it's made again from those just laid over.
+		if ( method_exists( Excerpt::class, 'made' ) && '' === Excerpt::written( self::$item ) ) {
+			self::$item->post_excerpt = Excerpt::made( self::$item );
+		}
 	}
 
 	/**
