@@ -2,13 +2,10 @@
  * Under the editor's Featured image panel: which image stands for the item
  * where a featured image shows (cards, lists, carousels, feeds, shared
  * links), its featured image or its own (a work's definitive image, a
- * collection's first image, a profile's portrait).
+ * collection's first image). With both, a switch to use its own instead of the
+ * featured image. With only its own, a note that it's used.
  *
- * - Profiles, on sites that use Pods: a switch to use the portrait, whenever
- *   there is one. It's never used without it. Other sites have the switch in
- *   the pane under the editor.
- * - Other types: with both images, a switch to use their own image instead
- *   of the featured image. With only their own image, a note that it's used.
+ * Profiles have their switch in the pane under the editor instead.
  *
  * Settings come from `window.galerioFeaturedImage`, added by Featured_Image.
  * Whether the item has its own image comes from its `galerio_fields`, as
@@ -80,41 +77,6 @@
 					'galerio-core'
 				)
 			: '';
-
-		if ( data.optIn ) {
-			return el( ToggleControl, {
-				__nextHasNoMarginBottom: true,
-				className: 'galerio-featured-image-choice',
-				label: featured
-					? sprintf(
-							/* translators: %s: e.g. "the “Portrait”". */
-							__(
-								'Use %s instead of the featured image',
-								'galerio-core'
-							),
-							name
-						)
-					: sprintf(
-							/* translators: %s: e.g. "the “Portrait”". */
-							__( 'Use %s as its image', 'galerio-core' ),
-							name
-						),
-				help:
-					( chosen
-						? __(
-								'Shown while the profile shows its portrait.',
-								'galerio-core'
-							)
-						: __(
-								'Off, the portrait is never used as the profile’s image.',
-								'galerio-core'
-							) ) +
-					' ' +
-					WHERE,
-				checked: chosen,
-				onChange: set,
-			} );
-		}
 
 		if ( ! featured ) {
 			return el(

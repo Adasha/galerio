@@ -7,18 +7,19 @@
 
 namespace Galerio\Review;
 
-use Galerio\Core\Fields\Edit_Screen;
-use Galerio\Core\Fields\Meta_Adapter;
-use Galerio\Core\Types\Content_Types;
-
 defined( 'ABSPATH' ) || exit;
 
 /**
- * Starts Galerio Review once its needs are met: a Galerio Core recent enough,
- * on a site that has moved to native data. Pods copies relationships between
- * items as they're saved, so a held copy isn't safe while it stores them.
+ * Starts Galerio Review if Galerio Core is recent enough. Before 0.29.0 it could
+ * keep its data in Pods, which copies relationships between items as they're
+ * saved, so a held copy wasn't safe.
  */
 final class Plugin {
+
+	/**
+	 * Oldest Galerio Core it works with.
+	 */
+	const CORE = '0.29.0-alpha.1';
 
 	/**
 	 * Start, or explain why not.
@@ -53,7 +54,7 @@ final class Plugin {
 	 * @return bool
 	 */
 	private static function ready() {
-		return class_exists( Content_Types::class ) && method_exists( Edit_Screen::class, 'edited_type' ) && is_callable( array( Meta_Adapter::class, 'rows' ) ) && Content_Types::active();
+		return defined( 'GALERIO_CORE_VERSION' ) && version_compare( GALERIO_CORE_VERSION, self::CORE, '>=' );
 	}
 
 	/**
@@ -65,7 +66,7 @@ final class Plugin {
 		}
 
 		wp_admin_notice(
-			esc_html__( 'Galerio Review isn’t holding changes. It needs the latest Galerio Core, and Galerio’s data moved off Pods.', 'galerio-review' ),
+			esc_html__( 'Galerio Review isn’t holding changes. It needs the latest Galerio Core.', 'galerio-review' ),
 			array( 'type' => 'warning' )
 		);
 	}

@@ -47,7 +47,7 @@ test.describe( 'Gallery block', () => {
 		const items = editor.canvas.locator(
 			'[data-type="galerio/gallery"] .wp-block-galerio-gallery__item'
 		);
-		// Pods' fields can push the canvas out of view, so count rather than look.
+		// The fields can push the canvas out of view, so count rather than look.
 		await expect.poll( () => items.count() ).toBeGreaterThan( 1 );
 	} );
 

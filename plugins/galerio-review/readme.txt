@@ -4,7 +4,7 @@ Tags: editorial, review, moderation, approval, gallery
 Requires at least: 6.6
 Tested up to: 7.2
 Requires PHP: 7.4
-Stable tag: 0.1.4-alpha.1
+Stable tag: 0.1.5-alpha.1
 License: GPL-2.0-or-later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -12,7 +12,7 @@ Holds changes to published Galerio items until an editor approves them, and lets
 
 == Description ==
 
-Requires Galerio Core. Not available on older sites that still use Pods.
+Requires Galerio Core 0.29.0 or later.
 
 = Held changes =
 
@@ -55,6 +55,9 @@ Optional, in Settings → Galerio. Flags an item when someone who can publish on
 Galerio is in alpha. Breaking changes are possible.
 
 == Changelog ==
+
+= 0.1.5-alpha.1 =
+* Requires Galerio Core 0.29.0, which no longer supports Pods.
 
 = 0.1.4-alpha.1 =
 * Fixed: the preview of a held change showed the old excerpt when the change edited the field it's made from. Requires Galerio Core 0.28.1.

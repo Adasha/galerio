@@ -20,7 +20,7 @@ import metadata from './block.json';
 import './style.scss';
 
 /**
- * A date as Pods stores it, or empty. Pods stores an empty date as
+ * A date as stored, or empty. Older sites can have an empty date stored as
  * "0000-00-00".
  *
  * @param {string|undefined} value Field value.

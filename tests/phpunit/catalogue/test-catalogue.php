@@ -87,15 +87,14 @@ class Test_Catalogue extends Galerio_TestCase {
 		$this->assertSame( '', galerio_get_field( 'work.inventory_number', $work ) );
 		$this->assertNotContains( 'galerio-availability-available', get_post_class( '', $work ) );
 
-		$groups = Catalogue::editor_groups( array( array( 'name' => 'details_group' ), array( 'name' => 'sales_group' ) ), 'post_type', 'galerio_work' );
-		$this->assertSame( array( 'details_group' ), wp_list_pluck( $groups, 'name' ) );
+		$this->assertArrayNotHasKey( 'sales', galerio_fields()->groups( 'work' ) );
 
 		delete_option( 'galerio_settings_catalogue' );
 		$this->assertFalse( Catalogue::enabled(), 'The catalogue is off until a site turns it on.' );
 
 		update_option( 'galerio_settings_catalogue', '1' );
 		$this->assertSame( 'available', galerio_get_field( 'work.availability', $work ) );
-		$this->assertCount( 2, Catalogue::editor_groups( array( array( 'name' => 'details_group' ), array( 'name' => 'sales_group' ) ), 'post_type', 'galerio_work' ) );
+		$this->assertArrayHasKey( 'sales', galerio_fields()->groups( 'work' ) );
 	}
 
 	/**

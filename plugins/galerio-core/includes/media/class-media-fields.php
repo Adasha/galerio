@@ -7,13 +7,11 @@
 
 namespace Galerio\Core\Media;
 
-use Galerio\Core\Types\Content_Types;
-
 defined( 'ABSPATH' ) || exit;
 
 /**
  * Shows a file's fields in its details, in the Media Library, the media pop-up
- * and its own edit screen, on sites that have moved to native data.
+ * and its own edit screen.
  */
 final class Media_Fields {
 
@@ -26,10 +24,6 @@ final class Media_Fields {
 	 * Hook into WordPress.
 	 */
 	public static function init() {
-		if ( ! Content_Types::active() ) {
-			return;
-		}
-
 		add_filter( 'attachment_fields_to_edit', array( __CLASS__, 'fields' ), 10, 2 );
 		add_filter( 'attachment_fields_to_save', array( __CLASS__, 'save' ), 10, 2 );
 	}

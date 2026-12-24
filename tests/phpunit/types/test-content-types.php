@@ -1,6 +1,6 @@
 <?php
 /**
- * Native content type tests.
+ * Content type tests.
  *
  * @package Galerio\Tests
  */
@@ -8,79 +8,30 @@
 use Galerio\Core\Types\Content_Types;
 
 /**
- * Galerio's own definitions match what the Pods package registers, so moving
- * to them changes nothing but the wording of a few labels.
+ * Galerio registers its types and taxonomies, with the site's names for them.
  *
  * @covers \Galerio\Core\Types\Content_Types
  */
 class Test_Content_Types extends Galerio_TestCase {
 
 	/**
-	 * Nothing differs from what the package registers.
+	 * Every type and taxonomy is registered, and they agree about which goes
+	 * with which.
 	 */
-	public function test_matches_the_package() {
-		$this->assertSame( array(), Content_Types::differences() );
+	public function test_registered() {
+		foreach ( Content_Types::post_types() as $type => $args ) {
+			$this->assertTrue( post_type_exists( $type ), $type );
+			$this->assertEqualSets( $args['taxonomies'], get_object_taxonomies( $type ), $type );
+		}
+
+		foreach ( Content_Types::taxonomies() as $taxonomy => $definition ) {
+			$this->assertTrue( taxonomy_exists( $taxonomy ), $taxonomy );
+			$this->assertEqualSets( $definition['object_type'], get_taxonomy( $taxonomy )->object_type, $taxonomy );
+		}
 	}
 
 	/**
-	 * A site whose types are defined in Pods stays on Pods.
-	 */
-	public function test_pods_site_stays_on_pods() {
-		$this->forget_choice();
-
-		$this->assertFalse( Content_Types::active() );
-
-		Content_Types::settle();
-
-		$this->assertSame( '0', get_option( Content_Types::OPTION ) );
-		$this->assertFalse( Content_Types::active() );
-	}
-
-	/**
-	 * A site without those definitions uses native data, even if Pods is there
-	 * for something else, and importing them later doesn't change that.
-	 */
-	public function test_new_site_uses_native_data() {
-		global $wpdb;
-
-		$this->forget_choice();
-		$wpdb->query( "UPDATE {$wpdb->posts} SET post_name = CONCAT( 'other_', post_name ) WHERE post_type = '_pods_pod'" ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery -- Rolled back after the test.
-		update_option( 'rewrite_rules', array( 'old' => 'rule' ) );
-
-		$this->assertTrue( Content_Types::active() );
-
-		Content_Types::settle();
-
-		$this->assertSame( '1', get_option( Content_Types::OPTION ) );
-		$this->assertFalse( get_option( 'rewrite_rules' ), 'Addresses are rebuilt with the new types.' );
-
-		$wpdb->query( "UPDATE {$wpdb->posts} SET post_name = SUBSTRING( post_name, 7 ) WHERE post_type = '_pods_pod'" ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery -- Rolled back after the test.
-
-		$this->assertTrue( Content_Types::active() );
-	}
-
-	/**
-	 * A site that has moved stays on native data, though Pods' definitions are
-	 * still in its database.
-	 */
-	public function test_moved_site_stays_on_native_data() {
-		$this->forget_choice();
-		update_option( Content_Types::OPTION, '1' );
-
-		$this->assertTrue( Content_Types::active() );
-	}
-
-	/**
-	 * Go back to before Galerio Core first ran, without the development
-	 * plugin's filter, which answers for the test site.
-	 */
-	private function forget_choice() {
-		remove_all_filters( 'galerio_native_data' );
-		delete_option( Content_Types::OPTION );
-	}
-
-	/**
-	 * Native definitions take the same aliases as the package's.
+	 * The site's names and addresses apply.
 	 */
 	public function test_aliases_apply() {
 		update_option(

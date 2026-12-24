@@ -1,6 +1,6 @@
 <?php
 /**
- * Create Galerio demo content through the Pods API.
+ * Create Galerio demo content.
  *
  * Run with: wp eval-file wp-content/galerio-tools/seed/demo-content.php [reset]
  *
@@ -15,8 +15,8 @@ if ( ! defined( 'WP_CLI' ) || ! WP_CLI ) {
 	return;
 }
 
-if ( ! function_exists( 'pods' ) ) {
-	WP_CLI::error( 'Pods is not active.' );
+if ( ! function_exists( 'galerio_fields' ) ) {
+	WP_CLI::error( 'Galerio Core is not active.' );
 }
 
 require_once ABSPATH . 'wp-admin/includes/file.php';
@@ -112,7 +112,7 @@ function galerio_demo_image( $title, $seed, $width = 1600, $height = 1200, $cred
 	update_post_meta( $id, GALERIO_DEMO_META, 1 );
 	update_post_meta( $id, '_wp_attachment_image_alt', $title );
 	if ( $credit ) {
-		pods( 'media', $id )->save( array( 'credit' => $credit ) );
+		galerio_demo_save( 'attachment', $id, array( 'credit' => $credit ) );
 	}
 
 	return $id;
@@ -162,20 +162,50 @@ function galerio_demo_paragraph( $text ) {
 }
 
 /**
- * Add an item to a pod and tag it as demo content.
+ * Save an item's fields.
  *
- * @param string $pod   Pod name.
- * @param array  $data  Post fields and Pods fields.
- * @param array  $terms Taxonomy => term names.
+ * @param string $object_name Object name, such as "work".
+ * @param int    $id          Post ID.
+ * @param array  $values      Values by field name.
+ */
+function galerio_demo_save( $object_name, $id, array $values ) {
+	foreach ( $values as $name => $value ) {
+		$field = galerio_fields()->get( "$object_name.$name" );
+
+		if ( ! $field || ! galerio_fields()->save( $field, $id, $value ) ) {
+			WP_CLI::error( sprintf( 'Could not save %s.%s of #%d.', $object_name, $name, $id ) );
+		}
+	}
+}
+
+/**
+ * Add an item and tag it as demo content.
+ *
+ * @param string $post_type Post type.
+ * @param array  $data      Post fields, whose names start with "post_", and Galerio's fields.
+ * @param array  $terms     Taxonomy => term names.
  * @return int Post ID.
  */
-function galerio_demo_add( $pod, array $data, array $terms = array() ) {
-	$data = array_merge( array( 'post_status' => 'publish' ), $data );
-	$id   = (int) pods( $pod )->add( $data );
+function galerio_demo_add( $post_type, array $data, array $terms = array() ) {
+	$post = array(
+		'post_type'   => $post_type,
+		'post_status' => 'publish',
+	);
 
-	if ( ! $id ) {
-		WP_CLI::error( sprintf( 'Could not create %s "%s".', $pod, $data['post_title'] ) );
+	foreach ( $data as $name => $value ) {
+		if ( 0 === strpos( $name, 'post_' ) ) {
+			$post[ $name ] = $value;
+			unset( $data[ $name ] );
+		}
 	}
+
+	$id = wp_insert_post( wp_slash( $post ), true );
+
+	if ( is_wp_error( $id ) ) {
+		WP_CLI::error( sprintf( 'Could not create %s "%s": %s', $post_type, $post['post_title'], $id->get_error_message() ) );
+	}
+
+	galerio_demo_save( str_replace( 'galerio_', '', $post_type ), $id, $data );
 
 	update_post_meta( $id, GALERIO_DEMO_META, 1 );
 
@@ -268,8 +298,8 @@ function galerio_demo_seed( array $args ) {
 		),
 	);
 
-	pods( 'galerio_profile', $profiles['kiln'] )->save( array( 'members' => array( $profiles['ana'] ) ) );
-	pods( 'galerio_profile', $profiles['ana'] )->save( array( 'related_profiles' => array( $profiles['tomos'] ) ) );
+	galerio_demo_save( 'profile', $profiles['kiln'], array( 'members' => array( $profiles['ana'] ) ) );
+	galerio_demo_save( 'profile', $profiles['ana'], array( 'related_profiles' => array( $profiles['tomos'] ) ) );
 
 	// Works.
 	$work_specs = array(

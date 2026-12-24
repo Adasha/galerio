@@ -3,7 +3,7 @@
  * Plugin Name:       Galerio Core
  * Plugin URI:        https://galerio.net
  * Description:       Data layer for Galerio: a field API over creators, works, collections and articles, used by the Galerio theme and blocks.
- * Version:           0.28.1-alpha.1
+ * Version:           0.29.0-alpha.1
  * Requires at least: 6.6
  * Requires PHP:      7.4
  * Author:            Adam Shailer
@@ -18,27 +18,24 @@
 
 defined( 'ABSPATH' ) || exit;
 
-define( 'GALERIO_CORE_VERSION', '0.28.1-alpha.1' );
+define( 'GALERIO_CORE_VERSION', '0.29.0-alpha.1' );
 define( 'GALERIO_CORE_FILE', __FILE__ );
 define( 'GALERIO_CORE_DIR', plugin_dir_path( __FILE__ ) );
 define( 'GALERIO_CORE_URL', plugin_dir_url( __FILE__ ) );
 
 /*
  * This plugin registers the content types (Galerio\Core\Types\Content_Types)
- * and stores fields as post meta. Older sites that haven't moved to native data
- * still define both through the Pods package in data/pods/galerio.json.
- *
- * Templates and blocks read fields through the field API below, never through
- * Pods directly, so that they work with either.
+ * and stores fields as post meta. Templates and blocks read fields through the
+ * field API below, never from post meta directly.
  *
  * A site can rename the types and move their addresses (Settings → Galerio
  * content types). The aliases are applied while the types are registered.
  */
 
 require_once GALERIO_CORE_DIR . 'includes/types/class-content-types.php';
+require_once GALERIO_CORE_DIR . 'includes/types/class-pods-notice.php';
 require_once GALERIO_CORE_DIR . 'includes/fields/class-field.php';
 require_once GALERIO_CORE_DIR . 'includes/fields/interface-adapter.php';
-require_once GALERIO_CORE_DIR . 'includes/fields/class-pods-adapter.php';
 require_once GALERIO_CORE_DIR . 'includes/fields/class-meta-adapter.php';
 require_once GALERIO_CORE_DIR . 'includes/fields/class-relations.php';
 require_once GALERIO_CORE_DIR . 'includes/fields/class-registry.php';
@@ -56,12 +53,7 @@ require_once GALERIO_CORE_DIR . 'includes/fields/class-field-editor.php';
 require_once GALERIO_CORE_DIR . 'includes/fields/class-reference.php';
 require_once GALERIO_CORE_DIR . 'includes/fields/class-check.php';
 require_once GALERIO_CORE_DIR . 'includes/fields/functions.php';
-require_once GALERIO_CORE_DIR . 'includes/pods/field-types.php';
-require_once GALERIO_CORE_DIR . 'includes/pods/class-package.php';
-require_once GALERIO_CORE_DIR . 'includes/pods/class-importer.php';
 require_once GALERIO_CORE_DIR . 'includes/fields/class-draft-preview.php';
-require_once GALERIO_CORE_DIR . 'includes/pods/class-status-notice.php';
-require_once GALERIO_CORE_DIR . 'includes/pods/class-link-store.php';
 require_once GALERIO_CORE_DIR . 'includes/aliases/class-aliases.php';
 require_once GALERIO_CORE_DIR . 'includes/aliases/class-old-slugs.php';
 require_once GALERIO_CORE_DIR . 'includes/aliases/class-names.php';
@@ -98,6 +90,7 @@ add_action(
 );
 
 Galerio\Core\Types\Content_Types::init();
+Galerio\Core\Types\Pods_Notice::init();
 Galerio\Core\Fields\Rest::init();
 Galerio\Core\Fields\Date_Words::init();
 Galerio\Core\Fields\Bindings::init();
@@ -111,7 +104,6 @@ Galerio\Core\Fields\Field_Editor::init();
 Galerio\Core\Aliases\Aliases::init();
 Galerio\Core\Aliases\Old_Slugs::init();
 Galerio\Core\Aliases\Settings_Page::init();
-Galerio\Core\Pods\Status_Notice::init();
 Galerio\Core\Media\Focal_Point::init();
 Galerio\Core\Media\Focal_Point_Field::init();
 Galerio\Core\Media\Media_Fields::init();
@@ -133,14 +125,8 @@ Galerio\Core\Feeds\Sitemaps::init();
 Galerio\Core\Feeds\Reading_Settings::init();
 
 if ( defined( 'WP_CLI' ) && WP_CLI ) {
-	require_once GALERIO_CORE_DIR . 'includes/cli/class-pods-command.php';
-	WP_CLI::add_command( 'galerio pods', Galerio\Core\CLI\Pods_Command::class );
-
 	require_once GALERIO_CORE_DIR . 'includes/cli/class-fields-command.php';
 	WP_CLI::add_command( 'galerio fields', Galerio\Core\CLI\Fields_Command::class );
-
-	require_once GALERIO_CORE_DIR . 'includes/cli/class-native-command.php';
-	WP_CLI::add_command( 'galerio native', Galerio\Core\CLI\Native_Command::class );
 
 	require_once GALERIO_CORE_DIR . 'includes/cli/class-terms-command.php';
 	WP_CLI::add_command( 'galerio terms', Galerio\Core\CLI\Terms_Command::class );

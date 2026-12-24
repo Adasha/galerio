@@ -3,8 +3,8 @@
  * Galerio's own field definitions.
  *
  * Keys are the names templates and blocks use, and each field's name is also
- * its name in the Pods package (data/pods/galerio.json). New fields must be
- * added to both, and renaming one needs a migration for existing sites' data.
+ * the meta key its values are stored under, so renaming one needs a migration
+ * for existing sites' data.
  *
  * Fields are listed in the order the editor shows them. A field's `group` is
  * its box in the editor, and fields without one aren't edited there. Fields

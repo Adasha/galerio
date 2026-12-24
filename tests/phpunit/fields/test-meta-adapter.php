@@ -7,12 +7,10 @@
 
 use Galerio\Core\Fields\Field;
 use Galerio\Core\Fields\Meta_Adapter;
-use Galerio\Core\Fields\Pods_Adapter;
 use Galerio\Core\Fields\Relations;
 
 /**
- * Runs the adapter contract against plain post meta, with Pods' meta handling
- * out of the way as it will be once a site no longer uses it.
+ * Runs the adapter contract against plain post meta.
  *
  * @covers \Galerio\Core\Fields\Meta_Adapter
  */
@@ -25,24 +23,6 @@ class Test_Meta_Adapter extends Galerio_Adapter_Contract_TestCase {
 	 */
 	protected function make_adapter() {
 		return new Meta_Adapter();
-	}
-
-	/**
-	 * Keep Pods out of post meta.
-	 */
-	public function set_up() {
-		parent::set_up();
-		pods_no_conflict_on( 'post' );
-		pods_no_conflict_on( 'media' );
-	}
-
-	/**
-	 * Let Pods back in.
-	 */
-	public function tear_down() {
-		pods_no_conflict_off( 'post' );
-		pods_no_conflict_off( 'media' );
-		parent::tear_down();
 	}
 
 	/**
@@ -72,49 +52,60 @@ class Test_Meta_Adapter extends Galerio_Adapter_Contract_TestCase {
 	}
 
 	/**
-	 * Both adapters store the same rows, so nothing needs converting at the
-	 * switch, in either direction.
+	 * What each kind of value is stored as. Live sites hold their data in this
+	 * form, so changing it needs a migration.
 	 *
-	 * @dataProvider data_round_trip
+	 * @dataProvider stored_rows
 	 *
-	 * @param string $key   Field key.
-	 * @param mixed  $value Value to save.
+	 * @param string   $key   Field key.
+	 * @param mixed    $value Value to save.
+	 * @param string[] $rows  Rows stored.
 	 */
-	public function test_stores_what_pods_stores( $key, $value ) {
+	public function test_stored_rows( $key, $value, $rows ) {
 		$field = $this->field( $key );
-		$mine  = $this->make_object( $field->object );
-		$pods  = $this->make_object( $field->object );
+		$id    = $this->make_object( $field->object );
 
-		$this->adapter->set( $field, $mine, $value );
+		$this->adapter->set( $field, $id, $value );
 
-		pods_no_conflict_off( 'post' );
-		pods_no_conflict_off( 'media' );
-		( new Pods_Adapter() )->set( $field, $pods, $value );
-		pods_no_conflict_on( 'post' );
-		pods_no_conflict_on( 'media' );
-
-		$this->assertSame( $this->rows( $pods, $field->source ), $this->rows( $mine, $field->source ) );
+		$this->assertSame( $rows, $this->rows( $id, $field->source ) );
 	}
 
 	/**
-	 * Lists of IDs are stored the same way too, in the same order.
+	 * Values and their stored rows.
+	 *
+	 * @return array[]
 	 */
-	public function test_stores_ids_as_pods_stores() {
-		$field  = $this->field( 'work.images' );
-		$mine   = $this->make_object( 'work' );
-		$pods   = $this->make_object( 'work' );
+	public function stored_rows() {
+		$link = array(
+			'url'     => 'https://example.org/me',
+			'label'   => 'My site',
+			'offline' => false,
+		);
+		$json = '{"url":"https:\/\/example.org\/me","label":"My site","offline":false}';
+
+		return array(
+			'text'          => array( 'work.definitive_title', 'Copperworks II', array( 'Copperworks II' ) ),
+			'several texts' => array( 'collection.other_contributors', array( 'Sian Rees', 'Huw Davies' ), array( 'Sian Rees', 'Huw Davies' ) ),
+			'date'          => array( 'collection.start_date', '2024-03-15', array( '2024-03-15' ) ),
+			'year'          => array( 'work.year', 2018, array( '2018-01-01' ) ),
+			'on'            => array( 'collection.shuffle_images', true, array( '1' ) ),
+			'off'           => array( 'collection.shuffle_images', false, array( '0' ) ),
+			'link'          => array( 'work.website', $link, array( $json ) ),
+			'several links' => array( 'profile.links', array( $link ), array( "[$json]" ) ),
+			'empty'         => array( 'work.definitive_title', '', array() ),
+		);
+	}
+
+	/**
+	 * Lists of IDs are stored as one row each, in order.
+	 */
+	public function test_stored_ids() {
+		$work   = $this->make_object( 'work' );
 		$images = array_reverse( array( $this->make_object( 'attachment' ), $this->make_object( 'attachment' ) ) );
 
-		$this->adapter->set( $field, $mine, $images );
+		$this->adapter->set( $this->field( 'work.images' ), $work, $images );
 
-		pods_no_conflict_off( 'post' );
-		pods_no_conflict_off( 'media' );
-		( new Pods_Adapter() )->set( $field, $pods, $images );
-		pods_no_conflict_on( 'post' );
-		pods_no_conflict_on( 'media' );
-
-		$this->assertSame( $this->rows( $pods, 'images' ), $this->rows( $mine, 'images' ) );
-		$this->assertSame( array_map( 'strval', $images ), $this->rows( $mine, 'images' ) );
+		$this->assertSame( array_map( 'strval', $images ), $this->rows( $work, 'images' ) );
 	}
 
 	/**

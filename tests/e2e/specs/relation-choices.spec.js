@@ -4,7 +4,6 @@
 const path = require( 'path' );
 const { test, expect } = require( '@wordpress/e2e-test-utils-playwright' );
 
-const PODS = 'pods-custom-content-types-and-fields';
 const ACCESS = '/wp-admin/options-general.php?page=galerio-access';
 // Any picture will do.
 const IMAGE = path.resolve( 'themes/galerio/screenshot.png' );
@@ -47,7 +46,6 @@ test.describe( 'Relationship choices', () => {
 	};
 
 	test.beforeAll( async ( { requestUtils, browser, baseURL } ) => {
-		await requestUtils.deactivatePlugin( PODS );
 		student = await requestUtils.createUser( STUDENT );
 		before = await setLevels( browser, baseURL, [ 'draft', 'draft' ] );
 
@@ -102,7 +100,6 @@ test.describe( 'Relationship choices', () => {
 			params: { force: true, reassign: false },
 		} );
 		await setLevels( browser, baseURL, before );
-		await requestUtils.activatePlugin( PODS );
 	} );
 
 	test( 'offer and name other people’s published items', async ( {

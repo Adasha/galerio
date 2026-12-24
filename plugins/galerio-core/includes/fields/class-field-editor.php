@@ -1,6 +1,6 @@
 <?php
 /**
- * The editor's native fields.
+ * The editor's fields.
  *
  * @package Galerio\Core
  */
@@ -8,14 +8,13 @@
 namespace Galerio\Core\Fields;
 
 use Galerio\Core\Roles\Curators;
-use Galerio\Core\Types\Content_Types;
 
 defined( 'ABSPATH' ) || exit;
 
 /**
- * Shows an item's fields in the pane under the editor, on sites that have moved
- * to native data. A single meta box holds the pane's contents, and the fields
- * themselves are saved with the item through its `galerio_fields` REST property.
+ * Shows an item's fields in the pane under the editor. A single meta box holds
+ * the pane's contents, and the fields themselves are saved with the item
+ * through its `galerio_fields` REST property.
  */
 final class Field_Editor {
 
@@ -28,10 +27,6 @@ final class Field_Editor {
 	 * Hook into WordPress.
 	 */
 	public static function init() {
-		if ( ! Content_Types::active() ) {
-			return;
-		}
-
 		add_action( 'add_meta_boxes', array( __CLASS__, 'add_box' ), 10, 2 );
 		add_action( 'enqueue_block_editor_assets', array( __CLASS__, 'assets' ) );
 	}

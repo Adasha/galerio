@@ -82,8 +82,7 @@ final class Relations {
 	/**
 	 * Find links the two sides disagree about, from the stored rows.
 	 *
-	 * Reads the database directly, because Pods answers get_post_meta() itself
-	 * for relationship fields.
+	 * Reads the database directly, as it goes through every item at once.
 	 *
 	 * @return array[] Each with issue, field, id, target and inverse.
 	 */

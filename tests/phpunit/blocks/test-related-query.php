@@ -6,7 +6,6 @@
  */
 
 use Galerio\Blocks\Related_Query;
-use Galerio\Core\Fields\Meta_Adapter;
 
 /**
  * A Query Loop's Related items setting.
@@ -113,7 +112,6 @@ class Test_Related_Query extends Galerio_TestCase {
 	 */
 	public function test_preview_shows_drafts_to_editors() {
 		add_filter( 'galerio_is_preview', '__return_true' );
-		$adapter = $this->swap_adapter( new Meta_Adapter() );
 
 		wp_set_current_user( self::factory()->user->create( array( 'role' => 'editor' ) ) );
 		$html = $this->render( $this->profile, array( 'galerioRelated' => 'profile.works' ) );
@@ -125,24 +123,6 @@ class Test_Related_Query extends Galerio_TestCase {
 			$html = $this->render( $this->profile, array( 'galerioRelated' => 'profile.works' ) );
 			$this->assertSame( array( 'Tide', 'Bay' ), $this->titles( $html ) );
 		}
-
-		$this->swap_adapter( $adapter );
-	}
-
-	/**
-	 * Change what the shared registry reads and writes through. Pods leaves
-	 * drafts out of relationships, so previews need native data.
-	 *
-	 * @param Galerio\Core\Fields\Adapter $adapter Adapter.
-	 * @return Galerio\Core\Fields\Adapter The one before.
-	 */
-	private function swap_adapter( $adapter ) {
-		$property = new ReflectionProperty( galerio_fields(), 'adapter' );
-		$property->setAccessible( true );
-		$before = $property->getValue( galerio_fields() );
-		$property->setValue( galerio_fields(), $adapter );
-
-		return $before;
 	}
 
 	/**

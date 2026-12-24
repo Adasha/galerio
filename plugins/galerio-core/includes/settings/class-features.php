@@ -36,13 +36,12 @@ defined( 'ABSPATH' ) || exit;
  * The catalogue's switch is on the same page, but works the other way
  * round: it's off until a site turns it on (Galerio\Core\Catalogue).
  *
- * The switches are stored by the Pods settings page galerio_settings, as
- * galerio_settings_{name} options.
+ * The switches are stored as galerio_settings_{name} options.
  */
 final class Features {
 
 	/**
-	 * Option prefix of the Pods settings page.
+	 * Prefix of the options holding the settings.
 	 */
 	const PREFIX = 'galerio_settings_';
 

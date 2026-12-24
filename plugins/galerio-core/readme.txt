@@ -4,7 +4,7 @@ Tags: gallery, art, artist, exhibition, portfolio
 Requires at least: 6.6
 Tested up to: 7.2
 Requires PHP: 7.4
-Stable tag: 0.28.1-alpha.1
+Stable tag: 0.29.0-alpha.1
 License: GPL-2.0-or-later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -14,13 +14,20 @@ Data layer for Galerio: creators, works, collections and articles for galleries,
 
 Galerio Core provides the content types behind the Galerio theme and blocks: profiles, works, collections (including exhibitions) and articles, with their fields and relationships.
 
-No other plugin is required. Sites set up on Pods before 0.14.0 stay on it until moved with `wp galerio native switch`.
+No other plugin is required.
 
 Documentation: https://github.com/Adasha/galerio/tree/main/docs
 
 Galerio is in alpha. Breaking changes are possible.
 
 == Changelog ==
+
+= 0.29.0-alpha.1 =
+* Breaking: Pods is no longer supported. A site that still uses it needs to run `wp galerio native switch` with 0.28.1 before updating. Sites already on native data have nothing to do.
+* Removed: the `wp galerio pods` and `wp galerio native` commands, the Pods package and the `galerio_native_data` filter.
+* `wp galerio fields check` only looks at two-way relationships, as the rest was about moving from Pods.
+* Administrators are warned if Pods is active and still defines Galerio's content types.
+* Fixed: when a field went back to earlier words and then changed again, an editor left open could save the old excerpt as if someone had written it.
 
 = 0.28.1-alpha.1 =
 * Fixed: restoring a revision could leave an item with an old excerpt that no longer followed its field. So could an editor that was open while the field changed, or an excerpt that failed to save.

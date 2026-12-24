@@ -5,24 +5,14 @@
  * @package Galerio\Tests
  */
 
-use Galerio\Core\Fields\Meta_Adapter;
-use Galerio\Core\Fields\Relations;
 use Galerio\Core\Roles\User_Deletion;
 
 /**
- * Deleting a user's content deletes only what is theirs alone. Runs on native
- * data, with Pods' meta handling out of the way.
+ * Deleting a user's content deletes only what is theirs alone.
  *
  * @covers \Galerio\Core\Roles\User_Deletion
  */
 class Test_User_Deletion extends Galerio_TestCase {
-
-	/**
-	 * The registry's own adapter, to put back.
-	 *
-	 * @var Galerio\Core\Fields\Adapter
-	 */
-	private $adapter;
 
 	/**
 	 * Person deleting.
@@ -58,41 +48,12 @@ class Test_User_Deletion extends Galerio_TestCase {
 	public function set_up() {
 		parent::set_up();
 		require_once ABSPATH . 'wp-admin/includes/user.php';
-		pods_no_conflict_on( 'post' );
-		$this->adapter = $this->swap_adapter( new Meta_Adapter() );
-
-		// As on native sites, where Content_Types adds it.
-		add_action( 'before_delete_post', array( Relations::class, 'forget' ) );
 
 		$this->admin   = self::factory()->user->create( array( 'role' => 'administrator' ) );
 		$this->leaver  = self::factory()->user->create( array( 'role' => 'author' ) );
 		$this->profile = $this->item( 'galerio_profile', $this->leaver );
 		$this->other   = $this->item( 'galerio_profile', $this->admin );
 		wp_set_current_user( $this->admin );
-	}
-
-	/**
-	 * Put the adapter back.
-	 */
-	public function tear_down() {
-		$this->swap_adapter( $this->adapter );
-		pods_no_conflict_off( 'post' );
-		parent::tear_down();
-	}
-
-	/**
-	 * Change what the shared registry reads and writes through.
-	 *
-	 * @param Galerio\Core\Fields\Adapter $adapter Adapter.
-	 * @return Galerio\Core\Fields\Adapter The one before.
-	 */
-	private function swap_adapter( $adapter ) {
-		$property = new ReflectionProperty( galerio_fields(), 'adapter' );
-		$property->setAccessible( true );
-		$before = $property->getValue( galerio_fields() );
-		$property->setValue( galerio_fields(), $adapter );
-
-		return $before;
 	}
 
 	/**

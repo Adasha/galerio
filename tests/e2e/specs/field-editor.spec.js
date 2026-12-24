@@ -1,17 +1,13 @@
 /**
- * The native field editor, on a site with Pods off.
+ * The field editor under the editor's canvas.
  */
 const { test, expect } = require( '@wordpress/e2e-test-utils-playwright' );
-
-const PODS = 'pods-custom-content-types-and-fields';
 
 test.describe( 'Field editor', () => {
 	let profile;
 	let draft;
 
 	test.beforeAll( async ( { requestUtils } ) => {
-		await requestUtils.deactivatePlugin( PODS );
-
 		profile = await requestUtils.rest( {
 			method: 'POST',
 			path: '/wp/v2/galerio_profile',
@@ -35,7 +31,6 @@ test.describe( 'Field editor', () => {
 			path: `/wp/v2/galerio_collection/${ draft.id }`,
 			params: { force: true },
 		} );
-		await requestUtils.activatePlugin( PODS );
 	} );
 
 	test( 'starts open, leaving part of the editor showing', async ( {

@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 #
 # Build installable zips of the theme, the child theme starter, the galerio.net and swansea.art child themes, Galerio Core,
-# Galerio Blocks, Galerio Media, Galerio Review and the one-off Galerio Migrate plugin into dist/, named <slug>-<version>.zip, each with a <slug>/ folder
+# Galerio Blocks, Galerio Media and Galerio Review into dist/, named <slug>-<version>.zip, each with a <slug>/ folder
 # inside, ready for Plugins/Themes → Add New → Upload. The theme's zip is named
 # galerio-theme-<version>.zip, to tell it from the plugins; its folder is galerio/.
 #
@@ -71,13 +71,7 @@ core_version="$(header "$core/galerio-core.php" Version)"
 [ "$core_version" = "$(header "$core/readme.txt" 'Stable tag')" ] || fail "galerio-core: plugin header and readme Stable tag differ."
 grep -q "define( 'GALERIO_CORE_VERSION', '$core_version' );" "$core/galerio-core.php" || fail "galerio-core: GALERIO_CORE_VERSION doesn't match the plugin header."
 [ -f "$core/languages/galerio-core.pot" ] || fail "galerio-core: languages/galerio-core.pot is missing. Run: npm run i18n:pot"
-# Galerio Core carries the Pods package it expects, for `wp galerio pods import`.
-core_staging="$(mktemp -d)"
-cp -r "$core" "$core_staging/galerio-core"
-mkdir -p "$core_staging/galerio-core/package"
-cp "$repo/data/pods/galerio.json" "$core_staging/galerio-core/package/galerio.json"
-build "$core_staging/galerio-core" galerio-core "$core_version"
-rm -rf "$core_staging"
+build "$core" galerio-core "$core_version"
 
 # Galerio Blocks.
 blocks="$repo/plugins/galerio-blocks"
@@ -102,12 +96,3 @@ review_version="$(header "$review/galerio-review.php" Version)"
 grep -q "define( 'GALERIO_REVIEW_VERSION', '$review_version' );" "$review/galerio-review.php" || fail "galerio-review: GALERIO_REVIEW_VERSION doesn't match the plugin header."
 [ -f "$review/languages/galerio-review.pot" ] || fail "galerio-review: languages/galerio-review.pot is missing. Run: npm run i18n:pot"
 build "$review" galerio-review "$review_version"
-
-# Galerio Migrate, with the Pods package it migrates to.
-migrate="$repo/plugins/galerio-migrate"
-staging="$(mktemp -d)"
-trap 'rm -rf "$staging"' EXIT
-cp -r "$migrate" "$staging/galerio-migrate"
-mkdir -p "$staging/galerio-migrate/package"
-cp "$repo/data/pods/galerio.json" "$staging/galerio-migrate/package/galerio.json"
-build "$staging/galerio-migrate" galerio-migrate "$(header "$migrate/galerio-migrate.php" Version)"

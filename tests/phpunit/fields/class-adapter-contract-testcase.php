@@ -11,8 +11,8 @@ use Galerio\Core\Fields\Field;
 /**
  * Round-trips values of every field type through an adapter.
  *
- * Subclasses provide the adapter. The fields used here exist in the Galerio
- * Pods package, so storage-backed adapters can save them for real.
+ * Subclasses provide the adapter. The fields used here are Galerio's own, so
+ * storage-backed adapters can save them for real.
  */
 abstract class Galerio_Adapter_Contract_TestCase extends Galerio_TestCase {
 

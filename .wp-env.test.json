@@ -5,7 +5,6 @@
 	"port": 8889,
 	"testsEnvironment": false,
 	"plugins": [
-		"https://downloads.wordpress.org/plugin/pods.zip",
 		"https://downloads.wordpress.org/plugin/plugin-check.zip",
 		"./plugins/galerio-core",
 		"./plugins/galerio-blocks",
@@ -16,7 +15,6 @@
 		"wp-content/galerio-data": "./data",
 		"wp-content/galerio-tools": "./tools",
 		"wp-content/plugins/galerio-review": "./plugins/galerio-review",
-		"wp-content/mu-plugins": "./tools/mu-plugins",
 		"wp-content/galerio-repo": "."
 	},
 	"config": {

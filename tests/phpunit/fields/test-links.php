@@ -9,11 +9,10 @@ use Galerio\Core\Fields\Display;
 use Galerio\Core\Fields\Field;
 
 /**
- * The link field type: normalising, display, the Pods field type and bindings.
+ * The link field type: normalising, display and bindings.
  *
  * @covers \Galerio\Core\Fields\Field
  * @covers \Galerio\Core\Fields\Display
- * @covers \PodsField_Galerio_link
  */
 class Test_Links extends Galerio_TestCase {
 
@@ -119,72 +118,20 @@ class Test_Links extends Galerio_TestCase {
 	}
 
 	/**
-	 * The Pods field type sanitises submitted links and stores them as JSON.
+	 * Saving drops unsafe and empty links and tags in the display text, and
+	 * stores the rest as JSON.
 	 */
-	public function test_pods_field_type_saves_json() {
-		$type = PodsForm::field_loader( 'galerio_link' );
-
-		$this->assertInstanceOf( 'PodsField_Galerio_link', $type );
-
-		$submitted = array(
-			array(
-				'url'   => 'https://example.org',
-				'label' => '<b>Bold</b>',
-			),
-			array(
-				'url'   => 'javascript:alert(1)',
-				'label' => 'Unsafe',
-			),
-			array(
-				'url'   => '',
-				'label' => 'Empty row',
-			),
+	public function test_saving_cleans_links() {
+		$profile = self::factory()->post->create( array( 'post_type' => 'galerio_profile' ) );
+		$links   = array(
+			$this->link( 'https://example.org', '<b>Bold</b>' ),
+			$this->link( 'javascript:alert(1)', 'Unsafe' ),
+			$this->link( '', 'Empty row' ),
 		);
 
-		$this->assertSame( '[{"url":"https:\/\/example.org","label":"Bold","offline":false}]', $type->pre_save( $submitted, null, 'links', array( 'galerio_link_multiple' => 1 ) ) );
-		$this->assertSame( '{"url":"https:\/\/example.org","label":"Bold","offline":false}', $type->pre_save( $submitted, null, 'website', array() ) );
-		$this->assertSame( '', $type->pre_save( array(), null, 'website', array() ) );
-	}
+		galerio_fields()->save( galerio_fields()->get( 'profile.links' ), $profile, $links );
 
-	/**
-	 * Pods Templates show links with the same words as the field API.
-	 */
-	public function test_pods_field_type_display() {
-		$type = PodsForm::field_loader( 'galerio_link' );
-
-		$this->assertSame( '<a href="https://instagram.com/me">Instagram</a>', $type->display( '{"url":"https://instagram.com/me"}' ) );
-		$this->assertSame( 'The show', $type->display( '{"url":"https://example.org","label":"The show","offline":true}' ) );
-	}
-
-	/**
-	 * The editing form escapes values and shows the offline box only when asked.
-	 */
-	public function test_pods_field_type_input() {
-		$type  = PodsForm::field_loader( 'galerio_link' );
-		$value = '{"url":"https://example.org/?a=1&b=2","label":"\"Quoted\""}';
-
-		ob_start();
-		$type->input( 'pods_meta_website', $value, array( 'galerio_link_offline' => 1 ) );
-		$with_offline = ob_get_clean();
-
-		// Pods meta boxes pass the prefix separately from the field name.
-		ob_start();
-		$type->input(
-			'links',
-			$value,
-			array(
-				'galerio_link_multiple' => 1,
-				'name_prefix'           => 'pods_meta_',
-			)
-		);
-		$multiple = ob_get_clean();
-
-		$this->assertStringContainsString( 'value="https://example.org/?a=1&amp;b=2"', $with_offline );
-		$this->assertStringContainsString( 'value="&quot;Quoted&quot;"', $with_offline );
-		$this->assertStringContainsString( 'name="pods_meta_website[offline]"', $with_offline );
-		$this->assertStringNotContainsString( '[offline]', $multiple );
-		$this->assertStringContainsString( 'name="pods_meta_links[0][url]"', $multiple );
-		$this->assertStringContainsString( 'galerio-links__add', $multiple );
+		$this->assertSame( '[{"url":"https:\/\/example.org","label":"Bold","offline":false}]', get_post_meta( $profile, 'links', true ) );
 	}
 
 	/**

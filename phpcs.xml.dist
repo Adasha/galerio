@@ -5,7 +5,6 @@
 	<file>./plugins/galerio-blocks</file>
 	<file>./plugins/galerio-core</file>
 	<file>./plugins/galerio-media</file>
-	<file>./plugins/galerio-migrate</file>
 	<file>./plugins/galerio-review</file>
 	<file>./themes/galerio</file>
 	<file>./themes/galerio-child-starter</file>

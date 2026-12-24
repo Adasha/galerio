@@ -6,7 +6,6 @@
  */
 
 use Galerio\Core\Fields\Draft_Preview;
-use Galerio\Core\Fields\Meta_Adapter;
 use Galerio\Core\Roles\Type_Capabilities;
 
 /**
@@ -15,13 +14,6 @@ use Galerio\Core\Roles\Type_Capabilities;
  * @covers \Galerio\Core\Fields\Draft_Preview
  */
 class Test_Draft_Preview extends Galerio_TestCase {
-
-	/**
-	 * The registry's own adapter, to put back.
-	 *
-	 * @var Galerio\Core\Fields\Adapter
-	 */
-	private $adapter;
 
 	/**
 	 * A draft exhibition.
@@ -42,8 +34,6 @@ class Test_Draft_Preview extends Galerio_TestCase {
 	 */
 	public function set_up() {
 		parent::set_up();
-		pods_no_conflict_on( 'post' );
-		$this->adapter = $this->swap_adapter( new Meta_Adapter() );
 
 		// As on a new site.
 		Type_Capabilities::set_level( get_role( 'contributor' ), 'galerio_work', 'draft' );
@@ -71,31 +61,6 @@ class Test_Draft_Preview extends Galerio_TestCase {
 		}
 
 		galerio_fields()->save( galerio_fields()->get( 'collection.works' ), $this->show, array_values( $this->works ) );
-	}
-
-	/**
-	 * Put the usual storage back.
-	 */
-	public function tear_down() {
-		$this->swap_adapter( $this->adapter );
-		pods_no_conflict_off( 'post' );
-		parent::tear_down();
-	}
-
-	/**
-	 * Change what the shared registry reads and writes through. Pods leaves
-	 * drafts out of relationships, so previews need native data.
-	 *
-	 * @param Galerio\Core\Fields\Adapter $adapter Adapter.
-	 * @return Galerio\Core\Fields\Adapter The one before.
-	 */
-	private function swap_adapter( $adapter ) {
-		$property = new ReflectionProperty( galerio_fields(), 'adapter' );
-		$property->setAccessible( true );
-		$before = $property->getValue( galerio_fields() );
-		$property->setValue( galerio_fields(), $adapter );
-
-		return $before;
 	}
 
 	/**

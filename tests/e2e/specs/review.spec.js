@@ -3,7 +3,6 @@
  */
 const { test, expect } = require( '@wordpress/e2e-test-utils-playwright' );
 
-const PODS = 'pods-custom-content-types-and-fields';
 const ACCESS = '/wp-admin/options-general.php?page=galerio-access';
 const STUDENT = {
 	username: 'galerio-review-student',
@@ -38,7 +37,6 @@ test.describe( 'Review', () => {
 		).toBeVisible();
 
 	test.beforeAll( async ( { requestUtils, browser, baseURL } ) => {
-		await requestUtils.deactivatePlugin( PODS );
 		await requestUtils.activatePlugin( 'galerio-review' );
 		student = await requestUtils.createUser( STUDENT );
 
@@ -113,7 +111,6 @@ test.describe( 'Review', () => {
 		await admin.close();
 
 		await requestUtils.deactivatePlugin( 'galerio-review' );
-		await requestUtils.activatePlugin( PODS );
 	} );
 
 	test( 'edits, submits and discards a held change', async ( {

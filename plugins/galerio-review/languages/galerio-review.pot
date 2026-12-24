@@ -8,8 +8,8 @@ msgstr ""
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "MIME-Version: 1.0\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
-"POT-Creation-Date: 2026-12-22T21:46:29+00:00\n"
-"Project-Id-Version: Galerio Review 0.1.2-alpha.1\n"
+"POT-Creation-Date: 2026-12-24T16:33:30+00:00\n"
+"Project-Id-Version: Galerio Review 0.1.5-alpha.1\n"
 "Report-Msgid-Bugs-To: https://wordpress.org/support/plugin/galerio-review\n"
 "X-Domain: galerio-review\n"
 "X-Generator: WP-CLI 3.0.1\n"
@@ -327,42 +327,42 @@ msgstr ""
 msgid "Changes discarded. What’s published hasn’t changed."
 msgstr ""
 
-#: includes/class-plugin.php:68
-msgid "Galerio Review isn’t holding changes. It needs the latest Galerio Core, and Galerio’s data moved off Pods."
+#: includes/class-plugin.php:69
+msgid "Galerio Review isn’t holding changes. It needs the latest Galerio Core."
 msgstr ""
 
-#: includes/class-preview.php:104
+#: includes/class-preview.php:105
 msgid "These changes have been approved or discarded, so there’s nothing to preview."
 msgstr ""
 
-#: includes/class-preview.php:108
+#: includes/class-preview.php:109
 msgid "Sorry, you are not allowed to preview these changes."
 msgstr ""
 
-#: includes/class-preview.php:288
+#: includes/class-preview.php:294
 #: assets/js/editor.js:203
 msgid "Review these changes"
 msgstr ""
 
-#: includes/class-preview.php:291
+#: includes/class-preview.php:297
 #: includes/class-screen.php:436
 #: includes/class-screen.php:728
 msgid "Open in the editor"
 msgstr ""
 
-#: includes/class-preview.php:294
+#: includes/class-preview.php:300
 #: includes/class-screen.php:435
 #: includes/class-screen.php:724
 #: assets/js/editor.js:214
 msgid "View what’s published"
 msgstr ""
 
-#: includes/class-preview.php:297
+#: includes/class-preview.php:303
 #: includes/class-screen.php:726
 msgid "Preview"
 msgstr ""
 
-#: includes/class-preview.php:298
+#: includes/class-preview.php:304
 msgid "This is a preview. Visitors don’t see these changes until they’re approved."
 msgstr ""
 

@@ -8,10 +8,8 @@
 namespace Galerio\Core\CLI;
 
 use Galerio\Core\Fields\Check;
-use Galerio\Core\Fields\Pods_Adapter;
 use Galerio\Core\Fields\Reference;
 use Galerio\Core\Fields\Relations;
-use Galerio\Core\Types\Content_Types;
 use WP_CLI;
 use WP_CLI\Utils;
 
@@ -76,13 +74,10 @@ class Fields_Command {
 	}
 
 	/**
-	 * Check that the stored fields can be read and kept without Pods.
+	 * Check the stored fields.
 	 *
-	 * Reads only: nothing is changed. It reports field values that read
-	 * differently from what's stored, two-way relationships whose sides
-	 * disagree, Pods shortcodes and blocks in content, and content in types
-	 * and fields Galerio doesn't define. Links to unpublished or missing items
-	 * are listed as notes.
+	 * Reads only: nothing is changed. It reports two-way relationships whose
+	 * sides disagree. Links to missing items are listed as notes.
 	 *
 	 * ## OPTIONS
 	 *
@@ -109,14 +104,8 @@ class Fields_Command {
 	 * @param array $assoc_args Associative arguments.
 	 */
 	public function check( $args, $assoc_args ) {
-		$adapter = new Pods_Adapter();
-		$check   = new Check( galerio_fields(), $adapter->is_available() ? $adapter : null );
-		$results = $check->run();
+		$results = Check::run();
 		$format  = Utils\get_flag_value( $assoc_args, 'format', 'table' );
-
-		if ( ! $adapter->is_available() && ! Content_Types::active() ) {
-			WP_CLI::warning( "Pods isn't active, so reads through Pods weren't compared." );
-		}
 
 		if ( $results ) {
 			Utils\format_items( $format, $results, array( 'level', 'check', 'item', 'detail' ) );
@@ -145,9 +134,6 @@ class Fields_Command {
 	 * that disagrees with a single-item field, such as a profile listing a work
 	 * credited to another creator, loses the link.
 	 *
-	 * While a site is on Pods this only reports, as Pods keeps its own table of
-	 * these links, which a repair here would leave out of step.
-	 *
 	 * ## OPTIONS
 	 *
 	 * [--dry-run]
@@ -163,10 +149,6 @@ class Fields_Command {
 	 */
 	public function repair( $args, $assoc_args ) {
 		$dry_run = Utils\get_flag_value( $assoc_args, 'dry-run', false );
-
-		if ( ! $dry_run && ! Content_Types::active() ) {
-			WP_CLI::error( 'This site is on Pods, so a repair would leave its relationship table out of step. Use --dry-run to see what would change.' );
-		}
 
 		$issues = Relations::audit();
 

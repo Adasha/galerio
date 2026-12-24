@@ -24,7 +24,7 @@ add_filter( 'galerio_curator_can_edit', '__return_false' );
 
 Settings → Galerio content types sets a site's own names and slugs, for example Collections → Exhibitions at `/exhibitions/`. An empty box keeps the default. The Gallery, Record label and Publisher presets fill in the form; filter `galerio_alias_presets` to add or change presets.
 
-- Names and slugs are stored in the `galerio_aliases` option. `wp galerio pods import` does not overwrite them.
+- Names and slugs are stored in the `galerio_aliases` option.
 - Internal names, such as `galerio_collection` and `collection.works`, do not change.
 - A page or post at an archive's address, such as `/collections/`, is hidden by the archive. The editor and this screen warn about it.
 - When a slug changes, old addresses that would otherwise return 404 redirect (301) to the new ones. Disable this if another plugin manages redirects.
