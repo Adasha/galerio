@@ -2,9 +2,8 @@
 /**
  * WordPress test suite configuration for wp-env.
  *
- * The suite drops and recreates every table with its prefix, so it uses its
- * own prefix and never touches the site's tables. Database credentials come
- * from the environment variables wp-env sets in its containers.
+ * The suite drops all tables with its prefix, so it uses a separate one from the
+ * site. Database credentials come from wp-env's environment variables.
  *
  * @package Galerio\Tests
  */
@@ -18,7 +17,7 @@ define( 'DB_HOST', getenv( 'WORDPRESS_DB_HOST' ) ? getenv( 'WORDPRESS_DB_HOST' )
 define( 'DB_CHARSET', 'utf8mb4' );
 define( 'DB_COLLATE', '' );
 
-// Parts of the suite running side by side each have tables of their own (tools/test-php.sh).
+// Separate tables for each part of a parallel run (tools/test-php.sh).
 $table_prefix = 'wptests_' . ( getenv( 'GALERIO_TESTS_PART' ) ? (int) getenv( 'GALERIO_TESTS_PART' ) . '_' : '' );
 
 define( 'ABSPATH', '/var/www/html/' );

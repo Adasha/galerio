@@ -1,6 +1,6 @@
 <?php
 /**
- * The focal point field in the Media Library.
+ * Focal point field in the Media Library.
  *
  * @package Galerio\Core
  */
@@ -12,11 +12,9 @@ use WP_Post;
 defined( 'ABSPATH' ) || exit;
 
 /**
- * A Focal point field in an image's details, in the Media Library and the
- * media pop-up, and on the image's own edit screen: click the image where
- * it should stay in view, or type how far across and down it is. Left empty,
- * the image keeps the default (centred, or a little above the middle as a
- * profile's image).
+ * Adds a Focal point field to image details in the Media Library, the media
+ * modal and the attachment edit screen. The point is set by clicking the image
+ * or entering percentages. When empty, the default applies.
  */
 final class Focal_Point_Field {
 
@@ -31,7 +29,7 @@ final class Focal_Point_Field {
 	}
 
 	/**
-	 * The field, for images.
+	 * Add the field to images.
 	 *
 	 * @param array   $fields Fields.
 	 * @param WP_Post $post   Attachment.
@@ -82,11 +80,11 @@ final class Focal_Point_Field {
 	}
 
 	/**
-	 * Save the field: a point from the two percentages, or none when both
-	 * are empty. One left empty is the middle.
+	 * Save the focal point from the two percentages. Clears it when both are
+	 * empty; a single empty value defaults to the centre.
 	 *
 	 * @param array $post       Attachment data.
-	 * @param array $attachment Fields sent.
+	 * @param array $attachment Submitted fields.
 	 * @return array
 	 */
 	public static function save( $post, $attachment ) {
@@ -114,7 +112,7 @@ final class Focal_Point_Field {
 	}
 
 	/**
-	 * The script and styles, wherever the media pop-up or Media Library is.
+	 * Enqueue the script and styles with the media modal and Media Library.
 	 */
 	public static function assets() {
 		wp_enqueue_script(
@@ -138,7 +136,7 @@ final class Focal_Point_Field {
 	}
 
 	/**
-	 * The same on an image's own edit screen.
+	 * Enqueue the script and styles on the attachment edit screen.
 	 *
 	 * @param string $hook_suffix Admin page.
 	 */

@@ -22,8 +22,7 @@ use Galerio\Review\Submissions;
 use Galerio\Review\View;
 
 /**
- * Changes to published items are held until approved, and published items can
- * be flagged.
+ * Tests held changes, reviews and flags.
  *
  * @covers \Galerio\Review\Access
  * @covers \Galerio\Review\Auto_Flag
@@ -42,14 +41,15 @@ use Galerio\Review\View;
 class Test_Review extends Galerio_TestCase {
 
 	/**
-	 * Someone who can edit published profiles, works and collections but not publish.
+	 * User who can edit published profiles, works and collections but not
+	 * publish them.
 	 *
 	 * @var int
 	 */
 	private $student;
 
 	/**
-	 * Someone who can do everything with the types.
+	 * User with full access to the types.
 	 *
 	 * @var int
 	 */
@@ -63,7 +63,7 @@ class Test_Review extends Galerio_TestCase {
 	private $profile;
 
 	/**
-	 * Switch the plugin on and make the people and the profile.
+	 * Initialise the plugin and create the users and profile.
 	 */
 	public function set_up() {
 		parent::set_up();
@@ -82,7 +82,7 @@ class Test_Review extends Galerio_TestCase {
 	}
 
 	/**
-	 * Put everything back.
+	 * Restore the environment.
 	 */
 	public function tear_down() {
 		unregister_post_type( Changes::TYPE );
@@ -90,7 +90,7 @@ class Test_Review extends Galerio_TestCase {
 	}
 
 	/**
-	 * Make an item, by the student and published unless told otherwise.
+	 * Create an item. Defaults to published and authored by the student.
 	 *
 	 * @param string $type Post type.
 	 * @param array  $args Post arguments.
@@ -138,7 +138,7 @@ class Test_Review extends Galerio_TestCase {
 	}
 
 	/**
-	 * Save a field, as the site itself.
+	 * Save a field without permission checks.
 	 *
 	 * @param string $key   Field.
 	 * @param int    $id    Item.
@@ -149,7 +149,7 @@ class Test_Review extends Galerio_TestCase {
 	}
 
 	/**
-	 * A field as stored.
+	 * A field's stored value.
 	 *
 	 * @param string $key Field.
 	 * @param int    $id  Item.
@@ -175,7 +175,7 @@ class Test_Review extends Galerio_TestCase {
 	}
 
 	/**
-	 * The error code of a result.
+	 * Error code of a result.
 	 *
 	 * @param mixed $result Result.
 	 * @return string
@@ -185,8 +185,8 @@ class Test_Review extends Galerio_TestCase {
 	}
 
 	/**
-	 * A student can't change, unpublish or delete their published profile, by
-	 * any route that asks WordPress, but still works on unpublished ones.
+	 * A student cannot edit, unpublish or delete their published profile, but
+	 * can edit unpublished items.
 	 */
 	public function test_published_items_are_locked() {
 		$draft    = $this->item( 'galerio_profile', array( 'post_status' => 'draft' ) );
@@ -212,7 +212,7 @@ class Test_Review extends Galerio_TestCase {
 	}
 
 	/**
-	 * Scheduled items are locked too, as they publish themselves.
+	 * Scheduled items are held as well.
 	 */
 	public function test_scheduled_items_are_locked() {
 		$future = $this->item(
@@ -227,7 +227,7 @@ class Test_Review extends Galerio_TestCase {
 	}
 
 	/**
-	 * People who publish aren't held, and other content isn't touched.
+	 * Users who can publish, and other post types, are unaffected.
 	 */
 	public function test_others_are_not_held() {
 		$post = $this->item( 'post' );
@@ -240,8 +240,8 @@ class Test_Review extends Galerio_TestCase {
 	}
 
 	/**
-	 * Each item has one change, shared by those who could edit the item and
-	 * closed to everyone else.
+	 * An item has one change, shared by users who could edit the item and
+	 * inaccessible to others.
 	 */
 	public function test_one_change_per_item() {
 		$change = $this->start( $this->profile );
@@ -269,7 +269,7 @@ class Test_Review extends Galerio_TestCase {
 	}
 
 	/**
-	 * A change reaches the site on approval, and not before.
+	 * A change is only applied on approval.
 	 */
 	public function test_approval_publishes_the_change() {
 		$change = $this->start( $this->profile );
@@ -297,7 +297,8 @@ class Test_Review extends Galerio_TestCase {
 	}
 
 	/**
-	 * Students can't approve their own changes, and a change must be submitted.
+	 * Students cannot approve their own changes, and only submitted changes can
+	 * be approved.
 	 */
 	public function test_who_approves_and_when() {
 		$change = $this->start( $this->profile );
@@ -315,8 +316,8 @@ class Test_Review extends Galerio_TestCase {
 	}
 
 	/**
-	 * Editing others' items without publishing doesn't make a reviewer: their
-	 * own changes are held.
+	 * Users who can edit others' items but not publish are not reviewers, and
+	 * their changes are held.
 	 */
 	public function test_editing_others_is_not_reviewing() {
 		$author = self::factory()->user->create( array( 'role' => 'author' ) );
@@ -330,9 +331,8 @@ class Test_Review extends Galerio_TestCase {
 	}
 
 	/**
-	 * PublishPress Capabilities lends the permission to publish to anyone
-	 * editing a published item they may edit. Their changes are still held, and
-	 * they don't become a reviewer.
+	 * Changes are held even when PublishPress Capabilities temporarily grants
+	 * the publish capability, and the grant does not make the user a reviewer.
 	 */
 	public function test_lent_permission_to_publish_does_not_count() {
 		get_role( 'contributor' )->add_cap( 'edit_others_galerio_profiles' );
@@ -358,8 +358,8 @@ class Test_Review extends Galerio_TestCase {
 	}
 
 	/**
-	 * A held link to another item reaches that item's list only on approval,
-	 * and doesn't disturb what else is in it.
+	 * A held link is only added to the other item's list on approval, without
+	 * affecting its other entries.
 	 */
 	public function test_held_links_stay_out_of_other_items() {
 		$show  = $this->item( 'galerio_collection', array( 'post_author' => $this->editor ) );
@@ -384,8 +384,8 @@ class Test_Review extends Galerio_TestCase {
 	}
 
 	/**
-	 * Starting and dropping a change leaves the lists an item is in alone.
-	 * This is what went wrong with PublishPress Revisions and Pods.
+	 * Starting and discarding a change does not affect related lists. Regression
+	 * test for an issue with PublishPress Revisions and Pods.
 	 */
 	public function test_starting_and_discarding_leave_lists_alone() {
 		$show     = $this->item( 'galerio_collection' );
@@ -403,7 +403,7 @@ class Test_Review extends Galerio_TestCase {
 	}
 
 	/**
-	 * Links that others add or remove while a change waits are kept.
+	 * Links added or removed by others while a change is held are preserved.
 	 */
 	public function test_lists_are_merged() {
 		$work = $this->item( 'galerio_work' );
@@ -416,7 +416,7 @@ class Test_Review extends Galerio_TestCase {
 		$change = $this->start( $work );
 		Changes::save_fields( $change, array( 'collections' => array( $c, $b, $a ) ) );
 
-		// Meanwhile someone takes the work out of one and adds it to another.
+		// Another user removes the work from one collection and adds it to another.
 		$this->save( 'work.collections', $work, array( $a, $d ) );
 
 		$this->assertFalse( Changes::differences( $change )['field:collections']['conflict'] );
@@ -426,8 +426,7 @@ class Test_Review extends Galerio_TestCase {
 	}
 
 	/**
-	 * What the student didn't change is never written, so edits made to the
-	 * item meanwhile survive.
+	 * Unchanged parts are not written, so concurrent edits are preserved.
 	 */
 	public function test_other_edits_survive() {
 		$change = $this->start( $this->profile );
@@ -447,8 +446,8 @@ class Test_Review extends Galerio_TestCase {
 	}
 
 	/**
-	 * Approval stops when someone has changed the same thing, writing nothing,
-	 * until the reviewer says to overwrite it.
+	 * A conflict blocks approval without writing anything, unless overwriting is
+	 * confirmed.
 	 */
 	public function test_conflicts_stop_approval() {
 		$change = $this->start( $this->profile );
@@ -472,7 +471,7 @@ class Test_Review extends Galerio_TestCase {
 	}
 
 	/**
-	 * A reviewer approves what they saw, not what was saved since.
+	 * Approval fails if the change was modified after the reviewer loaded it.
 	 */
 	public function test_approval_is_of_what_was_seen() {
 		$change = $this->start( $this->profile );
@@ -488,8 +487,8 @@ class Test_Review extends Galerio_TestCase {
 	}
 
 	/**
-	 * What a student may not write themselves isn't lost from the published
-	 * item when they change something else.
+	 * Markup the student cannot write is preserved in the published item when
+	 * other parts change.
 	 */
 	public function test_markup_a_student_cannot_write_survives() {
 		$embed = '<p>Film</p><iframe src="https://example.com/film"></iframe>';
@@ -507,7 +506,7 @@ class Test_Review extends Galerio_TestCase {
 		kses_init_filters();
 		$this->assertSame( $embed, get_post( $change )->post_content );
 
-		// Saving anything filters all the texts.
+		// Any save filters all text fields.
 		wp_update_post(
 			array(
 				'ID'           => $change,
@@ -528,8 +527,8 @@ class Test_Review extends Galerio_TestCase {
 	}
 
 	/**
-	 * The featured image, terms and editor settings are held as well, and a
-	 * page's own CSS, which students can't write, isn't lost on the way.
+	 * The featured image, terms and editor settings are held, and a page's
+	 * custom CSS is preserved.
 	 */
 	public function test_image_terms_and_settings() {
 		$show  = $this->item( 'galerio_collection' );
@@ -544,7 +543,7 @@ class Test_Review extends Galerio_TestCase {
 		);
 		wp_set_object_terms( $show, array( $old ), 'galerio_medium' );
 		wp_set_current_user( $this->editor );
-		// The test suite forgets registered meta between tests.
+		// The test suite resets registered meta between tests.
 		Galerio\Core\Styles\Page_Style::register_meta();
 		$key = Galerio\Core\Styles\Page_Style::META;
 		update_post_meta( $show, $key, $style );
@@ -569,8 +568,8 @@ class Test_Review extends Galerio_TestCase {
 	}
 
 	/**
-	 * Fields limited to other roles can't be changed, and one bad field saves
-	 * nothing. Setting a field back undoes its change.
+	 * Role-restricted fields cannot be changed, an invalid field prevents the
+	 * whole save, and restoring a value removes its change.
 	 */
 	public function test_field_limits() {
 		$change = $this->start( $this->profile );
@@ -597,7 +596,7 @@ class Test_Review extends Galerio_TestCase {
 	}
 
 	/**
-	 * Items deleted while a change waits aren't linked to.
+	 * Items deleted while a change is held are not linked.
 	 */
 	public function test_deleted_targets_are_dropped() {
 		$work   = $this->item( 'galerio_work' );
@@ -612,7 +611,7 @@ class Test_Review extends Galerio_TestCase {
 	}
 
 	/**
-	 * A change sent back can be edited and submitted again, which clears the note.
+	 * A returned change can be edited and resubmitted, which clears the note.
 	 */
 	public function test_sending_back() {
 		$change = $this->start( $this->profile );
@@ -631,7 +630,7 @@ class Test_Review extends Galerio_TestCase {
 	}
 
 	/**
-	 * Deleting an item deletes its change, and nothing public lists changes.
+	 * Changes are deleted with their item and are not listed publicly.
 	 */
 	public function test_changes_are_hidden_and_go_with_the_item() {
 		$change = $this->start( $this->profile );
@@ -644,7 +643,7 @@ class Test_Review extends Galerio_TestCase {
 	}
 
 	/**
-	 * Flagging leaves an item published, and only reviewers do it.
+	 * Flagged items stay published, and only reviewers can flag.
 	 */
 	public function test_flags() {
 		wp_set_current_user( $this->student );
@@ -676,7 +675,7 @@ class Test_Review extends Galerio_TestCase {
 	}
 
 	/**
-	 * Approving the fix can clear the flag.
+	 * Approval can clear the flag.
 	 */
 	public function test_approving_can_clear_the_flag() {
 		wp_set_current_user( $this->editor );
@@ -690,8 +689,8 @@ class Test_Review extends Galerio_TestCase {
 	}
 
 	/**
-	 * Send a change over REST, as the editor does, on a fresh server that knows
-	 * of the plugin's routes.
+	 * Send a change over REST as the editor does, using a new server that
+	 * includes the plugin's routes.
 	 *
 	 * @param string $method HTTP method.
 	 * @param int    $change Change.
@@ -717,8 +716,8 @@ class Test_Review extends Galerio_TestCase {
 	}
 
 	/**
-	 * The editor reads the item's fields and terms from the change, saves them
-	 * into it, and leaves the item alone.
+	 * The editor reads and writes the item's fields and terms through the
+	 * change, without modifying the item.
 	 */
 	public function test_editing_over_rest() {
 		$old = self::factory()->term->create( array( 'taxonomy' => 'galerio_medium' ) );
@@ -750,8 +749,8 @@ class Test_Review extends Galerio_TestCase {
 	}
 
 	/**
-	 * The editor is told which terms can be assigned, and not that the person
-	 * can publish.
+	 * The response states which terms can be assigned, and that the user cannot
+	 * publish.
 	 */
 	public function test_rest_links() {
 		$change = $this->start( $this->profile );
@@ -761,13 +760,13 @@ class Test_Review extends Galerio_TestCase {
 		$this->assertArrayNotHasKey( 'https://api.w.org/action-assign-galerio_collection_category', $links );
 		$this->assertArrayNotHasKey( 'https://api.w.org/action-publish', $links );
 
-		// The editor reads the type's description, for its labels and sidebar.
+		// The editor requests the type's definition for labels and sidebar panels.
 		$this->assertTrue( current_user_can( Changes::EDIT_CAP ) );
 		$this->assertFalse( user_can( self::factory()->user->create( array( 'role' => 'subscriber' ) ), Changes::EDIT_CAP ) );
 	}
 
 	/**
-	 * No one makes, publishes or reads changes over REST without the right to.
+	 * Creating, publishing and reading changes over REST requires permission.
 	 */
 	public function test_rest_permissions() {
 		$change = $this->start( $this->profile );
@@ -790,7 +789,7 @@ class Test_Review extends Galerio_TestCase {
 	}
 
 	/**
-	 * A request with a bad field or another creator's work saves nothing.
+	 * A request with an invalid field or another creator's work saves nothing.
 	 */
 	public function test_rest_refuses_before_saving() {
 		$creator = $this->item( 'galerio_profile', array( 'post_author' => $this->editor ) );
@@ -813,8 +812,7 @@ class Test_Review extends Galerio_TestCase {
 	}
 
 	/**
-	 * The editor's button submits a change, unless there's nothing in it, and
-	 * submitting deals with a reviewer's note.
+	 * Changes can be submitted unless empty, which clears the reviewer's note.
 	 */
 	public function test_submitting_over_rest() {
 		$change = $this->start( $this->profile );
@@ -834,8 +832,8 @@ class Test_Review extends Galerio_TestCase {
 	}
 
 	/**
-	 * Opening an item again after leaving its change untouched shows it as it
-	 * is now, but never drops someone's edits.
+	 * Reopening an unedited change refreshes it from the item, while edits are
+	 * preserved.
 	 */
 	public function test_untouched_changes_are_refreshed() {
 		$change = $this->start( $this->profile );
@@ -861,8 +859,8 @@ class Test_Review extends Galerio_TestCase {
 	}
 
 	/**
-	 * The list offers Edit to people whose changes are held, and says how a
-	 * change stands once there's something in it.
+	 * The list shows Edit to users whose changes are held, and the status of
+	 * edited changes.
 	 */
 	public function test_lists() {
 		$change = $this->start( $this->profile );
@@ -888,8 +886,7 @@ class Test_Review extends Galerio_TestCase {
 	}
 
 	/**
-	 * The editor posts its meta boxes after every save. Doing that as someone
-	 * else leaves the change the student's.
+	 * Saving legacy meta boxes as another user preserves the change's author.
 	 */
 	public function test_saving_for_someone_keeps_the_author() {
 		require_once ABSPATH . 'wp-admin/includes/admin.php';
@@ -911,7 +908,7 @@ class Test_Review extends Galerio_TestCase {
 	}
 
 	/**
-	 * New items and changes wait in one list, for people who review their type.
+	 * New items and changes are listed together, for reviewers of their type.
 	 */
 	public function test_queue() {
 		$new     = $this->item( 'galerio_work', array( 'post_status' => 'pending' ) );
@@ -936,7 +933,7 @@ class Test_Review extends Galerio_TestCase {
 	}
 
 	/**
-	 * A site whose roles all publish what they write has no use for the screen.
+	 * The screen is hidden when no role requires review.
 	 */
 	public function test_queue_is_out_of_the_way() {
 		$this->assertTrue( Queue::in_use() );
@@ -953,7 +950,7 @@ class Test_Review extends Galerio_TestCase {
 	}
 
 	/**
-	 * Approving a new item publishes it as it was shown.
+	 * Approving a new item publishes the version shown to the reviewer.
 	 */
 	public function test_approving_a_new_item() {
 		$new = $this->item( 'galerio_work', array( 'post_status' => 'pending' ) );
@@ -974,7 +971,7 @@ class Test_Review extends Galerio_TestCase {
 	}
 
 	/**
-	 * A new item sent back is a draft with a note, until it's submitted again.
+	 * A returned item is a draft with a note until resubmitted.
 	 */
 	public function test_sending_a_new_item_back() {
 		$new = $this->item( 'galerio_work', array( 'post_status' => 'pending' ) );
@@ -997,7 +994,7 @@ class Test_Review extends Galerio_TestCase {
 	}
 
 	/**
-	 * What reviewers are shown is escaped, and covers changes words don't show.
+	 * Review output is escaped and includes changes to markup.
 	 */
 	public function test_view() {
 		$draft = $this->item(
@@ -1031,8 +1028,8 @@ class Test_Review extends Galerio_TestCase {
 	}
 
 	/**
-	 * Flagged items are listed for people who review their type, and the flag
-	 * is on the owner's list only when they're to see it.
+	 * Flagged items are listed for reviewers of their type, and shown to the
+	 * author only if permitted.
 	 */
 	public function test_flagged_items_are_listed() {
 		$work = $this->item( 'galerio_work' );
@@ -1053,10 +1050,10 @@ class Test_Review extends Galerio_TestCase {
 	}
 
 	/**
-	 * Turn automatic flags on, and make an author who publishes their own works
-	 * and profiles.
+	 * Enable automatic flags and create an author who can publish works and
+	 * profiles.
 	 *
-	 * @return int User.
+	 * @return int User ID.
 	 */
 	private function publisher() {
 		update_option( Auto_Flag::OPTION, '1' );
@@ -1069,7 +1066,7 @@ class Test_Review extends Galerio_TestCase {
 	}
 
 	/**
-	 * Save an item over REST, as the editor does, as the current user.
+	 * Save an item over REST as the current user.
 	 *
 	 * @param int   $id   Item.
 	 * @param array $body JSON body.
@@ -1087,8 +1084,8 @@ class Test_Review extends Galerio_TestCase {
 	}
 
 	/**
-	 * An image standing in for the featured image isn't copied as one, and
-	 * copies that recorded it as one don't show it as a change.
+	 * Fallback images are not copied as featured images, and older copies that
+	 * contain them do not show a difference.
 	 */
 	public function test_stand_in_images_are_not_featured_images() {
 		$image = self::factory()->attachment->create_object( 'own.jpg', 0, array( 'post_mime_type' => 'image/jpeg' ) );
@@ -1106,8 +1103,8 @@ class Test_Review extends Galerio_TestCase {
 	}
 
 	/**
-	 * A collection's curator works on a held copy if they can't publish, and
-	 * is flagged automatically if they can.
+	 * Curators work on a held change if they cannot publish, and are flagged
+	 * automatically if they can.
 	 */
 	public function test_curators_are_reviewed_like_authors() {
 		$link    = function ( $user ) {
@@ -1134,8 +1131,8 @@ class Test_Review extends Galerio_TestCase {
 	}
 
 	/**
-	 * Publishing one's own flags it for reviewers only, once, where the setting
-	 * is on, and for nobody who reviews or whose work is approved first.
+	 * Publishing flags an item once, for reviewers only, when enabled. Does not
+	 * apply to reviewers or to approved items.
 	 */
 	public function test_publishing_flags_automatically() {
 		$author = $this->publisher();
@@ -1152,7 +1149,7 @@ class Test_Review extends Galerio_TestCase {
 		$this->assertSame( 'published', $flag['event'] );
 		$this->assertSame( $author, $flag['event_user'] );
 
-		// A note is added to what raised the flag, which is still all unchecked.
+		// A note is added to the automatic flag, which keeps its event.
 		$this->assertSame( 'galerio_review_no_note', $this->code( Flags::raise( $work, ' ' ) ) );
 		$this->assertSame( $flag, Flags::get( $work ) );
 		$this->assertTrue( Flags::raise( $work, 'Add a photo' ) );
@@ -1180,8 +1177,9 @@ class Test_Review extends Galerio_TestCase {
 	}
 
 	/**
-	 * Changing one's own flags it, also when only a field changed, and keeps how
-	 * it was. Saving it as it is doesn't, nor does it replace a reviewer's flag.
+	 * Changing an item flags it, including field-only changes, and stores its
+	 * previous state. Saves without changes do not flag it, and a reviewer's
+	 * flag is not replaced.
 	 */
 	public function test_changing_flags_automatically() {
 		$author = $this->publisher();
@@ -1216,7 +1214,7 @@ class Test_Review extends Galerio_TestCase {
 	}
 
 	/**
-	 * Checking keeps a new copy, and only of what the reviewer was shown.
+	 * Checking an item stores the version shown to the reviewer.
 	 */
 	public function test_checking_keeps_a_copy() {
 		$this->save( 'profile.bio', $this->profile, 'He said "hi" \\ bye' );
@@ -1236,9 +1234,8 @@ class Test_Review extends Galerio_TestCase {
 	}
 
 	/**
-	 * An excerpt Galerio made from a field isn't shown as anyone's change, isn't
-	 * copied into one, and follows the field once a change is approved. One
-	 * that someone wrote is held as usual.
+	 * Generated excerpts are not treated as changes and follow their field after
+	 * approval. Manual excerpts are held.
 	 */
 	public function test_generated_excerpts_are_not_changes() {
 		$this->save( 'profile.bio', $this->profile, 'First' );
@@ -1266,8 +1263,8 @@ class Test_Review extends Galerio_TestCase {
 	}
 
 	/**
-	 * A reviewer's own edits, and changes they approve, count as checked. What
-	 * someone else did before still shows.
+	 * Reviewers' own edits and approved changes count as checked. Earlier
+	 * changes by others remain unchecked.
 	 */
 	public function test_reviewers_edits_are_checked() {
 		wp_set_current_user( $this->editor );
@@ -1299,8 +1296,8 @@ class Test_Review extends Galerio_TestCase {
 	}
 
 	/**
-	 * Putting back restores the chosen parts only, keeps both sides of links in
-	 * step, and leaves the flag.
+	 * Only the selected parts are restored. Relationships stay in sync and the
+	 * flag is kept.
 	 */
 	public function test_putting_back() {
 		$old  = $this->item( 'galerio_work' );
@@ -1338,8 +1335,8 @@ class Test_Review extends Galerio_TestCase {
 	}
 
 	/**
-	 * A reviewer puts back only what they could edit, and all of what they
-	 * chose or none of it.
+	 * Restoring requires permission to edit every selected part, or nothing is
+	 * restored.
 	 */
 	public function test_putting_back_respects_permissions() {
 		galerio_fields()->register(
@@ -1368,8 +1365,8 @@ class Test_Review extends Galerio_TestCase {
 	}
 
 	/**
-	 * A preview shows the item with the change in it, to people who can work on
-	 * the change, and leaves what's stored and cached alone.
+	 * The preview applies the change for users who can edit it, without
+	 * modifying stored or cached data.
 	 */
 	public function test_preview() {
 		$work  = $this->item( 'galerio_work', array( 'post_title' => 'Old title' ) );
@@ -1424,7 +1421,7 @@ class Test_Review extends Galerio_TestCase {
 	}
 
 	/**
-	 * A preview has the excerpt that approving the change gives.
+	 * The preview shows the excerpt that approval would generate.
 	 */
 	public function test_preview_of_a_generated_excerpt() {
 		$this->save( 'profile.bio', $this->profile, 'First' );
@@ -1437,7 +1434,7 @@ class Test_Review extends Galerio_TestCase {
 		remove_all_filters( 'get_post_metadata' );
 		$this->assertSame( 'First', get_post( $this->profile )->post_excerpt );
 
-		// Clearing one that someone wrote brings the field's back.
+		// Clearing a manual excerpt restores the generated one.
 		Changes::discard( $change );
 		wp_set_current_user( $this->editor );
 		wp_update_post(
@@ -1461,8 +1458,8 @@ class Test_Review extends Galerio_TestCase {
 	}
 
 	/**
-	 * In the editor of a change, blocks drawn by the server read the item with
-	 * the change in it, for people who can work on the change.
+	 * Server-rendered blocks in a change's editor show the item with the change
+	 * applied, for users who can edit it.
 	 */
 	public function test_blocks_in_a_change() {
 		register_block_type(
@@ -1500,8 +1497,8 @@ class Test_Review extends Galerio_TestCase {
 
 		$this->assertSame( $work . '|2001|New title', $draw( $change ) );
 
-		// Others, and the item itself, are as before. Each request lays over
-		// only its own change, but here they share one process.
+		// In production, each request only overlays its own change. Here they share a process, so
+		// reset the filters.
 		remove_all_filters( 'get_post_metadata' );
 		remove_all_filters( 'the_title' );
 		wp_set_current_user( $this->editor );
@@ -1513,8 +1510,8 @@ class Test_Review extends Galerio_TestCase {
 	}
 
 	/**
-	 * The author of a change to a scheduled item can preview it, though they
-	 * can't open the item itself.
+	 * The author of a change to a scheduled item can preview it without access
+	 * to the item.
 	 */
 	public function test_preview_of_a_scheduled_item() {
 		$work = $this->item(
@@ -1534,7 +1531,7 @@ class Test_Review extends Galerio_TestCase {
 	}
 
 	/**
-	 * The emails sent since the last call.
+	 * Emails sent since the last call.
 	 *
 	 * @return array[] Address, subject and message of each.
 	 */
@@ -1551,8 +1548,8 @@ class Test_Review extends Galerio_TestCase {
 	}
 
 	/**
-	 * People hear what became of their changes, and an address hears of what's
-	 * submitted only when one is set.
+	 * Authors are notified of the outcome of their changes, and the configured
+	 * address of submissions.
 	 */
 	public function test_emails_about_changes() {
 		$student = get_userdata( $this->student )->user_email;
@@ -1587,8 +1584,8 @@ class Test_Review extends Galerio_TestCase {
 	}
 
 	/**
-	 * The same goes for new items, also when published from the editor, but
-	 * nobody is emailed about what they did themselves.
+	 * The same applies to new items, including those published from the editor.
+	 * Users are not notified of their own actions.
 	 */
 	public function test_emails_about_new_items() {
 		update_option( Emails::OPTION, 'reviews@example.org' );
@@ -1623,8 +1620,7 @@ class Test_Review extends Galerio_TestCase {
 	}
 
 	/**
-	 * An author hears of a flag once for each note, and only when they're to
-	 * be told.
+	 * Authors are notified once per note, if the flag is visible to them.
 	 */
 	public function test_emails_about_flags() {
 		wp_set_current_user( $this->editor );
@@ -1645,7 +1641,7 @@ class Test_Review extends Galerio_TestCase {
 		$this->assertCount( 1, $this->emails() );
 		Flags::clear( $this->profile );
 
-		// Someone who can't edit what's published gets a link to look at it.
+		// Users who cannot edit published items receive a view link.
 		Type_Capabilities::set_level( get_role( 'contributor' ), 'galerio_profile', 'draft' );
 		Flags::raise( $this->profile );
 		list( $email ) = $this->emails();
@@ -1653,7 +1649,7 @@ class Test_Review extends Galerio_TestCase {
 		$this->assertStringNotContainsString( 'action=edit', $email[2] );
 		Flags::clear( $this->profile );
 
-		// Nobody hears of an automatic flag until a reviewer adds a note.
+		// Automatic flags only send an email once a reviewer adds a note.
 		$author = $this->publisher();
 		wp_set_current_user( $author );
 		$work = $this->item( 'galerio_work', array( 'post_author' => $author ) );
@@ -1664,8 +1660,8 @@ class Test_Review extends Galerio_TestCase {
 	}
 
 	/**
-	 * Approving some parts puts those on the site, and leaves the rest in the
-	 * change for its author, who can finish and submit it again.
+	 * Approved parts are applied, and the rest stays in the change for its
+	 * author to resubmit.
 	 */
 	public function test_approving_some_parts() {
 		$work  = $this->item( 'galerio_work', array( 'post_title' => 'Old' ) );
@@ -1688,7 +1684,7 @@ class Test_Review extends Galerio_TestCase {
 				'definitive_title' => 'Silly',
 			)
 		);
-		// Someone adds to the same list meanwhile.
+		// Another user adds to the same list.
 		wp_set_object_terms( $work, array( $other ), 'galerio_medium' );
 		Changes::submit( $change );
 		wp_set_current_user( $this->editor );
@@ -1731,8 +1727,7 @@ class Test_Review extends Galerio_TestCase {
 	}
 
 	/**
-	 * A part someone else has changed too needn't be replaced when it's sent
-	 * back.
+	 * Returning a conflicting part does not require overwriting it.
 	 */
 	public function test_sending_back_a_conflict() {
 		$change = $this->start( $this->profile );

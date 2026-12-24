@@ -1,5 +1,5 @@
 /**
- * Galerio Review: a student changes their published work through a held copy.
+ * Galerio Review: a student edits a published work through a held change.
  */
 const { test, expect } = require( '@wordpress/e2e-test-utils-playwright' );
 
@@ -71,7 +71,7 @@ test.describe( 'Review', () => {
 		} );
 		page = await context.newPage();
 		await page.goto( '/wp-login.php' );
-		// WordPress puts the cursor here shortly after loading, wherever it was.
+		// WordPress moves focus here shortly after loading.
 		await expect(
 			page.getByLabel( 'Username or Email Address' )
 		).toBeFocused();
@@ -123,11 +123,11 @@ test.describe( 'Review', () => {
 				path: `/wp/v2/galerio_work/${ work.id }`,
 				params: { context: 'edit' },
 			} );
-		// Not the copies that screen readers hear.
+		// Excludes copies in the live region for screen readers.
 		const notices = page.getByRole( 'region', { name: 'Editor content' } );
 		const list = '/wp-admin/edit.php?post_type=galerio_work';
 
-		// In from the list.
+		// Open from the list.
 		await page.goto( list );
 		const row = page.locator( `#post-${ work.id }` );
 		await row.hover();
@@ -137,7 +137,7 @@ test.describe( 'Review', () => {
 		const change = new URL( page.url() ).searchParams.get( 'post' );
 		expect( Number( change ) ).not.toBe( work.id );
 
-		// WordPress welcomes people the first time they open the editor.
+		// Dismiss the editor's welcome guide.
 		await page
 			.getByRole( 'dialog' )
 			.getByRole( 'button', { name: 'Close' } )
@@ -146,7 +146,7 @@ test.describe( 'Review', () => {
 			notices.getByText( 'You’re editing a copy of “Reviewed Work”.' )
 		).toBeVisible();
 
-		// The Details pane has the live values, and takes new ones.
+		// The Details pane shows the published values and accepts changes.
 		const fields = page.locator( '#galerio-field-editor' );
 		const title = fields.getByRole( 'textbox', {
 			name: 'Definitive title',
@@ -154,13 +154,13 @@ test.describe( 'Review', () => {
 		await expect( title ).toHaveValue( 'Live title' );
 		await title.fill( 'Held title' );
 
-		// So does the content.
+		// Content.
 		const canvas = page.frameLocator( '[name="editor-canvas"]' );
 		await canvas.getByText( 'As published.' ).click();
 		await page.keyboard.press( 'End' );
 		await page.keyboard.type( ' And changed.' );
 
-		// And the taxonomies.
+		// Taxonomies.
 		const settings = page.getByRole( 'region', {
 			name: 'Editor settings',
 		} );
@@ -188,7 +188,7 @@ test.describe( 'Review', () => {
 			settings.getByRole( 'checkbox', { name: 'Review test medium' } )
 		).toBeChecked();
 
-		// They can see it on the work's own page, with what they typed last.
+		// The student can preview the change, including unsaved edits.
 		await title.fill( 'Previewed title' );
 		const popup = page.waitForEvent( 'popup' );
 		await notices
@@ -204,7 +204,7 @@ test.describe( 'Review', () => {
 			preview.getByText( 'Previewed title' ).first()
 		).toBeVisible();
 
-		// Visitors can't, even with the address.
+		// Visitors cannot access the preview URL.
 		const visitor = await browser.newPage( {
 			baseURL,
 			storageState: { cookies: [], origins: [] },
@@ -221,14 +221,14 @@ test.describe( 'Review', () => {
 		expect( item.content.raw ).not.toContain( 'And changed' );
 		expect( item.galerio_medium ).toEqual( [] );
 
-		// The way out of the editor leads back to the works, as changes have no list.
+		// Leaving the editor leads to the works list, as changes have none.
 		await page.goto( '/wp-admin/edit.php?post_type=galerio_change', {
 			referer: page.url(),
 		} );
 		await expect( page ).toHaveURL( /edit\.php\?post_type=galerio_work$/ );
 		await page.goBack();
 
-		// Submit it.
+		// Submit the change.
 		await page.getByRole( 'button', { name: 'Submit for Review' } ).click();
 		await page
 			.getByRole( 'region', { name: 'Editor publish' } )
@@ -243,7 +243,7 @@ test.describe( 'Review', () => {
 			row.getByText( 'Changes waiting for review' )
 		).toBeVisible();
 
-		// A reviewer can take it over and touch it up.
+		// A reviewer can take over and edit the change.
 		const admin = await browser.newPage( {
 			baseURL,
 			storageState: process.env.STORAGE_STATE_PATH,
@@ -268,7 +268,7 @@ test.describe( 'Review', () => {
 		expect( held.galerio_fields.definitive_title ).toBe( 'Touched up' );
 		expect( held.status ).toBe( 'pending' );
 
-		// The item's own address opens the same change, which can be dropped.
+		// The item's edit URL opens the same change, which can be discarded.
 		await page.goto( `/wp-admin/post.php?post=${ work.id }&action=edit` );
 		expect( new URL( page.url() ).searchParams.get( 'post' ) ).toBe(
 			change
@@ -328,7 +328,7 @@ test.describe( 'Review', () => {
 			.locator( '#galerio-field-editor' )
 			.getByRole( 'textbox', { name: 'Definitive title' } );
 
-		// A change, sent back with a note and submitted again.
+		// Return a change with a note and resubmit it.
 		await page.goto( `/wp-admin/post.php?post=${ work.id }&action=edit` );
 		await title.fill( 'Better title' );
 		await submit();
@@ -354,14 +354,14 @@ test.describe( 'Review', () => {
 		await canvas.getByText( 'As published.' ).click();
 		await page.keyboard.press( 'End' );
 		await page.keyboard.type( ' Nonsense.' );
-		// Writing turns the sidebar to the block, away from the status.
+		// Editing content switches the sidebar to the block tab, so switch back.
 		await page
 			.getByRole( 'region', { name: 'Editor settings' } )
 			.getByRole( 'tab', { name: 'Work changes' } )
 			.click();
 		await submit();
 
-		// Only the title is good, so the content goes back.
+		// Approve the title and return the content.
 		await admin.getByRole( 'link', { name: 'Reviewed Work' } ).click();
 		await expect( part ).toHaveCount( 2 );
 		await admin
@@ -388,7 +388,7 @@ test.describe( 'Review', () => {
 		expect( item.content.rendered ).not.toContain( 'Nonsense' );
 		expect( item.status ).toBe( 'publish' );
 
-		// A new work, in the same list.
+		// A new work in the same list.
 		const fresh = await requestUtils.rest( {
 			method: 'POST',
 			path: '/wp/v2/galerio_work',
@@ -416,7 +416,7 @@ test.describe( 'Review', () => {
 			params: { force: true },
 		} );
 
-		// Students have no such screen.
+		// Students cannot access the screen.
 		await expect(
 			page.locator( '#adminmenu' ).getByText( 'Review', { exact: true } )
 		).toHaveCount( 0 );
@@ -447,7 +447,7 @@ test.describe( 'Review', () => {
 		await admin.getByRole( 'button', { name: 'Flag it' } ).click();
 		await expect( admin.getByText( 'Is the year right?' ) ).toBeVisible();
 
-		// Its author sees why, where they'd fix it, and it's still on the site.
+		// The author sees the reason in the editor, and the work stays published.
 		await page.goto( `/wp-admin/post.php?post=${ work.id }&action=edit` );
 		await expect(
 			page
@@ -494,7 +494,7 @@ test.describe( 'Review', () => {
 			data: { galerio_fields: { definitive_title: 'Checked title' } },
 		} );
 
-		// Someone who publishes edits the work itself, and a field alone counts.
+		// A user who can publish edits the work directly, and a field-only change is flagged.
 		await page.goto( `/wp-admin/post.php?post=${ work.id }&action=edit` );
 		await page
 			.locator( '#galerio-field-editor' )

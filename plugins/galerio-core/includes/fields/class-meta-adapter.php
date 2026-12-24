@@ -10,14 +10,13 @@ namespace Galerio\Core\Fields;
 defined( 'ABSPATH' ) || exit;
 
 /**
- * Reads and writes fields as plain post meta: one row per value in list order,
- * dates as "Y-m-d", years as "Y-01-01" (see Dates), booleans as 1 or 0 and
- * links as JSON.
+ * Stores fields as post meta: one row per value in list order, dates as "Y-m-d",
+ * years as "Y-01-01" (see Dates), booleans as 1 or 0 and links as JSON.
  */
 final class Meta_Adapter implements Adapter {
 
 	/**
-	 * Whether the backend is usable. Post meta always is.
+	 * Whether the backend is usable. Always true for post meta.
 	 *
 	 * @return bool
 	 */
@@ -43,7 +42,7 @@ final class Meta_Adapter implements Adapter {
 	}
 
 	/**
-	 * Save a field's value, and the other side of a two-way relationship.
+	 * Save a field's value and update the other side of a two-way relationship.
 	 *
 	 * @param Field $field     Field.
 	 * @param int   $object_id Post or attachment ID.
@@ -73,7 +72,7 @@ final class Meta_Adapter implements Adapter {
 	}
 
 	/**
-	 * Replace a field's stored rows, without touching anything else.
+	 * Replace a field's stored rows only.
 	 *
 	 * @param Field $field     Field.
 	 * @param int   $object_id Post or attachment ID.
@@ -88,7 +87,7 @@ final class Meta_Adapter implements Adapter {
 	}
 
 	/**
-	 * The rows that store a value.
+	 * Rows that represent a value.
 	 *
 	 * @param Field $field Field.
 	 * @param mixed $value Normalised value.

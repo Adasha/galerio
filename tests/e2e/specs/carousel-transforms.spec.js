@@ -1,5 +1,5 @@
 /**
- * Turning a Query Loop into a Galerio Carousel and back.
+ * Transforms between a Query Loop and a Carousel.
  */
 const { test, expect } = require( '@wordpress/e2e-test-utils-playwright' );
 
@@ -94,7 +94,7 @@ test.describe( 'Carousel transforms', () => {
 			attributes: { slug: 'card-collection' },
 		} );
 
-		// Items picked by hand have no Query Loop equivalent.
+		// Manually selected items have no Query Loop equivalent.
 		const offered = await page.evaluate( () => {
 			const block = window.wp.blocks.createBlock( 'galerio/carousel', {
 				source: 'query',

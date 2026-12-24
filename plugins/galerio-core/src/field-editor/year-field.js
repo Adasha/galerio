@@ -1,13 +1,13 @@
 /**
- * A year, typed as people write it: "1887" or "664 BCE". Stored as a number,
- * which is negative for years BCE.
+ * Year field, entered as "1887" or "664 BCE" and stored as an integer, negative
+ * for BCE.
  */
 import { __, sprintf } from '@wordpress/i18n';
 import { TextControl } from '@wordpress/components';
 import { useEffect, useRef, useState } from '@wordpress/element';
 
 /**
- * A year as text.
+ * Format a year.
  *
  * @param {number|null} year Year.
  * @return {string} Text, empty for none.
@@ -24,11 +24,10 @@ export function yearText( year ) {
 }
 
 /**
- * The year some text gives.
+ * Parse a year.
  *
- * @param {string} text What was typed.
- * @return {number|null|undefined} Year, null for none, or undefined if it
- *                                 isn't one.
+ * @param {string} text Input text.
+ * @return {number|null|undefined} Year, null if empty, or undefined if invalid.
  */
 export function parseYear( text ) {
 	const bce = yearText( -1 ).replace( '1', '' ).trim().toLowerCase();
@@ -57,7 +56,7 @@ export function parseYear( text ) {
 }
 
 /**
- * The field.
+ * Year field.
  *
  * @param {Object} props          Props.
  * @param {Object} props.field    Field definition.
@@ -71,7 +70,7 @@ export default function YearField( { field, value, onChange } ) {
 	const before = useRef( value );
 	const isTyping = useRef( false );
 
-	// A change from elsewhere, such as the editor's Undo.
+	// Apply external changes, such as Undo.
 	useEffect( () => {
 		if ( ! isTyping.current && ! isWrong ) {
 			setText( yearText( value ) );
@@ -105,7 +104,7 @@ export default function YearField( { field, value, onChange } ) {
 				const year = parseYear( next );
 
 				setText( next );
-				// What's half typed or wrong leaves the year as it was.
+				// Incomplete or invalid input keeps the previous year.
 				onChange( undefined === year ? before.current : year );
 
 				if ( undefined !== year ) {

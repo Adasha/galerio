@@ -14,44 +14,41 @@ use WP_Block;
 defined( 'ABSPATH' ) || exit;
 
 /**
- * The `galerio/enquiry` block: a form on a work's page for asking about it,
- * sent by email.
+ * The `galerio/enquiry` block: an email enquiry form for a work.
  *
- * The form shows while the catalogue is on, the work is available or
- * reserved, and no dealer sells it (a work with Available from links there
- * instead). It goes to the Enquiries email on Settings → Galerio, else the
- * site's administration email, with the visitor's address to reply to.
- * Nothing is kept on the site.
+ * Shown while the catalogue is on, the work is available or reserved, and it has
+ * no dealer. Sent to the Enquiries email (Settings → Galerio) or the site
+ * administration email, with the visitor's address as Reply-To. Enquiries are
+ * not stored.
  *
- * Spam is turned away by a hidden field that people leave empty and a
- * minimum time between the form being shown and sent, signed so it can't be
- * changed. Turned-away enquiries look sent, so nothing tells a robot to try
- * again. The form has no nonce, so pages cached for every visitor still work.
+ * Spam checks are a honeypot field and a signed minimum time between render and
+ * submission. Rejected enquiries report success, to give bots no feedback. There
+ * is no nonce, so the form works on cached pages.
  */
 final class Enquiries {
 
 	/**
-	 * The admin-post action the form sends to.
+	 * Form action for admin-post.php.
 	 */
 	const ACTION = 'galerio_enquiry';
 
 	/**
-	 * The query argument the visitor comes back with: sent or invalid.
+	 * Query argument with the result: sent or invalid.
 	 */
 	const RESULT = 'galerio_enquiry';
 
 	/**
-	 * The form's anchor on the page.
+	 * Fragment ID of the form.
 	 */
 	const ANCHOR = 'galerio-enquiry';
 
 	/**
-	 * Fewest seconds between showing the form and sending it.
+	 * Minimum seconds between render and submission.
 	 */
 	const MIN_SECONDS = 3;
 
 	/**
-	 * Longest name and message, in characters.
+	 * Maximum name and message lengths, in characters.
 	 */
 	const MAX_NAME    = 200;
 	const MAX_MESSAGE = 5000;
@@ -76,7 +73,7 @@ final class Enquiries {
 	}
 
 	/**
-	 * Where enquiries go.
+	 * Recipient of enquiries.
 	 *
 	 * @return string Email address.
 	 */
@@ -84,7 +81,7 @@ final class Enquiries {
 		$email = sanitize_email( (string) get_option( Features::PREFIX . 'enquiry_email', '' ) );
 
 		/**
-		 * Filters where enquiries about works are sent.
+		 * Filters the recipient of enquiries.
 		 *
 		 * @param string $email Email address.
 		 */
@@ -92,8 +89,8 @@ final class Enquiries {
 	}
 
 	/**
-	 * Whether a work takes enquiries: the catalogue is on, it's for sale,
-	 * and no dealer sells it.
+	 * Whether a work accepts enquiries: the catalogue is on, it is for sale and
+	 * it has no dealer.
 	 *
 	 * @param int $post_id Work.
 	 * @return bool
@@ -111,7 +108,7 @@ final class Enquiries {
 	 * @param array    $attributes Block attributes.
 	 * @param string   $content    Inner content (unused).
 	 * @param WP_Block $block      Block instance.
-	 * @return string Empty when the work doesn't take enquiries.
+	 * @return string Empty when the work does not accept enquiries.
 	 */
 	public static function render( $attributes, $content, $block ) {
 		$post_id = isset( $block->context['postId'] ) ? (int) $block->context['postId'] : (int) get_the_ID();
@@ -159,7 +156,7 @@ final class Enquiries {
 	}
 
 	/**
-	 * The form.
+	 * Render the form.
 	 *
 	 * @param int $post_id Work.
 	 * @return string
@@ -202,7 +199,7 @@ final class Enquiries {
 	}
 
 	/**
-	 * Sign the time a form was shown, for one work.
+	 * Sign a form's render time for a work.
 	 *
 	 * @param int $time    Unix time.
 	 * @param int $post_id Work.
@@ -213,7 +210,7 @@ final class Enquiries {
 	}
 
 	/**
-	 * Handle a sent form and go back to the work.
+	 * Handle a submitted form and redirect to the work.
 	 */
 	public static function handle() {
 		// phpcs:disable WordPress.Security.NonceVerification.Missing -- No nonce, so cached pages work: see the class.
@@ -240,14 +237,12 @@ final class Enquiries {
 	}
 
 	/**
-	 * Check an enquiry and send it.
+	 * Validate and send an enquiry.
 	 *
 	 * @param int   $post_id Work.
-	 * @param array $fields  Sanitised name, email, message, website (the
-	 *                       hidden field) and shown (the signed time).
-	 * @return string "sent", or "invalid" when something is missing or
-	 *                wrong. Spam and a failed email also give "sent", so
-	 *                robots learn nothing; a failed email is logged.
+	 * @param array $fields  Sanitised name, email, message, website (honeypot) and shown (signed time).
+	 * @return string "sent", or "invalid" for missing or invalid fields. Spam and failed emails
+	 *                also return "sent"; failures are logged.
 	 */
 	public static function process( $post_id, array $fields ) {
 		if ( self::is_spam( $post_id, $fields ) ) {
@@ -271,8 +266,8 @@ final class Enquiries {
 	}
 
 	/**
-	 * Whether a sent form looks like spam: the hidden field is filled in, or
-	 * the form came back too soon or without a valid signed time.
+	 * Whether a submission is spam: the honeypot is filled in, or the signed
+	 * time is invalid or too recent.
 	 *
 	 * @param int   $post_id Work.
 	 * @param array $fields  Sanitised fields.
@@ -294,7 +289,7 @@ final class Enquiries {
 	}
 
 	/**
-	 * The work's full name, so it's clear which is meant.
+	 * The work's full name.
 	 *
 	 * @param int $post_id Work.
 	 * @return string Plain text.
@@ -304,7 +299,7 @@ final class Enquiries {
 	}
 
 	/**
-	 * The email's subject.
+	 * Email subject.
 	 *
 	 * @param int $post_id Work.
 	 * @return string
@@ -321,12 +316,12 @@ final class Enquiries {
 	}
 
 	/**
-	 * The email's text.
+	 * Email body.
 	 *
 	 * @param int    $post_id Work.
 	 * @param string $name    Visitor's name.
 	 * @param string $email   Visitor's email address.
-	 * @param string $message Their message.
+	 * @param string $message Visitor's message.
 	 * @return string Plain text.
 	 */
 	private static function body( $post_id, $name, $email, $message ) {
@@ -363,8 +358,8 @@ final class Enquiries {
 	}
 
 	/**
-	 * The form's styles: fields one above another, the hidden field out of
-	 * sight. Buttons take the theme's button style.
+	 * Form styles. Fields are stacked and the honeypot is visually hidden.
+	 * Buttons inherit the theme's style.
 	 */
 	private static function styles() {
 		if ( wp_style_is( 'galerio-enquiry' ) ) {

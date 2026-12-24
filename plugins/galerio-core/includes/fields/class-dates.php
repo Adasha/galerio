@@ -1,6 +1,6 @@
 <?php
 /**
- * How a work's date is shown.
+ * Display of works' dates.
  *
  * @package Galerio\Core
  */
@@ -10,23 +10,22 @@ namespace Galerio\Core\Fields;
 defined( 'ABSPATH' ) || exit;
 
 /**
- * A work's date is a year, optionally a last year of a range, and optionally
- * words that stand in for both ("mid-19th century", "600–800 CE"). The years
- * stay numbers so works can be sorted and filtered; the words are only for
- * display.
+ * A work's date is a year, optionally with an end year and with words that
+ * replace both on display ("mid-19th century"). Sorting and filtering use the
+ * years.
  *
- * Years BCE are negative: -664 is 664 BCE, and there's no year 0. Every year is
- * stored as the date its year starts on, with four digits: "1887-01-01", or
+ * BCE years are negative (-664 is 664 BCE) and there is no year 0. Years are
+ * stored as the first day of the year, with four digits: "1887-01-01", or
  * "-0664-01-01" for 664 BCE.
  */
 final class Dates {
 
 	/**
-	 * `work.date_label`: the date as shown.
+	 * `work.date_label`: the displayed date.
 	 *
 	 * @param int $post_id Work.
-	 * @return string Plain text: the words when there are any, otherwise the
-	 *                year or range ("1830–32", "1899–1901"), or empty.
+	 * @return string Plain text: the words if set, otherwise the year or range ("1830–32",
+	 *                "1899–1901"), or empty.
 	 */
 	public static function label( $post_id ) {
 		$words = trim( (string) galerio_get_field( 'work.date_text', $post_id ) );
@@ -46,7 +45,7 @@ final class Dates {
 	}
 
 	/**
-	 * A year as shown: "1887" or "664 BCE".
+	 * Format a year: "1887" or "664 BCE".
 	 *
 	 * @param int $year Year, negative for BCE.
 	 * @return string Plain text.
@@ -59,10 +58,10 @@ final class Dates {
 	}
 
 	/**
-	 * A range of years as shown: "1830–32", "664–525 BCE" or "50 BCE–20 CE".
+	 * Format a range of years: "1830–32", "664–525 BCE" or "50 BCE–20 CE".
 	 *
 	 * @param int $from First year.
-	 * @param int $to   Last year. One that's empty or earlier is left out.
+	 * @param int $to   Last year. Omitted if empty or earlier.
 	 * @return string Plain text.
 	 */
 	public static function range( $from, $to ) {
@@ -79,16 +78,16 @@ final class Dates {
 			return self::year( $from ) . '–' . sprintf( __( '%s CE', 'galerio-core' ), $to );
 		}
 
-		// Within a century only the last two digits of the end year are shown.
+		// Within a century, abbreviate the end year to two digits.
 		$end = $from >= 1000 && intdiv( $from, 100 ) === intdiv( $to, 100 ) ? sprintf( '%02d', $to % 100 ) : (string) $to;
 
 		return $from . '–' . $end;
 	}
 
 	/**
-	 * The years between two events, always in full: "2015–2021".
+	 * Format a period with full years: "2015–2021".
 	 *
-	 * @param int $from First year, or 0 if it isn't known.
+	 * @param int $from First year, or 0 if unknown.
 	 * @param int $to   Last year.
 	 * @return string Plain text.
 	 */
@@ -102,11 +101,11 @@ final class Dates {
 	}
 
 	/**
-	 * `profile.lifespan_label`: a profile's years as shown, when it shows them.
+	 * `profile.lifespan_label`: a profile's displayed years, if shown.
 	 *
 	 * @param int $post_id Profile.
-	 * @return string Plain text: "b. 1840 – d. 1926" for a person, "est. 2015"
-	 *                or "2015–2021" for a collective, or empty.
+	 * @return string Plain text: "b. 1840 – d. 1926" for an individual, "est. 2015" or
+	 *                "2015–2021" for a collective, or empty.
 	 */
 	public static function lifespan( $post_id ) {
 		if ( ! galerio_get_field( 'profile.show_lifespan', $post_id ) ) {
@@ -141,7 +140,7 @@ final class Dates {
 	}
 
 	/**
-	 * A year as it's stored.
+	 * Convert a year to its stored format.
 	 *
 	 * @param int $year Year.
 	 * @return string
@@ -151,7 +150,7 @@ final class Dates {
 	}
 
 	/**
-	 * A year in ISO 8601, for structured data, where 1 BCE is year 0.
+	 * Convert a year to ISO 8601, where 1 BCE is year 0.
 	 *
 	 * @param int $year Year.
 	 * @return string

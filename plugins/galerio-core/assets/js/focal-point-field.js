@@ -1,12 +1,10 @@
 /**
- * The Focal point field in an image's details: clicking the image sets how
- * far across and down the point is, and the marker follows the two numbers.
- * The media pop-up saves its fields when one changes, so a click is saved
- * straight away there; on the image's own edit screen it's saved with the
- * rest of the form.
+ * Focal point field in image details: clicking the image sets the coordinates,
+ * and a marker shows the current point.
  *
- * The field is drawn again each time the pop-up shows an image, so events
- * are listened for on the document.
+ * The media modal saves changes immediately, while the attachment edit screen
+ * saves them with the form. Events are delegated to the document, as the modal
+ * re-renders the field for each image.
  *
  * @param {Object} $ jQuery.
  */

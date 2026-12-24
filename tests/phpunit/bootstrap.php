@@ -1,11 +1,10 @@
 <?php
 /**
- * PHPUnit bootstrap: loads the WordPress test suite with Galerio Core, Galerio
- * Blocks (whose blocks need `npm run build` first), Galerio Media and
- * Galerio Review, which only its own tests switch on.
+ * PHPUnit bootstrap. Loads the WordPress test suite with all Galerio plugins.
+ * Galerio Blocks requires `npm run build`.
  *
- * Run through `npm run test:php`, which executes inside the wp-env test
- * environment where the WordPress test library is mounted at /wordpress-phpunit.
+ * Run with `npm run test:php`, which executes in the wp-env test environment,
+ * with the test library mounted at /wordpress-phpunit.
  *
  * @package Galerio\Tests
  */
@@ -33,7 +32,7 @@ tests_add_filter(
 		require $repo . '/plugins/galerio-media/galerio-media.php';
 		require $repo . '/plugins/galerio-review/galerio-review.php';
 
-		// It changes who can edit published items, so only its own tests start it.
+		// Galerio Review changes edit permissions, so only its own tests start it.
 		remove_action( 'plugins_loaded', array( Galerio\Review\Plugin::class, 'boot' ) );
 	}
 );

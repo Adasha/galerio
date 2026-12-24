@@ -1,5 +1,5 @@
 /**
- * One image or a list of them, chosen from the Media Library.
+ * Image field with one or multiple images from the Media Library.
  */
 import { __ } from '@wordpress/i18n';
 import { BaseControl, Button } from '@wordpress/components';
@@ -10,16 +10,16 @@ import { MediaUpload } from '@wordpress/media-utils';
 import OrderedList from './ordered-list';
 
 /**
- * A small preview of an image.
+ * Image thumbnail.
  *
  * @param {Object} props    Props.
  * @param {number} props.id Attachment ID.
- * @return {Element} The preview.
+ * @return {Element} Thumbnail.
  */
 function Thumbnail( { id } ) {
 	const media = useSelect(
 		( select ) =>
-			// As a reader: someone else's file can't be loaded for editing.
+			// Use the view context, as other users' files are not available in the edit context.
 			select( coreStore ).getEntityRecord( 'postType', 'attachment', id, {
 				context: 'view',
 			} ),
@@ -40,11 +40,11 @@ function Thumbnail( { id } ) {
 }
 
 /**
- * The field.
+ * Image field.
  *
  * @param {Object} props          Props.
  * @param {Object} props.field    Field definition.
- * @param {*}      props.value    An ID or a list of IDs.
+ * @param {*}      props.value    ID or list of IDs.
  * @param {Object} props.onChange Called with the new value.
  * @return {Element} The field.
  */
@@ -61,7 +61,7 @@ export default function ImageField( { field, value, onChange } ) {
 			return;
 		}
 
-		// Images kept stay where they were, and new ones go at the end.
+		// Existing images keep their position, and new ones are appended.
 		const selected = media.map( ( item ) => item.id );
 		save( [
 			...ids.filter( ( id ) => selected.includes( id ) ),

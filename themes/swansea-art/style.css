@@ -14,23 +14,25 @@ License URI: https://www.gnu.org/licenses/gpl-2.0.html
 Text Domain: swansea-art
 */
 
-/* The collections archive shows each exhibition as tall as the front page carousel's slides. */
+/* Cards in the collections archive match the height of the front page carousel's slides. */
 .post-type-archive-galerio_collection .galerio-collection-card {
 	--galerio-collection-card-height: 90vh;
 }
 
-/* Pages were designed under Eclecticon, where blocks in a group filled the column: no 700px content width inside page content. */
+/* Page content was designed for Eclecticon, without a content width inside groups, so remove
+   the 700px limit. */
 .wp-block-post-content {
 	--wp--style--global--content-size: 100%;
 	--wp--style--global--wide-size: 100%;
 }
 
-/* Eclecticon (Ignition) padded full-width groups with a background by 30px. A group's own padding, set in the editor, still wins. */
+/* Eclecticon (Ignition) added 30px padding to full-width groups with a background. Padding set
+   in the editor takes precedence. */
 .wp-block-post-content .wp-block-group.alignfull.has-background {
 	padding: 30px;
 }
 
-/* Header: the log in link, search and social links sit under the menu, in the menu's type. */
+/* Header tools (log in link, search, social links), below the menu and in its typography. */
 .swansea-art-visitor-tools .wp-block-loginout {
 	font-family: var(--wp--preset--font-family--heading);
 	text-transform: uppercase;
@@ -41,7 +43,7 @@ Text Domain: swansea-art
 	text-decoration: none;
 }
 
-/* On phones the visitor tools drop below the header bar, in a row. */
+/* On phones, the header tools are a row below the header bar. */
 @media (max-width: 781px) {
 	.wp-block-group.galerio-site-header {
 		flex-wrap: wrap;
@@ -59,7 +61,7 @@ Text Domain: swansea-art
 	}
 }
 
-/* Cover blocks whose text sits at the bottom edge (class "bottom-text"). */
+/* Covers with text at the bottom edge (class "bottom-text"). */
 .bottom-text .wp-block-cover__inner-container {
 	align-self: end;
 }
@@ -68,7 +70,7 @@ Text Domain: swansea-art
 	margin-bottom: 0;
 }
 
-/* An introductory paragraph (class "standfirst"). */
+/* Introductory paragraph (class "standfirst"). */
 .standfirst {
 	font-style: italic;
 	font-weight: 700;
@@ -100,7 +102,7 @@ Text Domain: swansea-art
 	height: 20px;
 }
 
-/* News posts listed one after another are divided by a dotted line. */
+/* Dotted divider between consecutive news posts. */
 .wp-block-post-template > .category-news + .category-news {
 	border-top: 1px dotted var(--wp--preset--color--contrast);
 	padding-top: var(--wp--preset--spacing--50);

@@ -1,6 +1,6 @@
 /**
- * A relationship: the chosen items, and a search to add more. Unpublished items
- * can be chosen, and say so, by people who can edit them.
+ * Relationship field: selected items and a search to add more. Unpublished items
+ * are available to users who can edit them, and marked with their status.
  */
 import { __, sprintf } from '@wordpress/i18n';
 import { ComboboxControl } from '@wordpress/components';
@@ -14,10 +14,10 @@ import OrderedList from './ordered-list';
 import useRefreshOnReturn from './use-refresh-on-return';
 
 /**
- * An item's name, with its status unless it's published.
+ * An item's title, with its status if unpublished.
  *
  * @param {Object} item Post from the REST API.
- * @return {string} Name.
+ * @return {string} Label.
  */
 export function itemLabel( item ) {
 	const title =
@@ -43,11 +43,11 @@ export function itemLabel( item ) {
 }
 
 /**
- * The field.
+ * Relationship field.
  *
  * @param {Object} props          Props.
  * @param {Object} props.field    Field definition.
- * @param {*}      props.value    An ID or a list of IDs.
+ * @param {*}      props.value    ID or list of IDs.
  * @param {Object} props.onChange Called with the new value.
  * @return {Element} The field.
  */
@@ -58,8 +58,8 @@ export default function RelationField( { field, value, onChange } ) {
 	const [ search, setSearch ] = useState( '' );
 	const debouncedSearch = useDebounce( setSearch, 300 );
 
-	// Asked for as a reader. The editor asks for lists as someone editing, which
-	// leaves out other people's published items for those who can't edit them.
+	// Use the view context. The edit context omits other users' published items for users who
+	// cannot edit them.
 	const shared = {
 		context: 'view',
 		status: field.statuses,
@@ -90,7 +90,7 @@ export default function RelationField( { field, value, onChange } ) {
 		[ field.target, field.statuses, field.offersFor, search, ids.join() ]
 	);
 
-	// Only unpublished items say what they are, so only they can go out of date.
+	// Only unpublished items show a status that can become outdated.
 	useRefreshOnReturn(
 		chosen?.some( ( { status } ) => 'publish' !== status )
 			? [ chosenQuery ]

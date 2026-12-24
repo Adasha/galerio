@@ -8,14 +8,14 @@
 use Galerio\Core\Media\Focal_Point;
 
 /**
- * An image's focal point keeps its subject in view wherever it's cropped.
+ * Tests image focal points.
  *
  * @covers \Galerio\Core\Media\Focal_Point
  */
 class Test_Focal_Point extends Galerio_TestCase {
 
 	/**
-	 * An image attachment.
+	 * Create an image attachment.
 	 *
 	 * @return int
 	 */
@@ -29,7 +29,7 @@ class Test_Focal_Point extends Galerio_TestCase {
 	}
 
 	/**
-	 * A focal point is kept between 0 and 1; anything else is none.
+	 * Coordinates are limited to 0–1, and invalid values are rejected.
 	 */
 	public function test_sanitize() {
 		$this->assertSame(
@@ -49,7 +49,7 @@ class Test_Focal_Point extends Galerio_TestCase {
 	}
 
 	/**
-	 * Saving none clears it.
+	 * Saving null clears the focal point.
 	 */
 	public function test_save_and_clear() {
 		$image = $this->image();
@@ -69,7 +69,7 @@ class Test_Focal_Point extends Galerio_TestCase {
 	}
 
 	/**
-	 * A centred image's markup is left as it was.
+	 * Markup of centred images is unchanged.
 	 */
 	public function test_centred_image_unchanged() {
 		$html = wp_get_attachment_image( $this->image(), 'full' );
@@ -78,7 +78,7 @@ class Test_Focal_Point extends Galerio_TestCase {
 	}
 
 	/**
-	 * An image with a focal point is placed by it, wherever it's shown.
+	 * An image's focal point is applied wherever it is shown.
 	 */
 	public function test_image_placed_by_its_focal_point() {
 		$image = $this->image();
@@ -96,8 +96,7 @@ class Test_Focal_Point extends Galerio_TestCase {
 	}
 
 	/**
-	 * Markup that places the image itself, such as a Cover block with its
-	 * own focal point, keeps its place.
+	 * Existing positions in the markup, such as from a Cover block, are kept.
 	 */
 	public function test_own_position_kept() {
 		$image = $this->image();
@@ -115,8 +114,8 @@ class Test_Focal_Point extends Galerio_TestCase {
 	}
 
 	/**
-	 * A profile's image without a focal point is kept a little above the
-	 * middle; another item's is centred.
+	 * Without a focal point, profile images are positioned above centre and
+	 * others centred.
 	 */
 	public function test_portrait_default() {
 		$profile = self::factory()->post->create( array( 'post_type' => 'galerio_profile' ) );
@@ -131,7 +130,7 @@ class Test_Focal_Point extends Galerio_TestCase {
 	}
 
 	/**
-	 * The default can be changed.
+	 * The default can be filtered.
 	 */
 	public function test_default_filter() {
 		$work  = self::factory()->post->create( array( 'post_type' => 'galerio_work' ) );
@@ -152,8 +151,8 @@ class Test_Focal_Point extends Galerio_TestCase {
 	}
 
 	/**
-	 * A Cover block showing the featured image takes the image's focal
-	 * point, unless it has its own.
+	 * Cover blocks showing the featured image use its focal point, unless they
+	 * have their own.
 	 */
 	public function test_cover_takes_focal_point() {
 		$work  = self::factory()->post->create( array( 'post_type' => 'galerio_work' ) );

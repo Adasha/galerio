@@ -12,18 +12,18 @@ use Galerio\Core\Settings\Features;
 defined( 'ABSPATH' ) || exit;
 
 /**
- * An image's Credit and Copyright as one line for visitors, such as
- * "Image: Rhys Parry. © Nia Morgan".
+ * Combines an image's Credit and Copyright into one line, e.g. "Image: Rhys
+ * Parry. © Nia Morgan".
  *
- * Shown under a work's main image (`work.image_credit`), by the Field block
- * for image fields such as a portrait, and in the Gallery block's captions.
- * Settings → Galerio → Show image credits turns all of them off.
+ * Shown with a work's main image (`work.image_credit`), image fields in the
+ * Field block, and Gallery captions. Controlled by Settings → Galerio → Show
+ * image credits.
  */
 final class Image_Credit {
 
 	/**
-	 * Wording that already says what the rights are, so needs no "©" before
-	 * it. "© Public domain" would be wrong.
+	 * Matches text that already states the rights, where adding "©" would be
+	 * wrong, e.g. "Public domain".
 	 */
 	const NOTICE = '/©|\(c\)|copyright|public domain|creative commons|\bcc0?\b|licen[cs]e|rights reserved|courtesy|hawlfraint|parth cyhoeddus/iu';
 
@@ -31,7 +31,7 @@ final class Image_Credit {
 	 * An image's credit line.
 	 *
 	 * @param int    $id      Attachment ID.
-	 * @param string $caption Caption shown with the image. Anything it already says is left out.
+	 * @param string $caption Caption shown with the image. Text it already contains is omitted.
 	 * @return string Plain text, or empty.
 	 */
 	public static function line( $id, $caption = '' ) {
@@ -43,7 +43,7 @@ final class Image_Credit {
 		$copyright = self::text( galerio_get_field( 'attachment.copyright', $id ) );
 		$caption   = self::text( $caption );
 
-		// The same name in both needs saying once.
+		// Omit the credit when both name the same person.
 		if ( '' !== $copyright && self::name( $credit ) === self::name( $copyright ) ) {
 			$credit = '';
 		}
@@ -60,7 +60,7 @@ final class Image_Credit {
 			$copyright = '';
 		}
 
-		// "Photo: Rhys Parry" has its own label.
+		// Credits such as "Photo: Rhys Parry" already have a label.
 		if ( '' !== $credit && false === strpos( $credit, ':' ) ) {
 			/* translators: %s: who made the image. */
 			$credit = sprintf( __( 'Image: %s', 'galerio-core' ), $credit );
@@ -81,7 +81,7 @@ final class Image_Credit {
 	}
 
 	/**
-	 * The credit lines of a field's images, each once, as paragraphs.
+	 * Unique credit lines of a field's images, as paragraphs.
 	 *
 	 * @param int|int[] $ids Attachment IDs.
 	 * @return string HTML, or empty.
@@ -97,8 +97,8 @@ final class Image_Credit {
 	}
 
 	/**
-	 * `work.image_credit`: the credit line of a work's main image, which is
-	 * its definitive image or else its featured image.
+	 * `work.image_credit`: the credit line of a work's definitive or featured
+	 * image.
 	 *
 	 * @param int $work_id Work.
 	 * @return string
@@ -110,7 +110,7 @@ final class Image_Credit {
 	}
 
 	/**
-	 * Text without markup, on one line.
+	 * Strip markup and line breaks.
 	 *
 	 * @param mixed $value Value.
 	 * @return string
@@ -122,8 +122,8 @@ final class Image_Credit {
 	}
 
 	/**
-	 * The name in a credit or copyright, for comparing the two: "© 2021 Nia
-	 * Morgan" and "Nia Morgan" are the same.
+	 * Extract the name from a credit or copyright for comparison: "© 2021 Nia
+	 * Morgan" and "Nia Morgan" match.
 	 *
 	 * @param string $text Text.
 	 * @return string

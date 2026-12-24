@@ -10,8 +10,7 @@ use Galerio\Media\Library;
 use Galerio\Media\Settings;
 
 /**
- * The REST API behind the folder tree, and the Media Library's folder filter
- * and uploads.
+ * Tests the folder REST API, and the Media Library's folder filter and uploads.
  *
  * @covers \Galerio\Media\Rest
  * @covers \Galerio\Media\Library
@@ -19,28 +18,28 @@ use Galerio\Media\Settings;
 class Test_Folder_Tree extends Galerio_TestCase {
 
 	/**
-	 * An editor.
+	 * Editor.
 	 *
 	 * @var int
 	 */
 	private $editor;
 
 	/**
-	 * A contributor who can upload.
+	 * Contributor who can upload.
 	 *
 	 * @var int
 	 */
 	private $student;
 
 	/**
-	 * A shared folder.
+	 * Shared folder.
 	 *
 	 * @var int
 	 */
 	private $shared;
 
 	/**
-	 * Create people and a shared folder, and allow personal folders.
+	 * Create users and a shared folder, and enable personal folders.
 	 */
 	public function set_up() {
 		parent::set_up();
@@ -56,7 +55,7 @@ class Test_Folder_Tree extends Galerio_TestCase {
 	}
 
 	/**
-	 * Undo the role change and the request.
+	 * Restore the role and request.
 	 */
 	public function tear_down() {
 		get_role( 'contributor' )->remove_cap( 'upload_files' );
@@ -65,7 +64,7 @@ class Test_Folder_Tree extends Galerio_TestCase {
 	}
 
 	/**
-	 * Make a REST request as the current user.
+	 * Send a REST request as the current user.
 	 *
 	 * @param string $method Method.
 	 * @param string $route  Route.
@@ -82,7 +81,7 @@ class Test_Folder_Tree extends Galerio_TestCase {
 	}
 
 	/**
-	 * A file uploaded by someone.
+	 * Create a file uploaded by a user.
 	 *
 	 * @param int $author Uploader.
 	 * @return int
@@ -99,8 +98,8 @@ class Test_Folder_Tree extends Galerio_TestCase {
 	}
 
 	/**
-	 * The tree lists what the person sees, with what they may do; counts are
-	 * hidden from people who see only their own uploads.
+	 * The tree lists visible folders and permissions. Counts are omitted for
+	 * users limited to their own uploads.
 	 */
 	public function test_folders() {
 		$data = $this->request( 'GET', '/galerio-media/v1/folders' )->get_data();
@@ -119,7 +118,7 @@ class Test_Folder_Tree extends Galerio_TestCase {
 	}
 
 	/**
-	 * Students add folders to "My folders" only.
+	 * Contributors can only add personal folders.
 	 */
 	public function test_create() {
 		wp_set_current_user( $this->student );
@@ -153,7 +152,7 @@ class Test_Folder_Tree extends Galerio_TestCase {
 	}
 
 	/**
-	 * People file only files they may edit, into folders they may use.
+	 * Users can only assign files they can edit to folders they can use.
 	 */
 	public function test_file() {
 		$own    = $this->upload( $this->student );
@@ -189,7 +188,7 @@ class Test_Folder_Tree extends Galerio_TestCase {
 	}
 
 	/**
-	 * The Media Library shows a folder's files, or the files in no shared folder.
+	 * The Media Library filters by folder, or by files in no shared folder.
 	 */
 	public function test_query() {
 		$_REQUEST['query'] = array( 'galerio_folder' => (string) $this->shared );
@@ -206,7 +205,7 @@ class Test_Folder_Tree extends Galerio_TestCase {
 	}
 
 	/**
-	 * A file uploaded while a folder is open goes into it.
+	 * Uploads are assigned to the open folder.
 	 */
 	public function test_upload_into_open_folder() {
 		$_POST['galerio_folder'] = (string) $this->shared;

@@ -1,6 +1,6 @@
 <?php
 /**
- * A single logical field.
+ * Field definition.
  *
  * @package Galerio\Core
  */
@@ -13,16 +13,15 @@ use InvalidArgumentException;
 defined( 'ABSPATH' ) || exit;
 
 /**
- * Describes one field, independently of where it is stored.
+ * Defines a field independently of its storage.
  *
- * Fields are addressed by key, in the form "<object>.<name>" (for example
- * "work.year"). The storage adapter reads the field's `source` name, which
- * defaults to its name, so logical names can differ from storage names.
+ * Keys have the form "<object>.<name>", e.g. "work.year". The adapter reads the
+ * `source` name, which defaults to the field name.
  */
 final class Field {
 
 	/**
-	 * Field types and whether each one holds post IDs.
+	 * Field types, and whether each holds post IDs.
 	 *
 	 * @var array<string, bool>
 	 */
@@ -50,7 +49,8 @@ final class Field {
 	public $key;
 
 	/**
-	 * Object the field belongs to: work, profile, collection, article or attachment.
+	 * Object the field belongs to: work, profile, collection, article or
+	 * attachment.
 	 *
 	 * @var string
 	 */
@@ -78,28 +78,28 @@ final class Field {
 	public $description;
 
 	/**
-	 * For links, whether the editor asks if the site is offline.
+	 * For links, whether the editor offers an offline option.
 	 *
 	 * @var bool
 	 */
 	public $asks_offline;
 
 	/**
-	 * The field's group in the editor, or empty when it isn't edited there.
+	 * Editor group, or empty when not edited there.
 	 *
 	 * @var string
 	 */
 	public $group;
 
 	/**
-	 * Fields with the same unit stay together in the editor's layout.
+	 * Adjacent fields with the same unit are grouped in the editor's layout.
 	 *
 	 * @var string
 	 */
 	public $unit;
 
 	/**
-	 * Roles that may see and edit the field in the editor. Empty means anyone
+	 * Roles that may view and edit the field in the editor. Empty allows anyone
 	 * who can edit the item.
 	 *
 	 * @var string[]
@@ -107,15 +107,14 @@ final class Field {
 	public $roles;
 
 	/**
-	 * Human-readable label, with the site's type names in place of name
-	 * tokens such as "{Collections}".
+	 * Label, with name tokens such as "{Collections}" replaced.
 	 *
 	 * @var string
 	 */
 	public $label;
 
 	/**
-	 * Name of the field in the storage backend.
+	 * Name in the storage backend.
 	 *
 	 * @var string
 	 */
@@ -129,39 +128,38 @@ final class Field {
 	public $multiple;
 
 	/**
-	 * For relations, the object related to.
+	 * For relations, the related object.
 	 *
 	 * @var string
 	 */
 	public $target;
 
 	/**
-	 * For two-way relations, the key of the field on the target that lists
-	 * this item back, e.g. "profile.works" for "work.creator".
+	 * For two-way relations, the key of the reverse field on the target, e.g.
+	 * "profile.works" for "work.creator".
 	 *
 	 * @var string
 	 */
 	public $inverse;
 
 	/**
-	 * For relations, which items the editor offers: names of on/off or choice
-	 * fields on the target, each with the value wanted. Items already chosen
-	 * stay. Empty to offer them all.
+	 * For relations, conditions for the items the editor offers: boolean or
+	 * choice fields on the target and their required values. Existing selections
+	 * are kept. Empty offers all.
 	 *
 	 * @var array<string, bool|string>
 	 */
 	public $offer_if;
 
 	/**
-	 * For choices, the values allowed: value => label.
+	 * For choices, the allowed values: value => label.
 	 *
 	 * @var array<string, string>
 	 */
 	public $options;
 
 	/**
-	 * For choices, what the editor calls choosing nothing, when "None" would
-	 * mislead.
+	 * For choices, the label of the empty option, if not "None".
 	 *
 	 * @var string
 	 */
@@ -175,38 +173,35 @@ final class Field {
 	public $public;
 
 	/**
-	 * Name of an on/off field on the same item that keeps this one private:
-	 * while it's on, this field reads as empty except to people editing the
-	 * item. Empty for a field without such a switch.
+	 * Name of a boolean field that makes this one private. While on, this field
+	 * reads as empty except to users editing the item.
 	 *
 	 * @var string
 	 */
 	public $private_if;
 
 	/**
-	 * Name of an on/off field on the same item that shows this one to
-	 * visitors. While it's off, the REST API gives this field as empty, except
-	 * to people who can edit the item. Templates check the switch themselves,
-	 * as some show the field either way, such as a portrait in a list. Empty
-	 * for a field without such a switch.
+	 * Name of a boolean field that shows this one to visitors. While off, the
+	 * REST API returns this field as empty except to users who can edit the
+	 * item. Templates must check the switch themselves, as some show the field
+	 * regardless.
 	 *
 	 * @var string
 	 */
 	public $shown_by;
 
 	/**
-	 * When the editor shows the field: names of other fields on the item, each
-	 * with the values it's wanted for, or true for any value. A field that has
-	 * a value is always shown. Empty for a field that's always wanted.
+	 * Editor display conditions: names of other fields, each with the accepted
+	 * values, or true for any. Fields with a value are always shown.
 	 *
 	 * @var array<string, true|string[]>
 	 */
 	public $show_if;
 
 	/**
-	 * For a field few items need, the text of the button that shows it in the
-	 * editor. Fields next to each other in a unit share one button. A field
-	 * that has a value is always shown.
+	 * Text of the button that reveals a rarely used field in the editor.
+	 * Adjacent fields in a unit share a button. Fields with a value are always
+	 * shown.
 	 *
 	 * @var string
 	 */
@@ -220,33 +215,34 @@ final class Field {
 	public $deprecated;
 
 	/**
-	 * Optional callback to render the display value: fn( $raw, Field $field, int $object_id ): string.
+	 * Optional callback that renders the display value: fn( $raw, Field $field,
+	 * int $object_id ): string.
 	 *
 	 * @var callable|null
 	 */
 	public $display_callback;
 
 	/**
-	 * For a field worked out from others rather than stored, the callback
-	 * that works it out: fn( int $object_id, Field $field ): mixed. Such a
-	 * field is read-only.
+	 * Callback for computed, read-only fields: fn( int $object_id, Field $field
+	 * ): mixed.
 	 *
 	 * @var callable|null
 	 */
 	public $value_callback;
 
 	/**
-	 * Optional callback to sanitise a value before it is saved: fn( $value, Field $field ): mixed.
+	 * Optional callback that sanitises a value before saving: fn( $value, Field
+	 * $field ): mixed.
 	 *
 	 * @var callable|null
 	 */
 	public $sanitize_callback;
 
 	/**
-	 * Build a field from its definition.
+	 * Create a field from its definition.
 	 *
 	 * @param string $key  Field key, "<object>.<name>".
-	 * @param array  $args Definition. See the properties of this class.
+	 * @param array  $args Definition. See the class properties.
 	 * @throws InvalidArgumentException When the key or type is invalid.
 	 */
 	public function __construct( $key, array $args ) {
@@ -324,10 +320,10 @@ final class Field {
 	}
 
 	/**
-	 * Whether a user may edit the field, as far as its roles go. Whether they
-	 * can edit the item it's on is a separate question.
+	 * Whether a user's roles allow editing the field. Permission to edit the
+	 * item is checked separately.
 	 *
-	 * @param int|null $user_id User, defaulting to the current one.
+	 * @param int|null $user_id User. Defaults to the current one.
 	 * @return bool
 	 */
 	public function can_edit( $user_id = null ) {
@@ -350,7 +346,7 @@ final class Field {
 	}
 
 	/**
-	 * The value an empty field has.
+	 * Empty value for the field's type.
 	 *
 	 * @return mixed
 	 */
@@ -375,12 +371,12 @@ final class Field {
 	}
 
 	/**
-	 * Coerce a value to the field's canonical raw form.
+	 * Convert a value to the field's canonical raw form.
 	 *
-	 * Text types become strings, dates "Y-m-d", years integers (negative for BCE), numbers floats, booleans
-	 * booleans, IDs positive integers and links arrays of url, label and
-	 * offline. Choices must be one of the field's options. Multiple fields
-	 * become lists.
+	 * Text is a string, dates "Y-m-d", years integers (negative for BCE),
+	 * numbers floats, booleans booleans, IDs positive integers and links arrays
+	 * of url, label and offline. Choices must match an option. Multiple fields
+	 * are lists.
 	 *
 	 * @param mixed $value Value to normalise.
 	 * @return mixed
@@ -414,10 +410,10 @@ final class Field {
 	}
 
 	/**
-	 * Coerce a single value.
+	 * Convert a single value.
 	 *
 	 * @param mixed $value Value.
-	 * @return mixed Null when the value is empty or invalid.
+	 * @return mixed Null when empty or invalid.
 	 */
 	private function normalise_one( $value ) {
 		switch ( $this->type ) {
@@ -438,7 +434,7 @@ final class Field {
 				if ( null === $value || '' === $value || false === $value ) {
 					return null;
 				}
-				// "1887", "1887-01-01", and before the common era "-664", "-0664-01-01" or "664 BCE".
+				// Accepts a year or a full date, with a leading minus or a BCE suffix.
 				if ( ! is_scalar( $value ) || ! preg_match( '/^\s*(-?)(\d{1,4})(?:\s*(BCE?)\b)?/i', (string) $value, $parts ) ) {
 					return null;
 				}
@@ -484,10 +480,9 @@ final class Field {
 	}
 
 	/**
-	 * Turn a stored link value into a list of link arrays.
+	 * Convert a stored link value to a list of link arrays.
 	 *
-	 * Accepts JSON as stored, a single link, a list of links, or a
-	 * bare URL.
+	 * Accepts JSON, a single link, a list of links or a URL.
 	 *
 	 * @param mixed $value Value.
 	 * @return array[]

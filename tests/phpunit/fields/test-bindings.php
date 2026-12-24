@@ -6,14 +6,14 @@
  */
 
 /**
- * Rendering core blocks bound to Galerio fields.
+ * Tests core blocks bound to Galerio fields.
  *
  * @covers \Galerio\Core\Fields\Bindings
  */
 class Test_Bindings extends Galerio_TestCase {
 
 	/**
-	 * Work used by most tests.
+	 * Default work.
 	 *
 	 * @var int
 	 */
@@ -27,7 +27,7 @@ class Test_Bindings extends Galerio_TestCase {
 	private $profile;
 
 	/**
-	 * Create a work with some fields filled in.
+	 * Create a work with field values.
 	 */
 	public function set_up() {
 		parent::set_up();
@@ -49,10 +49,10 @@ class Test_Bindings extends Galerio_TestCase {
 	}
 
 	/**
-	 * Render block markup as part of a post.
+	 * Render block markup in the context of a post.
 	 *
 	 * @param string $markup  Block markup.
-	 * @param int    $post_id Post to render it in; defaults to the test work.
+	 * @param int    $post_id Post. Defaults to the test work.
 	 * @return string
 	 */
 	private function render( $markup, $post_id = 0 ) {
@@ -70,7 +70,7 @@ class Test_Bindings extends Galerio_TestCase {
 	}
 
 	/**
-	 * Block markup with bindings.
+	 * Build block markup with bindings.
 	 *
 	 * @param string $block    Block name without the "core/" prefix.
 	 * @param array  $bindings Attribute => field key.
@@ -100,7 +100,7 @@ class Test_Bindings extends Galerio_TestCase {
 	}
 
 	/**
-	 * A prefix can name a type with a token, which becomes the site's name.
+	 * Name tokens in a prefix are replaced.
 	 */
 	public function test_prefix_name_token() {
 		update_option( 'galerio_aliases', array( 'types' => array( 'work' => array( 'singular' => 'Artwork' ) ) ) );
@@ -146,8 +146,8 @@ class Test_Bindings extends Galerio_TestCase {
 	}
 
 	/**
-	 * `omitCurrent` leaves out the item the page is about, emptying the block
-	 * when nothing is left, and changes nothing elsewhere.
+	 * `omitCurrent` removes the page's main item, emptying the block if nothing
+	 * is left. It has no effect elsewhere.
 	 */
 	public function test_omit_current() {
 		$markup = '<!-- wp:paragraph {"metadata":{"bindings":{"content":{"source":"galerio/field","args":{"key":"work.creator","omitCurrent":true}}}}} --><p>Saved</p><!-- /wp:paragraph -->';
@@ -163,7 +163,7 @@ class Test_Bindings extends Galerio_TestCase {
 	}
 
 	/**
-	 * A button gets its link and plain-text label from fields.
+	 * A button gets its URL and plain-text label from fields.
 	 */
 	public function test_button() {
 		$html = $this->render(
@@ -183,8 +183,8 @@ class Test_Bindings extends Galerio_TestCase {
 	}
 
 	/**
-	 * `"fallback": "featured_image"` shows the featured image when an image
-	 * field is empty, and the field's own image when it has one.
+	 * `"fallback": "featured_image"` uses the featured image only when the field
+	 * is empty.
 	 */
 	public function test_featured_image_fallback() {
 		$featured = self::factory()->attachment->create_upload_object( DIR_TESTDATA . '/images/canola.jpg' );
@@ -224,7 +224,7 @@ class Test_Bindings extends Galerio_TestCase {
 	}
 
 	/**
-	 * Saved content is kept when a binding has no value to give.
+	 * Saved content is kept when a binding has no value.
 	 *
 	 * @dataProvider data_no_value
 	 *
@@ -251,7 +251,7 @@ class Test_Bindings extends Galerio_TestCase {
 	}
 
 	/**
-	 * Private fields are never exposed, even when the field exists on the post.
+	 * Private fields are not exposed.
 	 */
 	public function test_private_field_not_exposed() {
 		galerio_fields()->save( galerio_fields()->get( 'work.owner' ), $this->work, 'Secret' );
@@ -262,7 +262,7 @@ class Test_Bindings extends Galerio_TestCase {
 	}
 
 	/**
-	 * Fields of posts the visitor cannot read are not exposed.
+	 * Fields of unreadable posts are not exposed.
 	 */
 	public function test_unreadable_post() {
 		$draft = self::factory()->post->create(
@@ -279,7 +279,7 @@ class Test_Bindings extends Galerio_TestCase {
 	}
 
 	/**
-	 * The editor receives public field definitions only.
+	 * The editor only receives public field definitions.
 	 */
 	public function test_editor_data() {
 		do_action( 'enqueue_block_editor_assets' );

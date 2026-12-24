@@ -1,5 +1,5 @@
 /**
- * Galerio's Query Loop variations, from the inserter to the page.
+ * Query Loop variations, from the inserter to the front end.
  */
 const { test, expect } = require( '@wordpress/e2e-test-utils-playwright' );
 
@@ -12,9 +12,8 @@ test.describe( 'Query Loop variations', () => {
 	} ) => {
 		await admin.createNewPost( { postType: 'page', title: 'On now' } );
 
-		// The cards' dates are previewed from the records the editor has
-		// already loaded, not a server render each, which on a live host
-		// added up to enough requests to trip its firewall.
+		// Dates are previewed from records already loaded in the editor. A server render per card
+		// previously triggered a host's firewall.
 		let renders = 0;
 		page.on( 'request', ( request ) => {
 			if ( request.url().includes( 'block-renderer' ) ) {
@@ -54,7 +53,7 @@ test.describe( 'Query Loop variations', () => {
 
 		expect( renders ).toBe( 0 );
 
-		// The number of items can be changed.
+		// The number of items is configurable.
 		const perPage = page.getByRole( 'spinbutton', {
 			name: 'Items per page',
 		} );
@@ -67,7 +66,7 @@ test.describe( 'Query Loop variations', () => {
 			} )
 			.toBe( 12 );
 
-		// The preview reads as the page does.
+		// The preview matches the front end.
 		const previews = await editor.canvas
 			.locator( '.wp-block-galerio-exhibition-dates' )
 			.allInnerTexts();

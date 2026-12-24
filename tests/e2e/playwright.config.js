@@ -1,8 +1,8 @@
 /**
- * Playwright configuration for Galerio end-to-end tests.
+ * Playwright configuration for Galerio's end-to-end tests.
  *
- * Runs against the wp-env test environment (`npm run env:test:start` and
- * `npm run seed:test`), which is separate from the development site.
+ * Runs against the wp-env test environment (`npm run env:test:start` and `npm
+ * run seed:test`), separate from the development site.
  */
 const path = require( 'path' );
 const { defineConfig, devices } = require( '@playwright/test' );

@@ -53,13 +53,13 @@
 		</properties>
 	</rule>
 
-	<!-- Dev tools run under WP-CLI only and are not shipped. The seed script
-	     seeds mt_rand() deliberately so demo images are the same every run. -->
+	<!-- Development tools are not shipped. The seed script seeds mt_rand() for
+	     reproducible demo images. -->
 	<rule ref="WordPress.WP.AlternativeFunctions.rand_mt_rand">
 		<exclude-pattern>*/tools/*</exclude-pattern>
 	</rule>
-	<!-- PHPUnit tests follow the WordPress core test suite's conventions, and
-	     block script dependency files use WordPress's *.asset.php naming. -->
+	<!-- PHPUnit tests use the WordPress core test suite's file naming, and
+	     script dependency files WordPress's *.asset.php naming. -->
 	<rule ref="WordPress.Files.FileName">
 		<exclude-pattern>*/tests/phpunit/*</exclude-pattern>
 		<exclude-pattern>*.asset.php</exclude-pattern>

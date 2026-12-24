@@ -1,6 +1,6 @@
 /**
- * Visitors see an image's credit and copyright: under a work's main image, in
- * gallery captions and in the lightbox.
+ * Image credits below a work's main image, in gallery captions and in the
+ * lightbox.
  */
 const { test, expect } = require( '@wordpress/e2e-test-utils-playwright' );
 
@@ -36,7 +36,7 @@ test( 'a work shows its images’ credits', async ( { page, requestUtils } ) => 
 		} );
 		await page.goto( work.link );
 
-		// Below the main image, above the title.
+		// Between the main image and the title.
 		const credit = page.locator(
 			'.is-style-image-box + .wp-block-galerio-field-display'
 		);

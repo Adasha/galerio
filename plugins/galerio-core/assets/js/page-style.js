@@ -1,8 +1,8 @@
 /**
- * The editor's Page style panel: a closed panel in the sidebar that opens a
- * window for the page's fonts, colours and CSS, previewed in the editor.
+ * Page style panel: opens a modal for the page's fonts, colours and CSS, with a
+ * live preview in the editor.
  *
- * Settings come from `window.galerioPageStyle`, added by the Page_Style class.
+ * Settings come from `window.galerioPageStyle` (Page_Style class).
  *
  * @param {Object} wp   WordPress's scripts.
  * @param {Object} data Settings from the server.
@@ -39,7 +39,7 @@
 	const PREVIEW_SOURCE = 'galerio-page-style';
 
 	/**
-	 * A short description of a style, for the closed panel.
+	 * Short description of a style, shown in the panel.
 	 *
 	 * @param {Object} style Style.
 	 * @return {string} Summary.
@@ -81,11 +81,11 @@
 	}
 
 	/**
-	 * A copy of a style with one preset set, or removed when the value is empty.
+	 * Copy a style with one preset set, or removed if the value is empty.
 	 *
 	 * @param {Object} style Style.
 	 * @param {string} group "fonts" or "colors".
-	 * @param {string} slug  Preset.
+	 * @param {string} slug  Preset slug.
 	 * @param {string} value New value.
 	 * @return {Object} Style.
 	 */
@@ -259,7 +259,7 @@
 	}
 
 	/**
-	 * Show the page's style in the editor, using the same CSS as the page.
+	 * Preview the page's style in the editor, using the front-end CSS.
 	 *
 	 * @param {Object} style Style.
 	 */

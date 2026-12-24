@@ -1,17 +1,16 @@
 /**
- * The Carousel block, on the front end and in the editor.
+ * Carousel block, on the front end and in the editor.
  *
- * Colours come from the theme's palette (base and contrast), with fallbacks
- * for themes that don't define them. A theme or child theme can restyle the
- * block through these custom properties:
+ * Colours use the theme's base and contrast presets, with fallbacks. Custom
+ * properties for theming:
  *
- * --galerio-carousel-height              Height of a slide (block setting).
- * --galerio-carousel-gap                 Space between slides in view at once.
- * --galerio-carousel-backdrop            Behind an image that is shown whole.
- * --galerio-carousel-caption-background  The caption box.
- * --galerio-carousel-caption-color       Text in the caption box.
- * --galerio-carousel-control-background  Arrows, dots and the pause button.
- * --galerio-carousel-control-color       Their icons.
+ * --galerio-carousel-height              Slide height (block setting).
+ * --galerio-carousel-gap                 Space between slides.
+ * --galerio-carousel-backdrop            Background of uncropped images.
+ * --galerio-carousel-caption-background  Caption background.
+ * --galerio-carousel-caption-color       Caption text.
+ * --galerio-carousel-control-background  Arrows, dots and pause button.
+ * --galerio-carousel-control-color       Control icons.
  */
 
 $block: ".wp-block-galerio-carousel";
@@ -27,15 +26,15 @@ $veil: color-mix(in srgb, #{$base} 67%, transparent);
 	position: relative;
 }
 
-/* Without JavaScript the slides scroll sideways; once view.js is ready,
-   Embla moves them. */
+/* Horizontal scrolling without JavaScript. Embla takes over once view.js is
+   ready. */
 #{$block}__viewport {
 	overflow-x: auto;
 	overscroll-behavior-x: contain;
 	scroll-snap-type: x mandatory;
 }
 
-/* Snapping is off then, or the browser would re-snap as slides move. */
+/* Disable snapping, which would conflict with Embla. */
 #{$block}.is-ready #{$block}__viewport {
 	overflow: hidden;
 	scroll-snap-type: none;
@@ -49,7 +48,7 @@ $veil: color-mix(in srgb, #{$base} 67%, transparent);
 	touch-action: pan-y pinch-zoom;
 }
 
-/* A Query Loop's template becomes the track, whatever its own layout. */
+/* Use the Query Loop's template as the track, regardless of its layout. */
 #{$block}.is-source-loop .wp-block-post-template {
 	display: flex;
 	flex-wrap: nowrap;
@@ -73,8 +72,8 @@ $veil: color-mix(in srgb, #{$base} 67%, transparent);
 	scroll-snap-align: start;
 }
 
-/* A slide of the block's own query: its image fills the slide, with the
-   caption over it. */
+/* Slides of the block's own query: image fills the slide, with the caption on
+   top. */
 #{$block}.is-source-query #{$block}__slide {
 	position: relative;
 	display: flex;
@@ -85,8 +84,8 @@ $veil: color-mix(in srgb, #{$base} 67%, transparent);
 	overflow: hidden;
 }
 
-/* A slide drawn from a template part, such as the Collection card: the part
-   fills the slide, and a card inside it takes the carousel's height. */
+/* Slides from a template part: the part fills the slide, and a card inside it
+   uses the carousel's height. */
 #{$block}.has-slide-part #{$block}__slide {
 	--galerio-collection-card-height: 100%;
 	display: block;
@@ -187,7 +186,7 @@ $veil: color-mix(in srgb, #{$base} 67%, transparent);
 	justify-content: flex-end;
 }
 
-/* Controls: hidden until view.js is ready, and when there's only one slide. */
+/* Controls are hidden until view.js is ready, and with a single slide. */
 #{$block}:not(.is-ready) #{$block}__controls,
 #{$block}:not(.is-ready) #{$block}__nav,
 #{$block}.is-single #{$block}__controls,
@@ -233,7 +232,7 @@ $veil: color-mix(in srgb, #{$base} 67%, transparent);
 	}
 }
 
-/* Arrows at the sides, halfway down. */
+/* Arrows at the sides, vertically centred. */
 #{$block}.has-arrows-sides #{$block}__controls #{$block}__nav {
 	position: absolute;
 	inset-inline: 0;
@@ -249,7 +248,7 @@ $veil: color-mix(in srgb, #{$base} 67%, transparent);
 	}
 }
 
-/* Arrows on the caption: a pair sitting on its top edge, at the right. */
+/* Arrows on the top edge of the caption, right-aligned. */
 #{$block}__caption #{$block}__nav {
 	position: absolute;
 	bottom: 100%;
@@ -257,7 +256,7 @@ $veil: color-mix(in srgb, #{$base} 67%, transparent);
 	display: flex;
 }
 
-/* Dots along the bottom, the pause button in the bottom corner. */
+/* Dots along the bottom, pause button in the bottom corner. */
 #{$block}__dots {
 	position: absolute;
 	inset-inline: 0;
@@ -284,7 +283,7 @@ $veil: color-mix(in srgb, #{$base} 67%, transparent);
 	opacity: 0.5;
 	pointer-events: auto;
 
-	// A larger target than the dot itself.
+	// Enlarge the hit area.
 	&::after {
 		content: "";
 		position: absolute;
@@ -301,7 +300,7 @@ $veil: color-mix(in srgb, #{$base} 67%, transparent);
 	top: calc(var(--galerio-carousel-space) / 2);
 	left: calc(var(--galerio-carousel-space) / 2);
 
-	// Two bars for pause, a triangle for play.
+	// Pause and play icons.
 	span {
 		width: 0.75rem;
 		height: 0.875rem;

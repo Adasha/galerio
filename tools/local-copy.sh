@@ -1,9 +1,8 @@
 #!/usr/bin/env bash
 #
-# Load a live site's database dump into its local copy, made safe to run on
-# this machine: URLs point here, live-only plugins are off, and nobody's
-# live password works. Images are served from the live site (see
-# tools/local-copy-mu/remote-uploads.php), so none are downloaded.
+# Load a live site's database dump into its local copy. Rewrites URLs, disables
+# live-only plugins and invalidates passwords. Images are served from the live
+# site (see tools/local-copy-mu/remote-uploads.php).
 #
 # Usage: tools/local-copy.sh <config> <dump.sql> <live URL>
 #   tools/local-copy.sh .wp-env.swansea.json data/site/swansea-art.sql https://swansea.art
@@ -34,7 +33,7 @@ wp db import "wp-content/galerio-data/${DUMP#data/}"
 echo "==> Pointing URLs at $LOCAL"
 wp search-replace "$LIVE" "$LOCAL" --skip-columns=guid --all-tables --report-changed-only
 wp search-replace "${LIVE/https:/http:}" "$LOCAL" --skip-columns=guid --all-tables --report-changed-only
-# Images stay on the live site (served by tools/local-copy-mu/remote-uploads.php).
+# Serve images from the live site.
 wp search-replace "$LOCAL/wp-content/uploads" "$LIVE/wp-content/uploads" --all-tables --report-changed-only
 
 echo "==> Switching off live-only plugins"

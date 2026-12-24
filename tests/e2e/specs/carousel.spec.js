@@ -1,6 +1,6 @@
 /**
- * The Galerio Carousel block: its editor preview and the carousel on the
- * front end, over the demo site's two collections.
+ * Carousel block: editor preview and front end, using the demo site's two
+ * collections.
  */
 const { test, expect } = require( '@wordpress/e2e-test-utils-playwright' );
 
@@ -11,7 +11,7 @@ test.describe( 'Carousel block', () => {
 	const pages = [];
 
 	/**
-	 * Publish a page holding a carousel and return its address.
+	 * Publish a page with a carousel.
 	 *
 	 * @param {Object} requestUtils Request utilities.
 	 * @param {Object} attributes   Block attributes.

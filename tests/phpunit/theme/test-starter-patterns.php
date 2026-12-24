@@ -6,18 +6,17 @@
  */
 
 /**
- * No Galerio pattern is offered for every new page and post.
+ * Tests that no pattern is offered as a starter for all post types.
  *
- * A pattern with the `core/post-content` block type and no post types is
- * offered in "Choose a pattern" whenever a page or post is made. The work
- * details pattern was, by mistake.
+ * Patterns with the `core/post-content` block type and no post types appear in
+ * "Choose a pattern" for every new page and post.
  *
  * @coversNothing
  */
 class Test_Starter_Patterns extends Galerio_TestCase {
 
 	/**
-	 * The theme's patterns that would be starters are limited to post types.
+	 * Starter patterns are limited to post types.
 	 */
 	public function test_no_starter_for_everything() {
 		$starters = array();

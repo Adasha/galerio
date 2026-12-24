@@ -1,6 +1,6 @@
 <?php
 /**
- * Permissions of Galerio's content types.
+ * Capabilities of Galerio's content types.
  *
  * @package Galerio\Core
  */
@@ -13,45 +13,37 @@ use WP_Role;
 defined( 'ABSPATH' ) || exit;
 
 /**
- * Gives each Galerio content type its own permissions, such as
- * `edit_galerio_profiles` and `publish_galerio_profiles`.
+ * Gives each Galerio content type its own capabilities, e.g.
+ * `edit_galerio_profiles`, instead of the page capabilities it is registered
+ * with.
  *
- * The types are registered with page permissions, so anyone who can edit pages
- * could edit every type, and no one else could edit any. With
- * their own permissions, a role can be allowed to write profiles and works
- * without publishing them, or without touching pages: for example students
- * who submit their own profiles for review.
+ * Names match those of PublishPress Capabilities, so existing roles remain
+ * valid. Administrators and editors are granted all capabilities once. On new
+ * sites, contributors can draft and authors can publish, and contributors can
+ * also upload files. Settings → Galerio access changes these.
  *
- * The names are the ones PublishPress Capabilities uses for the same types, so
- * roles set up with it keep working, with or without it. Administrators and
- * editors are given every permission once, so they keep the access they had.
- * On a new site contributors and authors get what they can do with posts too:
- * contributors draft, authors publish. Contributors can upload files as well,
- * which WordPress doesn't let them do, as a work is little without its images.
- * Settings → Galerio access changes all of it.
- *
- * Roles hold the permissions themselves, so there's no setting to keep in
- * step: the levels here are only names for common sets of them.
+ * Capabilities are stored in the roles. The levels defined here are only names
+ * for common sets.
  */
 final class Type_Capabilities {
 
 	/**
-	 * Option recording which version of the role grants has run.
+	 * Option: version of the role grants last applied.
 	 */
 	const VERSION_OPTION = 'galerio_type_capabilities';
 
 	/**
-	 * Version of the role grants. Raise it to grant again.
+	 * Role grants version. Increment to grant again.
 	 */
 	const VERSION = 1;
 
 	/**
-	 * Roles given every permission.
+	 * Roles granted all capabilities.
 	 */
 	const FULL_ROLES = array( 'administrator', 'editor' );
 
 	/**
-	 * What other roles are given on a new site.
+	 * Default levels of other roles on a new site.
 	 */
 	const DEFAULT_LEVELS = array(
 		'author'      => 'publish',
@@ -59,12 +51,12 @@ final class Type_Capabilities {
 	);
 
 	/**
-	 * Every action a post type has a permission for.
+	 * Actions with a capability.
 	 */
 	const ACTIONS = array( 'edit', 'edit_others', 'edit_private', 'edit_published', 'publish', 'read_private', 'delete', 'delete_others', 'delete_private', 'delete_published' );
 
 	/**
-	 * Levels of access, and the actions each allows.
+	 * Access levels and their allowed actions.
 	 */
 	const LEVELS = array(
 		'none'    => array(),
@@ -75,7 +67,7 @@ final class Type_Capabilities {
 	);
 
 	/**
-	 * Level of a role whose permissions match none of the levels.
+	 * Level of a role whose capabilities match no other level.
 	 */
 	const CUSTOM = 'custom';
 
@@ -88,22 +80,22 @@ final class Type_Capabilities {
 	}
 
 	/**
-	 * Whether Galerio sets the types' permissions.
+	 * Whether Galerio manages the types' capabilities.
 	 *
 	 * @return bool
 	 */
 	public static function enabled() {
 		/**
-		 * Filters whether Galerio gives its content types their own permissions.
-		 * Return false to keep the permissions they're registered with.
+		 * Filters whether Galerio's content types have their own capabilities.
+		 * Return false to keep those they are registered with.
 		 *
-		 * @param bool $enabled Whether to use Galerio's permissions.
+		 * @param bool $enabled Whether to use Galerio's capabilities.
 		 */
 		return (bool) apply_filters( 'galerio_type_capabilities', true );
 	}
 
 	/**
-	 * Give a Galerio post type its own permissions as it is registered.
+	 * Set a Galerio post type's capabilities at registration.
 	 *
 	 * @param array  $args      Registration arguments.
 	 * @param string $post_type Post type.
@@ -122,7 +114,7 @@ final class Type_Capabilities {
 	}
 
 	/**
-	 * Every permission of a post type.
+	 * All capabilities of a post type.
 	 *
 	 * @param string $post_type Post type.
 	 * @return string[]
@@ -139,7 +131,7 @@ final class Type_Capabilities {
 	}
 
 	/**
-	 * The actions a role may take with a post type.
+	 * Actions a role is allowed for a post type.
 	 *
 	 * @param WP_Role $role      Role.
 	 * @param string  $post_type Post type.
@@ -157,11 +149,11 @@ final class Type_Capabilities {
 	}
 
 	/**
-	 * A role's level of access to a post type.
+	 * A role's access level for a post type.
 	 *
 	 * @param WP_Role $role      Role.
 	 * @param string  $post_type Post type.
-	 * @return string One of LEVELS, or CUSTOM when its permissions match none.
+	 * @return string One of LEVELS, or CUSTOM.
 	 */
 	public static function level( WP_Role $role, $post_type ) {
 		$allowed = self::allowed( $role, $post_type );
@@ -176,11 +168,11 @@ final class Type_Capabilities {
 	}
 
 	/**
-	 * Give a role exactly the permissions of a level.
+	 * Set a role's capabilities to those of a level.
 	 *
 	 * @param WP_Role $role      Role.
 	 * @param string  $post_type Post type.
-	 * @param string  $level     One of LEVELS. Anything else changes nothing.
+	 * @param string  $level     One of LEVELS. Other values are ignored.
 	 */
 	public static function set_level( WP_Role $role, $post_type, $level ) {
 		if ( ! isset( self::LEVELS[ $level ] ) ) {
@@ -199,10 +191,10 @@ final class Type_Capabilities {
 	}
 
 	/**
-	 * Give administrators and editors every permission, once per version, and
-	 * on a new site give contributors and authors theirs. A site that has run
-	 * this before has its own arrangements, so those two are left alone there,
-	 * as are roles another plugin has already given access.
+	 * Grant all capabilities to administrators and editors, once per version.
+	 *
+	 * On new sites, also grant contributors and authors their defaults. Existing
+	 * sites, and roles already configured by another plugin, are unchanged.
 	 */
 	public static function grant() {
 		if ( ! self::enabled() || (int) get_option( self::VERSION_OPTION ) >= self::VERSION ) {
@@ -231,7 +223,7 @@ final class Type_Capabilities {
 	}
 
 	/**
-	 * Give contributors and authors their access on a new site.
+	 * Grant contributors and authors their defaults on a new site.
 	 */
 	private static function grant_defaults() {
 		foreach ( self::DEFAULT_LEVELS as $name => $level ) {

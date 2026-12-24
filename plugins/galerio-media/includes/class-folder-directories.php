@@ -1,6 +1,6 @@
 <?php
 /**
- * New uploads saved into their folder's directory.
+ * Upload directories based on folders.
  *
  * @package Galerio\Media
  */
@@ -10,22 +10,18 @@ namespace Galerio\Media;
 defined( 'ABSPATH' ) || exit;
 
 /**
- * When Settings → Media asks for it, a file uploaded into a shared folder is
- * saved in a directory named after the folder's path, so the files on disk
- * are organised like the Media Library: a file uploaded into
- * collections › degree-shows › unpeeled is saved in
- * `uploads/collections/degree-shows/unpeeled/`.
+ * Saves files uploaded into a shared folder in a directory that matches the
+ * folder's path, e.g. `uploads/collections/degree-shows/unpeeled/`. Enabled on
+ * Settings → Media.
  *
- * Personal folders keep WordPress's year and month directories, because their
- * directory would carry the person's name, and file addresses are public.
- *
- * Only new uploads are placed this way. Renaming or moving a folder later
- * doesn't move the files already saved in its directory.
+ * Personal folders keep the year and month directories, since file URLs are
+ * public and would expose the user's name. Existing files are not moved when a
+ * folder is renamed or moved.
  */
 final class Folder_Directories {
 
 	/**
-	 * The upload_dir filter in use for the current upload.
+	 * Active upload_dir filter for the current upload.
 	 *
 	 * @var callable|null
 	 */
@@ -42,11 +38,10 @@ final class Folder_Directories {
 	}
 
 	/**
-	 * A shared folder's directory, below the uploads directory.
+	 * A shared folder's directory, relative to the uploads directory.
 	 *
 	 * @param int $term_id Folder.
-	 * @return string Such as "/collections/degree-shows/unpeeled", or empty
-	 *                for personal folders and folders that don't exist.
+	 * @return string E.g. "/collections/degree-shows/unpeeled", or empty for personal and missing folders.
 	 */
 	public static function path( $term_id ) {
 		$term = get_term( $term_id, Folders::TAXONOMY );
@@ -64,8 +59,7 @@ final class Folder_Directories {
 	}
 
 	/**
-	 * Before an upload is saved: if it's going into a shared folder, point the
-	 * uploads directory at the folder's directory for this one file.
+	 * Set the upload directory for a file uploaded into a shared folder.
 	 *
 	 * @param array $file Uploaded file.
 	 * @return array
@@ -95,7 +89,7 @@ final class Folder_Directories {
 	}
 
 	/**
-	 * After the upload is saved, put the uploads directory back.
+	 * Restore the upload directory after the upload.
 	 *
 	 * @param array $upload Saved upload.
 	 * @return array

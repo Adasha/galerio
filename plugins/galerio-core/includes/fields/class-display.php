@@ -12,7 +12,7 @@ use Galerio\Core\Media\Focal_Point;
 defined( 'ABSPATH' ) || exit;
 
 /**
- * Turns raw field values into escaped HTML.
+ * Converts raw field values to escaped HTML.
  */
 final class Display {
 
@@ -25,7 +25,7 @@ final class Display {
 	 * @return string Escaped HTML, or an empty string.
 	 */
 	public static function render( Field $field, $raw, $object_id ) {
-		// An image is placed by the item it belongs to, e.g. a portrait a little above the middle.
+		// Applies the item type's default focal point.
 		if ( 'image' === $field->type ) {
 			Focal_Point::enter( $object_id );
 		}
@@ -57,10 +57,10 @@ final class Display {
 	}
 
 	/**
-	 * Render each of a multiple field's values separately, for list layouts.
+	 * Render each value of a field separately, for list layouts.
 	 *
 	 * @param Field $field Field.
-	 * @param mixed $raw   Normalised raw value; a single value gives one item.
+	 * @param mixed $raw   Normalised raw value.
 	 * @return string[] Escaped HTML for each non-empty value.
 	 */
 	public static function items( Field $field, $raw ) {
@@ -100,7 +100,7 @@ final class Display {
 
 			case 'embed':
 				$embed = wp_oembed_get( $value );
-				// Embeds of WordPress pages stay hidden without WordPress's script.
+				// WordPress post embeds stay hidden without the host script.
 				$embed = $embed ? wp_maybe_enqueue_oembed_host_js( $embed ) : '';
 				return $embed ? $embed : sprintf( '<a href="%1$s">%1$s</a>', esc_url( $value ) );
 
@@ -134,8 +134,8 @@ final class Display {
 	}
 
 	/**
-	 * Services whose links are shown by name when they have no display text,
-	 * keyed by host without "www.".
+	 * Services shown by name for links without display text, keyed by host
+	 * without "www.".
 	 *
 	 * @var array<string, string>
 	 */
@@ -155,17 +155,17 @@ final class Display {
 	);
 
 	/**
-	 * The service a URL belongs to, such as "Instagram".
+	 * Service name for a URL, e.g. "Instagram".
 	 *
 	 * @param string $url URL.
-	 * @return string Service name, or an empty string for other sites.
+	 * @return string Empty for unknown services.
 	 */
 	public static function service( $url ) {
 		$host = strtolower( (string) wp_parse_url( $url, PHP_URL_HOST ) );
 		$host = preg_replace( '/^(www|m)\./', '', $host );
 
 		/**
-		 * Filters the services whose links are shown by name.
+		 * Filters the services shown by name.
 		 *
 		 * @param array<string, string> $services Service names keyed by host.
 		 */
@@ -175,8 +175,8 @@ final class Display {
 	}
 
 	/**
-	 * The words a link is shown with: its display text, else its service's
-	 * name, else its URL without the scheme.
+	 * Link text: the display text, the service name, or the URL without its
+	 * scheme.
 	 *
 	 * @param array $link Link with url and label.
 	 * @return string Plain text.
@@ -192,7 +192,7 @@ final class Display {
 	}
 
 	/**
-	 * Render a link. Offline links show their text without linking.
+	 * Render a link. Offline links are rendered as text.
 	 *
 	 * @param array $link Link with url, label and offline.
 	 * @return string
@@ -209,7 +209,7 @@ final class Display {
 	}
 
 	/**
-	 * Markup placed between the values of a multiple field.
+	 * Separator between the values of a multiple field.
 	 *
 	 * @param Field $field Field.
 	 * @return string
@@ -219,7 +219,7 @@ final class Display {
 	}
 
 	/**
-	 * A short label for a URL: its host and path, without the scheme.
+	 * Shorten a URL to its host and path.
 	 *
 	 * @param string $url URL.
 	 * @return string

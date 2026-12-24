@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 #
-# Start the test site in CI, trying again when a download fails:
-# WordPress.org's servers answer with an error now and then.
+# Start the test site in CI, with retries for intermittent WordPress.org
+# download errors.
 #
 # Usage: tools/ci-start-wordpress.sh
 

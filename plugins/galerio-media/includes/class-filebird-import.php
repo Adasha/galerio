@@ -1,6 +1,6 @@
 <?php
 /**
- * Import of FileBird's folders.
+ * FileBird import.
  *
  * @package Galerio\Media
  */
@@ -12,26 +12,24 @@ use WP_Error;
 defined( 'ABSPATH' ) || exit;
 
 /**
- * Copies FileBird's folders and the files in them into Galerio's folders.
+ * Copies FileBird's folders and file assignments to Galerio's folders.
  *
- * FileBird keeps its folders in its own tables: `{prefix}fbv` (id, name,
- * parent, ord, created_by) and `{prefix}fbv_attachment_folder` (folder_id,
- * attachment_id). Folders with a `created_by` of 0 are shared; others belong
- * to that person and become their own folders. FileBird itself is left as it
- * was, so the import can be checked before FileBird is switched off.
+ * FileBird's tables are `{prefix}fbv` (id, name, parent, ord, created_by) and
+ * `{prefix}fbv_attachment_folder` (folder_id, attachment_id). Folders with a
+ * `created_by` of 0 are shared; others become personal folders of that user.
+ * FileBird's data is not modified.
  *
- * It can be run again: folders already imported are reused, and files are
- * only ever added to folders.
+ * Repeatable: imported folders are reused, and files are only added.
  */
 final class FileBird_Import {
 
 	/**
-	 * Term meta: the FileBird folder a Galerio folder came from.
+	 * Term meta: source FileBird folder ID.
 	 */
 	const SOURCE = 'galerio_filebird_id';
 
 	/**
-	 * Whether this site has FileBird's tables.
+	 * Whether FileBird's tables exist.
 	 *
 	 * @return bool
 	 */
@@ -49,9 +47,9 @@ final class FileBird_Import {
 	/**
 	 * Run the import.
 	 *
-	 * @param bool $dry_run Count what would happen without changing anything.
-	 * @return array|WP_Error Report with `folders`, `reused`, `files`, `missing`,
-	 *                        `people` and, for a dry run, the same counts as estimates.
+	 * @param bool $dry_run Count the changes without applying them.
+	 * @return array|WP_Error Report with `folders`, `reused`, `files`, `missing` and `people`.
+	 *                        Counts are estimates for a dry run.
 	 */
 	public static function run( $dry_run = false ) {
 		global $wpdb;
@@ -83,7 +81,7 @@ final class FileBird_Import {
 			foreach ( isset( $by_parent[ $parent_id ] ) ? $by_parent[ $parent_id ] : array() as $folder ) {
 				$owner = (int) $folder->created_by;
 
-				// Someone who has since left the site: keep their folders, as shared ones.
+				// The owner no longer exists, so import the folder as shared.
 				if ( $owner && ! get_userdata( $owner ) ) {
 					$owner = 0;
 				}
@@ -133,12 +131,12 @@ final class FileBird_Import {
 	}
 
 	/**
-	 * Make or reuse the Galerio folder for a FileBird folder.
+	 * Create or reuse the Galerio folder for a FileBird folder.
 	 *
 	 * @param object $folder    FileBird folder.
 	 * @param int    $owner     Owner, or 0 for shared.
 	 * @param int    $parent_id Parent Galerio folder, or 0.
-	 * @param array  $report    Report, updated.
+	 * @param array  $report    Report, updated by reference.
 	 * @return int Term ID.
 	 */
 	private static function folder( $folder, $owner, $parent_id, &$report ) {
@@ -173,7 +171,7 @@ final class FileBird_Import {
 		);
 
 		if ( is_wp_error( $term ) ) {
-			// A folder of the same name already in that place is reused.
+			// Reuse an existing sibling folder of the same name.
 			$term_id = (int) $term->get_error_data( 'term_exists' );
 			if ( ! $term_id ) {
 				return 0;

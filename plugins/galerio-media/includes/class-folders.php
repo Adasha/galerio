@@ -13,18 +13,16 @@ use WP_Term;
 defined( 'ABSPATH' ) || exit;
 
 /**
- * Folders for the Media Library, as a hierarchical taxonomy on attachments.
+ * Media Library folders, stored as a hierarchical taxonomy on attachments.
  *
- * There are two kinds:
+ * - Shared folders are visible to everyone who can upload, and managed by
+ *   selected roles.
+ * - Personal folders (optional, Settings → Media) are visible to and managed by
+ *   their owner only. They sit under a hidden root folder per user, so names can
+ *   repeat between users.
  *
- * - Shared folders, which everyone who can upload sees, and editors manage.
- * - Personal folders, when Settings → Media allows them: each person's own,
- *   seen and managed by them alone. They sit under a hidden root folder per
- *   person, so two people (or a person and the shared tree) can use the same
- *   folder names side by side.
- *
- * A file can be in one shared folder and in one of each person's own folders.
- * Folders only organise the library; files stay where they are on disk.
+ * A file can be in one shared folder and in one folder per user. Folders do not
+ * affect file locations on disk, except as described in Folder_Directories.
  */
 final class Folders {
 
@@ -34,17 +32,17 @@ final class Folders {
 	const TAXONOMY = 'galerio_media_folder';
 
 	/**
-	 * Term meta: the folder's owner, a user ID, or 0 for shared folders.
+	 * Term meta: owner's user ID, or 0 for shared folders.
 	 */
 	const OWNER = 'galerio_owner';
 
 	/**
-	 * Term meta: marks a person's hidden root folder.
+	 * Term meta: marks a user's hidden root folder.
 	 */
 	const ROOT = 'galerio_root';
 
 	/**
-	 * Term meta: the folder's position among its siblings.
+	 * Term meta: position among siblings.
 	 */
 	const ORDER = 'galerio_order';
 
@@ -113,7 +111,7 @@ final class Folders {
 	}
 
 	/**
-	 * Whether a person can manage the shared folders.
+	 * Whether a user can manage shared folders.
 	 *
 	 * @param int $user_id User.
 	 * @return bool
@@ -125,12 +123,12 @@ final class Folders {
 			return false;
 		}
 
-		// Administrators always can; otherwise the roles chosen on Settings → Media.
+		// Administrators, or the roles selected on Settings → Media.
 		return in_array( 'administrator', $user->roles, true ) || (bool) array_intersect( $user->roles, Settings::folder_managers() );
 	}
 
 	/**
-	 * A folder's owner: a user ID, or 0 for a shared folder.
+	 * A folder's owner: a user ID, or 0 for shared folders.
 	 *
 	 * @param int $term_id Folder.
 	 * @return int
@@ -140,10 +138,10 @@ final class Folders {
 	}
 
 	/**
-	 * A person's hidden root folder, which holds their own folders.
+	 * A user's hidden root folder.
 	 *
 	 * @param int  $user_id User.
-	 * @param bool $create  Whether to make it if it doesn't exist.
+	 * @param bool $create  Whether to create it if missing.
 	 * @return int Term ID, or 0.
 	 */
 	public static function user_root( $user_id, $create = false ) {
@@ -197,11 +195,11 @@ final class Folders {
 	}
 
 	/**
-	 * Show people only the shared folders and their own, in folder lists:
-	 * the REST API (which the folder tree uses) and the folders screen.
+	 * Limit folder lists in the REST API and admin screen to shared folders and
+	 * the user's own.
 	 *
-	 * Only lists are narrowed. Lookups by ID, such as which folders a file is
-	 * in, see every folder, so filing never drops anyone else's.
+	 * Lookups by ID are not limited, so that assigning folders preserves those
+	 * of other users.
 	 *
 	 * @param array $args get_terms() or REST query arguments.
 	 * @return array
@@ -237,7 +235,7 @@ final class Folders {
 	}
 
 	/**
-	 * Scope the folder list on the folders admin screen.
+	 * Limit the folder list on the admin screen.
 	 *
 	 * @param array    $args       get_terms() arguments.
 	 * @param string[] $taxonomies Taxonomies.
@@ -254,15 +252,14 @@ final class Folders {
 	}
 
 	/**
-	 * Per-folder permissions: shared folders are managed by the roles chosen on
-	 * Settings → Media (editors by default), personal
-	 * ones by their owners only, and anyone who can upload can file into the
-	 * folders they can see.
+	 * Map per-folder capabilities. Shared folders are managed by the roles
+	 * selected on Settings → Media, personal ones by their owner. Users who can
+	 * upload can assign files to any folder visible to them.
 	 *
 	 * @param string[] $caps    Primitive capabilities.
-	 * @param string   $cap     Capability asked for.
+	 * @param string   $cap     Requested capability.
 	 * @param int      $user_id User.
-	 * @param array    $args    Extra arguments; the term ID first.
+	 * @param array    $args    Extra arguments; the first is the term ID.
 	 * @return string[]
 	 */
 	public static function map_meta_cap( $caps, $cap, $user_id, $args ) {
@@ -294,12 +291,12 @@ final class Folders {
 	}
 
 	/**
-	 * Before a folder is added: personal folders must be allowed, and a shared
-	 * folder needs someone who manages them.
+	 * Validate a new folder: personal folders must be enabled, and shared ones
+	 * require permission to manage them.
 	 *
 	 * @param string|WP_Error $term     Folder name.
 	 * @param string          $taxonomy Taxonomy.
-	 * @param array           $args     Arguments, including `parent` and Galerio's `galerio_owner`.
+	 * @param array           $args     Arguments, including `parent` and `galerio_owner`.
 	 * @return string|WP_Error
 	 */
 	public static function check_new( $term, $taxonomy, $args = array() ) {
@@ -323,7 +320,7 @@ final class Folders {
 	}
 
 	/**
-	 * A new folder takes its parent's owner.
+	 * Set a new folder's owner to that of its parent.
 	 *
 	 * @param int   $term_id Folder.
 	 * @param int   $tt_id   Term taxonomy ID.
@@ -341,18 +338,18 @@ final class Folders {
 	}
 
 	/**
-	 * Put a file in a folder, taking it out of any other folder in the same
-	 * space (the shared folders, or the folder owner's own).
+	 * Assign a file to a folder, replacing any other folder in the same space
+	 * (shared, or the owner's).
 	 *
 	 * @param int $attachment_id File.
-	 * @param int $term_id       Folder, or 0 to take it out of the shared folders.
-	 * @param int $owner         With $term_id 0: whose folders to take it out of.
+	 * @param int $term_id       Folder, or 0 to remove the file from its folder.
+	 * @param int $owner         With $term_id 0: owner of the space to remove it from, or 0 for shared.
 	 * @return bool
 	 */
 	public static function file( $attachment_id, $term_id, $owner = 0 ) {
 		$owner = $term_id ? self::owner( $term_id ) : (int) $owner;
 
-		// All the file's folders, including other people's, so theirs are kept.
+		// Includes other users' folders, which must be preserved.
 		$current = wp_get_object_terms(
 			$attachment_id,
 			self::TAXONOMY,
@@ -381,14 +378,14 @@ final class Folders {
 	}
 
 	/**
-	 * Move a folder, with the folders inside it, into another folder of the
-	 * same space, or to the top of its space with $parent_id 0.
+	 * Move a folder and its descendants within its space, or to the top level
+	 * with $parent_id 0.
 	 *
-	 * Shared folders move within the shared folders, by the people who manage
-	 * them; personal folders within their owner's, by their owner.
+	 * Requires permission to manage the folder. Folders cannot move between
+	 * shared and personal spaces.
 	 *
 	 * @param int $term_id   Folder.
-	 * @param int $parent_id New parent folder, or 0 for the top of the folder's space.
+	 * @param int $parent_id New parent folder, or 0 for the top level.
 	 * @return true|WP_Error
 	 */
 	public static function move( $term_id, $parent_id ) {
@@ -406,7 +403,7 @@ final class Folders {
 			return new WP_Error( 'galerio_media_folder_space', __( 'Shared folders can only move among shared folders, and your own among yours.', 'galerio-media' ), array( 'status' => 400 ) );
 		}
 
-		// Not into itself, nor into a folder inside it.
+		// Prevent moving a folder into itself or a descendant.
 		for ( $id = (int) $parent_id; $id; $id = (int) get_term_field( 'parent', $id, self::TAXONOMY ) ) {
 			if ( (int) $term_id === $id ) {
 				return new WP_Error( 'galerio_media_folder_loop', __( 'A folder can’t go inside itself.', 'galerio-media' ), array( 'status' => 400 ) );
@@ -428,11 +425,11 @@ final class Folders {
 	}
 
 	/**
-	 * A tax query narrowing files to a folder the current person may use, or to
-	 * files in no shared folder.
+	 * Tax query for files in a folder visible to the current user, or in no
+	 * shared folder.
 	 *
-	 * @param int|string $folder A folder ID, "unfiled", or 0 for all files.
-	 * @return array|null Tax query, or null to leave the files as they are.
+	 * @param int|string $folder Folder ID, "unfiled", or 0 for all files.
+	 * @return array|null Tax query, or null for no restriction.
 	 */
 	public static function tax_query( $folder ) {
 		if ( 'unfiled' === $folder ) {
@@ -471,7 +468,7 @@ final class Folders {
 	}
 
 	/**
-	 * A folder choice from a request: "unfiled", or a folder ID (0 for none).
+	 * Parse a folder parameter: "unfiled", or a folder ID (0 for none).
 	 *
 	 * @param mixed $value Raw value.
 	 * @return int|string
@@ -483,8 +480,7 @@ final class Folders {
 	}
 
 	/**
-	 * The folders a person sees, as a flat list in tree order, each with its
-	 * depth, for dropdowns.
+	 * Folders visible to a user, as a flat list in tree order for dropdowns.
 	 *
 	 * @param int $user_id User.
 	 * @return array[] Each with `id`, `name`, `depth` and `owner`.
@@ -518,7 +514,7 @@ final class Folders {
 			usort(
 				$list,
 				function ( $a, $b ) {
-					// A person's own folders come before the shared ones.
+					// Personal folders before shared ones.
 					$root = (int) (bool) get_term_meta( $b->term_id, self::ROOT, true ) - (int) (bool) get_term_meta( $a->term_id, self::ROOT, true );
 					if ( $root ) {
 						return $root;

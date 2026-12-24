@@ -1,6 +1,6 @@
 <?php
 /**
- * New items waiting for review.
+ * Review of new items.
  *
  * @package Galerio\Review
  */
@@ -14,9 +14,9 @@ use WP_Post;
 defined( 'ABSPATH' ) || exit;
 
 /**
- * Reviews items submitted for the first time. These are WordPress's own pending
- * posts and stay so: approving one publishes it, as the editor's Publish button
- * does, and sending it back makes it a draft again with a note for its author.
+ * Reviews items submitted for the first time, which are core pending posts.
+ * Approval publishes the item; returning it sets it to draft, with a note for
+ * its author.
  */
 final class Submissions {
 
@@ -28,7 +28,7 @@ final class Submissions {
 	}
 
 	/**
-	 * Everything in a new item that a reviewer should see.
+	 * Parts of a new item to show the reviewer.
 	 *
 	 * @param WP_Post $post Item.
 	 * @return array<string, mixed> Values by part.
@@ -46,7 +46,8 @@ final class Submissions {
 	}
 
 	/**
-	 * A fingerprint of a new item, so a reviewer publishes what they were shown.
+	 * Hash of a new item's content, to detect edits made after the reviewer
+	 * loaded it.
 	 *
 	 * @param WP_Post $post Item.
 	 * @return string
@@ -56,10 +57,10 @@ final class Submissions {
 	}
 
 	/**
-	 * Publish a new item, or schedule it when it's dated in the future.
+	 * Publish a new item, or schedule it if its date is in the future.
 	 *
 	 * @param int    $post_id Item.
-	 * @param string $version The version() the reviewer was shown.
+	 * @param string $version version() shown to the reviewer.
 	 * @return true|WP_Error
 	 */
 	public static function approve( $post_id, $version ) {
@@ -77,10 +78,10 @@ final class Submissions {
 	}
 
 	/**
-	 * Send a new item back to its author to work on.
+	 * Return a new item to its author.
 	 *
 	 * @param int    $post_id Item.
-	 * @param string $note    What needs doing.
+	 * @param string $note    Reviewer's note.
 	 * @return true|WP_Error
 	 */
 	public static function send_back( $post_id, $note = '' ) {
@@ -96,7 +97,7 @@ final class Submissions {
 	}
 
 	/**
-	 * A note has been dealt with once the item is submitted again or published.
+	 * Remove the note once the item is resubmitted or published.
 	 *
 	 * @param string  $new_status New status.
 	 * @param string  $old_status Old status.
@@ -109,7 +110,7 @@ final class Submissions {
 	}
 
 	/**
-	 * Why the current user can't review an item now, if they can't.
+	 * Reason the current user cannot review an item, if any.
 	 *
 	 * @param int $post_id Item.
 	 * @return WP_Error|null

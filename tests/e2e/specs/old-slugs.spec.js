@@ -1,5 +1,5 @@
 /**
- * A published item whose slug changes: visitors with the old address.
+ * Redirects from a published item's previous slug.
  */
 const { test, expect } = require( '@wordpress/e2e-test-utils-playwright' );
 

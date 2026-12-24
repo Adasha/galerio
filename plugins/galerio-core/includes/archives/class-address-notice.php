@@ -13,18 +13,16 @@ use Galerio\Core\Fields\Edit_Screen;
 defined( 'ABSPATH' ) || exit;
 
 /**
- * Warns about a page or post at the same address as the list of works,
- * profiles, collections or articles: while editing it, and on Settings →
- * Galerio content types, where a list can be moved to its address.
+ * Warns about a page or post at the same address as a content type archive, in
+ * the editor and on Settings → Galerio content types.
  *
- * WordPress answers such an address with the archive, so visitors can't reach
- * the page. It gives no warning, and showing the page instead would break the
- * archive's own links.
+ * WordPress resolves such an address to the archive without a warning, which
+ * makes the page unreachable.
  */
 final class Address_Notice {
 
 	/**
-	 * Post types whose items can share an archive's address.
+	 * Post types that can share an archive's address.
 	 */
 	const TYPES = array( 'page', 'post' );
 
@@ -36,7 +34,7 @@ final class Address_Notice {
 	}
 
 	/**
-	 * Load the editor script, with the archives' names and addresses.
+	 * Enqueue the editor script with the archives' names and addresses.
 	 */
 	public static function enqueue() {
 		if ( ! in_array( Edit_Screen::edited_type(), self::TYPES, true ) ) {
@@ -62,7 +60,7 @@ final class Address_Notice {
 			'window.galerioAddressNotice = ' . wp_json_encode(
 				array(
 					'archives'  => $archives,
-					// The home page is shown at the site's own address, whatever its slug.
+					// The front page's address does not depend on its slug.
 					'frontPage' => 'page' === get_option( 'show_on_front' ) ? (int) get_option( 'page_on_front' ) : 0,
 				)
 			) . ';',
@@ -71,9 +69,9 @@ final class Address_Notice {
 	}
 
 	/**
-	 * The archives' names and addresses.
+	 * Archive names and addresses.
 	 *
-	 * @return array[] None with plain permalinks, where addresses can't clash.
+	 * @return array[] Empty with plain permalinks, where addresses cannot conflict.
 	 */
 	public static function archives() {
 		$archives = array();
@@ -98,9 +96,9 @@ final class Address_Notice {
 	}
 
 	/**
-	 * The published pages and posts hidden by an archive.
+	 * Published pages and posts hidden by an archive.
 	 *
-	 * @return array[] Each a `post` and the `archive` hiding it.
+	 * @return array[] Each with the `post` and the `archive` hiding it.
 	 */
 	public static function hidden() {
 		$hidden = array();
@@ -116,7 +114,7 @@ final class Address_Notice {
 			);
 
 			foreach ( $posts as $post ) {
-				// Leaves out the home page and pages below another page.
+				// Excludes the front page and child pages.
 				if ( untrailingslashit( get_permalink( $post ) ) === untrailingslashit( $archive['url'] ) ) {
 					$hidden[] = array(
 						'post'    => $post,
@@ -130,7 +128,7 @@ final class Address_Notice {
 	}
 
 	/**
-	 * Show a notice for each hidden page, with a link to edit it.
+	 * Show a notice with an edit link for each hidden page.
 	 */
 	public static function render() {
 		foreach ( self::hidden() as $found ) {

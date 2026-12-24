@@ -1,5 +1,5 @@
 /**
- * The collection card and work details patterns.
+ * Collection card and work details patterns.
  */
 const { test, expect } = require( '@wordpress/e2e-test-utils-playwright' );
 
@@ -31,7 +31,7 @@ test.describe( 'Theme patterns', () => {
 
 		try {
 			await page.goto( work.link );
-			// The details table, and the labels and mediums table below the work.
+			// Details table, and the labels and mediums table below the work.
 			const details = page.locator( 'div.galerio-details' );
 			const terms = page.locator( 'aside.galerio-details' );
 			await expect(

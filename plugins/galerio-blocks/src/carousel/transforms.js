@@ -1,8 +1,7 @@
 /**
- * Transforms between the carousel and a Query Loop, both ways, and from the
- * two prototypes this block replaces: the Post Slider
- * (`post-slider-block/slider`) and the Query Carousel (`custom/query-carousel`).
- * The prototypes' are offered while their plugin is still active.
+ * Transforms between the carousel and a Query Loop, and from two prototype
+ * blocks it replaces: the Post Slider (`post-slider-block/slider`) and the Query
+ * Carousel (`custom/query-carousel`), while their plugins are active.
  */
 import { createBlock } from '@wordpress/blocks';
 
@@ -16,10 +15,9 @@ const POSITIONS = {
 };
 
 /**
- * The order of a carousel's related items, as a Query Loop's
- * `galerioRelatedOrder`.
+ * Convert a carousel's order to a Query Loop's `galerioRelatedOrder`.
  *
- * @param {string} orderBy The carousel's order.
+ * @param {string} orderBy Carousel's order.
  * @return {string} "saved", "random" or "query".
  */
 function relatedOrder( orderBy ) {
@@ -30,11 +28,10 @@ function relatedOrder( orderBy ) {
 }
 
 /**
- * A Query Loop that shows what a carousel's own query shows: the same items
- * in a grid of the slide design, or the theme's card for the type, or else
- * image and title.
+ * Build a Query Loop equivalent to a carousel's own query. Items use the
+ * carousel's slide part, the theme's card for the type, or an image and title.
  *
- * @param {Object} attributes The carousel's attributes.
+ * @param {Object} attributes Carousel's attributes.
  * @return {Object} A core/query block.
  */
 function queryFromCarousel( attributes ) {
@@ -54,7 +51,7 @@ function queryFromCarousel( attributes ) {
 	};
 
 	if ( attributes.taxonomy && attributes.terms.length ) {
-		// WordPress 7.0's format, which the editor reads.
+		// WordPress 7.0 format, required by the editor.
 		query.taxQuery = {
 			include: { [ attributes.taxonomy ]: attributes.terms },
 		};
@@ -107,8 +104,7 @@ function queryFromCarousel( attributes ) {
 const transforms = {
 	from: [
 		{
-			// Wrap the Query Loop: its items become the slides, in its own
-			// design. A grid keeps as many items in view as it had columns.
+			// Wrap the Query Loop. A grid's column count becomes the number of slides in view.
 			type: 'block',
 			blocks: [ 'core/query' ],
 			transform: ( attributes, innerBlocks ) => {
@@ -154,7 +150,7 @@ const transforms = {
 						attributes.showReadMore === false
 							? ''
 							: ( attributes.readMoreText ?? 'Read More' ),
-					// Fade is the only one of its six transitions kept.
+					// Only fade is supported, of the six original transitions.
 					transition:
 						attributes.transition === 'fade' ? 'fade' : 'slide',
 					autoplay: attributes.autoplay ?? false,
@@ -187,9 +183,8 @@ const transforms = {
 	],
 	to: [
 		{
-			// Unwrap the carousel's Query Loop, or make one from the
-			// carousel's own query. Items picked by hand have no Query Loop
-			// equivalent, so that carousel isn't offered the change.
+			// Unwrap the carousel's Query Loop, or build one from its own query. Not offered for
+			// manually selected items, which have no Query Loop equivalent.
 			type: 'block',
 			blocks: [ 'core/query' ],
 			isMatch: ( attributes, block ) =>

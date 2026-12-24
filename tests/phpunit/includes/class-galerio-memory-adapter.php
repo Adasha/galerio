@@ -9,8 +9,8 @@ use Galerio\Core\Fields\Adapter;
 use Galerio\Core\Fields\Field;
 
 /**
- * Keeps values in memory. The simplest correct adapter: it checks that the
- * contract tests themselves are sound, and backs the registry tests.
+ * Minimal adapter that stores values in memory. Validates the contract tests and
+ * backs the registry tests.
  */
 class Galerio_Memory_Adapter implements Adapter {
 

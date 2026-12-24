@@ -9,7 +9,7 @@ use Galerio\Core\Aliases\Aliases;
 use Galerio\Core\Aliases\Old_Slugs;
 
 /**
- * Redirects from an item's old slug.
+ * Tests redirects from an item's old slug.
  *
  * @covers \Galerio\Core\Aliases\Old_Slugs
  */
@@ -19,8 +19,8 @@ class Test_Old_Slugs extends Galerio_TestCase {
 	 * Publish an item, then change its slug.
 	 *
 	 * @param string $type   Post type.
-	 * @param string $status Status it has throughout.
-	 * @return array{0: int, 1: string} ID and old address, in its query form.
+	 * @param string $status Post status.
+	 * @return array{0: int, 1: string} ID and old address, as a query string.
 	 */
 	private function renamed( $type, $status = 'publish' ) {
 		$id  = self::factory()->post->create(
@@ -43,7 +43,7 @@ class Test_Old_Slugs extends Galerio_TestCase {
 	}
 
 	/**
-	 * The types WordPress doesn't cover.
+	 * Post types not covered by WordPress.
 	 *
 	 * @return array<string, array{0: string}>
 	 */
@@ -56,7 +56,7 @@ class Test_Old_Slugs extends Galerio_TestCase {
 	}
 
 	/**
-	 * An old address leads to the item's new one.
+	 * An old address resolves to the item's current one.
 	 *
 	 * @dataProvider data_types
 	 *
@@ -72,7 +72,7 @@ class Test_Old_Slugs extends Galerio_TestCase {
 	}
 
 	/**
-	 * WordPress looks after profiles, so their slug is recorded once.
+	 * WordPress handles profiles, so their slug is recorded only once.
 	 */
 	public function test_profiles_are_left_to_wordpress() {
 		list( $id, $old ) = $this->renamed( 'galerio_profile' );
@@ -83,7 +83,7 @@ class Test_Old_Slugs extends Galerio_TestCase {
 	}
 
 	/**
-	 * A slug changed twice, then put back, keeps only the others.
+	 * A slug that is restored is removed from the old slugs.
 	 */
 	public function test_a_slug_put_back_is_not_an_old_one() {
 		list( $id ) = $this->renamed( 'galerio_work' );
@@ -99,7 +99,7 @@ class Test_Old_Slugs extends Galerio_TestCase {
 	}
 
 	/**
-	 * A draft's slug was never public.
+	 * Drafts' slugs are not recorded.
 	 */
 	public function test_drafts_are_not_recorded() {
 		list( $id ) = $this->renamed( 'galerio_work', 'draft' );
@@ -108,7 +108,7 @@ class Test_Old_Slugs extends Galerio_TestCase {
 	}
 
 	/**
-	 * An item that is no longer public doesn't give its address away.
+	 * Old addresses of unpublished items are not resolved.
 	 */
 	public function test_unpublished_items_are_not_found() {
 		list( $id, $old ) = $this->renamed( 'galerio_work' );
@@ -125,7 +125,7 @@ class Test_Old_Slugs extends Galerio_TestCase {
 	}
 
 	/**
-	 * A new item at the old address wins.
+	 * Current content at an old address takes precedence.
 	 */
 	public function test_an_item_now_at_the_address_wins() {
 		list( , $old ) = $this->renamed( 'galerio_work' );
@@ -143,7 +143,7 @@ class Test_Old_Slugs extends Galerio_TestCase {
 	}
 
 	/**
-	 * A nested item is found by its own part of the address.
+	 * A nested item is found by its own slug.
 	 */
 	public function test_nested_item() {
 		$parent = self::factory()->post->create(
@@ -173,7 +173,7 @@ class Test_Old_Slugs extends Galerio_TestCase {
 	}
 
 	/**
-	 * Another plugin may manage redirects.
+	 * Redirects can be disabled in the settings.
 	 */
 	public function test_follows_the_redirect_setting() {
 		list( , $old ) = $this->renamed( 'galerio_work' );

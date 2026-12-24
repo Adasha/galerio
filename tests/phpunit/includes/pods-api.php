@@ -1,12 +1,12 @@
 <?php
 /**
- * Stand-in for the Pods plugin's API, for Test_Pods_Notice.
+ * Stub of the Pods API, for Test_Pods_Notice.
  *
  * @package Galerio\Tests
  */
 
 /**
- * Pods' API, which knows the pods the test lists.
+ * Stub API object, using the pods defined by the test.
  *
  * @return object
  */
@@ -15,7 +15,7 @@ function pods_api() {
 		/**
 		 * Whether a pod exists.
 		 *
-		 * @param array $params Its name.
+		 * @param array $params Parameters, including the name.
 		 * @return bool
 		 */
 		public function pod_exists( $params ) {

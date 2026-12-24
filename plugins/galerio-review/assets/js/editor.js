@@ -1,8 +1,8 @@
 /**
- * The editor, on a held change, or an item that was sent back or flagged: says what's being edited, offers the item's
- * taxonomies, and words deleting the change as discarding it.
+ * Editor integration for held changes and for returned or flagged items: shows a
+ * notice, provides the item's taxonomies and relabels deletion as discarding.
  *
- * Settings come from `window.galerioReviewEditor`, added by the Editor class.
+ * Settings come from `window.galerioReviewEditor` (Editor class).
  *
  * @param {Object} wp   WordPress's scripts.
  * @param {Object} data Settings from the server.
@@ -19,10 +19,10 @@
 	const { __, sprintf } = wp.i18n;
 
 	/**
-	 * Count a change among the types of its item's taxonomies.
+	 * Add the change type to its item's taxonomies.
 	 *
-	 * @param {Object} taxonomies The REST API's list.
-	 * @return {Object} The same list.
+	 * @param {Object} taxonomies Taxonomies from the REST API.
+	 * @return {Object} Modified taxonomies.
 	 */
 	function withChange( taxonomies ) {
 		Object.values( taxonomies || {} ).forEach( ( taxonomy ) => {
@@ -42,11 +42,11 @@
 	}
 
 	/**
-	 * Make the editor treat a change as the item it's for.
+	 * Make the editor treat a change as its item.
 	 */
 	function actAsItem() {
-		// The taxonomies aren't registered for changes on the server, where that
-		// would alter archives, so the editor is told of them here.
+		// The taxonomies are not registered for changes on the server, as that would alter
+		// archives, so add them to the response here.
 		wp.apiFetch.use( async ( options, next ) => {
 			const result = await next( options );
 			const isList = /^\/?wp\/v2\/taxonomies(\?|$)/.test(
@@ -67,7 +67,7 @@
 			return withChange( result );
 		} );
 
-		// WordPress puts the title in place of %s.
+		// WordPress replaces %s with the title.
 		const discard =
 			/* translators: %s: an item's title. */
 			__(
@@ -92,10 +92,10 @@
 	}
 
 	/**
-	 * What to tell the person above the content.
+	 * Notice shown above the content.
 	 *
-	 * @param {string} status The change's status, as saved.
-	 * @return {Object} The notice's kind and text.
+	 * @param {string} status Saved status of the change.
+	 * @return {Object} Notice status and text.
 	 */
 	function message( status ) {
 		if ( 'pending' === status ) {
@@ -142,8 +142,8 @@
 	}
 
 	/**
-	 * Save what's been edited, and show the change on the item's page in a new
-	 * tab. The tab is opened first, as browsers block one opened later.
+	 * Save edits and open the preview in a new tab. The tab is opened first to
+	 * avoid popup blocking.
 	 */
 	async function preview() {
 		const tab = window.open( '', '_blank' );
@@ -164,9 +164,9 @@
 	}
 
 	/**
-	 * Keeps the notice in step with the change.
+	 * Keeps the notice in sync with the change.
 	 *
-	 * @return {null} Nothing of its own.
+	 * @return {null} Renders nothing.
 	 */
 	function ChangeNotice() {
 		const status = useSelect(
@@ -181,13 +181,13 @@
 				return;
 			}
 
-			// A new item has only its note to show.
+			// New items only show the reviewer's note.
 			if ( ! data.isChange && 'draft' !== status ) {
 				removeNotice( 'galerio-review-change' );
 				return;
 			}
 
-			// A note is dealt with once the change has been submitted again.
+			// The note no longer applies after resubmission.
 			if ( 'pending' === status ) {
 				data.sentBack = null;
 			}
@@ -224,7 +224,7 @@
 	/**
 	 * Shows the item's flag.
 	 *
-	 * @return {null} Nothing of its own.
+	 * @return {null} Renders nothing.
 	 */
 	function FlagNotice() {
 		const { createWarningNotice } = useDispatch( 'core/notices' );

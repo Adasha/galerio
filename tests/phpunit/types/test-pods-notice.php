@@ -8,21 +8,21 @@
 use Galerio\Core\Types\Pods_Notice;
 
 /**
- * Administrators are warned while Pods defines Galerio's types too.
+ * Tests the warning about Pods definitions of Galerio's types.
  *
  * @covers \Galerio\Core\Types\Pods_Notice
  */
 class Test_Pods_Notice extends Galerio_TestCase {
 
 	/**
-	 * Pods that exist.
+	 * Existing pods.
 	 *
 	 * @var string[]
 	 */
 	public static $pods = array();
 
 	/**
-	 * Load the stand-in for Pods.
+	 * Load the Pods stub.
 	 */
 	public static function set_up_before_class() {
 		parent::set_up_before_class();
@@ -30,9 +30,9 @@ class Test_Pods_Notice extends Galerio_TestCase {
 	}
 
 	/**
-	 * The notice as someone sees it.
+	 * Render the notice for a role.
 	 *
-	 * @param string $role Their role.
+	 * @param string $role Role.
 	 * @return string
 	 */
 	private function notice( $role ) {
@@ -42,7 +42,7 @@ class Test_Pods_Notice extends Galerio_TestCase {
 	}
 
 	/**
-	 * It shows to people who can switch plugins off.
+	 * Users who can deactivate plugins see the notice.
 	 */
 	public function test_warns_administrators() {
 		self::$pods = array( 'galerio_work' );
@@ -52,7 +52,7 @@ class Test_Pods_Notice extends Galerio_TestCase {
 	}
 
 	/**
-	 * Pods may be there for other things, without any of Galerio's types.
+	 * No notice is shown when Pods defines none of Galerio's types.
 	 */
 	public function test_quiet_when_pods_is_for_something_else() {
 		self::$pods = array( 'recipe' );

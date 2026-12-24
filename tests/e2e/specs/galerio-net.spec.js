@@ -1,5 +1,5 @@
 /**
- * The galerio.net child theme: its Documentation page template.
+ * galerio.net child theme: Documentation page template.
  */
 const { test, expect } = require( '@wordpress/e2e-test-utils-playwright' );
 
@@ -57,7 +57,7 @@ test.describe( 'galerio.net theme', () => {
 		page,
 		request,
 	} ) => {
-		// The Documentation template has its own sticky menu beside the site header's.
+		// The Documentation template has a sticky menu in addition to the site header's.
 		const login = await request.post( '/wp-login.php', {
 			form: { log: 'admin', pwd: 'password' },
 		} );
@@ -87,7 +87,7 @@ test.describe( 'galerio.net theme', () => {
 			);
 			await expect( open ).toBeVisible();
 
-			// Where the page's other links sit, the open menu is on top.
+			// The open menu is above the page's other links.
 			const showingThrough = await page.evaluate(
 				() =>
 					[

@@ -10,7 +10,7 @@ use Galerio\Core\Roles\Access_Page;
 use Galerio\Core\Roles\Type_Capabilities;
 
 /**
- * Galerio's content types have their own permissions.
+ * Tests the capabilities of Galerio's content types.
  *
  * @covers \Galerio\Core\Roles\Type_Capabilities
  * @covers \Galerio\Core\Roles\Access_Page
@@ -18,7 +18,8 @@ use Galerio\Core\Roles\Type_Capabilities;
 class Test_Type_Capabilities extends Galerio_TestCase {
 
 	/**
-	 * Each type's permissions are named after it, as PublishPress Capabilities names them.
+	 * Capability names are based on the type, matching PublishPress
+	 * Capabilities.
 	 */
 	public function test_types_have_their_own_permissions() {
 		$cap = get_post_type_object( 'galerio_profile' )->cap;
@@ -31,7 +32,7 @@ class Test_Type_Capabilities extends Galerio_TestCase {
 	}
 
 	/**
-	 * Administrators and editors keep full access.
+	 * Administrators and editors have full access.
 	 */
 	public function test_administrators_and_editors_have_every_permission() {
 		foreach ( array( 'administrator', 'editor' ) as $role ) {
@@ -44,8 +45,8 @@ class Test_Type_Capabilities extends Galerio_TestCase {
 	}
 
 	/**
-	 * A role can edit its own published profile without being able to publish,
-	 * and without any access to pages.
+	 * A role can edit its own published profile without publishing or page
+	 * access.
 	 */
 	public function test_editing_without_publishing() {
 		$role = add_role(
@@ -78,7 +79,7 @@ class Test_Type_Capabilities extends Galerio_TestCase {
 	}
 
 	/**
-	 * The grant runs once per version, so roles changed afterwards stay changed.
+	 * Grants run once per version, preserving later changes to roles.
 	 */
 	public function test_grant_runs_once() {
 		$editor = get_role( 'editor' );
@@ -93,7 +94,7 @@ class Test_Type_Capabilities extends Galerio_TestCase {
 	}
 
 	/**
-	 * Clear a role's Galerio permissions, as on a site new to Galerio.
+	 * Remove a role's Galerio capabilities, as on a new site.
 	 *
 	 * @param string $name Role.
 	 * @return WP_Role
@@ -109,7 +110,7 @@ class Test_Type_Capabilities extends Galerio_TestCase {
 	}
 
 	/**
-	 * On a new site contributors draft and authors publish, as with posts.
+	 * On a new site, contributors can draft and authors can publish.
 	 */
 	public function test_new_site_defaults() {
 		$this->clear( 'contributor' )->remove_cap( 'upload_files' );
@@ -129,7 +130,7 @@ class Test_Type_Capabilities extends Galerio_TestCase {
 	}
 
 	/**
-	 * A site already running Galerio keeps its roles as they are.
+	 * Roles on existing sites are unchanged.
 	 */
 	public function test_existing_site_is_left_alone() {
 		$this->clear( 'contributor' )->remove_cap( 'upload_files' );
@@ -142,7 +143,7 @@ class Test_Type_Capabilities extends Galerio_TestCase {
 	}
 
 	/**
-	 * A role another plugin has given access isn't widened to every type.
+	 * Roles already configured by another plugin do not receive the defaults.
 	 */
 	public function test_defaults_respect_access_already_given() {
 		$role = $this->clear( 'contributor' );
@@ -155,7 +156,7 @@ class Test_Type_Capabilities extends Galerio_TestCase {
 	}
 
 	/**
-	 * Every level reads back as itself, whichever it replaces.
+	 * Setting any level over any other is read back correctly.
 	 */
 	public function test_levels_round_trip() {
 		$role = $this->clear( 'contributor' );
@@ -168,8 +169,8 @@ class Test_Type_Capabilities extends Galerio_TestCase {
 	}
 
 	/**
-	 * Saving the page changes what was chosen, keeps custom permissions and
-	 * ignores administrators, unknown levels and roles left out.
+	 * Saving applies the selected levels, keeps custom capabilities, and ignores
+	 * administrators, unknown levels and omitted roles.
 	 */
 	public function test_saving_access() {
 		$contributor = $this->clear( 'contributor' );

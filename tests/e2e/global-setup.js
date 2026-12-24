@@ -1,5 +1,5 @@
 /**
- * Log in once as admin and save the session for every test.
+ * Log in once as administrator and reuse the session in all tests.
  */
 const { request } = require( '@playwright/test' );
 const { RequestUtils } = require( '@wordpress/e2e-test-utils-playwright' );

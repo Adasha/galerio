@@ -8,14 +8,14 @@
 use Galerio\Core\Fields\Check;
 
 /**
- * The check finds two-way relationships whose sides disagree.
+ * Tests detection of two-way relationships whose sides disagree.
  *
  * @covers \Galerio\Core\Fields\Check
  */
 class Test_Check extends Galerio_TestCase {
 
 	/**
-	 * Make an item.
+	 * Create an item.
 	 *
 	 * @param string $object_name Object name.
 	 * @return int
@@ -30,7 +30,7 @@ class Test_Check extends Galerio_TestCase {
 	}
 
 	/**
-	 * Links saved through the field API agree on both sides.
+	 * Links saved through the field API are consistent.
 	 */
 	public function test_saved_values_pass() {
 		galerio_fields()->save( galerio_fields()->get( 'work.creator' ), $this->item( 'work' ), $this->item( 'profile' ) );
@@ -40,7 +40,7 @@ class Test_Check extends Galerio_TestCase {
 	}
 
 	/**
-	 * A list the other side doesn't return is a problem.
+	 * A one-sided link is reported as a problem.
 	 */
 	public function test_one_way_link() {
 		$work = $this->item( 'work' );
@@ -54,7 +54,7 @@ class Test_Check extends Galerio_TestCase {
 	}
 
 	/**
-	 * Links to items that no longer exist are counted, as a note.
+	 * Links to missing items are reported as a note.
 	 */
 	public function test_missing_links_are_a_note() {
 		$profile = $this->item( 'profile' );

@@ -1,5 +1,5 @@
 /**
- * Galerio's feed and sitemap settings on Settings → Reading.
+ * Feed and sitemap settings on Settings → Reading.
  */
 const { test, expect } = require( '@wordpress/e2e-test-utils-playwright' );
 
@@ -40,7 +40,7 @@ test.describe( 'Feed and sitemap settings', () => {
 		await expect( role ).toBeChecked();
 		await expect( users ).toBeChecked();
 
-		// The sitemap index leaves them out.
+		// The sitemap index omits the excluded entries.
 		const index = await page.request.get( '/wp-sitemap.xml' );
 		const xml = await index.text();
 		expect( xml ).not.toContain( 'taxonomies-galerio_role' );

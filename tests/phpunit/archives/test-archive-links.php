@@ -8,14 +8,14 @@
 use Galerio\Core\Archives\Archive_Links;
 
 /**
- * The archives in the editor's link search.
+ * Tests the archives in the editor's link search.
  *
  * @covers \Galerio\Core\Archives\Archive_Links
  */
 class Test_Archive_Links extends Galerio_TestCase {
 
 	/**
-	 * Search as the editor does.
+	 * Send a link search request as the editor does.
 	 *
 	 * @param array  $params Query parameters.
 	 * @param string $role   Role to search as, or '' for a visitor.
@@ -34,7 +34,7 @@ class Test_Archive_Links extends Galerio_TestCase {
 	}
 
 	/**
-	 * The archive types in some results.
+	 * Archive types in the results.
 	 *
 	 * @param array[] $results Results.
 	 * @return string[]
@@ -54,7 +54,7 @@ class Test_Archive_Links extends Galerio_TestCase {
 	}
 
 	/**
-	 * A list is found by its name, at its full address, before items.
+	 * An archive is found by name, with its full address, before items.
 	 */
 	public function test_finds_a_list_by_name() {
 		self::factory()->post->create( array( 'post_title' => 'Collections of note' ) );
@@ -75,7 +75,7 @@ class Test_Archive_Links extends Galerio_TestCase {
 	}
 
 	/**
-	 * The site's own name is the one shown and searched.
+	 * The site's own name is searched and displayed.
 	 */
 	public function test_uses_the_sites_names() {
 		$labels = get_post_type_object( 'galerio_collection' )->labels;
@@ -94,7 +94,7 @@ class Test_Archive_Links extends Galerio_TestCase {
 	}
 
 	/**
-	 * All four are suggested before typing, when the menu editor asks for pages.
+	 * All archives are suggested initially, when the menu editor requests pages.
 	 */
 	public function test_suggests_all_before_typing() {
 		$all = array( 'galerio_work', 'galerio_profile', 'galerio_collection', 'galerio_article' );
@@ -104,7 +104,7 @@ class Test_Archive_Links extends Galerio_TestCase {
 	}
 
 	/**
-	 * Searches for something else don't get them.
+	 * Unrelated searches do not include archives.
 	 */
 	public function test_leaves_other_searches_alone() {
 		self::factory()->post->create_many( 2, array( 'post_title' => 'Works' ) );
@@ -141,7 +141,7 @@ class Test_Archive_Links extends Galerio_TestCase {
 	}
 
 	/**
-	 * The link as the editor saves it is marked as current on its own page.
+	 * The saved link is marked as current on the archive's page.
 	 */
 	public function test_saved_link_is_marked_as_current() {
 		$url  = get_post_type_archive_link( 'galerio_collection' );

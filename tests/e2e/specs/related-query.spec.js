@@ -1,5 +1,5 @@
 /**
- * The Query Loop's Related items setting, in the editor.
+ * The Query Loop's Related items setting in the editor.
  */
 const { test, expect } = require( '@wordpress/e2e-test-utils-playwright' );
 
@@ -99,7 +99,7 @@ test.describe( 'Related items in Query Loops', () => {
 			page.getByRole( 'combobox', { name: 'Order', exact: true } )
 		).toHaveValue( 'post__in/asc' );
 
-		// The preview shows her works.
+		// The preview shows the profile's works.
 		await expect(
 			editor.canvas.getByRole( 'region', { name: 'Carousel' } )
 		).toContainText( 'Low Tide, Rhossili' );

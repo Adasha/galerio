@@ -12,7 +12,7 @@ use Galerio\Core\Catalogue\Catalogue;
 defined( 'ABSPATH' ) || exit;
 
 /**
- * Galerio's site-wide switches, stored as galerio_settings_{name} options.
+ * Site-wide settings, stored as galerio_settings_{name} options.
  */
 final class Settings_Page {
 
@@ -30,7 +30,7 @@ final class Settings_Page {
 	}
 
 	/**
-	 * The page's sections and their settings.
+	 * Sections and their settings.
 	 *
 	 * @return array[] Sections, each with a title and settings by name.
 	 */
@@ -146,9 +146,9 @@ final class Settings_Page {
 	}
 
 	/**
-	 * Clean a submitted value.
+	 * Sanitise a submitted value.
 	 *
-	 * @param mixed  $value Value. A switch that's off isn't submitted at all.
+	 * @param mixed  $value Value. Null for an unchecked switch.
 	 * @param string $type  Setting type.
 	 * @return string
 	 */
@@ -179,9 +179,9 @@ final class Settings_Page {
 	}
 
 	/**
-	 * Print one setting.
+	 * Render a setting.
 	 *
-	 * @param array $args The option's name, and its setting.
+	 * @param array $args Option name and setting.
 	 */
 	public static function render_field( $args ) {
 		$option  = $args['option'];
@@ -212,7 +212,7 @@ final class Settings_Page {
 	}
 
 	/**
-	 * Print the page.
+	 * Render the page.
 	 */
 	public static function render_page() {
 		?>

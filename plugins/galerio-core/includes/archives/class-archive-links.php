@@ -14,18 +14,15 @@ use WP_REST_Response;
 defined( 'ABSPATH' ) || exit;
 
 /**
- * Offers the list of works, profiles, collections and articles by name when
- * adding a link, e.g. to a menu.
+ * Adds content type archives to the editor's link search, which only finds items
+ * and terms.
  *
- * WordPress's link search finds items and terms but not archives, so their
- * addresses had to be typed. The search is the REST API's /wp/v2/search. The
- * archives are added to its first page, only for people who can edit posts:
- * public searches are unchanged.
+ * Archives are added to the first page of /wp/v2/search results, for users who
+ * can edit posts.
  *
- * Each one's ID is text, not a number. The editor requires an ID, but only
- * stores whole numbers, so what it saves is a plain link and never a link to
- * the post with that ID. Changing an existing link keeps the old item's ID,
- * which assets/js/archive-links.js removes.
+ * IDs are strings: the editor requires one but only stores integers, so the
+ * saved link is not tied to a post. When an existing link is changed,
+ * assets/js/archive-links.js removes the old ID.
  */
 final class Archive_Links {
 
@@ -38,7 +35,7 @@ final class Archive_Links {
 	}
 
 	/**
-	 * Load the editor script, with the archives' addresses.
+	 * Enqueue the editor script with the archives' addresses.
 	 */
 	public static function enqueue() {
 		$archives = array();
@@ -58,7 +55,7 @@ final class Archive_Links {
 	}
 
 	/**
-	 * Put the matching archives before the items found.
+	 * Prepend matching archives to the search results.
 	 *
 	 * @param mixed           $response Response.
 	 * @param array           $handler  Route handler.
@@ -84,16 +81,16 @@ final class Archive_Links {
 	}
 
 	/**
-	 * The archives that match a search, as search results.
+	 * Archives matching a search, as search results.
 	 *
-	 * @param string   $search   Words searched for, or '' for the suggestions shown before typing.
-	 * @param string[] $subtypes Post types asked for; 'any' for all.
+	 * @param string   $search   Search text, or '' for initial suggestions.
+	 * @param string[] $subtypes Requested post types; 'any' for all.
 	 * @return array[]
 	 */
 	private static function find( $search, array $subtypes ) {
 		$words = preg_split( '/\s+/u', $search, -1, PREG_SPLIT_NO_EMPTY );
 		$words = $words ? $words : array();
-		// Before typing, the menu editor asks for pages only.
+		// The menu editor's initial suggestions request pages only.
 		$all   = ! $subtypes || in_array( 'any', $subtypes, true ) || ( ! $words && in_array( 'page', $subtypes, true ) );
 		$found = array();
 

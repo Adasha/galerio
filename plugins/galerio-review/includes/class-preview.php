@@ -14,17 +14,17 @@ use WP_Post;
 defined( 'ABSPATH' ) || exit;
 
 /**
- * Shows a published item's own page as it will be once a change is approved,
- * to people who can work on the change.
+ * Previews a published item with a held change applied, for users who can edit
+ * the change.
  *
- * The change is laid over the item as the page reads it, for that request
- * only. Nothing is saved, and nothing laid over goes through WordPress's
- * caches, which can outlive the request and are shared with visitors.
+ * The change is overlaid through filters for the current request. Nothing is
+ * saved, and overlaid data bypasses the object cache, which may be persistent
+ * and shared.
  */
 final class Preview {
 
 	/**
-	 * Query argument holding the change.
+	 * Query argument with the change ID.
 	 */
 	const ARG = 'galerio_preview';
 
@@ -36,21 +36,21 @@ final class Preview {
 	private static $change = null;
 
 	/**
-	 * The item as the page shows it.
+	 * Item with the change applied.
 	 *
 	 * @var WP_Post|null
 	 */
 	private static $item = null;
 
 	/**
-	 * Post meta laid over the item's: rows by key.
+	 * Overlaid post meta: rows by key.
 	 *
 	 * @var array<string, array>
 	 */
 	private static $meta = array();
 
 	/**
-	 * Terms laid over the item's: IDs by taxonomy.
+	 * Overlaid terms: IDs by taxonomy.
 	 *
 	 * @var array<string, int[]>
 	 */
@@ -66,7 +66,7 @@ final class Preview {
 	}
 
 	/**
-	 * The address of a change's preview.
+	 * URL of a change's preview.
 	 *
 	 * @param int $change_id Change.
 	 * @return string
@@ -78,8 +78,7 @@ final class Preview {
 	}
 
 	/**
-	 * Before the page's query: check who's asking, and keep the page out of
-	 * caches.
+	 * Check permissions and disable page caching before the main query.
 	 */
 	public static function start() {
 		// phpcs:ignore WordPress.Security.NonceVerification.Recommended -- Only shows something, to people with permission.
@@ -111,13 +110,13 @@ final class Preview {
 
 		self::$change = get_post( $id );
 
-		// A scheduled item opens only for people who can edit it, and here that's through its change.
+		// Scheduled items require edit access, which the user only has through the change.
 		Access::pause( true );
 		add_filter( 'redirect_canonical', '__return_false' );
 	}
 
 	/**
-	 * Once the page's query has run, lay the change over the item.
+	 * Overlay the change after the main query.
 	 */
 	public static function show() {
 		global $wp_query, $post;
@@ -143,20 +142,19 @@ final class Preview {
 		$post                     = self::$item; // phpcs:ignore WordPress.WP.GlobalVariablesOverride.Prohibited -- The page's own post, as it will be.
 
 		add_filter( 'wp_robots', 'wp_robots_no_robots' );
-		// Linked items that aren't published show as they do in WordPress's own previews.
+		// Show linked unpublished items, as in core previews.
 		add_filter( 'galerio_is_preview', '__return_true' );
 		add_action( 'wp_body_open', array( __CLASS__, 'banner' ) );
 	}
 
 	/**
-	 * Draw a block in the editor of a change from the item, with the change
-	 * laid over it, as blocks drawn by the server (Galerio's Gallery and
-	 * Carousel) read the item's fields, which a change holds elsewhere.
+	 * Render server-side blocks for a change's editor from the item with the
+	 * change overlaid, since changed fields are stored separately.
 	 *
-	 * WordPress has already checked that the person may edit the change.
-	 * What they draw is what the change has saved, as with any such block.
+	 * WordPress has already checked edit permission. Output reflects the last
+	 * saved state of the change.
 	 *
-	 * @param mixed            $result  Null, unless something else has answered.
+	 * @param mixed            $result  Null, unless already handled.
 	 * @param \WP_REST_Request $request Request.
 	 * @param string           $route   Route.
 	 * @return mixed
@@ -178,12 +176,12 @@ final class Preview {
 	}
 
 	/**
-	 * Make the item read as it will be once a change is approved.
+	 * Overlay a change on its item.
 	 *
 	 * @param int $change_id Change.
 	 */
 	public static function lay_over( $change_id ) {
-		// A copy, as WordPress may have the original in its cache.
+		// Cloned to avoid modifying the cached object.
 		self::$item  = clone Changes::item( $change_id );
 		self::$meta  = array();
 		self::$terms = array();
@@ -209,19 +207,19 @@ final class Preview {
 		add_filter( 'the_title', array( __CLASS__, 'title' ), 1, 2 );
 		add_filter( 'get_the_excerpt', array( __CLASS__, 'excerpt' ), 1, 2 );
 
-		// An excerpt nobody wrote follows the fields, so it's made again from those just laid over.
+		// Regenerate a generated excerpt from the overlaid fields.
 		if ( method_exists( Excerpt::class, 'made' ) && '' === Excerpt::written( self::$item ) ) {
 			self::$item->post_excerpt = Excerpt::made( self::$item );
 		}
 	}
 
 	/**
-	 * The item's post meta, fields included.
+	 * Filter the item's post meta, including fields.
 	 *
-	 * @param mixed  $value  Null, unless something else has answered.
+	 * @param mixed  $value  Null, unless already handled.
 	 * @param int    $id     Post.
 	 * @param string $key    Meta key.
-	 * @param bool   $single Whether only the first row is wanted.
+	 * @param bool   $single Whether only the first row is requested.
 	 * @return mixed
 	 */
 	public static function meta( $value, $id, $key, $single ) {
@@ -229,12 +227,12 @@ final class Preview {
 			return $value;
 		}
 
-		// WordPress takes the first row itself, and expects there to be one.
+		// WordPress returns the first row itself and requires one to exist.
 		return $single && ! self::$meta[ $key ] ? array( '' ) : self::$meta[ $key ];
 	}
 
 	/**
-	 * The item's terms.
+	 * Filter the item's terms.
 	 *
 	 * @param \WP_Term[]|false|\WP_Error $terms    Terms.
 	 * @param int                        $id       Post.
@@ -257,7 +255,7 @@ final class Preview {
 	}
 
 	/**
-	 * The item's title, where it's asked for by ID.
+	 * Filter the item's title when requested by ID.
 	 *
 	 * @param string $title Title.
 	 * @param int    $id    Post.
@@ -268,7 +266,7 @@ final class Preview {
 	}
 
 	/**
-	 * The item's excerpt, where it's asked for by ID: its own, or one made
+	 * Filter the item's excerpt when requested by ID: its own, or one generated
 	 * from its content.
 	 *
 	 * @param string       $excerpt Excerpt.
@@ -284,7 +282,7 @@ final class Preview {
 	}
 
 	/**
-	 * Say at the top of the page that it's a preview, with the ways on.
+	 * Render the preview banner with its links.
 	 */
 	public static function banner() {
 		$item  = Changes::item( self::$change->ID );

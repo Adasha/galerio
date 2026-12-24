@@ -13,29 +13,29 @@ use WP_Post;
 defined( 'ABSPATH' ) || exit;
 
 /**
- * One place in the admin for everything that needs a reviewer: a list of new
- * items and changes, and a page for each with the same two choices, to approve
- * it or to send it back with a note. Flagged items are listed below, and a page
- * for any published item flags it, shows what changed since it was last checked,
- * puts that back, or marks it as checked.
+ * Admin screen for reviewers: lists new items, changes and flagged items, with a
+ * page for each to approve it or return it with a note.
  *
- * Only people who review see it. It's in the menu on sites where a role's work
- * needs review, or while something is waiting or flagged.
+ * A published item's page flags it, shows changes since the last check, restores
+ * parts and marks it as checked.
+ *
+ * The menu item is shown when a role's work requires review, or while anything
+ * is pending or flagged.
  */
 final class Screen {
 
 	/**
-	 * Slug of the screen.
+	 * Screen slug.
 	 */
 	const SLUG = 'galerio-review';
 
 	/**
-	 * Rows on a page of the list.
+	 * Rows per page.
 	 */
 	const PER_PAGE = 50;
 
 	/**
-	 * Why the last decision failed.
+	 * Error from the last decision.
 	 *
 	 * @var WP_Error|null
 	 */
@@ -50,7 +50,7 @@ final class Screen {
 	}
 
 	/**
-	 * Add the screen to the menu, with how many are waiting.
+	 * Add the screen to the menu, with the pending count.
 	 */
 	public static function add_page() {
 		if ( ! Queue::types() ) {
@@ -68,7 +68,7 @@ final class Screen {
 			)
 			: '';
 
-		// Registered only for reviewers, so the permission itself can be a common one.
+		// Only registered for reviewers, so a common capability is sufficient.
 		$hook = add_menu_page(
 			__( 'Review', 'galerio-review' ),
 			__( 'Review', 'galerio-review' ) . $bubble,
@@ -79,7 +79,7 @@ final class Screen {
 			25.1
 		);
 
-		// Out of the menu while there's no use for it, but its pages still open, to flag an item.
+		// Hide the menu item when unused, but keep its pages accessible for flagging.
 		if ( ! $count && ! Queue::in_use() ) {
 			remove_menu_page( self::SLUG );
 		}
@@ -89,7 +89,7 @@ final class Screen {
 	}
 
 	/**
-	 * The screen's address, or that of one waiting item's page.
+	 * URL of the screen, or of a pending item's page.
 	 *
 	 * @param int $post_id New item or change.
 	 * @return string
@@ -101,7 +101,7 @@ final class Screen {
 	}
 
 	/**
-	 * The address of a published item's flag page.
+	 * URL of a published item's flag page.
 	 *
 	 * @param int $post_id Item.
 	 * @return string
@@ -111,7 +111,7 @@ final class Screen {
 	}
 
 	/**
-	 * Let WordPress tidy messages out of the address.
+	 * Register the notices' query arguments as removable.
 	 *
 	 * @param string[] $args Query arguments.
 	 * @return string[]
@@ -123,8 +123,8 @@ final class Screen {
 	}
 
 	/**
-	 * The new item or change the address asks for, if it's waiting and the
-	 * current user reviews it.
+	 * Requested new item or change, if pending and reviewable by the current
+	 * user.
 	 *
 	 * @return WP_Post|null
 	 */
@@ -142,8 +142,7 @@ final class Screen {
 	}
 
 	/**
-	 * The published item the address asks to flag, if the current user reviews
-	 * its type.
+	 * Requested published item to flag, if the current user reviews its type.
 	 *
 	 * @return WP_Post|null
 	 */
@@ -155,7 +154,7 @@ final class Screen {
 	}
 
 	/**
-	 * Flag an item, clear its flag, or put back what changed.
+	 * Flag an item, clear its flag or restore parts.
 	 *
 	 * @param WP_Post $post Item.
 	 */
@@ -184,13 +183,13 @@ final class Screen {
 			return;
 		}
 
-		// There may be more to do after putting something back.
+		// Stay on the page after restoring, as further changes may remain.
 		wp_safe_redirect( add_query_arg( 'reviewed', $done, 'put_back' === $done ? self::flag_url( $post->ID ) : self::url() ) );
 		exit;
 	}
 
 	/**
-	 * The parts ticked in the form sent.
+	 * Parts selected in the submitted form.
 	 *
 	 * @return string[]
 	 */
@@ -200,12 +199,12 @@ final class Screen {
 	}
 
 	/**
-	 * Carry out a decision.
+	 * Process a submitted decision.
 	 */
 	public static function handle() {
 		global $title;
 
-		// WordPress finds no title for a page that's out of the menu.
+		// WordPress sets no title for pages hidden from the menu.
 		if ( ! $title ) {
 			$title = __( 'Review', 'galerio-review' ); // phpcs:ignore WordPress.WP.GlobalVariablesOverride.Prohibited -- It's the page's own title.
 		}
@@ -262,7 +261,7 @@ final class Screen {
 	}
 
 	/**
-	 * Styles of the screen.
+	 * Screen styles.
 	 */
 	public static function styles() {
 		wp_register_style( self::SLUG, false, array(), GALERIO_REVIEW_VERSION );
@@ -283,7 +282,7 @@ final class Screen {
 	}
 
 	/**
-	 * Print the screen.
+	 * Render the screen.
 	 */
 	public static function render() {
 		$post      = self::requested();
@@ -303,7 +302,7 @@ final class Screen {
 	}
 
 	/**
-	 * Print the list.
+	 * Render the list.
 	 */
 	private static function render_list() {
 		echo '<h1>' . esc_html__( 'Review', 'galerio-review' ) . '</h1>';
@@ -314,7 +313,7 @@ final class Screen {
 	}
 
 	/**
-	 * Print what's flagged, if anything is.
+	 * Render the flagged items, if any.
 	 */
 	private static function render_flagged() {
 		$flagged = Flags::all();
@@ -352,7 +351,7 @@ final class Screen {
 	}
 
 	/**
-	 * Who raised a flag, and how long ago.
+	 * Who raised a flag, and when.
 	 *
 	 * @param array $flag Flag.
 	 * @return string
@@ -368,8 +367,7 @@ final class Screen {
 	}
 
 	/**
-	 * Why an item is flagged: what its author did, for an automatic flag, and
-	 * the note.
+	 * Reason for a flag: the event of an automatic flag, and the note.
 	 *
 	 * @param array $flag Flag.
 	 * @return string
@@ -386,7 +384,7 @@ final class Screen {
 	}
 
 	/**
-	 * What raised an automatic flag.
+	 * Describe the event of an automatic flag.
 	 *
 	 * @param array $flag Flag.
 	 * @return string
@@ -403,7 +401,7 @@ final class Screen {
 	}
 
 	/**
-	 * Print a published item's flag page.
+	 * Render a published item's flag page.
 	 *
 	 * @param WP_Post $post Item.
 	 */
@@ -466,12 +464,12 @@ final class Screen {
 	}
 
 	/**
-	 * Print what changed in a published item since it was last checked, with a
-	 * way to put it back. One published without a check is shown whole.
+	 * Render the changes to a published item since its last check, with the
+	 * option to restore them. Items published without a check are shown in full.
 	 *
 	 * @param WP_Post    $post Item.
-	 * @param array|null $flag Its flag.
-	 * @return bool Whether anything has changed.
+	 * @param array|null $flag Item's flag.
+	 * @return bool Whether there are any changes.
 	 */
 	private static function render_since( WP_Post $post, $flag ) {
 		$checked = Checked::get( $post->ID );
@@ -545,7 +543,7 @@ final class Screen {
 	}
 
 	/**
-	 * Warn that someone has an item or change open in the editor.
+	 * Warn that an item or change is open in the editor.
 	 *
 	 * @param WP_Post $post Item or change.
 	 */
@@ -560,7 +558,7 @@ final class Screen {
 	}
 
 	/**
-	 * Print what's waiting.
+	 * Render the pending items.
 	 */
 	private static function render_waiting() {
 		$waiting = Queue::waiting();
@@ -610,7 +608,7 @@ final class Screen {
 	}
 
 	/**
-	 * Say what became of the last decision.
+	 * Render the result of the last decision.
 	 */
 	private static function render_message() {
 		// phpcs:disable WordPress.Security.NonceVerification.Recommended -- Only shows a message.
@@ -641,7 +639,7 @@ final class Screen {
 	}
 
 	/**
-	 * A waiting post's title: the published item's, for a change.
+	 * A pending post's title. For a change, its item's title.
 	 *
 	 * @param WP_Post $post New item or change.
 	 * @return string
@@ -653,7 +651,7 @@ final class Screen {
 	}
 
 	/**
-	 * What a waiting post is, such as "New work" or "Changes to a work".
+	 * Type of a pending post, e.g. "New work" or "Changes to a work".
 	 *
 	 * @param WP_Post $post New item or change.
 	 * @return string
@@ -672,7 +670,7 @@ final class Screen {
 	}
 
 	/**
-	 * Print one waiting item's page.
+	 * Render a pending item's page.
 	 *
 	 * @param WP_Post $post New item or change.
 	 */
@@ -740,7 +738,7 @@ final class Screen {
 	}
 
 	/**
-	 * Print what a change changes.
+	 * Render a change's differences.
 	 *
 	 * @param array[] $differences Differences, from Changes::differences().
 	 * @param string  $post_type   Type of the item.
@@ -752,7 +750,7 @@ final class Screen {
 			echo '<p>' . esc_html__( 'Nothing: it’s the same as what’s published.', 'galerio-review' ) . '</p>';
 		}
 
-		// With one part, the choice is the same as for the whole change.
+		// A single part has no separate choice.
 		$choose = count( $differences ) > 1;
 
 		if ( $choose ) {
@@ -787,10 +785,10 @@ final class Screen {
 	}
 
 	/**
-	 * Print the box that keeps a part of a change off the site. After an error
-	 * it's as it was sent.
+	 * Render the checkbox that returns a part of a change. Its submitted state
+	 * is kept after an error.
 	 *
-	 * @param bool   $choose    Whether there's a choice of parts.
+	 * @param bool   $choose    Whether parts can be selected.
 	 * @param string $part      Part.
 	 * @param string $post_type Type of the item.
 	 */
@@ -810,7 +808,7 @@ final class Screen {
 	}
 
 	/**
-	 * Print what's in a new item.
+	 * Render the parts of a new item.
 	 *
 	 * @param array<string, mixed> $parts     Values by part.
 	 * @param string               $post_type Type of the item.
@@ -829,13 +827,13 @@ final class Screen {
 	}
 
 	/**
-	 * Print the choices.
+	 * Render the decision form.
 	 *
 	 * @param WP_Post    $post       New item or change.
-	 * @param array      $conflicts  Parts someone else has changed too.
-	 * @param bool       $approvable Whether there's anything to approve.
-	 * @param array|null $flag    The published item's flag.
-	 * @param bool       $several    Whether parts of it can be sent back.
+	 * @param array      $conflicts  Parts also changed by others.
+	 * @param bool       $approvable Whether there is anything to approve.
+	 * @param array|null $flag    Published item's flag.
+	 * @param bool       $several    Whether individual parts can be returned.
 	 */
 	private static function render_choices( WP_Post $post, array $conflicts, $approvable, $flag, $several ) {
 		$is_change = Changes::TYPE === $post->post_type;
@@ -853,7 +851,7 @@ final class Screen {
 		<?php if ( $conflicts ) : ?>
 			<p><label><input type="checkbox" name="overwrite" value="1"> <?php esc_html_e( 'When approving, replace what others have changed since, marked in red above', 'galerio-review' ); ?></label></p>
 		<?php endif; ?>
-		<?php if ( $flag && $approvable ) : // An automatic flag is about something else its author did. ?>
+		<?php if ( $flag && $approvable ) : // Not preselected for automatic flags, which may concern a different change. ?>
 			<p><label><input type="checkbox" name="clear_flag" value="1" <?php checked( ! $flag['event'] ); ?>> <?php esc_html_e( 'These changes deal with the flag, so clear it when approving', 'galerio-review' ); ?></label></p>
 		<?php endif; ?>
 		<p>

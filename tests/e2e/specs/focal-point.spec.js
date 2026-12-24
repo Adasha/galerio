@@ -1,5 +1,5 @@
 /**
- * An image's focal point: set in the Media Library, kept in view on the site.
+ * Focal point: set in the Media Library and applied on the site.
  */
 const { test, expect } = require( '@wordpress/e2e-test-utils-playwright' );
 
@@ -57,7 +57,7 @@ test.describe( 'Focal point', () => {
 			page.locator( `.post-${ work.id } img` ).first()
 		).toHaveAttribute( 'style', /object-position:25% 75%/ );
 
-		// Clearing it goes back to the middle.
+		// Clearing it restores the centre.
 		await page.goto( `/wp-admin/upload.php?item=${ image }` );
 		await page
 			.locator( '.media-modal .galerio-focal-point__reset' )

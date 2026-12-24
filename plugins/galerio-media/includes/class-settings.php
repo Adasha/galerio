@@ -1,6 +1,6 @@
 <?php
 /**
- * Galerio Media's settings, on Settings → Media.
+ * Settings → Media section.
  *
  * @package Galerio\Media
  */
@@ -10,49 +10,47 @@ namespace Galerio\Media;
 defined( 'ABSPATH' ) || exit;
 
 /**
- * A Galerio section of Settings → Media:
+ * Adds a Galerio section to Settings → Media:
+ * - personal folders;
+ * - roles that manage shared folders;
+ * - folder-based upload directories;
+ * - roles limited to their own uploads;
+ * - attachment pages (a core option).
  *
- * - whether each person can have their own folders as well as the shared ones;
- * - which roles manage the shared folders (add, rename, move and delete them);
- * - whether uploads into shared folders go into folder directories;
- * - which roles see only their own uploads;
- * - whether attachments have their own pages (WordPress's own option).
- *
- * Administrators always manage the shared folders and see every upload. Until
- * a role list is saved, it follows the roles' capabilities: roles that can
- * edit others' posts manage the folders, and roles that can upload but can't
- * edit others' posts see only their own uploads.
+ * Administrators always manage shared folders and see all uploads. Until saved,
+ * role lists follow capabilities: roles that can edit others' posts manage
+ * folders, and other uploading roles are limited to their own uploads.
  */
 final class Settings {
 
 	/**
-	 * Option: each person can have their own folders.
+	 * Option: personal folders are enabled.
 	 */
 	const PERSONAL_FOLDERS = 'galerio_media_personal_folders';
 
 	/**
-	 * Option, before role lists: people who can't edit others' posts see only
-	 * their own uploads. Read only as the default of OWN_UPLOADS_ROLES.
+	 * Legacy option: users who cannot edit others' posts see only their own
+	 * uploads. Only used as the default for OWN_UPLOADS_ROLES.
 	 */
 	const OWN_UPLOADS = 'galerio_media_own_uploads';
 
 	/**
-	 * Option: roles that see only their own uploads.
+	 * Option: roles limited to their own uploads.
 	 */
 	const OWN_UPLOADS_ROLES = 'galerio_media_own_uploads_roles';
 
 	/**
-	 * Option: roles that manage the shared folders.
+	 * Option: roles that manage shared folders.
 	 */
 	const FOLDER_MANAGERS = 'galerio_media_folder_managers';
 
 	/**
-	 * Option: new uploads into shared folders are saved in the folder's directory.
+	 * Option: save uploads in directories matching their shared folder.
 	 */
 	const FOLDER_DIRECTORIES = 'galerio_media_folder_directories';
 
 	/**
-	 * WordPress's option for attachment pages (since 6.4).
+	 * Core option for attachment pages (WordPress 6.4+).
 	 */
 	const ATTACHMENT_PAGES = 'wp_attachment_pages_enabled';
 
@@ -65,7 +63,7 @@ final class Settings {
 	}
 
 	/**
-	 * Register the options, with their defaults.
+	 * Register the options with their defaults.
 	 */
 	public static function register_options() {
 		register_setting(
@@ -110,7 +108,7 @@ final class Settings {
 	}
 
 	/**
-	 * Whether each person can have their own folders.
+	 * Whether personal folders are enabled.
 	 *
 	 * @return bool
 	 */
@@ -119,7 +117,7 @@ final class Settings {
 	}
 
 	/**
-	 * Whether new uploads into shared folders go into the folder's directory.
+	 * Whether uploads are saved in directories matching their shared folder.
 	 *
 	 * @return bool
 	 */
@@ -128,8 +126,7 @@ final class Settings {
 	}
 
 	/**
-	 * The roles that can upload, other than administrators: those the role
-	 * lists choose from.
+	 * Roles that can upload, excluding administrators.
 	 *
 	 * @return string[] Role names, by slug.
 	 */
@@ -146,7 +143,7 @@ final class Settings {
 	}
 
 	/**
-	 * Keep only roles the lists offer.
+	 * Keep only roles available in the lists.
 	 *
 	 * @param mixed $value Submitted roles.
 	 * @return string[]
@@ -156,9 +153,9 @@ final class Settings {
 	}
 
 	/**
-	 * Roles that can upload, split by whether they can edit others' posts.
+	 * Roles that can upload, filtered by whether they can edit others' posts.
 	 *
-	 * @param bool $editors True for those that can.
+	 * @param bool $editors Whether to return those that can.
 	 * @return string[] Role slugs.
 	 */
 	private static function roles_by_editing( $editors ) {
@@ -173,7 +170,7 @@ final class Settings {
 	}
 
 	/**
-	 * Roles that manage the shared folders, besides administrators.
+	 * Roles that manage shared folders, in addition to administrators.
 	 *
 	 * @return string[] Role slugs.
 	 */
@@ -184,7 +181,7 @@ final class Settings {
 	}
 
 	/**
-	 * Roles that see only their own uploads.
+	 * Roles limited to their own uploads.
 	 *
 	 * @return string[] Role slugs.
 	 */
@@ -195,7 +192,7 @@ final class Settings {
 			return $roles;
 		}
 
-		// The earlier on/off switch, when it was turned off.
+		// Respect the legacy switch if it was turned off.
 		return get_option( self::OWN_UPLOADS, true ) ? self::roles_by_editing( false ) : array();
 	}
 
@@ -262,10 +259,10 @@ final class Settings {
 	}
 
 	/**
-	 * Checkboxes for a role list.
+	 * Render checkboxes for a role list.
 	 *
 	 * @param string   $name     Option name.
-	 * @param string[] $selected Chosen roles.
+	 * @param string[] $selected Selected roles.
 	 * @param string   $help     Description.
 	 */
 	private static function role_list( $name, $selected, $help ) {
@@ -283,7 +280,7 @@ final class Settings {
 	}
 
 	/**
-	 * A checkbox for an option.
+	 * Render a checkbox for an option.
 	 *
 	 * @param string $name    Option name.
 	 * @param bool   $checked Current value.

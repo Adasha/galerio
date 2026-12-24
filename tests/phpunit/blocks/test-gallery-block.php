@@ -8,28 +8,28 @@
 use Galerio\Blocks\Gallery_Block;
 
 /**
- * The Gallery block's images, order and markup.
+ * Tests the Gallery block's images, order and markup.
  *
  * @covers \Galerio\Blocks\Gallery_Block
  */
 class Test_Gallery_Block extends Galerio_TestCase {
 
 	/**
-	 * Images, in saved order.
+	 * Image IDs, in saved order.
 	 *
 	 * @var int[]
 	 */
 	private $images = array();
 
 	/**
-	 * Collection holding the images.
+	 * Collection that holds the images.
 	 *
 	 * @var int
 	 */
 	private $collection;
 
 	/**
-	 * Create three images and a collection that shows them.
+	 * Create a collection with three images.
 	 */
 	public function set_up() {
 		parent::set_up();
@@ -69,14 +69,14 @@ class Test_Gallery_Block extends Galerio_TestCase {
 	}
 
 	/**
-	 * The block registers from its compiled metadata.
+	 * The block is registered from its compiled metadata.
 	 */
 	public function test_block_is_registered() {
 		$this->assertTrue( WP_Block_Type_Registry::get_instance()->is_registered( 'galerio/gallery' ), 'Run `npm run build` before the tests.' );
 	}
 
 	/**
-	 * By default a gallery shows the current item's images, in saved order.
+	 * The default is the current item's images, in saved order.
 	 */
 	public function test_current_items_images() {
 		$html = $this->render();
@@ -89,7 +89,7 @@ class Test_Gallery_Block extends Galerio_TestCase {
 	}
 
 	/**
-	 * The field follows the item's type, and a chosen field wins.
+	 * The field follows the item's type, and a selected field takes precedence.
 	 */
 	public function test_field_for() {
 		$this->assertSame( 'collection.images', Gallery_Block::field_for( '', 'galerio_collection' ) );
@@ -99,7 +99,7 @@ class Test_Gallery_Block extends Galerio_TestCase {
 	}
 
 	/**
-	 * Images chosen in the block, in their order; anything not an image is dropped.
+	 * Selected images keep their order. Non-images are dropped.
 	 */
 	public function test_chosen_images() {
 		$page = self::factory()->post->create( array( 'post_type' => 'page' ) );
@@ -139,7 +139,7 @@ class Test_Gallery_Block extends Galerio_TestCase {
 	}
 
 	/**
-	 * Captions: none, the caption, or the title and caption.
+	 * Caption options: none, caption, or title and caption.
 	 */
 	public function test_captions() {
 		$this->assertStringNotContainsString( '__caption', $this->render( array( 'caption' => 'none' ) ) );
@@ -148,7 +148,7 @@ class Test_Gallery_Block extends Galerio_TestCase {
 	}
 
 	/**
-	 * Layout settings are checked, and linear galleries are one column.
+	 * Layout settings are validated, and linear galleries have one column.
 	 */
 	public function test_layouts() {
 		$html = $this->render(
@@ -168,7 +168,7 @@ class Test_Gallery_Block extends Galerio_TestCase {
 	}
 
 	/**
-	 * The lightbox is switchable, and carries its translated labels.
+	 * The lightbox is optional and includes translated labels.
 	 */
 	public function test_lightbox() {
 		$this->assertStringContainsString( 'data-galerio-lightbox=', $this->render() );
@@ -176,7 +176,7 @@ class Test_Gallery_Block extends Galerio_TestCase {
 	}
 
 	/**
-	 * Nothing shows without images.
+	 * Nothing is rendered without images.
 	 */
 	public function test_empty() {
 		galerio_fields()->save( galerio_fields()->get( 'collection.images' ), $this->collection, array() );
@@ -185,7 +185,7 @@ class Test_Gallery_Block extends Galerio_TestCase {
 	}
 
 	/**
-	 * Captions end with the image's credit, unless they already give it or are off.
+	 * Captions end with the image's credit, unless already included or disabled.
 	 */
 	public function test_credits() {
 		$credit = galerio_fields()->get( 'attachment.credit' );
@@ -204,7 +204,7 @@ class Test_Gallery_Block extends Galerio_TestCase {
 
 		$this->assertStringNotContainsString( 'Rhys', $this->render( array( 'caption' => 'none' ) ) );
 
-		// A credit alone still makes a caption.
+		// A credit alone produces a caption.
 		wp_update_post(
 			array(
 				'ID'           => $this->images[0],

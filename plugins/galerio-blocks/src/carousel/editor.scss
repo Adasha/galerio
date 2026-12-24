@@ -1,6 +1,5 @@
 /**
- * The Carousel block in the editor, where the preview doesn't move: links in
- * the server-rendered preview aren't followed.
+ * Disable links in the Carousel block's server-rendered editor preview.
  */
 .wp-block-galerio-carousel .wp-block-galerio-carousel__slide a {
 	pointer-events: none;

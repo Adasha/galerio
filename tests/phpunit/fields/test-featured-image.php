@@ -8,14 +8,14 @@
 use Galerio\Core\Fields\Featured_Image;
 
 /**
- * Which image stands for an item: its featured image or its own.
+ * Tests selection between an item's featured image and its own image.
  *
  * @covers \Galerio\Core\Fields\Featured_Image
  */
 class Test_Featured_Image extends Galerio_TestCase {
 
 	/**
-	 * An image attachment.
+	 * Create an image attachment.
 	 *
 	 * @return int
 	 */
@@ -41,8 +41,8 @@ class Test_Featured_Image extends Galerio_TestCase {
 	}
 
 	/**
-	 * With both, the featured image is used until the work chooses its
-	 * definitive image instead.
+	 * With both images, the featured image is used unless the work prefers its
+	 * definitive image.
 	 */
 	public function test_both_featured_by_default_then_chosen() {
 		$work       = self::factory()->post->create( array( 'post_type' => 'galerio_work' ) );
@@ -59,7 +59,7 @@ class Test_Featured_Image extends Galerio_TestCase {
 	}
 
 	/**
-	 * With only a featured image, it's used, whatever the setting says.
+	 * With only a featured image, it is used regardless of the setting.
 	 */
 	public function test_only_featured() {
 		$work     = self::factory()->post->create( array( 'post_type' => 'galerio_work' ) );
@@ -71,7 +71,7 @@ class Test_Featured_Image extends Galerio_TestCase {
 	}
 
 	/**
-	 * A featured image the same as the definitive image is saved as usual.
+	 * A featured image identical to the definitive image is saved normally.
 	 */
 	public function test_saving_the_same_image() {
 		$work  = self::factory()->post->create( array( 'post_type' => 'galerio_work' ) );
@@ -83,7 +83,7 @@ class Test_Featured_Image extends Galerio_TestCase {
 	}
 
 	/**
-	 * Works without either image, and other post types, are unaffected.
+	 * Works without images, and other post types, are unaffected.
 	 */
 	public function test_no_fallback_elsewhere() {
 		$work = self::factory()->post->create( array( 'post_type' => 'galerio_work' ) );
@@ -94,8 +94,7 @@ class Test_Featured_Image extends Galerio_TestCase {
 	}
 
 	/**
-	 * A profile uses its portrait only when someone turns that on, and only
-	 * while the profile shows its portrait.
+	 * A portrait is only used when enabled and shown.
 	 */
 	public function test_profile_portrait() {
 		$profile = self::factory()->post->create( array( 'post_type' => 'galerio_profile' ) );
@@ -113,8 +112,8 @@ class Test_Featured_Image extends Galerio_TestCase {
 	}
 
 	/**
-	 * A profile started in the editor shows its portrait. Other new profiles,
-	 * other types, and profiles that turn it off are left as they are.
+	 * Show portrait is on for profiles created in the editor only, and can be
+	 * turned off.
 	 */
 	public function test_new_profile_shows_portrait() {
 		$create = function ( $post_type, $status ) {
@@ -143,8 +142,8 @@ class Test_Featured_Image extends Galerio_TestCase {
 	}
 
 	/**
-	 * A work started in the editor keeps its location private until someone
-	 * turns that off. Other new works are left as they are.
+	 * The location is private for works created in the editor only, and can be
+	 * made public.
 	 */
 	public function test_new_work_keeps_location_private() {
 		$create = function ( $status ) {
@@ -186,7 +185,7 @@ class Test_Featured_Image extends Galerio_TestCase {
 	}
 
 	/**
-	 * A profile with both images uses its portrait only when it chooses to.
+	 * A profile with both images only uses its portrait when selected.
 	 */
 	public function test_profile_with_both() {
 		$profile  = self::factory()->post->create( array( 'post_type' => 'galerio_profile' ) );
@@ -203,9 +202,8 @@ class Test_Featured_Image extends Galerio_TestCase {
 	}
 
 	/**
-	 * A profile that turned its portrait on under the old setting keeps it
-	 * while it has no featured image. The old setting's "off" for works no
-	 * longer hides their definitive image.
+	 * The legacy setting is respected for profiles without a featured image, and
+	 * ignored for works.
 	 */
 	public function test_old_setting() {
 		$profile  = self::factory()->post->create( array( 'post_type' => 'galerio_profile' ) );
@@ -228,8 +226,7 @@ class Test_Featured_Image extends Galerio_TestCase {
 	}
 
 	/**
-	 * The REST API reports only a featured image that was actually set, so
-	 * the editor isn't shown the fallback as if it were.
+	 * The REST API only reports a stored featured image.
 	 */
 	public function test_rest_reports_the_real_featured_image() {
 		wp_set_current_user( self::factory()->user->create( array( 'role' => 'administrator' ) ) );
@@ -243,7 +240,7 @@ class Test_Featured_Image extends Galerio_TestCase {
 
 		$response = rest_do_request( new WP_REST_Request( 'GET', "/wp/v2/galerio_work/$work" ) );
 
-		// Don't leave this REST server for later tests: it caches routes.
+		// Reset the REST server, which caches routes.
 		$GLOBALS['wp_rest_server'] = null;
 
 		$this->assertSame( 0, $response->get_data()['featured_media'] );

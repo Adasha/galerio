@@ -1,6 +1,6 @@
 <?php
 /**
- * What happens to Galerio's content when a user is deleted.
+ * User deletion and Galerio's content.
  *
  * @package Galerio\Core
  */
@@ -14,24 +14,22 @@ use WP_User;
 defined( 'ABSPATH' ) || exit;
 
 /**
- * Makes "Delete all content" delete only what is the person's alone, and gives
- * the rest to whoever deletes them, so nothing is left without an owner.
+ * Limits "Delete all content" to content that belongs only to the deleted user,
+ * and reassigns the rest to the user performing the deletion.
  *
- * - Works and articles they added are theirs alone, unless someone else's
- *   profile is credited.
- * - Collections have no author, so their curators decide: one is theirs alone
- *   when every curator is a profile of theirs, whoever added it.
- * - Profiles they own are theirs alone, except a collective with members who
- *   are somebody else's.
- * - Their uploads go too, except those still used by something that stays.
+ * - Works and articles are deleted unless another user's profile is credited.
+ * - Collections are deleted when every curator is one of the user's profiles,
+ *   regardless of author.
+ * - Profiles are deleted, except collectives with members owned by others.
+ * - Uploads are deleted unless used by remaining content.
  *
- * "Attribute all content to another user" is left to WordPress, and so is
- * deleting a user from a whole network.
+ * "Attribute all content to another user" and multisite user deletion are
+ * unchanged.
  */
 final class User_Deletion {
 
 	/**
-	 * Where each type credits people.
+	 * Credit field of each type.
 	 */
 	const CREDITS = array(
 		'galerio_work'       => 'work.creator',
@@ -48,7 +46,7 @@ final class User_Deletion {
 	}
 
 	/**
-	 * What deleting a person's content deletes and keeps.
+	 * Determine which content is deleted and kept.
 	 *
 	 * @param int $user_id User.
 	 * @return array{delete: array<string, int[]>, keep: array<string, int[]>} Item IDs by post type.
@@ -63,7 +61,7 @@ final class User_Deletion {
 			$field = galerio_fields()->get( $key );
 			$ids   = self::added( $user_id, $type );
 
-			// Without the field there's no telling whose it is, so it stays.
+			// Ownership cannot be determined without the field, so keep the item.
 			if ( ! $field ) {
 				$keep[ $type ] = $ids;
 				continue;
@@ -105,11 +103,10 @@ final class User_Deletion {
 	}
 
 	/**
-	 * Delete what is the person's alone and hand over the rest, before
-	 * WordPress deletes their profile, posts and uploads.
+	 * Delete or reassign the user's content before WordPress deletes the rest.
 	 *
 	 * @param int      $user_id  User being deleted.
-	 * @param int|null $reassign User their content goes to, or null to delete it.
+	 * @param int|null $reassign User to reassign content to, or null to delete it.
 	 */
 	public static function delete( $user_id, $reassign ) {
 		if ( null !== $reassign ) {
@@ -131,9 +128,9 @@ final class User_Deletion {
 	}
 
 	/**
-	 * Say on the Delete Users screen what "Delete all content" does.
+	 * Explain the effect of "Delete all content" on the Delete Users screen.
 	 *
-	 * @param WP_User $current_user Person deleting.
+	 * @param WP_User $current_user User performing the deletion.
 	 * @param int[]   $user_ids     Users being deleted.
 	 */
 	public static function explain( $current_user, $user_ids ) {
@@ -169,7 +166,7 @@ final class User_Deletion {
 	}
 
 	/**
-	 * List items by type: names, or a number for files.
+	 * List items by type: titles, or a count for files.
 	 *
 	 * @param array<string, int[]> $items Item IDs by post type.
 	 */
@@ -201,8 +198,8 @@ final class User_Deletion {
 	}
 
 	/**
-	 * A person's profiles: those that are theirs alone, and collectives with
-	 * other people's profiles among their members.
+	 * A user's profiles, split into those owned solely by the user and
+	 * collectives with members owned by others.
 	 *
 	 * @param int $user_id User.
 	 * @return array{0: int[], 1: int[]}
@@ -225,7 +222,7 @@ final class User_Deletion {
 	}
 
 	/**
-	 * Items of a type a person added, in any status.
+	 * Items of a type authored by a user, in any status.
 	 *
 	 * @param int    $user_id User.
 	 * @param string $type    Post type.
@@ -239,7 +236,7 @@ final class User_Deletion {
 	}
 
 	/**
-	 * The profiles in a relationship field that still exist.
+	 * Existing profiles in a relationship field.
 	 *
 	 * @param Field $field Field.
 	 * @param int   $id    Item.
@@ -257,7 +254,7 @@ final class User_Deletion {
 	}
 
 	/**
-	 * Everything a field lists across several items.
+	 * All values of a field across several items.
 	 *
 	 * @param string $key Field key.
 	 * @param int[]  $ids Items.
@@ -275,10 +272,10 @@ final class User_Deletion {
 	}
 
 	/**
-	 * Which uploads are used by something that stays: as an image of an item,
-	 * within its text, or as the site's logo or icon.
+	 * Uploads used by remaining content: as an item's image, within its content,
+	 * or as the site logo or icon.
 	 *
-	 * @param int[] $uploads Attachments to look for.
+	 * @param int[] $uploads Attachments to check.
 	 * @param int[] $going   Items being deleted.
 	 * @return int[]
 	 */
@@ -307,7 +304,7 @@ final class User_Deletion {
 			}
 		}
 
-		// In batches, as texts can be long.
+		// Batched to limit memory use.
 		$last = 0;
 		do {
 			$texts = (array) $wpdb->get_results( $wpdb->prepare( "SELECT ID, post_content FROM {$wpdb->posts} WHERE ID > %d AND post_type NOT IN ( 'revision', 'attachment' ) AND post_content <> '' ORDER BY ID LIMIT 200", $last ) );
@@ -327,8 +324,8 @@ final class User_Deletion {
 	}
 
 	/**
-	 * Numbers in a text that may be attachments: in image classes, block
-	 * settings and gallery shortcodes. One too many only keeps a file.
+	 * Possible attachment IDs in content: image classes, block attributes and
+	 * gallery shortcodes. False positives only cause a file to be kept.
 	 *
 	 * @param string $content Post content.
 	 * @return int[]
@@ -346,11 +343,11 @@ final class User_Deletion {
 	}
 
 	/**
-	 * Who gets what's kept: the person deleting, or else, such as from the
-	 * command line, the first administrator.
+	 * User who receives the kept content: the user performing the deletion, or
+	 * the first administrator (e.g. under WP-CLI).
 	 *
 	 * @param int $user_id User being deleted.
-	 * @return int 0 when there's nobody.
+	 * @return int 0 for none.
 	 */
 	private static function heir( $user_id ) {
 		$current = get_current_user_id();
@@ -373,11 +370,11 @@ final class User_Deletion {
 	}
 
 	/**
-	 * Give items to another user, as WordPress does when content is attributed
-	 * to someone else.
+	 * Reassign items to another user, equivalent to WordPress's content
+	 * attribution.
 	 *
 	 * @param int[] $ids     Items.
-	 * @param int   $user_id Their new owner.
+	 * @param int   $user_id New author.
 	 */
 	private static function hand_over( array $ids, $user_id ) {
 		global $wpdb;

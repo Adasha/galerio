@@ -8,14 +8,14 @@
 use Galerio\Core\Settings\Features;
 
 /**
- * Visitors see who made an image and who holds its copyright.
+ * Tests image credit lines.
  *
  * @covers \Galerio\Core\Media\Image_Credit
  */
 class Test_Image_Credit extends Galerio_TestCase {
 
 	/**
-	 * An image with a credit and copyright.
+	 * Create an image with a credit and copyright.
 	 *
 	 * @param string $credit    Credit.
 	 * @param string $copyright Copyright.
@@ -30,7 +30,7 @@ class Test_Image_Credit extends Galerio_TestCase {
 	}
 
 	/**
-	 * A field block in a post's page.
+	 * Render a Field block in the context of a post.
 	 *
 	 * @param string $key  Field.
 	 * @param int    $post Post.
@@ -44,7 +44,7 @@ class Test_Image_Credit extends Galerio_TestCase {
 	}
 
 	/**
-	 * Credits, copyrights, captions and the lines they make.
+	 * Credits, copyrights and captions, and the resulting lines.
 	 *
 	 * @return array[]
 	 */
@@ -70,7 +70,7 @@ class Test_Image_Credit extends Galerio_TestCase {
 	}
 
 	/**
-	 * The line says each thing once, in words that suit what was entered.
+	 * Lines avoid repetition and have suitable labels.
 	 *
 	 * @dataProvider lines
 	 *
@@ -84,7 +84,7 @@ class Test_Image_Credit extends Galerio_TestCase {
 	}
 
 	/**
-	 * The site-wide switch hides it, and anything but a file has none.
+	 * Nothing is returned while the setting is off, or for a missing image.
 	 */
 	public function test_switch_and_missing_image() {
 		$image = $this->image( 'Rhys Parry' );
@@ -97,7 +97,8 @@ class Test_Image_Credit extends Galerio_TestCase {
 	}
 
 	/**
-	 * A work's line follows its main image: the definitive one, or else the featured one.
+	 * A work's credit line belongs to its definitive image, or its featured
+	 * image.
 	 */
 	public function test_work() {
 		$work = self::factory()->post->create( array( 'post_type' => 'galerio_work' ) );
@@ -106,7 +107,7 @@ class Test_Image_Credit extends Galerio_TestCase {
 		set_post_thumbnail( $work, $this->image( 'Rhys <b>& Co' ) );
 		$this->assertStringContainsString( 'Image: Rhys &amp; Co<', $this->block( 'work.image_credit', $work ) );
 
-		// A definitive image without a credit doesn't borrow the featured image's.
+		// A definitive image without a credit does not use the featured image's.
 		galerio_fields()->save( galerio_fields()->get( 'work.definitive_image' ), $work, $this->image() );
 		$this->assertSame( '', $this->block( 'work.image_credit', $work ) );
 
@@ -115,7 +116,7 @@ class Test_Image_Credit extends Galerio_TestCase {
 	}
 
 	/**
-	 * Field blocks show the credits of their images below them, each once.
+	 * Field blocks show each unique credit below their images.
 	 */
 	public function test_field_block() {
 		$profile = self::factory()->post->create( array( 'post_type' => 'galerio_profile' ) );

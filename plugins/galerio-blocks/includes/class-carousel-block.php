@@ -14,24 +14,20 @@ defined( 'ABSPATH' ) || exit;
 /**
  * Registers and renders the `galerio/carousel` block.
  *
- * The block has two sources. Its own query shows the latest items of a
- * content type (optionally in chosen terms), or items picked by hand, each as
- * a slide with its featured image and a caption. Or it wraps a core Query
- * Loop and turns the loop's items into slides, laid out by the loop's own
- * template.
- *
- * Both render the same wrapper and controls, which view.js brings to life
- * with Embla. Without JavaScript the slides scroll sideways instead.
+ * Slides come from the block's own query (latest items, optionally by term, or a
+ * manual selection) or from a wrapped core Query Loop, which keeps its own
+ * template. Both share the wrapper and controls that view.js initialises with
+ * Embla. Without JavaScript the slides scroll horizontally.
  */
 final class Carousel_Block {
 
 	/**
-	 * Orders the block's own query accepts.
+	 * Orders accepted by the block's own query.
 	 */
 	const ORDER_BY = array( 'date', 'title', 'modified', 'menu_order', 'rand', 'post__in' );
 
 	/**
-	 * Most slides the block's own query shows.
+	 * Maximum slides from the block's own query.
 	 */
 	const MAX_ITEMS = 20;
 
@@ -58,11 +54,11 @@ final class Carousel_Block {
 	}
 
 	/**
-	 * The transitions offered in the editor.
+	 * Transitions offered in the editor.
 	 *
-	 * The block's wrapper gets an `is-transition-{value}` class and passes the
-	 * value to view.js, so a theme or plugin can add its own transition with
-	 * this filter plus the `galerio.carousel.plugins` JavaScript filter.
+	 * The value is output as an `is-transition-{value}` class and passed to
+	 * view.js. Custom transitions also need the `galerio.carousel.plugins`
+	 * JavaScript filter.
 	 *
 	 * @return array[] Items with `label` and `value`.
 	 */
@@ -102,7 +98,7 @@ final class Carousel_Block {
 	 * Render the block.
 	 *
 	 * @param array  $attributes Block attributes.
-	 * @param string $content    Inner blocks' HTML (the Query Loop, when that is the source).
+	 * @param string $content    Inner blocks' HTML (the Query Loop, if used).
 	 * @return string Empty when there is nothing to show.
 	 */
 	public static function render( $attributes, $content ) {
@@ -171,7 +167,7 @@ final class Carousel_Block {
 	}
 
 	/**
-	 * The arguments of the block's own query.
+	 * Arguments of the block's own query.
 	 *
 	 * @param array $attributes Block attributes.
 	 * @return array WP_Query arguments.
@@ -197,7 +193,7 @@ final class Carousel_Block {
 		$relation = '' !== $attributes['related'] ? Related_Query::relation_for( array( 'galerioRelated' => $attributes['related'] ) ) : null;
 
 		if ( $relation ) {
-			// The current item's related items, as arranged on it unless another order is chosen.
+			// Saved order, unless another is selected.
 			$related             = Related_Query::related_ids( $relation, (int) get_the_ID() );
 			$args['post_type']   = $relation['target'];
 			$args['post_status'] = Related_Query::statuses( $related );
@@ -205,7 +201,7 @@ final class Carousel_Block {
 			$args['orderby']     = in_array( $attributes['orderBy'], self::ORDER_BY, true ) ? $attributes['orderBy'] : 'post__in';
 			$args['order']       = 'asc' === strtolower( $attributes['order'] ) ? 'ASC' : 'DESC';
 		} elseif ( $ids ) {
-			// Chosen items win over everything else, in the order they were chosen.
+			// Manually selected items take precedence, in selection order.
 			$args['post__in']       = array_slice( $ids, 0, self::MAX_ITEMS );
 			$args['orderby']        = 'post__in';
 			$args['posts_per_page'] = count( $args['post__in'] );
@@ -226,7 +222,7 @@ final class Carousel_Block {
 		}
 
 		/**
-		 * Filters the query of a Carousel block that uses its own query.
+		 * Filters the Carousel block's own query.
 		 *
 		 * @param array $args       WP_Query arguments.
 		 * @param array $attributes Block attributes.
@@ -235,10 +231,10 @@ final class Carousel_Block {
 	}
 
 	/**
-	 * The template part the slides are drawn from, if one is chosen and exists.
+	 * Template part used for slides, if selected and present.
 	 *
 	 * @param array $attributes Block attributes.
-	 * @return string Its slug, or empty for the built-in slide.
+	 * @return string Slug, or empty for the built-in slide.
 	 */
 	public static function slide_part( $attributes ) {
 		$slug = sanitize_title( isset( $attributes['slidePart'] ) ? $attributes['slidePart'] : '' );
@@ -251,9 +247,7 @@ final class Carousel_Block {
 	}
 
 	/**
-	 * One slide drawn from a template part, such as the theme's Collection
-	 * card, with the item as the current post, so the part's blocks show it.
-	 * Editing the part in the Site Editor changes these slides too.
+	 * Render a slide from a template part, with the item as the current post.
 	 *
 	 * @param WP_Post $item Item.
 	 * @param string  $slug Template part.
@@ -290,10 +284,10 @@ final class Carousel_Block {
 	}
 
 	/**
-	 * One slide of the block's own query.
+	 * Render a slide of the block's own query.
 	 *
 	 * @param WP_Post $post       Item.
-	 * @param int     $index      Position, from 0.
+	 * @param int     $index      Zero-based position.
 	 * @param array   $attributes Block attributes.
 	 * @return string
 	 */
@@ -311,13 +305,13 @@ final class Carousel_Block {
 				'loading' => 'lazy',
 			);
 
-			// The first slide is in view on load; the rest wait until they're needed.
+			// Only the first slide is visible on load.
 			if ( 0 === $index ) {
 				$attr['loading']       = false;
 				$attr['fetchpriority'] = 'high';
 			}
 
-			// As the item's featured image, so it's placed as the item's image (Galerio Core keeps a portrait's face in view).
+			// Rendered as the item's featured image so that Galerio Core applies its focal point.
 			$image = get_the_post_thumbnail( $post, $attributes['imageSize'], $attr );
 		}
 
@@ -325,8 +319,8 @@ final class Carousel_Block {
 		$button  = '' !== trim( $attributes['buttonText'] );
 
 		if ( $image && $attributes['linkImage'] ) {
-			// With a title or button linking to the item, the image's link would be a second
-			// stop for the same place, so keyboards and screen readers skip it.
+			// The title or button already links to the item, so the image link is removed from the
+			// tab order and accessibility tree.
 			$linked = $button || ( $attributes['showTitle'] && '' !== $title );
 			$image  = sprintf(
 				'<a class="wp-block-galerio-carousel__image-link" href="%1$s"%2$s>%3$s</a>',
@@ -370,18 +364,17 @@ final class Carousel_Block {
 	}
 
 	/**
-	 * A class for a slide whose item isn't published, so Galerio Core can mark
-	 * it in a preview.
+	 * Class marking an unpublished item's slide in previews.
 	 *
 	 * @param WP_Post $post Item.
-	 * @return string Class with a space before it, or empty.
+	 * @return string Class with a leading space, or empty.
 	 */
 	private static function status_class( WP_Post $post ) {
 		return 'publish' === $post->post_status ? '' : ' status-' . sanitize_html_class( $post->post_status );
 	}
 
 	/**
-	 * The previous and next buttons.
+	 * Previous and next buttons.
 	 *
 	 * @return string
 	 */
@@ -398,7 +391,7 @@ final class Carousel_Block {
 	}
 
 	/**
-	 * Classes for the wrapper, describing the block's options to the stylesheet.
+	 * Wrapper classes for the block's options.
 	 *
 	 * @param array $attributes Block attributes.
 	 * @return string[]
@@ -424,7 +417,7 @@ final class Carousel_Block {
 	}
 
 	/**
-	 * The wrapper's custom properties.
+	 * Wrapper custom properties.
 	 *
 	 * @param array $attributes Block attributes.
 	 * @return string
@@ -440,7 +433,7 @@ final class Carousel_Block {
 	}
 
 	/**
-	 * What view.js needs: the motion settings and the translated labels it adds.
+	 * Motion settings and translated labels for view.js.
 	 *
 	 * @param array $attributes Block attributes.
 	 * @return array
@@ -468,7 +461,7 @@ final class Carousel_Block {
 	}
 
 	/**
-	 * How many slides are in view at once. A fade shows one.
+	 * Number of slides in view. Always 1 for fades.
 	 *
 	 * @param array $attributes Block attributes.
 	 * @return int
@@ -478,7 +471,7 @@ final class Carousel_Block {
 	}
 
 	/**
-	 * A valid "vertical horizontal" content position, such as "bottom right".
+	 * Validate a "vertical horizontal" content position, e.g. "bottom right".
 	 *
 	 * @param string $position Position from the block.
 	 * @return string
@@ -494,7 +487,7 @@ final class Carousel_Block {
 	}
 
 	/**
-	 * The block's attributes, with defaults for any that are missing.
+	 * Fill in missing attributes with their defaults.
 	 *
 	 * @param array $attributes Block attributes.
 	 * @return array
@@ -515,7 +508,7 @@ final class Carousel_Block {
 	}
 
 	/**
-	 * Whether the block is being previewed in the editor.
+	 * Whether the block is being rendered for the editor.
 	 *
 	 * @return bool
 	 */

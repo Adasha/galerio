@@ -1,9 +1,8 @@
 /**
- * Editor side of the Field block: settings in the sidebar and a live preview
- * rendered by the server, as on the front end.
+ * Field block editor: sidebar settings and a server-rendered preview.
  *
- * Field definitions come from `window.galerioFieldBindings`, which the
- * galerio/field bindings script provides.
+ * Field definitions come from `window.galerioFieldBindings`, provided by the
+ * galerio/field bindings script.
  */
 ( function ( wp, data ) {
 	if ( ! wp || ! data ) {
@@ -19,8 +18,8 @@
 	const ServerSideRender = wp.serverSideRender;
 
 	/**
-	 * The fields of the post type being edited, or all fields when it isn't
-	 * a Galerio type (for example in a template).
+	 * Fields of the edited post type, or all fields for other types, e.g. in a
+	 * template.
 	 *
 	 * @param {string} postType Post type from the block's context.
 	 * @return {Object[]} Field definitions.
@@ -35,10 +34,10 @@
 	}
 
 	/**
-	 * The heading as the front end shows it: "{field}" becomes the field's
-	 * label, and name tokens such as "{Collections}" the site's type names.
+	 * Heading as rendered on the front end. "{field}" is replaced with the
+	 * field's label, and name tokens with the site's type names.
 	 *
-	 * @param {string}      text  Heading as written in the block.
+	 * @param {string}      text  Heading saved in the block.
 	 * @param {Object|null} field Field definition.
 	 * @return {string} Heading.
 	 */
@@ -147,7 +146,7 @@
 					),
 				} );
 			} else if ( ! context.postId ) {
-				// In a template there is no post to read, so name the field instead.
+				// Templates have no post to read, so show the field's name.
 				preview = el(
 					'div',
 					null,

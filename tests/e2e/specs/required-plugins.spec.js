@@ -1,5 +1,5 @@
 /**
- * The theme's notice about the plugins it requires.
+ * The theme's notice about required plugins.
  */
 const { test, expect } = require( '@wordpress/e2e-test-utils-playwright' );
 
@@ -27,7 +27,7 @@ test.describe( 'Required plugins', () => {
 			await expect( notice ).not.toContainText( 'Galerio Core' );
 		}
 
-		// Elsewhere it stays out of the way.
+		// Not shown on other screens.
 		await admin.visitAdminPage( 'options-general.php' );
 		await expect( notice ).toHaveCount( 0 );
 	} );

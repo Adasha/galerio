@@ -6,7 +6,7 @@
  */
 
 /**
- * The Field block, and the optional arguments of the galerio/field binding.
+ * Tests the Field block and the optional arguments of the galerio/field binding.
  *
  * @covers \Galerio\Core\Fields\Field_Block
  * @covers \Galerio\Core\Fields\Bindings
@@ -14,14 +14,14 @@
 class Test_Field_Block extends Galerio_TestCase {
 
 	/**
-	 * Profile used by most tests.
+	 * Default profile.
 	 *
 	 * @var int
 	 */
 	private $profile;
 
 	/**
-	 * Create a profile with some fields filled in.
+	 * Create a profile with field values.
 	 */
 	public function set_up() {
 		parent::set_up();
@@ -72,7 +72,7 @@ class Test_Field_Block extends Galerio_TestCase {
 	}
 
 	/**
-	 * Field block markup.
+	 * Build Field block markup.
 	 *
 	 * @param array $attributes Block attributes.
 	 * @return string
@@ -82,7 +82,7 @@ class Test_Field_Block extends Galerio_TestCase {
 	}
 
 	/**
-	 * Paragraph markup bound to a field.
+	 * Build markup for a paragraph bound to a field.
 	 *
 	 * @param array $args Binding arguments.
 	 * @return string
@@ -106,7 +106,7 @@ class Test_Field_Block extends Galerio_TestCase {
 	}
 
 	/**
-	 * Formatted text renders whole, with an optional heading.
+	 * Formatted text is rendered in full, with an optional heading.
 	 */
 	public function test_renders_formatted_text_with_heading() {
 		$html = $this->render(
@@ -124,7 +124,7 @@ class Test_Field_Block extends Galerio_TestCase {
 	}
 
 	/**
-	 * The list layout puts each value on its own line.
+	 * The list layout renders each value as a list item.
 	 */
 	public function test_list_layout() {
 		$html = $this->render(
@@ -141,7 +141,7 @@ class Test_Field_Block extends Galerio_TestCase {
 	}
 
 	/**
-	 * The Buttons style needs one item per button, so it always uses a list.
+	 * The Buttons style always uses a list.
 	 */
 	public function test_buttons_style_uses_a_list() {
 		$html = $this->render(
@@ -158,7 +158,7 @@ class Test_Field_Block extends Galerio_TestCase {
 	}
 
 	/**
-	 * The block disappears entirely when it has nothing to show.
+	 * Nothing is rendered without a visible value.
 	 *
 	 * @dataProvider data_hidden
 	 *
@@ -194,7 +194,7 @@ class Test_Field_Block extends Galerio_TestCase {
 	}
 
 	/**
-	 * Prefixes and suffixes are added around non-empty values only.
+	 * Prefixes and suffixes are only added to non-empty values.
 	 */
 	public function test_binding_prefix_and_suffix() {
 		$html = $this->render(
@@ -211,7 +211,7 @@ class Test_Field_Block extends Galerio_TestCase {
 	}
 
 	/**
-	 * A switch that is off empties a bound block; one that is on leaves it alone.
+	 * A switch that is off empties a bound block.
 	 */
 	public function test_binding_switch() {
 		$off = $this->render(
@@ -236,7 +236,7 @@ class Test_Field_Block extends Galerio_TestCase {
 	}
 
 	/**
-	 * An empty standfirst shows nothing, not the excerpt: they mean different things.
+	 * An empty standfirst does not fall back to the excerpt.
 	 */
 	public function test_empty_standfirst_shows_nothing() {
 		$article = self::factory()->post->create(
@@ -256,7 +256,8 @@ class Test_Field_Block extends Galerio_TestCase {
 	}
 
 	/**
-	 * An empty field can fall back to the post title, and values can link to the post.
+	 * An empty field can fall back to the post title, and values can link to the
+	 * post.
 	 */
 	public function test_binding_fallback_and_link() {
 		$work = self::factory()->post->create(

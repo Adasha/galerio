@@ -1,12 +1,12 @@
 /**
- * Links to the pane's sections, fixed at its top while the fields scroll.
+ * Section links, fixed at the top of the pane.
  */
 import { __ } from '@wordpress/i18n';
 import { Button } from '@wordpress/components';
 import { useEffect, useRef, useState } from '@wordpress/element';
 
 /**
- * The ID of a section's element.
+ * Element ID of a section.
  *
  * @param {string} name Group name.
  * @return {string} ID.
@@ -16,12 +16,12 @@ export function sectionId( name ) {
 }
 
 /**
- * The section being read: the last one whose top has reached the links, or the
- * last of all once there's nothing left to scroll.
+ * Current section: the last one whose top has reached the links, or the last
+ * section when scrolled to the end.
  *
  * @param {Object[]} groups   Groups.
- * @param {Element}  nav      The links.
- * @param {Element}  scroller What scrolls.
+ * @param {Element}  nav      Links element.
+ * @param {Element}  scroller Scroll container.
  * @return {string} Group name.
  */
 function sectionInView( groups, nav, scroller ) {
@@ -42,17 +42,17 @@ function sectionInView( groups, nav, scroller ) {
 }
 
 /**
- * The links.
+ * Section links.
  *
  * @param {Object}   props        Props.
  * @param {Object[]} props.groups Groups.
- * @param {Function} props.onOpen Called with the name of a group to open.
+ * @param {Function} props.onOpen Called with the name of the group to open.
  * @return {Element} The links.
  */
 export default function SectionNav( { groups, onOpen } ) {
 	const nav = useRef();
-	// A short section near the end can't reach the top, so the one chosen stays
-	// marked until the person scrolls for themselves.
+	// Short sections near the end cannot reach the top, so keep the selected one marked until the
+	// user scrolls.
 	const chosen = useRef( false );
 	const [ current, setCurrent ] = useState( groups[ 0 ].name );
 
@@ -71,7 +71,7 @@ export default function SectionNav( { groups, onOpen } ) {
 		};
 		const gestures = [ 'wheel', 'touchmove', 'pointerdown', 'keydown' ];
 
-		// WordPress moves the meta box after loading, so what scrolls isn't known yet.
+		// WordPress moves the meta box after loading, so the scroll container is not known yet.
 		document.addEventListener( 'scroll', onScroll, true );
 		gestures.forEach( ( type ) =>
 			document.addEventListener( type, release, {
@@ -88,7 +88,7 @@ export default function SectionNav( { groups, onOpen } ) {
 		};
 	}, [ groups ] );
 
-	// In a narrow pane the links scroll sideways, so keep the current one in view.
+	// Keep the current link in view when the links overflow horizontally.
 	useEffect( () => {
 		const link = nav.current.querySelector( '[aria-current]' );
 
@@ -102,7 +102,7 @@ export default function SectionNav( { groups, onOpen } ) {
 		setCurrent( name );
 		onOpen( name );
 
-		// Once the section has opened.
+		// After the section has opened.
 		window.requestAnimationFrame( () => {
 			const section = document.getElementById( sectionId( name ) );
 			const still = window.matchMedia(

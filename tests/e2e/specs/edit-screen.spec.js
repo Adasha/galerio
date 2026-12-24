@@ -1,5 +1,5 @@
 /**
- * The edit screens of Galerio's content types.
+ * Edit screens of Galerio's content types.
  */
 const { test, expect } = require( '@wordpress/e2e-test-utils-playwright' );
 

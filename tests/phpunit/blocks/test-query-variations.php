@@ -8,21 +8,21 @@
 use Galerio\Blocks\Query_Variations;
 
 /**
- * The exhibitions Query Loop's date filter.
+ * Tests the exhibition date filter.
  *
  * @covers \Galerio\Blocks\Query_Variations
  */
 class Test_Query_Variations extends Galerio_TestCase {
 
 	/**
-	 * Collections by name.
+	 * Collection IDs by name.
 	 *
 	 * @var int[]
 	 */
 	private $collections = array();
 
 	/**
-	 * Create collections on each side of "today", 1 June 2023.
+	 * Create collections before, during and after the fixed date, 1 June 2023.
 	 */
 	public function set_up() {
 		parent::set_up();
@@ -57,7 +57,7 @@ class Test_Query_Variations extends Galerio_TestCase {
 	}
 
 	/**
-	 * Remove the fixed "today".
+	 * Remove the fixed date.
 	 */
 	public function tear_down() {
 		remove_all_filters( 'galerio_exhibition_today' );
@@ -65,7 +65,7 @@ class Test_Query_Variations extends Galerio_TestCase {
 	}
 
 	/**
-	 * The titles a status finds, in order.
+	 * Titles matching a status, in order.
 	 *
 	 * @param string $status Status.
 	 * @return string[]
@@ -85,7 +85,7 @@ class Test_Query_Variations extends Galerio_TestCase {
 	}
 
 	/**
-	 * Each filter finds the right collections, in date order.
+	 * Each filter returns the matching collections in date order.
 	 */
 	public function test_statuses() {
 		$this->assertSame( array( 'open-ended', 'on now', 'upcoming', 'later' ), $this->titles( 'current-upcoming' ) );
@@ -95,7 +95,7 @@ class Test_Query_Variations extends Galerio_TestCase {
 	}
 
 	/**
-	 * A Query Loop with the filter shows only matching collections.
+	 * A filtered Query Loop shows only matching collections.
 	 */
 	public function test_query_loop() {
 		$markup = '<!-- wp:query {"queryId":1,"query":{"perPage":10,"postType":"galerio_collection","inherit":false,"galerioStatus":"upcoming"},"namespace":"galerio/exhibitions"} -->'
@@ -110,7 +110,7 @@ class Test_Query_Variations extends Galerio_TestCase {
 	}
 
 	/**
-	 * Other Query Loops are left alone.
+	 * Other Query Loops are unchanged.
 	 */
 	public function test_other_query_loops() {
 		$markup = '<!-- wp:query {"queryId":2,"query":{"perPage":20,"postType":"galerio_collection","inherit":false}} -->'

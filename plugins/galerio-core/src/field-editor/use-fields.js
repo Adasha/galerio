@@ -1,14 +1,14 @@
 /**
- * The current item's fields, as the editor has them.
+ * Field values of the current item in the editor.
  */
 import { store as coreStore } from '@wordpress/core-data';
 import { useDispatch, useSelect } from '@wordpress/data';
 import { store as editorStore } from '@wordpress/editor';
 
 /**
- * The values of the settings saved as meta.
+ * Values of fields saved as meta.
  *
- * @param {Object} meta The item's meta.
+ * @param {Object} meta Item's meta.
  * @return {Object} Values by field name.
  */
 function metaValues( meta ) {
@@ -21,8 +21,8 @@ function metaValues( meta ) {
 }
 
 /**
- * Field values with no item or image as null. The REST API gives 0 for those,
- * which counts as a value in a number field.
+ * Convert empty item and image values from 0, as returned by the REST API, to
+ * null. In number fields, 0 is a valid value.
  *
  * @param {Object} values Values by field name.
  * @return {Object} Values.
@@ -41,9 +41,9 @@ function withoutZeroIds( values ) {
 }
 
 /**
- * The current item's field values and a way to change them.
+ * Field values of the current item, with a setter.
  *
- * @return {Object} Values by field name, those last saved, and setValue( field, value ).
+ * @return {Object} Values by field name, last saved values, and setValue( field, value ).
  */
 export default function useFields() {
 	const { type, id, saved, edits, savedMeta, meta } = useSelect(

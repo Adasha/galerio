@@ -1,5 +1,5 @@
 /**
- * A collection's own style, set from the editor's Page style panel.
+ * Page style of a collection, set in the Page style panel.
  */
 const { test, expect } = require( '@wordpress/e2e-test-utils-playwright' );
 
@@ -30,7 +30,7 @@ test.describe( 'Page style', () => {
 		await admin.editPost( collection.id );
 		await editor.openDocumentSettingsSidebar();
 
-		// A closed panel by default; the editor remembers it if opened before.
+		// Closed by default, but the editor stores its state.
 		const panel = page.getByRole( 'button', {
 			name: 'Page style',
 			exact: true,

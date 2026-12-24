@@ -1,5 +1,5 @@
 /**
- * Under a work's date in words: where the work is sorted because of it.
+ * Note below a work's date in words that shows how the work will be sorted.
  */
 import { __, sprintf } from '@wordpress/i18n';
 import apiFetch from '@wordpress/api-fetch';
@@ -7,12 +7,12 @@ import { useEffect, useState } from '@wordpress/element';
 import { addQueryArgs } from '@wordpress/url';
 
 /**
- * The note. The server reads the words, so it says what sorting will do.
+ * Date note. The server parses the text, so the result matches the sorting.
  *
  * @param {Object}      props       Props.
  * @param {string}      props.words Date in words.
- * @param {number|null} props.year  The work's year, which comes first.
- * @return {Element} The note, empty until there's something to say.
+ * @param {number|null} props.year  Work's year, which takes precedence.
+ * @return {Element} Note, or empty.
  */
 export default function DateNote( { words, year } ) {
 	const [ read, setRead ] = useState( null );
@@ -32,7 +32,7 @@ export default function DateNote( { words, year } ) {
 				signal: controller.signal,
 			} )
 				.then( ( { period } ) => setRead( { text, period } ) )
-				// Without an answer there's nothing to say.
+				// Show no note if the request fails.
 				.catch( () => {} );
 		}, 400 );
 

@@ -18,9 +18,8 @@ use WP_Taxonomy;
 defined( 'ABSPATH' ) || exit;
 
 /**
- * Gives a change the same REST properties as the item it's for, so the editor
- * works on it as it would on the item: Galerio's fields, the terms of each
- * taxonomy, and the settings saved as post meta.
+ * Gives changes the same REST properties as their items, for the editor:
+ * Galerio's fields, taxonomy terms and settings stored as post meta.
  */
 final class Rest {
 
@@ -37,8 +36,7 @@ final class Rest {
 	}
 
 	/**
-	 * Register the items' editor settings for changes too, as they are for the
-	 * items: checked and cleaned the same way.
+	 * Register the items' post meta for changes, with the same validation.
 	 */
 	public static function register_meta() {
 		foreach ( Aliases::TYPES as $post_type ) {
@@ -51,7 +49,7 @@ final class Rest {
 	}
 
 	/**
-	 * Register the fields and the taxonomies' terms.
+	 * Register the fields and taxonomy terms.
 	 */
 	public static function register() {
 		register_rest_field(
@@ -99,7 +97,7 @@ final class Rest {
 	}
 
 	/**
-	 * The taxonomies the editor offers for some types, by their REST name.
+	 * Taxonomies available in the editor for post types, by REST name.
 	 *
 	 * @param string[] $post_types Post types.
 	 * @return array<string, WP_Taxonomy>
@@ -119,8 +117,8 @@ final class Rest {
 	}
 
 	/**
-	 * A change's fields: the item's values, with the changed ones in place.
-	 * Fields the current user can't edit are left out when they're private.
+	 * A change's fields: the item's values with changed ones applied. Private
+	 * fields the current user cannot edit are omitted.
 	 *
 	 * @param int $change_id Change.
 	 * @return array<string, mixed> Values by field name.
@@ -153,9 +151,9 @@ final class Rest {
 	}
 
 	/**
-	 * Check a request before anything is saved, so a bad one changes nothing.
+	 * Validate a request before anything is saved.
 	 *
-	 * @param object          $prepared Post to be saved.
+	 * @param object          $prepared Post to save.
 	 * @param WP_REST_Request $request  Request.
 	 * @return object|WP_Error
 	 */
@@ -189,8 +187,8 @@ final class Rest {
 	}
 
 	/**
-	 * Whether a request only submits a change, and there's nothing in it. The
-	 * editor sends the content with every save, changed or not.
+	 * Whether a request submits a change that has no differences. The editor
+	 * sends the content with every save.
 	 *
 	 * @param WP_Post         $change  Change.
 	 * @param WP_REST_Request $request Request.
@@ -209,7 +207,7 @@ final class Rest {
 	}
 
 	/**
-	 * A reviewer's note has been dealt with once the change is submitted again.
+	 * Remove the reviewer's note once the change is resubmitted.
 	 *
 	 * @param WP_Post $change Change.
 	 */
@@ -220,8 +218,8 @@ final class Rest {
 	}
 
 	/**
-	 * Tell the editor which terms this person can assign and create, as
-	 * WordPress does for the taxonomies of a post's own type.
+	 * Add the links that tell the editor which terms the user can assign and
+	 * create, as WordPress does for a type's own taxonomies.
 	 *
 	 * @param WP_REST_Response $response Response.
 	 * @param WP_Post          $change   Change.

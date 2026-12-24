@@ -14,41 +14,37 @@ use WP_REST_Response;
 defined( 'ABSPATH' ) || exit;
 
 /**
- * Decides which image stands for an item wherever the site shows a featured
- * image: cards, archives, carousels, feeds, links shared on social media and
- * Schema.org data. An item can have two: its featured image, which may
- * interpret it, and its own image, which records it (a work's definitive
- * image, a collection's first image, a profile's portrait).
+ * Selects the image that represents an item wherever a featured image is used:
+ * cards, archives, carousels, feeds, social previews and Schema.org data.
  *
- * - Works, collections and articles: with one of the two, that one is used.
- *   With both, the item's "Use the … instead" setting chooses, and the
- *   featured image is used until it's turned on, as WordPress does.
- * - Profiles: the portrait is used only when the profile turns the setting
- *   on, even when it's the only image, and only while the profile shows its
- *   portrait (Show portrait, and the site's Show portraits). Profiles started
- *   in the editor show their portrait from the beginning.
+ * An item can have a featured image and its own image: a work's definitive
+ * image, a collection's first image or a profile's portrait.
  *
- * The work's own page shows its definitive image as the artwork either way,
- * through its template's binding. The REST API's `featured_media` reports
- * only a featured image that was actually set, so the editor tells the truth.
+ * - Works, collections and articles use whichever exists. With both, the
+ *   featured image is used unless "Use the … instead" is on.
+ * - Profiles use the portrait only when the setting is on and the portrait is
+ *   shown (Show portrait, and the site's Show portraits).
+ *
+ * A work's own page always shows the definitive image, through its template's
+ * binding. The REST API's `featured_media` reports only a stored featured image.
  */
 final class Featured_Image {
 
 	/**
-	 * Post meta: whether the item uses its own image rather than its
-	 * featured image.
+	 * Post meta: whether the item uses its own image instead of its featured
+	 * image.
 	 */
 	const USE = 'galerio_use_own_image';
 
 	/**
 	 * Post meta of Galerio Core 0.5 and earlier: whether the item used its own
-	 * image while it had no featured image. Read only for profiles that turned
-	 * their portrait on, so they keep showing it.
+	 * image when it had no featured image. Read only for profiles, to preserve
+	 * enabled portraits.
 	 */
 	const LEGACY = 'galerio_image_fallback';
 
 	/**
-	 * Post types whose own image is used only when chosen.
+	 * Post types whose own image is opt-in.
 	 */
 	const OPT_IN = array( 'galerio_profile' );
 
@@ -67,15 +63,14 @@ final class Featured_Image {
 	}
 
 	/**
-	 * The image field each post type has as its own image.
+	 * Own-image field of each post type.
 	 *
 	 * @return array<string, string> Post type => field key.
 	 */
 	public static function fallbacks() {
 		/**
-		 * Filters the image field each post type has as its own image, used
-		 * in place of the featured image as the item's settings choose. List
-		 * fields use their first image.
+		 * Filters the own-image field of each post type. List fields use their
+		 * first image.
 		 *
 		 * @param array<string, string> $fallbacks Post type => field key.
 		 */
@@ -91,7 +86,7 @@ final class Featured_Image {
 	}
 
 	/**
-	 * The featured image as stored, without the choice applied.
+	 * Stored featured image, before selection.
 	 *
 	 * @param int $post_id Item.
 	 * @return int Attachment ID, or 0.
@@ -101,7 +96,7 @@ final class Featured_Image {
 	}
 
 	/**
-	 * The item's own image, when it has one it may show.
+	 * The item's own image, if it may be shown.
 	 *
 	 * @param int $post_id Item.
 	 * @return int Attachment ID, or 0.
@@ -115,7 +110,7 @@ final class Featured_Image {
 			return 0;
 		}
 
-		// A profile that hides its portrait on the site doesn't show it as an image either.
+		// A hidden portrait must not be used as the item's image.
 		if ( 'galerio_profile' === $post_type && ! galerio_get_field( 'profile.show_portrait', $post_id ) ) {
 			return 0;
 		}
@@ -127,7 +122,7 @@ final class Featured_Image {
 	}
 
 	/**
-	 * Whether the item chose its own image over its featured image.
+	 * Whether the item prefers its own image to its featured image.
 	 *
 	 * @param int $post_id Item.
 	 * @return bool
@@ -139,15 +134,15 @@ final class Featured_Image {
 			return (bool) $saved;
 		}
 
-		// A profile that turned its portrait on under the old setting, which
-		// applied while it had no featured image, keeps it in that case.
+		// Preserve portraits enabled under the legacy setting, which only applied without a
+		// featured image.
 		return in_array( get_post_type( $post_id ), self::OPT_IN, true )
 			&& (bool) get_metadata_raw( 'post', $post_id, self::LEGACY, true )
 			&& ! self::stored( $post_id );
 	}
 
 	/**
-	 * The image that stands for the item, by the rules above.
+	 * Image that represents the item.
 	 *
 	 * @param int $post_id Item.
 	 * @return int Attachment ID, or 0 for none.
@@ -164,14 +159,12 @@ final class Featured_Image {
 	}
 
 	/**
-	 * The featured image, as the item's choice has it, wherever WordPress
-	 * reads it (get_post_thumbnail_id(), has_post_thumbnail() and the
-	 * blocks and templates that use them).
+	 * Apply the item's image choice wherever WordPress reads the featured image
+	 * (get_post_thumbnail_id(), has_post_thumbnail() and their callers).
 	 *
-	 * Stored values aren't touched, so saving a featured image works as
-	 * usual, and the editor reads what was set.
+	 * Stored values are not modified, and the editor reads them directly.
 	 *
-	 * @param int|false    $thumbnail_id The stored featured image.
+	 * @param int|false    $thumbnail_id Stored featured image.
 	 * @param WP_Post|null $post         Item.
 	 * @return int|false
 	 */
@@ -186,13 +179,13 @@ final class Featured_Image {
 	}
 
 	/**
-	 * For code that reads `_thumbnail_id` itself: the item's image while no
-	 * featured image is stored.
+	 * Supply the item's own image to code that reads `_thumbnail_id` directly,
+	 * when no featured image is stored.
 	 *
 	 * @param mixed  $value     Default value.
 	 * @param int    $object_id Post ID.
 	 * @param string $meta_key  Meta key.
-	 * @param bool   $single    Whether one value was requested.
+	 * @param bool   $single    Whether a single value was requested.
 	 * @return mixed
 	 */
 	public static function fallback( $value, $object_id, $meta_key, $single ) {
@@ -210,8 +203,8 @@ final class Featured_Image {
 	}
 
 	/**
-	 * Report only a featured image that was actually set to the REST API, so
-	 * the editor's Featured image panel tells the truth.
+	 * Report only a stored featured image in the REST API, as used by the
+	 * editor's Featured image panel.
 	 *
 	 * @param WP_REST_Response $response Response.
 	 * @param WP_Post          $post     Item.
@@ -226,7 +219,7 @@ final class Featured_Image {
 	}
 
 	/**
-	 * Register the per-item setting, editable in the editor.
+	 * Register the per-item setting.
 	 */
 	public static function register_meta() {
 		foreach ( array_keys( self::fallbacks() ) as $post_type ) {
@@ -234,7 +227,7 @@ final class Featured_Image {
 				continue;
 			}
 
-			// The editor only loads meta of types that support custom fields.
+			// The editor only loads meta for types that support custom fields.
 			add_post_type_support( $post_type, 'custom-fields' );
 
 			register_post_meta(
@@ -254,10 +247,10 @@ final class Featured_Image {
 	}
 
 	/**
-	 * The switch for using a profile's portrait as its image, as a field of the
-	 * pane under the editor, where it goes with Show portrait.
+	 * Switch for using a profile's portrait as its image, shown next to Show
+	 * portrait.
 	 *
-	 * @return array Field, as Field_Editor::groups() describes them, saved as post meta.
+	 * @return array Field, in the format of Field_Editor::groups(), saved as post meta.
 	 */
 	public static function portrait_switch() {
 		return array(
@@ -276,7 +269,7 @@ final class Featured_Image {
 	}
 
 	/**
-	 * The switch under the editor's Featured image panel. A profile's is in the
+	 * Enqueue the switch for the Featured image panel. Profiles have it in the
 	 * pane under the editor instead.
 	 */
 	public static function editor_assets() {

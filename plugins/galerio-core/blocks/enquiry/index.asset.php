@@ -1,6 +1,6 @@
 <?php
 /**
- * Dependencies of the Enquiry block's editor script, which has no build step.
+ * Editor script dependencies. The Enquiry block has no build step.
  *
  * @package Galerio\Core
  */

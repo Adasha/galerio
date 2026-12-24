@@ -8,22 +8,22 @@
 use Galerio\Core\Schema\Schema_Org;
 
 /**
- * A work's date: a year, an optional last year, and optional words.
+ * Tests works' dates: year, end year and words.
  *
  * @covers \Galerio\Core\Fields\Dates
  */
 class Test_Dates extends Galerio_TestCase {
 
 	/**
-	 * A profile's years are worded for a person or a collective, and only
-	 * appear when it shows them.
+	 * Lifespan wording differs for individuals and collectives, and is only
+	 * shown when enabled.
 	 *
 	 * @dataProvider lifespans
 	 *
-	 * @param bool   $collective Whether it's a collective.
+	 * @param bool   $collective Whether the profile is a collective.
 	 * @param int    $from       First year, or 0 for none.
 	 * @param int    $to         Last year, or 0 for none.
-	 * @param string $expected   Years as shown.
+	 * @param string $expected   Displayed years.
 	 */
 	public function test_lifespan( $collective, $from, $to, $expected ) {
 		$fields  = galerio_fields();
@@ -46,7 +46,7 @@ class Test_Dates extends Galerio_TestCase {
 	}
 
 	/**
-	 * Profiles' years, and how they're shown.
+	 * Profile years and their display text.
 	 *
 	 * @return array[]
 	 */
@@ -64,7 +64,7 @@ class Test_Dates extends Galerio_TestCase {
 	}
 
 	/**
-	 * Create a work with the given date fields.
+	 * Create a work with date fields.
 	 *
 	 * @param array $values Field name => value, without the "work." prefix.
 	 * @return int Work ID.
@@ -86,7 +86,7 @@ class Test_Dates extends Galerio_TestCase {
 	}
 
 	/**
-	 * What the date shows for each combination of fields.
+	 * Date fields and their display text.
 	 *
 	 * @return array[]
 	 */
@@ -172,19 +172,19 @@ class Test_Dates extends Galerio_TestCase {
 	}
 
 	/**
-	 * The date as shown.
+	 * The label matches the date fields.
 	 *
 	 * @dataProvider data_labels
 	 *
 	 * @param array  $values   Fields to save.
-	 * @param string $expected Date as shown.
+	 * @param string $expected Displayed date.
 	 */
 	public function test_label( array $values, $expected ) {
 		$this->assertSame( $expected, galerio_get_field( 'work.date_label', $this->work( $values ) ) );
 	}
 
 	/**
-	 * The date as shown can't be saved: it is worked out.
+	 * The computed label cannot be saved.
 	 */
 	public function test_label_is_not_saved() {
 		$fields = galerio_fields();
@@ -195,8 +195,7 @@ class Test_Dates extends Galerio_TestCase {
 	}
 
 	/**
-	 * A range is marked up as an ISO interval; words are left out, as they
-	 * aren't dates.
+	 * Schema.org ranges are ISO intervals. Words are omitted.
 	 */
 	public function test_schema_date() {
 		$range = Schema_Org::data(
@@ -224,7 +223,7 @@ class Test_Dates extends Galerio_TestCase {
 			)
 		);
 
-		// ISO 8601 has a year 0, which is 1 BCE.
+		// ISO 8601 represents 1 BCE as year 0.
 		$this->assertSame( '-0663/0000', $bce['dateCreated'] );
 		$this->assertSame( '1830/1832', $range['dateCreated'] );
 		$this->assertSame( '1830', $one['dateCreated'] );
@@ -232,7 +231,7 @@ class Test_Dates extends Galerio_TestCase {
 	}
 
 	/**
-	 * The new fields can be written over REST, and the label read back.
+	 * Date fields are writable over REST, and the label is readable.
 	 */
 	public function test_rest_round_trip() {
 		wp_set_current_user( self::factory()->user->create( array( 'role' => 'administrator' ) ) );
@@ -272,8 +271,7 @@ class Test_Dates extends Galerio_TestCase {
 	}
 
 	/**
-	 * A request with a field that can't be saved is refused before anything is
-	 * written, even when its other fields are fine.
+	 * A request with an invalid field is rejected before anything is written.
 	 */
 	public function test_bad_request_changes_nothing() {
 		$work = $this->work( array( 'year' => 1700 ) );
@@ -296,7 +294,7 @@ class Test_Dates extends Galerio_TestCase {
 	}
 
 	/**
-	 * Clearing a field, and saving a value that hasn't changed, both succeed.
+	 * Clearing a field and saving an unchanged value both succeed.
 	 */
 	public function test_clearing_and_unchanged_values_save() {
 		$work = $this->work(

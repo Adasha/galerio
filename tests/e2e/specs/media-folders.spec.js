@@ -1,6 +1,6 @@
 /**
- * The folder tree in the Media Library: add a folder, drag a file onto it,
- * and open it.
+ * Folder tree in the Media Library: adding folders, dragging files and opening
+ * folders.
  */
 const { test, expect } = require( '@wordpress/e2e-test-utils-playwright' );
 
@@ -56,7 +56,7 @@ test.describe( 'Media folders', () => {
 		const tree = page.getByRole( 'navigation', { name: 'Folders' } );
 		await expect( tree.getByText( 'Not in a folder' ) ).toBeVisible();
 
-		// A folder, then one inside it from the chosen folder's actions.
+		// Add a folder, then a subfolder through its actions.
 		await tree.getByRole( 'button', { name: 'New' } ).first().click();
 		await tree.getByLabel( 'New folder name' ).fill( `${ name } A` );
 		await tree.getByRole( 'button', { name: 'Save' } ).click();
@@ -76,14 +76,14 @@ test.describe( 'Media folders', () => {
 		} );
 		await expect( inner ).toBeVisible();
 
-		// A row dragged from all files onto the subfolder.
+		// Drag a row from All files to the subfolder.
 		await tree.getByRole( 'button', { name: 'All files' } ).click();
 		await page.waitForURL(
 			( url ) => ! url.search.includes( 'galerio_folder' )
 		);
 		const row = page.locator( '#the-list tr[id^="post-"]' ).first();
 		const id = await row.getAttribute( 'id' );
-		// The row stays in view, so the list reloads to show its new folder.
+		// The row stays in view, so the list reloads to update its folder.
 		const reloaded = page.waitForEvent( 'load' );
 		await row.dragTo( inner );
 		await reloaded;

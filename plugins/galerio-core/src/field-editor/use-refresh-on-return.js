@@ -1,17 +1,16 @@
 /**
- * Linked items can be published in another tab while this editor is open. The
- * editor keeps what it has loaded, so it has to be told to ask again.
+ * Refreshes linked items that may have changed in another tab, since the editor
+ * caches loaded records.
  */
 import { store as coreStore } from '@wordpress/core-data';
 import { useDispatch } from '@wordpress/data';
 import { useEffect } from '@wordpress/element';
 
 /**
- * Loads lists of items again when the person comes back to this tab. What's
- * showing stays until the new list arrives.
+ * Reload lists of items when the tab becomes visible again. Current results are
+ * kept until the new ones arrive.
  *
- * @param {Array[]} queries Arguments of each getEntityRecords() call to repeat.
- *                          None: nothing is loaded.
+ * @param {Array[]} queries Arguments of the getEntityRecords() calls to repeat. Empty for none.
  */
 export default function useRefreshOnReturn( queries ) {
 	const { invalidateResolution } = useDispatch( coreStore );

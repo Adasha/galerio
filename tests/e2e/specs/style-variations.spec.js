@@ -1,5 +1,5 @@
 /**
- * The theme's style variations are offered in the Site Editor.
+ * The theme's style variations in the Site Editor.
  */
 const { test, expect } = require( '@wordpress/e2e-test-utils-playwright' );
 

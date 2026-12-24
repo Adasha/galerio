@@ -1,5 +1,5 @@
 /**
- * The term archive, search and page templates, and page links on archives.
+ * Term archive, search and page templates, and archive pagination.
  */
 const { test, expect } = require( '@wordpress/e2e-test-utils-playwright' );
 

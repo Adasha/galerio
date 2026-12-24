@@ -13,25 +13,23 @@ use WP_Term;
 defined( 'ABSPATH' ) || exit;
 
 /**
- * Reorganises a site's terms: moves a term and its children, keeping their
- * IDs and items (e.g. staff types from Groups to Roles), merges one term into
- * another, and drops tags made redundant by a lower term on the same item.
+ * Moves a term and its children while preserving IDs and items, merges terms,
+ * and removes terms made redundant by a descendant on the same item.
  */
 class Term_Mover {
 
 	/**
-	 * Plan or make a move.
+	 * Plan or perform a move.
 	 *
-	 * The terms keep their IDs, names, slugs, descriptions, term meta and
-	 * items. The moved term goes under the new parent (0 for the top level);
-	 * the terms under it keep their places beneath it.
+	 * Terms keep their IDs, names, slugs, descriptions, meta and items.
+	 * Descendants keep their position below the moved term.
 	 *
-	 * @param WP_Term $term      The term to move.
-	 * @param string  $taxonomy  The taxonomy to move it to (its own for a new parent only).
-	 * @param int     $parent_id The new parent's term ID in that taxonomy, or 0.
-	 * @param bool    $dry_run   Only report what would happen.
-	 * @return array|WP_Error One row per term moved: term_id, name, from, to,
-	 *                        items, old_url and new_url (empty on a dry run).
+	 * @param WP_Term $term      Term to move.
+	 * @param string  $taxonomy  Target taxonomy. Use the current one to change only the parent.
+	 * @param int     $parent_id New parent's term ID in the target taxonomy, or 0.
+	 * @param bool    $dry_run   Only report the changes.
+	 * @return array|WP_Error One row per moved term: term_id, name, from, to, items, old_url and
+	 *                        new_url (empty on a dry run).
 	 */
 	public static function move( WP_Term $term, $taxonomy, $parent_id = 0, $dry_run = false ) {
 		$parent_id = (int) $parent_id;
@@ -101,12 +99,12 @@ class Term_Mover {
 	}
 
 	/**
-	 * Plan or make a merge: one term's items go to another in the same
-	 * taxonomy, the terms under it move under the other, and it's deleted.
+	 * Plan or perform a merge within a taxonomy: reassign the term's items and
+	 * children, then delete it.
 	 *
-	 * @param WP_Term $from    The term to merge away.
-	 * @param WP_Term $into    The term to keep.
-	 * @param bool    $dry_run Only report what would happen.
+	 * @param WP_Term $from    Term to merge and delete.
+	 * @param WP_Term $into    Term to keep.
+	 * @param bool    $dry_run Only report the changes.
 	 * @return array|WP_Error One row: term_id, name, into, items, children,
 	 *                        old_url and new_url.
 	 */
@@ -164,14 +162,12 @@ class Term_Mover {
 	}
 
 	/**
-	 * Plan or make a tidy: an item tagged with a term and with a term above it
-	 * keeps only the lower one, e.g. "Graduate Exhibition" without
-	 * "Exhibition". The upper term's page still lists the item.
+	 * Plan or perform a tidy: remove terms from an item when it also has one of
+	 * their descendants, e.g. "Exhibition" alongside "Graduate Exhibition".
 	 *
-	 * @param string $taxonomy A hierarchical taxonomy.
-	 * @param bool   $dry_run  Only report what would happen.
-	 * @return array|WP_Error One row per item changed: id, type, title,
-	 *                        removed and kept.
+	 * @param string $taxonomy Hierarchical taxonomy.
+	 * @param bool   $dry_run  Only report the changes.
+	 * @return array|WP_Error One row per changed item: id, type, title, removed and kept.
 	 */
 	public static function tidy( $taxonomy, $dry_run = false ) {
 		global $wpdb;
@@ -230,7 +226,7 @@ class Term_Mover {
 	}
 
 	/**
-	 * The terms under a term, each parent before its children.
+	 * A term's descendants, parents before children.
 	 *
 	 * @param WP_Term $term Term.
 	 * @return WP_Term[]
@@ -262,10 +258,10 @@ class Term_Mover {
 	}
 
 	/**
-	 * Refuse a move to another taxonomy that would clash or lose tags.
+	 * Check for conflicts or data loss before a move to another taxonomy.
 	 *
-	 * @param WP_Term[] $terms    The terms that would move.
-	 * @param string    $taxonomy The taxonomy they'd move to.
+	 * @param WP_Term[] $terms    Terms to move.
+	 * @param string    $taxonomy Target taxonomy.
 	 * @return true|WP_Error
 	 */
 	private static function check_across( array $terms, $taxonomy ) {
@@ -295,14 +291,13 @@ class Term_Mover {
 	/**
 	 * Move terms to another taxonomy in place.
 	 *
-	 * WordPress has no API for this. Changing the taxonomy of each term's
-	 * term_taxonomy row keeps the term's ID, its items and the parent links
-	 * between the moved terms.
+	 * WordPress has no API for this. Updating the taxonomy in each term_taxonomy
+	 * row preserves term IDs, items and parent links.
 	 *
-	 * @param WP_Term[] $terms     The term and the terms under it.
-	 * @param WP_Term   $top       The term being moved.
-	 * @param string    $taxonomy  The taxonomy to move them to.
-	 * @param int       $parent_id The moved term's new parent.
+	 * @param WP_Term[] $terms     Term and its descendants.
+	 * @param WP_Term   $top       Term being moved.
+	 * @param string    $taxonomy  Target taxonomy.
+	 * @param int       $parent_id New parent of the moved term.
 	 */
 	private static function move_across( array $terms, WP_Term $top, $taxonomy, $parent_id ) {
 		global $wpdb;
@@ -331,7 +326,7 @@ class Term_Mover {
 	}
 
 	/**
-	 * The items tagged with any of the terms, by post type.
+	 * Items with any of the terms, by post type.
 	 *
 	 * @param WP_Term[] $terms Terms.
 	 * @return array<string,int[]>
@@ -354,7 +349,7 @@ class Term_Mover {
 	}
 
 	/**
-	 * How many items have a term, drafts and private items included.
+	 * Number of items with a term, including drafts and private items.
 	 *
 	 * @param WP_Term $term Term.
 	 * @return int
@@ -364,7 +359,7 @@ class Term_Mover {
 	}
 
 	/**
-	 * The post types of the items tagged with any of the terms.
+	 * Post types of items with any of the terms.
 	 *
 	 * @param WP_Term[] $terms Terms.
 	 * @return string[]

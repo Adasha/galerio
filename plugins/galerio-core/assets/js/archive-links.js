@@ -1,9 +1,9 @@
 /**
- * Menu links changed to one of the archives (see class-archive-links.php).
+ * Fixes menu links changed from a page to an archive (see
+ * class-archive-links.php).
  *
- * When a menu link to a page is changed to an archive, WordPress keeps the
- * page's ID and ties the address to it, so the link would still go to the
- * page. This removes the ID, leaving a plain link.
+ * WordPress keeps the page's ID and derives the URL from it, so the link would
+ * still point to the page. Removing the ID leaves a plain link.
  *
  * @param {Object} wp       WordPress's scripts.
  * @param {Object} archives Archive addresses by post type.
@@ -36,11 +36,11 @@
 				return;
 			}
 
-			// Set on the object itself: WordPress reads the ID back from it
-			// to choose between tying the address to a post and untying it.
+			// Modify the object itself, as WordPress reads the ID from it to decide whether the
+			// URL is bound to a post.
 			next.id = undefined;
 
-			// Not props.setAttributes, which leaves out a tied address.
+			// props.setAttributes would omit a bound URL.
 			updateBlockAttributes( props.clientId, next );
 		};
 

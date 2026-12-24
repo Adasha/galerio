@@ -11,7 +11,8 @@ use Galerio\Media\Own_Uploads;
 use Galerio\Media\Settings;
 
 /**
- * Shared and personal folders, their permissions, filing, and private uploads.
+ * Tests shared and personal folders, permissions, file assignment and upload
+ * privacy.
  *
  * @covers \Galerio\Media\Folders
  * @covers \Galerio\Media\Own_Uploads
@@ -20,14 +21,14 @@ use Galerio\Media\Settings;
 class Test_Folders extends Galerio_TestCase {
 
 	/**
-	 * An editor.
+	 * Editor.
 	 *
 	 * @var int
 	 */
 	private $editor;
 
 	/**
-	 * A contributor (a student).
+	 * Contributor.
 	 *
 	 * @var int
 	 */
@@ -41,7 +42,7 @@ class Test_Folders extends Galerio_TestCase {
 	private $other;
 
 	/**
-	 * Create people, and allow personal folders.
+	 * Create users and enable personal folders.
 	 */
 	public function set_up() {
 		parent::set_up();
@@ -50,13 +51,13 @@ class Test_Folders extends Galerio_TestCase {
 		$this->student = self::factory()->user->create( array( 'role' => 'contributor' ) );
 		$this->other   = self::factory()->user->create( array( 'role' => 'contributor' ) );
 
-		// Contributors can't upload by default; swansea.art's can.
+		// Contributors cannot upload by default.
 		get_role( 'contributor' )->add_cap( 'upload_files' );
 		update_option( Settings::PERSONAL_FOLDERS, true );
 	}
 
 	/**
-	 * Undo the role change.
+	 * Restore the role.
 	 */
 	public function tear_down() {
 		get_role( 'contributor' )->remove_cap( 'upload_files' );
@@ -64,9 +65,9 @@ class Test_Folders extends Galerio_TestCase {
 	}
 
 	/**
-	 * Add a folder as someone.
+	 * Add a folder as a user.
 	 *
-	 * @param int    $user   Person.
+	 * @param int    $user   User.
 	 * @param string $name   Folder name.
 	 * @param int    $parent_id Parent folder.
 	 * @return int|WP_Error Term ID, or the error.
@@ -79,7 +80,7 @@ class Test_Folders extends Galerio_TestCase {
 	}
 
 	/**
-	 * Editors add shared folders; students can't.
+	 * Editors can add shared folders, contributors cannot.
 	 */
 	public function test_shared_folders() {
 		$shared = $this->add_folder( $this->editor, 'Exhibitions' );
@@ -91,8 +92,8 @@ class Test_Folders extends Galerio_TestCase {
 	}
 
 	/**
-	 * Personal folders sit under each person's root, can reuse shared names,
-	 * and are seen and managed by their owner alone.
+	 * Personal folders sit under their owner's root, can share names with shared
+	 * folders, and are only visible to and managed by their owner.
 	 */
 	public function test_personal_folders() {
 		$this->add_folder( $this->editor, 'Posts' );
@@ -117,7 +118,7 @@ class Test_Folders extends Galerio_TestCase {
 	}
 
 	/**
-	 * With personal folders off, only shared folders are seen.
+	 * With personal folders disabled, only shared folders are listed.
 	 */
 	public function test_personal_folders_off() {
 		$this->add_folder( $this->student, 'Posts', Folders::user_root( $this->student, true ) );
@@ -129,7 +130,7 @@ class Test_Folders extends Galerio_TestCase {
 	}
 
 	/**
-	 * Students can file into shared folders without managing them.
+	 * Contributors can assign files to shared folders without managing them.
 	 */
 	public function test_students_file_into_shared_folders() {
 		$shared = $this->add_folder( $this->editor, 'Exhibitions' );
@@ -141,7 +142,7 @@ class Test_Folders extends Galerio_TestCase {
 	}
 
 	/**
-	 * Filing a file moves it within one space and leaves the others alone.
+	 * Assigning a file replaces its folder in one space only.
 	 */
 	public function test_filing() {
 		$first  = $this->add_folder( $this->editor, 'First' );
@@ -162,7 +163,8 @@ class Test_Folders extends Galerio_TestCase {
 	}
 
 	/**
-	 * The tree lists the person's own folders then the shared ones, in order, with depth.
+	 * The tree lists personal folders, then shared ones, in order and with
+	 * depth.
 	 */
 	public function test_tree() {
 		$b    = $this->add_folder( $this->editor, 'B' );
@@ -182,7 +184,7 @@ class Test_Folders extends Galerio_TestCase {
 	}
 
 	/**
-	 * Students see only their own uploads; editors see everyone's.
+	 * Contributors only see their own uploads, editors see all.
 	 */
 	public function test_own_uploads() {
 		wp_set_current_user( $this->student );
@@ -194,15 +196,14 @@ class Test_Folders extends Galerio_TestCase {
 		$this->assertFalse( Own_Uploads::applies() );
 		$this->assertArrayNotHasKey( 'author', Own_Uploads::ajax_args( array() ) );
 
-		update_option( Settings::OWN_UPLOADS, '0' ); // As the old settings page saved it.
+		update_option( Settings::OWN_UPLOADS, '0' ); // Format saved by the legacy settings page.
 		wp_set_current_user( $this->student );
 		$this->assertFalse( Own_Uploads::applies(), 'The earlier switch, turned off, still turns it off.' );
 	}
 
 	/**
-	 * The role lists on Settings → Media decide who sees only their own
-	 * uploads and who manages the shared folders; administrators always see
-	 * and manage everything.
+	 * The role lists determine who is limited to their own uploads and who
+	 * manages shared folders. Administrators are exempt.
 	 */
 	public function test_role_lists() {
 		$admin = self::factory()->user->create( array( 'role' => 'administrator' ) );
@@ -235,8 +236,8 @@ class Test_Folders extends Galerio_TestCase {
 	}
 
 	/**
-	 * Folders move within their space, by the people who may change them, and
-	 * never into themselves.
+	 * Folders can only be moved within their space, by users who manage them,
+	 * and not into themselves.
 	 */
 	public function test_moving_folders() {
 		$a      = $this->add_folder( $this->editor, 'A' );
@@ -271,8 +272,7 @@ class Test_Folders extends Galerio_TestCase {
 	}
 
 	/**
-	 * Filing a file keeps it in other people's folders, which the person
-	 * filing can't see.
+	 * Assigning a file preserves its folders of other users.
 	 */
 	public function test_filing_keeps_hidden_folders() {
 		$shared = $this->add_folder( $this->editor, 'Exhibitions' );
@@ -296,7 +296,8 @@ class Test_Folders extends Galerio_TestCase {
 	}
 
 	/**
-	 * A file's details save its folders, but never into someone else's.
+	 * Attachment details save the file's folders, but not in another user's
+	 * space.
 	 */
 	public function test_details_save() {
 		$shared = $this->add_folder( $this->editor, 'Exhibitions' );
@@ -316,8 +317,8 @@ class Test_Folders extends Galerio_TestCase {
 	}
 
 	/**
-	 * A folder choice narrows files to that folder, or to files in no shared
-	 * folder; other people's folders are ignored.
+	 * Files can be filtered by folder or by no shared folder. Other users'
+	 * folders are ignored.
 	 */
 	public function test_folder_choice() {
 		$shared = $this->add_folder( $this->editor, 'Exhibitions' );

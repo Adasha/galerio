@@ -10,38 +10,37 @@ namespace Galerio\Core\Fields;
 defined( 'ABSPATH' ) || exit;
 
 /**
- * Works dated only in words ("mid-19th century") are sorted by the period
- * those words cover. It's for sorting alone: pages show the words as written,
- * and the period isn't given to anyone as the work's date.
+ * Derives a sortable year for works dated only in words, e.g. "mid-19th
+ * century".
  *
- * A work's Year always comes first. Without one, the start of the period is
- * kept in a hidden field when the words are saved, and the archives sort by
- * that. Words that can't be read leave the work at the end of the list.
+ * Used for sorting only and never displayed. Year takes precedence; otherwise
+ * the start of the period is stored in hidden meta on save. Unrecognised text
+ * sorts last.
  *
- * English is understood: years, ranges, "c. 1850", decades, centuries and
- * millennia, with early, mid, late, halves, thirds and quarters, and BCE.
- * "Early", "mid" and "late" are the thirds of their century. Other languages
- * and wordings can be added with the galerio_date_period filter.
+ * Supports English years, ranges, "c. 1850", decades, centuries and millennia,
+ * with early, mid, late, halves, thirds, quarters and BCE. "Early", "mid" and
+ * "late" are thirds of the period. Add other languages with the
+ * galerio_date_period filter.
  */
 final class Date_Words {
 
 	/**
-	 * Hidden post meta: the year the period starts, stored as years are.
+	 * Hidden post meta: first year of the period, in the stored year format.
 	 */
 	const META = '_galerio_date_words_year';
 
 	/**
-	 * Option: the version of the rules every work was last read with.
+	 * Option: rules version last applied to all works.
 	 */
 	const VERSION_OPTION = 'galerio_date_words_version';
 
 	/**
-	 * Raise when the rules change, so works are read again.
+	 * Increment when the rules change, to reprocess all works.
 	 */
 	const VERSION = '1';
 
 	/**
-	 * Parts of a period: where each starts and ends, in hundredths.
+	 * Start and end of each part of a period, in hundredths.
 	 */
 	const PARTS = array(
 		'early'          => array( 0, 33 ),
@@ -61,12 +60,12 @@ final class Date_Words {
 	);
 
 	/**
-	 * Centuries and millennia written out.
+	 * Ordinals for centuries and millennia.
 	 */
 	const ORDINALS = array( 'first', 'second', 'third', 'fourth', 'fifth', 'sixth', 'seventh', 'eighth', 'ninth', 'tenth', 'eleventh', 'twelfth', 'thirteenth', 'fourteenth', 'fifteenth', 'sixteenth', 'seventeenth', 'eighteenth', 'nineteenth', 'twentieth', 'twenty-first' );
 
 	/**
-	 * What joins the two ends of a range.
+	 * Range separators.
 	 */
 	const JOINER = '(?:\s*[-\/]\s*|\s+(?:to|or|and)\s+)';
 
@@ -82,20 +81,20 @@ final class Date_Words {
 	}
 
 	/**
-	 * The period some words cover.
+	 * Period covered by a date in words.
 	 *
 	 * @param string $words Date in words.
-	 * @return int[]|null First and last year, negative for BCE, or null when
-	 *                    the words can't be read.
+	 * @return int[]|null First and last year, negative for BCE, or null when unrecognised.
 	 */
 	public static function period( $words ) {
 		$words = trim( wp_strip_all_tags( (string) $words ) );
 
 		/**
-		 * Filters the period a date in words covers, e.g. to read another
-		 * language. It's used to sort works that have no year. Works are read
-		 * as they're saved, and all of them again once the
-		 * galerio_date_words_version option is deleted.
+		 * Filters the period of a date in words, e.g. to support another
+		 * language.
+		 *
+		 * Applied when a work is saved. Delete the galerio_date_words_version
+		 * option to reprocess all works.
 		 *
 		 * @param int[]|null $period First and last year, negative for BCE, or null.
 		 * @param string     $words  Date in words.
@@ -113,8 +112,8 @@ final class Date_Words {
 	}
 
 	/**
-	 * Read words in English. Every date in them counts, so "modelled 1846,
-	 * cast 1907" covers 1846 to 1907.
+	 * Parse English text. All dates count, so "modelled 1846, cast 1907" covers
+	 * 1846 to 1907.
 	 *
 	 * @param string $words Date in words.
 	 * @return int[]|null
@@ -122,7 +121,7 @@ final class Date_Words {
 	private static function read( $words ) {
 		$text = self::tidy( $words );
 
-		// Years "before present" count from elsewhere.
+		// "Before present" years use a different epoch.
 		if ( preg_match( '/\d\s*bp\b/', $text ) ) {
 			return null;
 		}
@@ -169,8 +168,8 @@ final class Date_Words {
 	}
 
 	/**
-	 * Put words in one plain form: lower case, one kind of dash, one word for
-	 * each idea, and none that only say how sure the date is.
+	 * Normalise text for parsing: lower case, one dash style, one word per
+	 * concept, and no qualifiers of certainty.
 	 *
 	 * @param string $words Date in words.
 	 * @return string
@@ -188,7 +187,7 @@ final class Date_Words {
 		$text = preg_replace( '/\bb\.?\s?c\.?\s?e\b\.?|\bb\.?\s?c\b\.?/', 'bce', $text );
 		$text = preg_replace( '/\ba\.?\s?d\b\.?|\bc\.\s?e\b\.?/', 'ce', $text );
 		$text = preg_replace( '/(\d)(bce|ce)\b/', '$1 $2', $text );
-		// Thousands with a comma, and the year of a full date in numbers.
+		// Remove thousands separators and reduce full numeric dates to the year.
 		$text = preg_replace( '/(\d),(?=\d{3}(?!\d))/', '$1', $text );
 		$text = preg_replace( '/\b(\d{4})-\d{2}-\d{2}\b/', '$1', $text );
 		$text = preg_replace( '/\b(?:circa|ca|c)\b\.?\s*/', '', $text );
@@ -196,23 +195,23 @@ final class Date_Words {
 		$text = preg_replace( '/\b(?:start|beginning) of\b/', 'early', $text );
 		$text = preg_replace( '/\bend of\b/', 'late', $text );
 		$text = preg_replace( '/\b(?:middle of|middle|mid\.)(?=\s)/', 'mid', $text );
-		// Ordinals written out, before "century" or at the start of a range.
+		// Convert ordinal words before "century" or at the start of a range.
 		$text = preg_replace_callback( "/\b($ordinals)(?=[\s-]+(?:century|centuries|millennium|millennia)\b)/", $number, $text );
 		$text = preg_replace_callback( "/\b($ordinals)(?=" . self::JOINER . '(?:(?:early|mid|late)[\s-]+)?\d+(?:st|nd|rd|th)\b)/', $number, $text );
 		$text = preg_replace( '/(st|nd|rd|th)-(century|centuries|millennium|millennia)\b/', '$1 $2', $text );
 		$text = preg_replace( '/\b(early|mid|late)-(?=\d)/', '$1 ', $text );
-		// "Mid- to late 19th century" is from the middle of it to the end.
+		// "Mid- to late 19th century" runs from the middle to the end.
 		$text = preg_replace( '/\b(early|mid|late)(?:-?\s*(?:to|or|and)\s+|\s*[-\/]\s*(?:to[\s-]+)?)(early|mid|late)\s+(?:of )?(?:the )?(\d+(?:st|nd|rd|th) (?:century|millennium)(?: (?:bce|ce))?|\d+s(?: (?:bce|ce))?)/', '$1 $3 - $2 $3', $text );
 
 		return trim( preg_replace( '/\s+/', ' ', $text ) );
 	}
 
 	/**
-	 * Give the ends of a range what only one of them says: "14th–17th
-	 * century", "664–525 BCE" and "1887–89".
+	 * Copy shared parts between the ends of a range: "14th–17th century",
+	 * "664–525 BCE" and "1887–89".
 	 *
 	 * @param array[] $dates Dates found, in order.
-	 * @param string  $text  The tidied words.
+	 * @param string  $text  Text from tidy().
 	 * @return array[]
 	 */
 	private static function share( array $dates, $text ) {
@@ -247,7 +246,7 @@ final class Date_Words {
 				$dates[ $i ]['era'] = $before['era'];
 			}
 
-			// The rest of the year is the first one's.
+			// Two-digit end years inherit the century of the start year.
 			if ( 4 === $before['digits'] && 2 === $dates[ $i ]['digits'] && ! $dates[ $i ]['ordinal'] && $dates[ $i ]['decade'] === $before['decade'] && 'bce' !== $before['era'] ) {
 				$year = $before['number'] - $before['number'] % 100 + $dates[ $i ]['number'];
 
@@ -262,11 +261,11 @@ final class Date_Words {
 	}
 
 	/**
-	 * The years one date covers.
+	 * Years covered by a date.
 	 *
 	 * @param array $date  Date from share().
-	 * @param bool  $plain Whether the words are nothing but a year or a range.
-	 * @return int[]|null First and last year, or null when it isn't a date.
+	 * @param bool  $plain Whether the text is only a year or range.
+	 * @return int[]|null First and last year, or null when it is not a date.
 	 */
 	private static function span( array $date, $plain ) {
 		$number = $date['number'];
@@ -282,7 +281,7 @@ final class Date_Words {
 				'mill' => 1000,
 			);
 
-			// "18th Dynasty" and "the 2nd version" aren't dates.
+			// Excludes e.g. "18th Dynasty" and "the 2nd version".
 			if ( ! isset( $length[ $date['unit'] ] ) ) {
 				return null;
 			}
@@ -290,7 +289,7 @@ final class Date_Words {
 			$length = $length[ $date['unit'] ];
 			$from   = $is_bce ? -$number * $length : ( $number - 1 ) * $length + 1;
 		} elseif ( $date['decade'] ) {
-			// "1850s" is a decade, and "1800s" a century.
+			// "1850s" is a decade, "1800s" a century.
 			if ( $number % 10 || $date['digits'] < 3 ) {
 				return null;
 			}
@@ -298,7 +297,7 @@ final class Date_Words {
 			$length = $number % 100 ? 10 : 100;
 			$from   = $is_bce ? -$number - $length + 1 : $number;
 		} else {
-			// A short number on its own could be anything, such as a day.
+			// Short standalone numbers are ambiguous, e.g. a day.
 			if ( ! $date['era'] && ! ( 4 === $date['digits'] || ( 3 === $date['digits'] && $plain ) ) ) {
 				return null;
 			}
@@ -307,7 +306,7 @@ final class Date_Words {
 			$from   = $is_bce ? -$number : $number;
 		}
 
-		// Nothing is dated far ahead, so it's some other number.
+		// Years far in the future are not dates.
 		if ( $from > (int) gmdate( 'Y' ) + 10 ) {
 			return null;
 		}
@@ -325,10 +324,10 @@ final class Date_Words {
 	}
 
 	/**
-	 * Keep the start of a work's period for sorting.
+	 * Store the start of a work's period for sorting.
 	 *
 	 * @param int    $post_id Work.
-	 * @param string $words   Its date in words.
+	 * @param string $words   Date in words.
 	 */
 	private static function keep( $post_id, $words ) {
 		$period = self::period( $words );
@@ -341,7 +340,7 @@ final class Date_Words {
 	}
 
 	/**
-	 * Whether some post meta is a work's date in words.
+	 * Whether a meta key is a work's date in words.
 	 *
 	 * @param int    $post_id Post.
 	 * @param string $key     Meta key.
@@ -352,7 +351,7 @@ final class Date_Words {
 	}
 
 	/**
-	 * Read a date in words as it's saved, however that happens.
+	 * Process a date in words whenever its meta is saved.
 	 *
 	 * @param int    $meta_id Meta row.
 	 * @param int    $post_id Post.
@@ -366,7 +365,7 @@ final class Date_Words {
 	}
 
 	/**
-	 * Forget the period once the words are removed.
+	 * Remove the stored period with the words.
 	 *
 	 * @param int[]  $meta_ids Meta rows.
 	 * @param int    $post_id  Post.
@@ -379,8 +378,7 @@ final class Date_Words {
 	}
 
 	/**
-	 * Read every work's date in words once, for works saved before this or by
-	 * older rules.
+	 * Process all works not yet read with the current rules.
 	 */
 	public static function read_all() {
 		if ( self::VERSION === get_option( self::VERSION_OPTION ) ) {
@@ -405,7 +403,7 @@ final class Date_Words {
 	}
 
 	/**
-	 * A route for the editor, to say how words being typed are read.
+	 * Register the editor route that previews how text is parsed.
 	 */
 	public static function register_route() {
 		register_rest_route(

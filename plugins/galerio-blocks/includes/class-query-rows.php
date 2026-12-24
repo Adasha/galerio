@@ -12,17 +12,16 @@ use WP_HTML_Tag_Processor;
 defined( 'ABSPATH' ) || exit;
 
 /**
- * Lets a Query Loop show only so many rows of items and hide the rest: the
- * `galerioRows` attribute, set in the Rows panel.
+ * Adds the `galerioRows` attribute, which limits a Query Loop to a number of
+ * rows.
  *
- * Rows are counted on the page by query-rows-view.js, as laid out, so the
- * limit holds when a grid has fewer columns on a phone. The editor's canvas
- * loads the script too, so it shows the same rows.
+ * The view script (query-rows-view.js) counts rows from the rendered layout, so the limit follows
+ * responsive column counts. It also runs in the editor canvas.
  */
 final class Query_Rows {
 
 	/**
-	 * Most rows the panel offers.
+	 * Maximum rows offered in the panel.
 	 */
 	const MAX = 10;
 
@@ -37,7 +36,7 @@ final class Query_Rows {
 	}
 
 	/**
-	 * The Rows panel.
+	 * Enqueue the Rows panel.
 	 */
 	public static function editor_assets() {
 		wp_enqueue_script(
@@ -51,7 +50,7 @@ final class Query_Rows {
 	}
 
 	/**
-	 * The script that counts the rows, in the editor's canvas.
+	 * Enqueue the row-counting script in the editor canvas.
 	 */
 	public static function canvas_assets() {
 		if ( is_admin() ) {
@@ -61,7 +60,7 @@ final class Query_Rows {
 	}
 
 	/**
-	 * Add the attributes to the Query Loop on the server too.
+	 * Register the attributes server-side.
 	 *
 	 * @param array  $args Block type arguments.
 	 * @param string $name Block name.
@@ -79,7 +78,7 @@ final class Query_Rows {
 	}
 
 	/**
-	 * Mark a limited Query Loop for the script, and load it.
+	 * Mark a limited Query Loop and enqueue its script.
 	 *
 	 * @param string $content Rendered block.
 	 * @param array  $block   Parsed block.
@@ -106,7 +105,7 @@ final class Query_Rows {
 	}
 
 	/**
-	 * The script that counts the rows, and the styles it relies on.
+	 * Enqueue the row-counting script and its styles.
 	 */
 	private static function view_assets() {
 		if ( wp_script_is( 'galerio-query-rows-view' ) ) {

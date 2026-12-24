@@ -14,19 +14,18 @@ use WP_REST_Server;
 defined( 'ABSPATH' ) || exit;
 
 /**
- * `galerio-media/v1` routes for the Media Library's folder tree:
+ * `galerio-media/v1` routes:
+ * - `GET folders`: folders visible to the user, in tree order, with permissions.
+ * - `POST folders`: add a shared or personal folder.
+ * - `POST folders/{id}/move`: move a folder within its space.
+ * - `POST file`: assign files to a folder, or remove them.
  *
- * - `GET folders`: the folders a person sees, in tree order, with what they may do.
- * - `POST folders`: add a folder, shared or in "My folders".
- * - `POST folders/{id}/move`: move a folder into another, or to the top of its space.
- * - `POST file`: put files in a folder, or take them out of one space's folders.
- *
- * Renaming and deleting go through WordPress's own `wp/v2/media-folders`.
+ * Renaming and deleting use the core `wp/v2/media-folders` routes.
  */
 final class Rest {
 
 	/**
-	 * Namespace.
+	 * REST namespace.
 	 */
 	const NAMESPACE = 'galerio-media/v1';
 
@@ -120,10 +119,10 @@ final class Rest {
 	}
 
 	/**
-	 * The folders the current person sees, and what they may do.
+	 * Folders visible to the current user, with permissions.
 	 *
-	 * Counts are of everyone's files, so they're left out for people who see
-	 * only their own uploads.
+	 * Counts include all users' files, so they are omitted for users limited to
+	 * their own uploads.
 	 *
 	 * @return array
 	 */
@@ -162,7 +161,7 @@ final class Rest {
 	public static function create( WP_REST_Request $request ) {
 		$parent = (int) $request['parent'];
 
-		// A folder at the top of "My folders" goes under the person's hidden root.
+		// Top-level personal folders go under the user's hidden root.
 		if ( ! $parent && $request['personal'] ) {
 			if ( ! Settings::personal_folders() ) {
 				return new WP_Error( 'galerio_media_no_personal_folders', __( 'Personal folders are switched off.', 'galerio-media' ), array( 'status' => 403 ) );
@@ -181,7 +180,7 @@ final class Rest {
 	}
 
 	/**
-	 * Move a folder into another, or to the top of its space.
+	 * Move a folder within its space.
 	 *
 	 * @param WP_REST_Request $request Request.
 	 * @return array|WP_Error
@@ -193,10 +192,10 @@ final class Rest {
 	}
 
 	/**
-	 * Put files in a folder. Each file must be one the person may edit.
+	 * Assign files to a folder. Requires permission to edit each file.
 	 *
 	 * @param WP_REST_Request $request Request.
-	 * @return array|WP_Error How many files were filed.
+	 * @return array|WP_Error Number of files assigned.
 	 */
 	public static function file( WP_REST_Request $request ) {
 		$folder = (int) $request['folder'];

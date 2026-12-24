@@ -1,6 +1,6 @@
 <?php
 /**
- * Uploads private to the people who made them.
+ * Upload privacy.
  *
  * @package Galerio\Media
  */
@@ -12,14 +12,12 @@ use WP_Query;
 defined( 'ABSPATH' ) || exit;
 
 /**
- * People whose roles are all among those chosen on Settings → Media (by
- * default, roles that can upload but can't edit others' posts, such as
- * students with the contributor role) see only their own uploads: in the
- * Media Library's grid and list, in the media picker, and in the block
- * editor's media tab. Everyone else, and administrators always, see everything.
+ * Limits users to their own uploads in the Media Library, media modal and block
+ * editor when all their roles are selected on Settings → Media. Defaults to
+ * roles that can upload but cannot edit others' posts. Administrators are never
+ * limited.
  *
- * It only narrows what the admin lists show. Published files stay public on
- * the site, as WordPress has them.
+ * Only affects admin listings. Published files remain public.
  */
 final class Own_Uploads {
 
@@ -33,19 +31,19 @@ final class Own_Uploads {
 	}
 
 	/**
-	 * Whether the current person sees only their own uploads.
+	 * Whether the current user is limited to their own uploads.
 	 *
 	 * @return bool
 	 */
 	public static function applies() {
 		$roles = is_user_logged_in() ? wp_get_current_user()->roles : array();
 
-		// A role outside the list, such as administrator, lets someone see everything.
+		// Any role outside the list, such as administrator, grants full access.
 		return $roles && ! array_diff( $roles, Settings::own_uploads_roles() );
 	}
 
 	/**
-	 * The Media Library grid and the media picker.
+	 * Filter the Media Library grid and media modal queries.
 	 *
 	 * @param array $args Query arguments.
 	 * @return array
@@ -59,7 +57,7 @@ final class Own_Uploads {
 	}
 
 	/**
-	 * The Media Library's list view.
+	 * Filter the Media Library's list view query.
 	 *
 	 * @param WP_Query $query Query.
 	 */
@@ -75,8 +73,8 @@ final class Own_Uploads {
 	}
 
 	/**
-	 * The REST API, which the block editor's media tab uses. Only people
-	 * signed in are affected; visitors see published files as before.
+	 * Filter the REST API query used by the block editor. Only affects logged-in
+	 * users.
 	 *
 	 * @param array $args Query arguments.
 	 * @return array

@@ -8,14 +8,14 @@
 use Galerio\Blocks\Query_Rows;
 
 /**
- * A Query Loop with a row limit is marked for the script, which is loaded.
+ * Tests marking of Query Loops with a row limit.
  *
  * @covers \Galerio\Blocks\Query_Rows
  */
 class Test_Query_Rows extends Galerio_TestCase {
 
 	/**
-	 * Leave the scripts as they were.
+	 * Reset the scripts.
 	 */
 	public function tear_down() {
 		wp_dequeue_script( 'galerio-query-rows-view' );
@@ -24,7 +24,7 @@ class Test_Query_Rows extends Galerio_TestCase {
 	}
 
 	/**
-	 * A limited loop gets the class, the rows and the script.
+	 * A limited loop gets the class, row count and script.
 	 */
 	public function test_marks_limited_loop() {
 		$html = Query_Rows::render(
@@ -41,8 +41,7 @@ class Test_Query_Rows extends Galerio_TestCase {
 	}
 
 	/**
-	 * A loop without a limit is left alone, and more rows than the panel
-	 * offers are capped.
+	 * Unlimited loops are unchanged, and row counts are capped at the maximum.
 	 */
 	public function test_leaves_others() {
 		$html = '<div class="wp-block-query"><ul></ul></div>';
@@ -53,7 +52,7 @@ class Test_Query_Rows extends Galerio_TestCase {
 	}
 
 	/**
-	 * The Query Loop has the attribute on the server.
+	 * The attribute is registered server-side.
 	 */
 	public function test_attributes() {
 		$attributes = WP_Block_Type_Registry::get_instance()->get_registered( 'core/query' )->attributes;

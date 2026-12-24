@@ -8,15 +8,14 @@
 use Galerio\Core\Types\Content_Types;
 
 /**
- * Galerio registers its types and taxonomies, with the site's names for them.
+ * Tests registration of types and taxonomies.
  *
  * @covers \Galerio\Core\Types\Content_Types
  */
 class Test_Content_Types extends Galerio_TestCase {
 
 	/**
-	 * Every type and taxonomy is registered, and they agree about which goes
-	 * with which.
+	 * All types and taxonomies are registered and consistently associated.
 	 */
 	public function test_registered() {
 		foreach ( Content_Types::post_types() as $type => $args ) {
@@ -31,7 +30,7 @@ class Test_Content_Types extends Galerio_TestCase {
 	}
 
 	/**
-	 * The site's names and addresses apply.
+	 * Aliases are applied.
 	 */
 	public function test_aliases_apply() {
 		update_option(
@@ -62,7 +61,7 @@ class Test_Content_Types extends Galerio_TestCase {
 	}
 
 	/**
-	 * Every type and taxonomy's permissions are as Galerio sets them.
+	 * Galerio's capabilities are applied to types and taxonomies.
 	 */
 	public function test_type_capabilities_apply() {
 		$type = new WP_Post_Type( 'galerio_profile', Content_Types::post_types()['galerio_profile'] );

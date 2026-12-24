@@ -1,6 +1,6 @@
 <?php
 /**
- * The editor's fields.
+ * Field editor.
  *
  * @package Galerio\Core
  */
@@ -12,14 +12,13 @@ use Galerio\Core\Roles\Curators;
 defined( 'ABSPATH' ) || exit;
 
 /**
- * Shows an item's fields in the pane under the editor. A single meta box holds
- * the pane's contents, and the fields themselves are saved with the item
- * through its `galerio_fields` REST property.
+ * Shows an item's fields in a single meta box under the editor. Values are saved
+ * through the `galerio_fields` REST property.
  */
 final class Field_Editor {
 
 	/**
-	 * ID of the meta box.
+	 * Meta box ID.
 	 */
 	const BOX = 'galerio-fields';
 
@@ -32,7 +31,7 @@ final class Field_Editor {
 	}
 
 	/**
-	 * The object name of a post type that has fields in the editor.
+	 * Object name of a post type with editable fields.
 	 *
 	 * @param string $post_type Post type.
 	 * @return string Object name, or empty.
@@ -66,15 +65,15 @@ final class Field_Editor {
 	}
 
 	/**
-	 * Print the element the fields are drawn in.
+	 * Print the mount element for the fields.
 	 */
 	public static function render_box() {
 		echo '<div id="galerio-field-editor"></div>';
 	}
 
 	/**
-	 * Which items the current user can pick in a relationship: unpublished
-	 * ones too, if they can edit that type.
+	 * Post statuses the current user can select from in a relationship. Includes
+	 * unpublished ones for users who can edit the type.
 	 *
 	 * @param string $post_type Post type.
 	 * @return string[] Post statuses.
@@ -88,11 +87,11 @@ final class Field_Editor {
 	}
 
 	/**
-	 * What a field waits for before it's shown, leaving out fields the current
-	 * user can't edit, as the editor doesn't have their values.
+	 * A field's display conditions, excluding fields the current user cannot
+	 * edit, whose values the editor does not have.
 	 *
 	 * @param Field $field Field.
-	 * @return array<string, true|string[]> Wanted values by field name.
+	 * @return array<string, true|string[]> Required values by field name.
 	 */
 	private static function show_if( $field ) {
 		$conditions = array();
@@ -109,7 +108,7 @@ final class Field_Editor {
 	}
 
 	/**
-	 * The groups and fields a user can edit on an object.
+	 * Groups and fields the current user can edit on an object.
 	 *
 	 * @param string $object_name Object name.
 	 * @return array[] Groups, each with name, label and fields.
@@ -130,13 +129,14 @@ final class Field_Editor {
 						'unit'        => $field->unit,
 						'multiple'    => $field->multiple,
 						'target'      => $field->target ? Registry::OBJECTS[ $field->target ] : '',
-						// Sent back with a search, to get only the items this field offers.
+						// Sent with searches to limit results to the items this field offers.
 						'offersFor'   => $field->offer_if || Curators::INVERSE === $field->key ? $field->key : '',
 						'statuses'    => $field->target ? self::statuses( Registry::OBJECTS[ $field->target ] ) : array(),
 						'options'     => $field->options,
 						'emptyLabel'  => $field->empty_label,
 						'asksOffline' => $field->asks_offline,
-						// A switch decides what others show, so it isn't marked itself.
+						// Switches control the visibility of other fields, so they are not marked
+						// private.
 						'private'     => ! $field->public && 'boolean' !== $field->type,
 						'privateIf'   => $field->private_if,
 						'showIf'      => (object) self::show_if( $field ),
@@ -163,7 +163,7 @@ final class Field_Editor {
 	}
 
 	/**
-	 * Load the editor's script on an item's edit screen.
+	 * Enqueue the editor script on edit screens.
 	 */
 	public static function assets() {
 		$object_name = self::object_of( Edit_Screen::edited_type() );
@@ -175,7 +175,7 @@ final class Field_Editor {
 
 		$asset = require $asset_file;
 
-		// Formatted text uses WordPress's classic editor, and images its media picker.
+		// Formatted text uses the classic editor, and images the media picker.
 		wp_enqueue_editor();
 		wp_enqueue_media();
 

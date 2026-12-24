@@ -12,19 +12,16 @@ use WP_Block;
 defined( 'ABSPATH' ) || exit;
 
 /**
- * Adds ready-made Query Loops to the inserter: works, creators, collections,
- * and exhibitions filtered by date (current and upcoming by default).
+ * Adds Query Loop variations for works, creators, collections and exhibitions.
  *
- * The variations are plain Query Loops with a starting layout, so everything
- * core offers still works. The date filter is a `galerioStatus` key in the
- * block's query, and the works' availability filter (while Galerio Core's
- * catalogue is on) a `galerioAvailability` key. Both are applied here when
- * the page is built.
+ * The variations are core Query Loops with a starting layout. The
+ * `galerioStatus` (exhibition dates) and `galerioAvailability` (works, while the
+ * catalogue is on) query keys are applied server-side.
  */
 final class Query_Variations {
 
 	/**
-	 * Date filters for exhibitions.
+	 * Exhibition date filters.
 	 */
 	const STATUSES = array( 'current-upcoming', 'current', 'upcoming', 'past' );
 
@@ -37,7 +34,7 @@ final class Query_Variations {
 	}
 
 	/**
-	 * The variations script, with the site's names for its content types.
+	 * Enqueue the variations script with the site's type names.
 	 */
 	public static function editor_assets() {
 		if ( ! function_exists( 'galerio_expand_names' ) ) {
@@ -68,7 +65,7 @@ final class Query_Variations {
 						'exhibitions' => sprintf( __( 'Galerio current and upcoming %s', 'galerio-blocks' ), galerio_expand_names( '{collections}' ) ),
 					),
 					'cards'        => self::cards(),
-					// The works' availability filter, while the catalogue is on.
+					// Availability filter, while the catalogue is on.
 					'availability' => self::has_catalogue() ? \Galerio\Core\Catalogue\Catalogue::filters() : (object) array(),
 				)
 			) . ';',
@@ -77,11 +74,9 @@ final class Query_Variations {
 	}
 
 	/**
-	 * The theme's card template parts for the variations' types, such as
-	 * card-work in the Galerio theme, so a new Query Loop shows its items
-	 * the same way as their archive does.
+	 * The theme's card template parts for the variations' types, e.g. card-work.
 	 *
-	 * @return array Post type => part slug, for the types that have one.
+	 * @return array Post type => part slug, for types that have one.
 	 */
 	public static function cards() {
 		$cards = array();
@@ -98,11 +93,10 @@ final class Query_Variations {
 	}
 
 	/**
-	 * Apply an exhibitions Query Loop's date filter, and a works Query
-	 * Loop's availability filter.
+	 * Apply the date and availability filters to a Query Loop.
 	 *
 	 * @param array    $query Query arguments.
-	 * @param WP_Block $block The Post Template block inside the Query Loop.
+	 * @param WP_Block $block Post Template block inside the Query Loop.
 	 * @return array
 	 */
 	public static function query_vars( $query, $block ) {
@@ -136,7 +130,7 @@ final class Query_Variations {
 	}
 
 	/**
-	 * Whether Galerio Core has a catalogue that is on.
+	 * Whether Galerio Core's catalogue is available and on.
 	 *
 	 * @return bool
 	 */
@@ -145,10 +139,10 @@ final class Query_Variations {
 	}
 
 	/**
-	 * Query arguments for collections with a status, ordered by date.
+	 * Query arguments for collections with a status.
 	 *
-	 * Current and upcoming collections are ordered by opening date, soonest
-	 * first; past ones by closing date, most recent first.
+	 * Current and upcoming collections are ordered by opening date, ascending;
+	 * past ones by closing date, descending.
 	 *
 	 * @param string $status One of STATUSES.
 	 * @return array
@@ -158,7 +152,7 @@ final class Query_Variations {
 		$end   = galerio_fields()->get( 'collection.end_date' )->source;
 		$today = Exhibitions::today();
 
-		// Older sites can have an empty date stored as "0000-00-00".
+		// Older sites may store an empty date as "0000-00-00".
 		$empty     = array( '', '0000-00-00' );
 		$has_start = array(
 			'key'     => $start,

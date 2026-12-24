@@ -33,7 +33,7 @@ test.describe( 'Lightbox', () => {
 				'.wp-block-post-content figure.wp-block-image'
 			);
 
-			// Linked to its file: the link gives way to the lightbox.
+			// File links are replaced by the lightbox.
 			await expect( figures.nth( 0 ) ).toHaveClass(
 				/wp-lightbox-container/
 			);
@@ -44,7 +44,7 @@ test.describe( 'Lightbox', () => {
 			);
 			await page.keyboard.press( 'Escape' );
 
-			// Linked to a page: the link stays.
+			// Page links are kept.
 			await expect( figures.nth( 1 ).locator( 'a' ) ).toHaveCount( 1 );
 			await expect( figures.nth( 1 ) ).not.toHaveClass(
 				/wp-lightbox-container/

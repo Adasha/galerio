@@ -1,12 +1,12 @@
 /**
- * Query Loops limited to so many rows.
+ * Query Loops with a row limit.
  */
 const { test, expect } = require( '@wordpress/e2e-test-utils-playwright' );
 
 /**
- * A works Query Loop in a three-column grid.
+ * Markup for a works Query Loop in a three-column grid.
  *
- * @param {Object} attributes Extra Query Loop attributes.
+ * @param {Object} attributes Additional Query Loop attributes.
  * @return {string} Block markup.
  */
 function loop( attributes ) {
@@ -50,11 +50,11 @@ test.describe( 'Query Loop rows', () => {
 	} );
 
 	/**
-	 * Publish a page holding a Query Loop.
+	 * Publish a page with a Query Loop.
 	 *
 	 * @param {Object} requestUtils Request utilities.
-	 * @param {Object} attributes   Extra Query Loop attributes.
-	 * @return {Promise<string>} The page's address.
+	 * @param {Object} attributes   Additional Query Loop attributes.
+	 * @return {Promise<string>} The page's URL.
 	 */
 	async function publish( requestUtils, attributes ) {
 		const created = await requestUtils.rest( {
@@ -82,7 +82,7 @@ test.describe( 'Query Loop rows', () => {
 		expect( await items.count() ).toBeGreaterThan( 3 );
 		await expect( items.locator( 'visible=true' ) ).toHaveCount( 3 );
 
-		// One column on a phone, so one item.
+		// One column on phones, so one item.
 		await page.setViewportSize( { width: 390, height: 900 } );
 		await expect( items.locator( 'visible=true' ) ).toHaveCount( 1 );
 	} );
@@ -100,8 +100,7 @@ test.describe( 'Query Loop rows', () => {
 			`post=${ pages[ pages.length - 1 ] }&action=edit`
 		);
 
-		// The editor keeps a hidden copy of the item being edited, so only
-		// the items laid out are counted.
+		// Only count items with layout, as the editor keeps a hidden copy of the edited item.
 		const items = editor.canvas.locator(
 			'.wp-block-post-template > li:not(.block-editor-block-list__layout)'
 		);
@@ -111,7 +110,7 @@ test.describe( 'Query Loop rows', () => {
 			'.wp-block-post-template > li:not([hidden])'
 		);
 
-		// Only the first row is left showing.
+		// Only the first row is visible.
 		await expect
 			.poll( () =>
 				shown.evaluateAll( ( list, count ) => {
@@ -125,7 +124,7 @@ test.describe( 'Query Loop rows', () => {
 			)
 			.toBe( 1 );
 
-		// Without the limit, every item shows again.
+		// All items are shown without the limit.
 		await editor.canvas.locator( '[data-type="core/query"]' ).waitFor();
 		await page.evaluate( () => {
 			const { select, dispatch } = window.wp.data;

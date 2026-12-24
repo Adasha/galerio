@@ -10,8 +10,7 @@ use Galerio\Core\Schema\Schema_Org;
 use Galerio\Core\Settings\Features;
 
 /**
- * The switches on Settings → Galerio keep things off the site's pages, while
- * the fields themselves stay usable.
+ * Tests the display switches on Settings → Galerio.
  *
  * @covers \Galerio\Core\Settings\Features
  */
@@ -38,7 +37,7 @@ class Test_Features extends Galerio_TestCase {
 	}
 
 	/**
-	 * A switch never saved counts as on; a saved 0 turns it off.
+	 * Unsaved switches default to on, and a saved 0 is off.
 	 */
 	public function test_enabled() {
 		$this->assertTrue( Features::enabled( 'show_featured_images' ) );
@@ -51,8 +50,8 @@ class Test_Features extends Galerio_TestCase {
 	}
 
 	/**
-	 * Nationality and lifespan: each profile's own switch reads as off, and
-	 * the values themselves stay readable.
+	 * Site-wide switches override each profile's own, while the values stay
+	 * readable.
 	 */
 	public function test_profile_switches() {
 		$profile = self::factory()->post->create( array( 'post_type' => 'galerio_profile' ) );
@@ -78,8 +77,7 @@ class Test_Features extends Galerio_TestCase {
 	}
 
 	/**
-	 * Portraits: a profile's own page leaves its portrait out; cards
-	 * elsewhere keep it.
+	 * Portraits are omitted from the profile's own page, but not from cards.
 	 */
 	public function test_portraits() {
 		$profile = self::factory()->post->create( array( 'post_type' => 'galerio_profile' ) );
@@ -109,8 +107,7 @@ class Test_Features extends Galerio_TestCase {
 	}
 
 	/**
-	 * Collective fields: profile pages leave out blocks showing them; other
-	 * pages and other fields are unaffected.
+	 * Blocks showing collective fields are omitted from profile pages only.
 	 */
 	public function test_collective_fields_on_profile_pages() {
 		$profile = self::factory()->post->create( array( 'post_type' => 'galerio_profile' ) );
@@ -150,8 +147,8 @@ class Test_Features extends Galerio_TestCase {
 	}
 
 	/**
-	 * While off, an item's own page leaves out its featured image; other
-	 * items' images, as in cards, stay.
+	 * Featured images are omitted from the item's own page, but not for other
+	 * items.
 	 */
 	public function test_featured_images() {
 		$article = self::factory()->post->create( array( 'post_type' => 'galerio_article' ) );

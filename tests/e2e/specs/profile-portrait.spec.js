@@ -1,5 +1,5 @@
 /**
- * A profile's portrait beside its biography, and its title in the editor.
+ * A profile's portrait next to its biography, and its title in the editor.
  */
 const { test, expect } = require( '@wordpress/e2e-test-utils-playwright' );
 

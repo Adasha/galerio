@@ -6,7 +6,7 @@
  */
 
 /**
- * When a work's title and its definitive title are used.
+ * Tests selection between a work's title and definitive title.
  *
  * @covers \Galerio\Core\Fields\Title
  */
@@ -33,7 +33,7 @@ class Test_Title extends Galerio_TestCase {
 	}
 
 	/**
-	 * The full title is for where it matters; the title is for passing mentions.
+	 * With both titles, each is used in its own context.
 	 */
 	public function test_both_titles() {
 		$id = $this->work( 'Study', 'Study for “Salt & Tide”, No. 2' );
@@ -43,7 +43,7 @@ class Test_Title extends Galerio_TestCase {
 	}
 
 	/**
-	 * With only one of them, that one is used everywhere.
+	 * A single title is used in all contexts.
 	 */
 	public function test_only_one_title() {
 		$titled = $this->work( 'Study', '' );
@@ -58,7 +58,7 @@ class Test_Title extends Galerio_TestCase {
 	}
 
 	/**
-	 * Other types have one title.
+	 * Other types only have one title.
 	 */
 	public function test_other_types() {
 		$id = self::factory()->post->create(

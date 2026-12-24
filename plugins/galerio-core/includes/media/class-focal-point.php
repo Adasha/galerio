@@ -12,29 +12,25 @@ use WP_Post;
 defined( 'ABSPATH' ) || exit;
 
 /**
- * Each image can have a focal point: the part of it that stays in view when
- * the image is cropped to fill a box, such as a card, a cover or a carousel
- * slide. It's kept with the image, so it holds wherever the image is shown,
- * whichever item it stands for.
+ * Stores a focal point per image, used when the image is cropped.
  *
- * An image without one is centred, except where it stands for a profile:
- * a portrait is usually a face, so it's kept a little above the middle.
+ * Images without one are centred, or positioned slightly above centre when they
+ * represent a profile, to keep faces in view.
  *
- * It's applied as `object-position` to images built by WordPress's
- * attachment image functions, unless the markup already sets its own (a
- * Cover block with its own focal point), and to Cover blocks that show the
- * featured image, as their focal point, unless they have one of their own.
+ * Applied as `object-position` to images from WordPress's attachment functions,
+ * and as the focal point of Cover blocks showing the featured image. Existing
+ * values in the markup or block take precedence.
  */
 final class Focal_Point {
 
 	/**
-	 * Attachment meta: the focal point, as `x` and `y` from 0 (left, top) to
-	 * 1 (right, bottom).
+	 * Attachment meta: focal point as `x` and `y`, from 0 (left, top) to 1
+	 * (right, bottom).
 	 */
 	const META = 'galerio_focal_point';
 
 	/**
-	 * The middle of an image.
+	 * Centre of an image.
 	 */
 	const CENTRE = array(
 		'x' => 0.5,
@@ -42,7 +38,7 @@ final class Focal_Point {
 	);
 
 	/**
-	 * Items whose images are being shown, innermost last.
+	 * Stack of items whose images are being rendered.
 	 *
 	 * @var int[]
 	 */
@@ -60,8 +56,8 @@ final class Focal_Point {
 	}
 
 	/**
-	 * Register the meta, editable through the REST API by those who can edit
-	 * the image.
+	 * Register the meta, editable through the REST API by users who can edit the
+	 * image.
 	 */
 	public static function register_meta() {
 		register_post_meta(
@@ -97,7 +93,7 @@ final class Focal_Point {
 	}
 
 	/**
-	 * A focal point with both coordinates from 0 to 1, or null.
+	 * Validate a focal point: both coordinates from 0 to 1, or null.
 	 *
 	 * @param mixed $value Value.
 	 * @return array{x: float, y: float}|null
@@ -114,10 +110,10 @@ final class Focal_Point {
 	}
 
 	/**
-	 * An image's own focal point.
+	 * An image's stored focal point.
 	 *
 	 * @param int $image_id Attachment ID.
-	 * @return array{x: float, y: float}|null Null when it has none.
+	 * @return array{x: float, y: float}|null Null for none.
 	 */
 	public static function saved( $image_id ) {
 		return $image_id ? self::sanitize( get_post_meta( $image_id, self::META, true ) ) : null;
@@ -140,9 +136,9 @@ final class Focal_Point {
 	}
 
 	/**
-	 * Where an image without a focal point is kept in view, for an item.
+	 * Default focal point for an item's image.
 	 *
-	 * @param int|WP_Post|null $item Item the image stands for, if any.
+	 * @param int|WP_Post|null $item Item the image represents, if any.
 	 * @return array{x: float, y: float}
 	 */
 	public static function default_for( $item = null ) {
@@ -150,10 +146,9 @@ final class Focal_Point {
 	}
 
 	/**
-	 * Where an image without a focal point is kept in view, for an item of
-	 * a type.
+	 * Default focal point for a post type's images.
 	 *
-	 * @param string $post_type Type of the item the image stands for, or empty.
+	 * @param string $post_type Post type of the represented item, or empty.
 	 * @return array{x: float, y: float}
 	 */
 	public static function default_for_type( $post_type ) {
@@ -163,19 +158,19 @@ final class Focal_Point {
 		) : self::CENTRE;
 
 		/**
-		 * Filters where an image without a focal point is kept in view.
+		 * Filters the default focal point.
 		 *
 		 * @param array{x: float, y: float} $point     From 0 (left, top) to 1 (right, bottom).
-		 * @param string                    $post_type Type of the item the image stands for, or empty.
+		 * @param string                    $post_type Post type of the represented item, or empty.
 		 */
 		return self::sanitize( apply_filters( 'galerio_focal_point_default', $point, (string) $post_type ) ) ?? self::CENTRE;
 	}
 
 	/**
-	 * An image's focal point: its own, or the default for the item.
+	 * An image's focal point: stored, or the default for the item.
 	 *
 	 * @param int              $image_id Attachment ID.
-	 * @param int|WP_Post|null $item     Item the image stands for, if any.
+	 * @param int|WP_Post|null $item     Item the image represents, if any.
 	 * @return array{x: float, y: float}
 	 */
 	public static function get( $image_id, $item = null ) {
@@ -183,7 +178,7 @@ final class Focal_Point {
 	}
 
 	/**
-	 * A focal point as a CSS position, such as "50% 30%".
+	 * Format a focal point as a CSS position, e.g. "50% 30%".
 	 *
 	 * @param array{x: float, y: float} $point Focal point.
 	 * @return string
@@ -193,7 +188,7 @@ final class Focal_Point {
 	}
 
 	/**
-	 * Note the item whose image is about to be shown.
+	 * Push the item whose image is about to be rendered.
 	 *
 	 * @param int $item_id Item.
 	 */
@@ -202,14 +197,14 @@ final class Focal_Point {
 	}
 
 	/**
-	 * Done showing the innermost item's image.
+	 * Pop the innermost item.
 	 */
 	public static function leave() {
 		array_pop( self::$items );
 	}
 
 	/**
-	 * The item whose image is being shown, if known.
+	 * Item whose image is being rendered, if known.
 	 *
 	 * @return int
 	 */
@@ -218,8 +213,7 @@ final class Focal_Point {
 	}
 
 	/**
-	 * Keep an image's focal point in view. A centred one is left alone, as
-	 * that's where images are cropped anyway.
+	 * Add `object-position` to an image, unless its focal point is centred.
 	 *
 	 * @param array<string, string> $attr       Image attributes.
 	 * @param WP_Post               $attachment Image.
@@ -244,8 +238,9 @@ final class Focal_Point {
 	}
 
 	/**
-	 * A Cover block showing the featured image, without a focal point of its
-	 * own, takes the image's. That also places a fixed or repeated background.
+	 * Apply the image's focal point to a Cover block showing the featured image,
+	 * unless the block has its own. Also positions fixed and repeated
+	 * backgrounds.
 	 *
 	 * @param array $block Parsed block.
 	 * @return array
@@ -255,7 +250,7 @@ final class Focal_Point {
 			return $block;
 		}
 
-		// The Cover block shows the featured image of the post in the loop.
+		// The Cover block uses the current post in the loop.
 		$item     = get_post();
 		$image_id = $item ? get_post_thumbnail_id( $item ) : 0;
 

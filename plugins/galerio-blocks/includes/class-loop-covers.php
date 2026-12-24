@@ -10,9 +10,8 @@ namespace Galerio\Blocks;
 defined( 'ABSPATH' ) || exit;
 
 /**
- * Loads loop-covers.js in the editor. It keeps a Cover that uses the featured
- * image, inside a Query Loop, from setting its `isDark` from each item's
- * image in turn, which redrew the loop without end.
+ * Loads loop-covers.js in the editor. It prevents an infinite render loop caused
+ * by Covers in a Query Loop setting `isDark` from each item's featured image.
  */
 final class Loop_Covers {
 
@@ -24,7 +23,7 @@ final class Loop_Covers {
 	}
 
 	/**
-	 * The editor script.
+	 * Enqueue the editor script.
 	 */
 	public static function editor_assets() {
 		wp_enqueue_script(

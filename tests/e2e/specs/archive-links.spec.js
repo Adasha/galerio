@@ -1,5 +1,5 @@
 /**
- * Adding the lists to a menu by name.
+ * Adding archives to a menu by name.
  */
 const { test, expect } = require( '@wordpress/e2e-test-utils-playwright' );
 
@@ -19,7 +19,7 @@ test.describe( 'Archive links', () => {
 		return item;
 	};
 
-	// A menu with one link, open in the editor.
+	// Create a menu with one link and open it in the editor.
 	const openMenu = async ( { admin, requestUtils, page }, link ) => {
 		const menu = await make( requestUtils, 'navigation', {
 			title: 'Archive links',
@@ -50,7 +50,7 @@ test.describe( 'Archive links', () => {
 			.click();
 	};
 
-	// The attributes of the menu's links.
+	// Attributes of the menu's links.
 	const links = ( page ) =>
 		page.evaluate( () => {
 			const editor = window.wp.data.select( 'core/block-editor' );
@@ -90,7 +90,7 @@ test.describe( 'Archive links', () => {
 			.last()
 			.click();
 
-		// Before typing, with the pages.
+		// Initial suggestions, together with pages.
 		for ( const name of [
 			'Works',
 			'Profiles',

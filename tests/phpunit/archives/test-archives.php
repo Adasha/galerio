@@ -8,23 +8,22 @@
 use Galerio\Core\Archives\Archives;
 
 /**
- * Visitors narrow and sort Galerio's archives through the address, and sites
- * set each archive's page size.
+ * Tests filtering, sorting and page size of Galerio's archives.
  *
  * @covers \Galerio\Core\Archives\Archives
  */
 class Test_Archives extends Galerio_TestCase {
 
 	/**
-	 * Works by title: Clay (ceramics, 2019), Brass (sculpture, 2023),
-	 * Ash (ceramics, no year).
+	 * Work IDs by title: Clay (ceramics, 2019), Brass (sculpture, 2023), Ash
+	 * (ceramics, no year).
 	 *
 	 * @var int[]
 	 */
 	private $works = array();
 
 	/**
-	 * Make the works, with Ash the newest and Clay the oldest.
+	 * Create the works, with Ash the newest and Clay the oldest.
 	 */
 	public function set_up() {
 		parent::set_up();
@@ -53,7 +52,7 @@ class Test_Archives extends Galerio_TestCase {
 	}
 
 	/**
-	 * Leave the settings as they were.
+	 * Restore the settings.
 	 */
 	public function tear_down() {
 		delete_option( Archives::PER_PAGE_OPTION );
@@ -63,7 +62,7 @@ class Test_Archives extends Galerio_TestCase {
 	}
 
 	/**
-	 * Visit the works archive with arguments in the address.
+	 * Visit the works archive with query arguments.
 	 *
 	 * @param array $args Query arguments.
 	 * @return string[] Titles shown, in order.
@@ -75,7 +74,7 @@ class Test_Archives extends Galerio_TestCase {
 	}
 
 	/**
-	 * A work archive is filtered by its taxonomies, medium first.
+	 * Works can be filtered by their taxonomies, medium first.
 	 */
 	public function test_filters() {
 		$filters = Archives::filters( 'galerio_work' );
@@ -87,8 +86,7 @@ class Test_Archives extends Galerio_TestCase {
 	}
 
 	/**
-	 * A filter in the address narrows the archive; unknown terms and keys
-	 * are ignored.
+	 * A filter narrows the archive. Unknown terms and keys are ignored.
 	 */
 	public function test_filtering() {
 		$this->assertSame( array( 'Ash', 'Clay' ), $this->visit( array( 'medium' => 'ceramics' ) ) );
@@ -98,8 +96,8 @@ class Test_Archives extends Galerio_TestCase {
 	}
 
 	/**
-	 * The archive sorts by date either way, by title, and works by year,
-	 * those without a year last.
+	 * Works sort by date and title in both directions, and by year with undated
+	 * works last.
 	 */
 	public function test_sorting() {
 		$this->assertSame( array( 'Ash', 'Brass', 'Clay' ), $this->visit() );
@@ -119,8 +117,8 @@ class Test_Archives extends Galerio_TestCase {
 	}
 
 	/**
-	 * Works without a year are last either way, however that's stored and
-	 * whatever else they have stored, and early years sort as numbers.
+	 * Works without a year sort last in both directions, however the empty value
+	 * is stored, and early years sort numerically.
 	 */
 	public function test_sorting_by_year() {
 		$key = galerio_fields()->get( 'work.year' )->source;
@@ -157,8 +155,7 @@ class Test_Archives extends Galerio_TestCase {
 	}
 
 	/**
-	 * Works dated only in words are placed by the period they cover, and a
-	 * year comes before the words.
+	 * Works dated only in words sort by period. A year takes precedence.
 	 */
 	public function test_sorting_by_words() {
 		$save = function ( $title, $values ) {
@@ -192,8 +189,7 @@ class Test_Archives extends Galerio_TestCase {
 	}
 
 	/**
-	 * Sort labels say what they go by: when an item was added, except for
-	 * articles, whose date is their own.
+	 * Sort labels refer to the date added, except for articles.
 	 */
 	public function test_sort_labels() {
 		$this->assertSame(
@@ -210,7 +206,7 @@ class Test_Archives extends Galerio_TestCase {
 		$this->assertSame( 'Newest first', Archives::sorts( 'galerio_article' )['newest'] );
 		$this->assertArrayNotHasKey( 'year', Archives::sorts( 'galerio_collection' ) );
 
-		// A term page goes by what its taxonomy is for.
+		// Term pages use the type of their taxonomy.
 		$this->go_to( get_term_link( 'ceramics', 'galerio_medium' ) );
 		$this->assertSame( 'Recently added', Archives::sorts( '' )['newest'] );
 
@@ -220,8 +216,7 @@ class Test_Archives extends Galerio_TestCase {
 	}
 
 	/**
-	 * Works that sort equally keep a fixed order, so pages of an archive don't
-	 * repeat or skip any.
+	 * Works with equal sort values have a stable order across pages.
 	 */
 	public function test_sort_ties() {
 		foreach ( array( 'Dust', 'Echo' ) as $title ) {
@@ -246,7 +241,7 @@ class Test_Archives extends Galerio_TestCase {
 	}
 
 	/**
-	 * Each archive can have its own page size.
+	 * Page size is configurable per archive.
 	 */
 	public function test_per_page() {
 		update_option( Archives::PER_PAGE_OPTION, array( 'galerio_work' => 2 ) );
@@ -268,7 +263,7 @@ class Test_Archives extends Galerio_TestCase {
 	}
 
 	/**
-	 * Filtered and sorted archives aren't indexed.
+	 * Filtered and sorted archives are noindex.
 	 */
 	public function test_robots() {
 		$this->visit();
@@ -279,11 +274,11 @@ class Test_Archives extends Galerio_TestCase {
 	}
 
 	/**
-	 * The block shows a dropdown for each taxonomy with two or more terms
-	 * this type uses, and the sort, with the current choices selected.
+	 * The block renders a dropdown per taxonomy with two or more terms in use,
+	 * plus sorting, with current values selected.
 	 */
 	public function test_block() {
-		// A label only a profile has isn't offered on the works archive.
+		// Labels used only by a profile are not offered for works.
 		$profile = self::factory()->post->create( array( 'post_type' => 'galerio_profile' ) );
 		wp_set_object_terms( $profile, array( 'portraits', 'landscape' ), 'galerio_label' );
 
@@ -303,7 +298,7 @@ class Test_Archives extends Galerio_TestCase {
 		$html = do_blocks( '<!-- wp:galerio/archive-filters /-->' );
 		$this->assertStringContainsString( '<details class="wp-block-galerio-archive-filters__toggle">', $html, 'Closed with nothing in use.' );
 
-		// Back at the defaults, it stays open for another choice.
+		// The panel stays open after returning to the defaults.
 		$this->visit( array( 'sort' => '' ) );
 		$html = do_blocks( '<!-- wp:galerio/archive-filters /-->' );
 		$this->assertStringContainsString( '<details class="wp-block-galerio-archive-filters__toggle" open>', $html );
@@ -319,8 +314,8 @@ class Test_Archives extends Galerio_TestCase {
 	}
 
 	/**
-	 * Profiles narrow to individuals or collectives, with a dropdown when
-	 * there are both, and not while the site hides its collective fields.
+	 * Profiles can be filtered by individual or collective when both exist,
+	 * unless collective fields are hidden.
 	 */
 	public function test_profile_types() {
 		$make  = function ( $title, $collective ) {
@@ -346,7 +341,7 @@ class Test_Archives extends Galerio_TestCase {
 		$visit();
 		$this->assertStringNotContainsString( 'name="type"', do_blocks( $block ), 'Nothing to narrow without a collective.' );
 
-		// Narrowed to nothing, it says so, with the choice still there.
+		// An empty result shows a message and keeps the dropdown.
 		$this->assertSame( array(), $visit( array( 'type' => 'collective' ) ) );
 		$this->assertStringContainsString( 'name="type"', do_blocks( $block ) );
 		$none = new WP_Block( array( 'blockName' => 'core/query-no-results' ), array( 'query' => array( 'inherit' => true ) ) );
@@ -379,9 +374,8 @@ class Test_Archives extends Galerio_TestCase {
 	}
 
 	/**
-	 * A search finds words in titles, public text fields, term names and
-	 * creators' names, never in private fields, and keeps the archive an
-	 * archive.
+	 * Search covers titles, public text fields, term names and creators' names,
+	 * but not private fields, and stays on the archive template.
 	 */
 	public function test_search() {
 		$creator = self::factory()->post->create(
@@ -449,7 +443,7 @@ class Test_Archives extends Galerio_TestCase {
 	}
 
 	/**
-	 * A theme can add a sort of its own and apply it.
+	 * Custom sorts can be added and applied.
 	 */
 	public function test_sort_hooks() {
 		$add   = function ( $sorts ) {
@@ -474,8 +468,7 @@ class Test_Archives extends Galerio_TestCase {
 	}
 
 	/**
-	 * A theme can choose the fields the search looks in, but never private
-	 * ones.
+	 * The search fields can be filtered, but never include private ones.
 	 */
 	public function test_search_fields_hook() {
 		$creator = self::factory()->post->create(
@@ -504,7 +497,7 @@ class Test_Archives extends Galerio_TestCase {
 	}
 
 	/**
-	 * When filters leave nothing, the No results block says so.
+	 * The No results block reports that filters returned nothing.
 	 */
 	public function test_no_results() {
 		wp_set_object_terms( $this->works['brass'], 'abstract', 'galerio_label' );

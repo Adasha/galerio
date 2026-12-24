@@ -8,14 +8,14 @@
 use Galerio\Core\Styles\Page_Style;
 
 /**
- * A collection's or page's own fonts, colours and CSS.
+ * Tests per-page fonts, colours and CSS.
  *
  * @covers \Galerio\Core\Styles\Page_Style
  */
 class Test_Page_Style extends Galerio_TestCase {
 
 	/**
-	 * Collection used by most tests.
+	 * Default collection.
 	 *
 	 * @var int
 	 */
@@ -36,9 +36,9 @@ class Test_Page_Style extends Galerio_TestCase {
 	}
 
 	/**
-	 * Add a family to the Font Library, with one face.
+	 * Add a font family with one face to the Font Library.
 	 *
-	 * @return string The family's slug.
+	 * @return string Slug of the family.
 	 */
 	private function add_library_font() {
 		$family = self::factory()->post->create(
@@ -110,7 +110,7 @@ class Test_Page_Style extends Galerio_TestCase {
 	}
 
 	/**
-	 * A style replaces presets on body, then adds its own CSS.
+	 * Presets are overridden on body, followed by the custom CSS.
 	 */
 	public function test_css() {
 		$css = Page_Style::css(
@@ -128,7 +128,7 @@ class Test_Page_Style extends Galerio_TestCase {
 	}
 
 	/**
-	 * Font Library fonts can be used without activating them, and are loaded.
+	 * Font Library fonts are available and loaded without activation.
 	 */
 	public function test_font_library_fonts() {
 		$slug = $this->add_library_font();
@@ -141,7 +141,7 @@ class Test_Page_Style extends Galerio_TestCase {
 	}
 
 	/**
-	 * Someone who can't edit CSS can change fonts and colours, but not the CSS.
+	 * Users without the edit_css capability can change fonts and colours only.
 	 */
 	public function test_css_needs_permission() {
 		wp_set_current_user( self::factory()->user->create( array( 'role' => 'administrator' ) ) );
@@ -171,7 +171,7 @@ class Test_Page_Style extends Galerio_TestCase {
 	}
 
 	/**
-	 * The style is added to its own page only, after the site's styles.
+	 * The style is only added to its own page, after the site's styles.
 	 */
 	public function test_added_to_its_page_only() {
 		update_post_meta( $this->collection, Page_Style::META, array( 'colors' => array( 'base' => '#fafaf0' ) ) );
@@ -191,20 +191,20 @@ class Test_Page_Style extends Galerio_TestCase {
 	}
 
 	/**
-	 * Collections, articles and pages can have their own style; works can't.
+	 * Collections, articles and pages support styles; works do not.
 	 */
 	public function test_post_types() {
 		$this->assertSame( array( 'galerio_collection', 'galerio_article', 'page' ), Page_Style::post_types() );
 
-		// The test suite clears registered meta between tests.
+		// The test suite resets registered meta between tests.
 		Page_Style::register_meta();
 		$this->assertArrayHasKey( Page_Style::META, get_registered_meta_keys( 'post', 'galerio_article' ) );
 		$this->assertArrayNotHasKey( Page_Style::META, get_registered_meta_keys( 'post', 'galerio_work' ) );
 	}
 
 	/**
-	 * The style waits for the site's styles only when they're registered, as
-	 * they are with block themes; classic themes add them later.
+	 * The style depends on global styles only if registered. Classic themes add
+	 * them later.
 	 */
 	public function test_dependency_on_global_styles() {
 		update_post_meta( $this->collection, Page_Style::META, array( 'colors' => array( 'base' => '#fafaf0' ) ) );
@@ -222,7 +222,7 @@ class Test_Page_Style extends Galerio_TestCase {
 	}
 
 	/**
-	 * The editor's preview endpoint returns the same CSS as the page.
+	 * The preview endpoint returns the same CSS as the page.
 	 */
 	public function test_preview_endpoint() {
 		wp_set_current_user( self::factory()->user->create( array( 'role' => 'editor' ) ) );

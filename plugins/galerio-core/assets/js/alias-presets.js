@@ -1,9 +1,9 @@
 /**
- * Settings → Galerio content types: fill the form in from a preset.
+ * Settings → Galerio content types: fills the form from a preset.
  *
- * Each preset option carries its values in `data-preset`. Filling in only
- * changes the form; nothing is saved until the form is submitted. Boxes a
- * preset leaves out are emptied, so they fall back to the registered names.
+ * Values are in each option's `data-preset`. Fields the preset omits are
+ * cleared, which restores the registered names. Nothing is saved until the form
+ * is submitted.
  */
 ( function () {
 	const select = document.getElementById( 'galerio-alias-preset' );

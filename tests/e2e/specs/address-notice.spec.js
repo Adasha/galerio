@@ -1,5 +1,5 @@
 /**
- * The warning about a page at the same address as a list.
+ * Warning about a page at the same address as an archive.
  */
 const { test, expect } = require( '@wordpress/e2e-test-utils-playwright' );
 
@@ -29,7 +29,7 @@ test.describe( 'Address notice', () => {
 			changes
 		);
 
-	// Longer than the script waits.
+	// Longer than the script's debounce.
 	const settle = ( page ) => page.waitForTimeout( 1500 );
 
 	test.afterAll( async ( { requestUtils } ) => {
@@ -63,7 +63,7 @@ test.describe( 'Address notice', () => {
 			slug: 'works',
 		} );
 
-		// What the warning says is true: visitors get the list.
+		// The address resolves to the archive.
 		await page.goto( item.link );
 		await expect( page.locator( 'body' ) ).toHaveClass(
 			/post-type-archive-galerio_work/
@@ -72,7 +72,7 @@ test.describe( 'Address notice', () => {
 		await admin.editPost( item.id );
 		await expect( warning( page ) ).toContainText( 'the Works list' );
 
-		// Closed, it stays closed while the address is the same.
+		// A dismissed notice stays dismissed while the address is unchanged.
 		await content( page )
 			.getByRole( 'button', { name: 'Close', exact: true } )
 			.click();

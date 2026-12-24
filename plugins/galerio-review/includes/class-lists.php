@@ -1,6 +1,6 @@
 <?php
 /**
- * Ways into the editor for people whose changes are held.
+ * Admin list integration.
  *
  * @package Galerio\Review
  */
@@ -14,13 +14,13 @@ use WP_Post;
 defined( 'ABSPATH' ) || exit;
 
 /**
- * Puts back the Edit links that WordPress leaves out for items someone can't
- * edit themselves, and says in the admin's lists which items have a change.
+ * Restores the Edit links WordPress omits for held items, and shows which items
+ * have a change.
  */
 final class Lists {
 
 	/**
-	 * Query argument set after a change is discarded.
+	 * Query argument set after discarding a change.
 	 */
 	const DISCARDED = 'galerio_change_discarded';
 
@@ -47,7 +47,7 @@ final class Lists {
 	}
 
 	/**
-	 * Add Edit to an item's row.
+	 * Add Edit to an item's row actions.
 	 *
 	 * @param array<string, string> $actions Links.
 	 * @param WP_Post               $post    Item.
@@ -70,11 +70,10 @@ final class Lists {
 	}
 
 	/**
-	 * Add links to an item's row: Review first, as it's what's wanted, and the
-	 * rest before View.
+	 * Insert row actions: Review first, others before View.
 	 *
 	 * @param array<string, string> $actions Links.
-	 * @param array<string, string> $added   Links to add.
+	 * @param array<string, string> $added   Links to insert.
 	 * @return array<string, string>
 	 */
 	private static function put_after_edit( array $actions, array $added ) {
@@ -85,8 +84,8 @@ final class Lists {
 	}
 
 	/**
-	 * Links to review an item that's waiting, or has a change that is, and to
-	 * flag a published one.
+	 * Row actions to review a pending item or change, and to flag a published
+	 * item.
 	 *
 	 * @param WP_Post $post Item.
 	 * @return array<string, string>
@@ -126,8 +125,8 @@ final class Lists {
 	}
 
 	/**
-	 * Say that an item has a change, to those who can work on it. One that
-	 * nobody has altered yet isn't worth mentioning.
+	 * Show that an item has a change, to users who can edit it. Unedited copies
+	 * are ignored.
 	 *
 	 * @param array<string, string> $states States.
 	 * @param WP_Post               $post   Item.
@@ -138,7 +137,7 @@ final class Lists {
 			$states['galerio_change'] = __( 'Sent back', 'galerio-review' );
 		}
 
-		// Shown to reviewers, and to its author when the reviewer chose to.
+		// Visible to reviewers, and to the author if the reviewer allowed it.
 		if ( in_array( $post->post_status, Flags::STATUSES, true ) && Flags::get( $post->ID ) ) {
 			$states['galerio_flag'] = __( 'Flagged', 'galerio-review' );
 		}
@@ -165,7 +164,7 @@ final class Lists {
 	}
 
 	/**
-	 * Add the toolbar's Edit link on an item's page.
+	 * Add the Edit link to the toolbar on an item's page.
 	 *
 	 * @param WP_Admin_Bar $bar Toolbar.
 	 */
@@ -186,7 +185,7 @@ final class Lists {
 	}
 
 	/**
-	 * Confirm that a change was discarded, as the list shows nothing of it.
+	 * Confirm that a change was discarded.
 	 */
 	public static function notice() {
 		// phpcs:ignore WordPress.Security.NonceVerification.Recommended -- Only shows a message.
@@ -202,7 +201,7 @@ final class Lists {
 	}
 
 	/**
-	 * Let WordPress tidy the message out of the address.
+	 * Register the notice's query argument as removable.
 	 *
 	 * @param string[] $args Query arguments.
 	 * @return string[]

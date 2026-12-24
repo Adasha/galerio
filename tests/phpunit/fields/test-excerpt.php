@@ -8,14 +8,14 @@
 use Galerio\Core\Fields\Excerpt;
 
 /**
- * Empty excerpts are filled from an item's own details.
+ * Tests generated excerpts.
  *
  * @covers \Galerio\Core\Fields\Excerpt
  */
 class Test_Excerpt extends Galerio_TestCase {
 
 	/**
-	 * A published item.
+	 * Create a published item.
 	 *
 	 * @param string $type Post type.
 	 * @param array  $args Post fields.
@@ -43,7 +43,7 @@ class Test_Excerpt extends Galerio_TestCase {
 	}
 
 	/**
-	 * An item's excerpt, as stored.
+	 * An item's stored excerpt.
 	 *
 	 * @param int $id Post.
 	 * @return string
@@ -59,7 +59,7 @@ class Test_Excerpt extends Galerio_TestCase {
 	}
 
 	/**
-	 * It follows the field, and goes when the field is emptied.
+	 * The excerpt follows the field, and is cleared with it.
 	 */
 	public function test_follows_the_field() {
 		foreach ( array(
@@ -83,7 +83,7 @@ class Test_Excerpt extends Galerio_TestCase {
 	}
 
 	/**
-	 * A collection's standfirst comes before its description.
+	 * A collection's standfirst takes precedence over its description.
 	 */
 	public function test_standfirst_comes_first() {
 		$id = $this->item( 'galerio_collection' );
@@ -99,8 +99,8 @@ class Test_Excerpt extends Galerio_TestCase {
 	}
 
 	/**
-	 * A person's own excerpt is never touched, and clearing it brings
-	 * Galerio's back.
+	 * Manual excerpts are not modified. Clearing one restores the generated
+	 * excerpt.
 	 */
 	public function test_leaves_written_excerpts_alone() {
 		$id = $this->item( 'galerio_profile', array( 'post_excerpt' => 'Hand written.' ) );
@@ -126,7 +126,8 @@ class Test_Excerpt extends Galerio_TestCase {
 	}
 
 	/**
-	 * WordPress encoding an ampersand doesn't make the excerpt a person's own.
+	 * An ampersand encoded by WordPress does not make the excerpt count as
+	 * manual.
 	 */
 	public function test_still_follows_after_a_contributor_saves() {
 		$id = $this->item( 'galerio_profile' );
@@ -161,7 +162,8 @@ class Test_Excerpt extends Galerio_TestCase {
 	}
 
 	/**
-	 * Long texts are cut; password-protected items and articles have none.
+	 * Long texts are truncated. Password-protected items and articles have no
+	 * generated excerpt.
 	 */
 	public function test_length_password_and_articles() {
 		$id = $this->item( 'galerio_work' );
@@ -182,7 +184,7 @@ class Test_Excerpt extends Galerio_TestCase {
 	}
 
 	/**
-	 * Saving in the editor answers with the excerpt just written.
+	 * The REST response includes the new excerpt.
 	 */
 	public function test_editor_is_told() {
 		wp_set_current_user( self::factory()->user->create( array( 'role' => 'administrator' ) ) );
@@ -198,7 +200,7 @@ class Test_Excerpt extends Galerio_TestCase {
 	}
 
 	/**
-	 * Items from before are filled once, and a filter can prevent it.
+	 * Existing items are processed once, and a filter can prevent it.
 	 */
 	public function test_fills_existing_items_once() {
 		global $wpdb;
@@ -234,8 +236,8 @@ class Test_Excerpt extends Galerio_TestCase {
 	}
 
 	/**
-	 * An older excerpt of Galerio's, brought back by a revision, isn't taken
-	 * for a person's own. One a person wrote comes back as theirs.
+	 * Excerpts restored from a revision are correctly identified as generated or
+	 * manual.
 	 */
 	public function test_restoring_a_revision() {
 		$id = $this->item( 'galerio_profile' );
@@ -279,8 +281,7 @@ class Test_Excerpt extends Galerio_TestCase {
 	}
 
 	/**
-	 * An editor that was open while the field changed sends the old excerpt
-	 * back, which doesn't stop it following the field.
+	 * A generated excerpt resubmitted by a stale editor still follows the field.
 	 */
 	public function test_an_editor_sends_the_old_excerpt() {
 		$id = $this->item( 'galerio_work', array( 'post_status' => 'draft' ) );
@@ -298,7 +299,7 @@ class Test_Excerpt extends Galerio_TestCase {
 	}
 
 	/**
-	 * So may one left open since the field went back to earlier words.
+	 * The same applies after the field returns to an earlier value.
 	 */
 	public function test_an_editor_sends_an_excerpt_used_twice() {
 		$id = $this->item( 'galerio_profile' );
@@ -317,8 +318,8 @@ class Test_Excerpt extends Galerio_TestCase {
 	}
 
 	/**
-	 * Galerio remembers its latest excerpts, those in revisions and the one an
-	 * item has, and forgets the rest.
+	 * Fingerprints are kept for recent excerpts, revisions and the current
+	 * excerpt only.
 	 */
 	public function test_forgets_what_cannot_come_back() {
 		$id    = $this->item( 'galerio_profile' );
@@ -345,21 +346,21 @@ class Test_Excerpt extends Galerio_TestCase {
 		wp_restore_post_revision( $revision );
 		$this->assertSame( 'Words 8.', $this->stored( $id ) );
 
-		// Once the last revision with an excerpt goes, so does its fingerprint.
+		// Deleting the last revision with an excerpt removes its fingerprint.
 		foreach ( wp_get_post_revisions( $id ) as $each ) {
 			wp_delete_post_revision( $each );
 		}
 		$this->save( 'profile.bio', $id, 'Words 9.' );
 		$this->assertSame( $marks( 5, 6, 7, 8, 9 ), $known() );
 
-		// One used again counts as the latest.
+		// A reused excerpt counts as the latest.
 		$this->save( 'profile.bio', $id, 'Words 5.' );
 		$this->save( 'profile.bio', $id, 'Words 10.' );
 		$this->assertSame( $marks( 7, 8, 9, 5, 10 ), $known() );
 	}
 
 	/**
-	 * When the excerpt can't be saved, the next save tries again.
+	 * A failed save is retried on the next one.
 	 */
 	public function test_recovers_from_a_failed_save() {
 		global $wpdb;
@@ -382,8 +383,8 @@ class Test_Excerpt extends Galerio_TestCase {
 	}
 
 	/**
-	 * What visitors don't see of a field isn't put in the excerpt, and a
-	 * switch that hides or shows it is followed.
+	 * Hidden field content is excluded, and changes to the related switches are
+	 * followed.
 	 */
 	public function test_hidden_fields_stay_out() {
 		$bio  = galerio_fields()->get( 'profile.bio' );
@@ -434,8 +435,8 @@ class Test_Excerpt extends Galerio_TestCase {
 	}
 
 	/**
-	 * Filling every item goes on from where it stopped, and only people who
-	 * edit others' items set it off.
+	 * Batch processing resumes where it stopped, and requires permission to edit
+	 * others' items.
 	 */
 	public function test_fills_in_batches() {
 		global $wpdb;
@@ -455,7 +456,7 @@ class Test_Excerpt extends Galerio_TestCase {
 			return array_map( array( $this, 'stored' ), $ids );
 		};
 
-		// Older rules, or a run of theirs that stopped, start from the first item.
+		// A different rules version, complete or not, restarts from the first item.
 		update_option( Excerpt::VERSION_OPTION, '1' );
 		wp_set_current_user( 0 );
 		Excerpt::on_admin_page();

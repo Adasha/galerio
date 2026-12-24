@@ -1,6 +1,6 @@
 <?php
 /**
- * What the site's sitemap lists.
+ * Sitemap exclusions.
  *
  * @package Galerio\Core
  */
@@ -10,15 +10,14 @@ namespace Galerio\Core\Feeds;
 defined( 'ABSPATH' ) || exit;
 
 /**
- * Lets a site leave content types, taxonomies and users (author pages) out of
- * WordPress's sitemap (wp-sitemap.xml), chosen on Settings → Reading. Nothing
- * is left out until chosen.
+ * Excludes selected content types, taxonomies and users from WordPress's sitemap
+ * (wp-sitemap.xml), as set on Settings → Reading. Nothing is excluded by
+ * default.
  */
 final class Sitemaps {
 
 	/**
-	 * Option: what's left out, as "post:{type}", "taxonomy:{taxonomy}" and
-	 * "users".
+	 * Option: exclusions, as "post:{type}", "taxonomy:{taxonomy}" and "users".
 	 */
 	const OPTION = 'galerio_settings_sitemap_exclude';
 
@@ -32,7 +31,7 @@ final class Sitemaps {
 	}
 
 	/**
-	 * What's left out.
+	 * Current exclusions.
 	 *
 	 * @return string[]
 	 */
@@ -41,7 +40,7 @@ final class Sitemaps {
 	}
 
 	/**
-	 * Keep only the values that name something the sitemap can list.
+	 * Keep only values that match a sitemap entry.
 	 *
 	 * @param mixed $value Submitted value.
 	 * @return string[]
@@ -53,8 +52,7 @@ final class Sitemaps {
 	}
 
 	/**
-	 * What a site can leave out: the sitemap's content types, taxonomies and
-	 * users, with the site's names for them.
+	 * Content types, taxonomies and users that can be excluded.
 	 *
 	 * @return array Key => label.
 	 */
@@ -79,7 +77,7 @@ final class Sitemaps {
 	}
 
 	/**
-	 * The content types the sitemap lists.
+	 * Filter the sitemap's content types.
 	 *
 	 * @param \WP_Post_Type[] $post_types By name.
 	 * @return \WP_Post_Type[]
@@ -95,7 +93,7 @@ final class Sitemaps {
 	}
 
 	/**
-	 * The taxonomies the sitemap lists.
+	 * Filter the sitemap's taxonomies.
 	 *
 	 * @param \WP_Taxonomy[] $taxonomies By name.
 	 * @return \WP_Taxonomy[]
@@ -111,10 +109,10 @@ final class Sitemaps {
 	}
 
 	/**
-	 * Leave out the users' sitemap, when chosen.
+	 * Remove the users sitemap, if excluded.
 	 *
 	 * @param \WP_Sitemaps_Provider|false $provider Provider.
-	 * @param string                      $name     Its name.
+	 * @param string                      $name     Provider name.
 	 * @return \WP_Sitemaps_Provider|false
 	 */
 	public static function provider( $provider, $name ) {

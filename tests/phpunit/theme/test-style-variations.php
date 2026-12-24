@@ -6,23 +6,22 @@
  */
 
 /**
- * The theme's style variations and the child themes' palettes work with
- * Galerio's styles and are readable.
+ * Tests validity and contrast of style variations and child theme palettes.
  *
  * @coversNothing
  */
 class Test_Style_Variations extends WP_UnitTestCase {
 
 	/**
-	 * The colour slugs Galerio's styles use. A palette replaces the parent's
-	 * whole list, so it must define all of them.
+	 * Colour slugs used by Galerio's styles. A palette replaces the parent's
+	 * entire list, so it must define all of them.
 	 *
 	 * @var string[]
 	 */
 	const COLOUR_SLUGS = array( 'base', 'contrast', 'primary', 'secondary', 'custom-lower-contrast', 'custom-highlight', 'custom-hint', 'custom-lowlight' );
 
 	/**
-	 * Text and background pairs the theme's styles put together, with what they're used for.
+	 * Text and background colour pairs used by the theme, with their purpose.
 	 *
 	 * @var array[]
 	 */
@@ -39,7 +38,8 @@ class Test_Style_Variations extends WP_UnitTestCase {
 	);
 
 	/**
-	 * Theme.json files with a palette: the theme's own, its colour variations and the child starter and swansea.art.
+	 * Files in theme.json format with a palette: the theme, its variations and
+	 * the child themes.
 	 *
 	 * @return array[]
 	 */
@@ -62,7 +62,7 @@ class Test_Style_Variations extends WP_UnitTestCase {
 	}
 
 	/**
-	 * Each variation file has a title and only theme.json keys WordPress reads.
+	 * Variation files have a title and only use valid theme.json keys.
 	 */
 	public function test_variations_are_valid() {
 		$files = glob( dirname( __DIR__, 3 ) . '/themes/galerio/styles/*.json' );
@@ -79,7 +79,7 @@ class Test_Style_Variations extends WP_UnitTestCase {
 	}
 
 	/**
-	 * A palette defines every colour Galerio's styles use, and its text is readable (WCAG AA, 4.5:1).
+	 * Palettes define every required colour and meet WCAG AA contrast (4.5:1).
 	 *
 	 * @dataProvider palette_files
 	 *

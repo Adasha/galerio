@@ -1,6 +1,6 @@
 <?php
 /**
- * Flags raised without anyone asking.
+ * Automatic flags.
  *
  * @package Galerio\Review
  */
@@ -15,23 +15,25 @@ use WP_Post;
 defined( 'ABSPATH' ) || exit;
 
 /**
- * Where the setting is on, flags an item when someone who can publish a type
- * but not edit others' publishes or changes their own, or a collection they
- * curate. Like any flag it leaves the item on the site.
+ * Flags items for checking after publication, if enabled.
  *
- * Saves are watched from before anything is written until everything is, as
- * fields and terms are saved after the post itself. What reviewers write
- * themselves counts as checked, whether or not the setting is on.
+ * Applies when a user who can publish a type but not edit others' items
+ * publishes or changes their own item, or a collection they curate. Flagged
+ * items stay published.
+ *
+ * Items are compared from before the first write until after the last, since
+ * fields and terms are saved after the post. Changes by reviewers always count
+ * as checked.
  */
 final class Auto_Flag {
 
 	/**
-	 * Option holding the setting: '1' when it's on.
+	 * Option: '1' when enabled.
 	 */
 	const OPTION = 'galerio_review_auto_flag';
 
 	/**
-	 * Parts of the published items being saved, as they were before.
+	 * Parts of the published items being saved, before the save.
 	 *
 	 * @var array<int, array<string, mixed>>
 	 */
@@ -41,14 +43,14 @@ final class Auto_Flag {
 	 * Hook into WordPress.
 	 */
 	public static function init() {
-		// After Galerio Core's own settings.
+		// After Galerio Core's settings.
 		add_action( 'admin_init', array( __CLASS__, 'register' ), 20 );
 		add_action( 'pre_post_update', array( __CLASS__, 'before' ) );
 		add_action( 'wp_after_insert_post', array( __CLASS__, 'after' ), 20, 4 );
 	}
 
 	/**
-	 * Whether the setting is on.
+	 * Whether automatic flags are enabled.
 	 *
 	 * @return bool
 	 */
@@ -77,7 +79,7 @@ final class Auto_Flag {
 	}
 
 	/**
-	 * Print the setting.
+	 * Render the setting.
 	 */
 	public static function render() {
 		printf(
@@ -90,7 +92,7 @@ final class Auto_Flag {
 	}
 
 	/**
-	 * Whether a user's work on an item is to be checked afterwards.
+	 * Whether a user's changes to an item require checking.
 	 *
 	 * @param int     $user_id User.
 	 * @param WP_Post $post    Item.
@@ -107,9 +109,9 @@ final class Auto_Flag {
 	}
 
 	/**
-	 * Note how a published item is before it's saved, when that will matter.
+	 * Record a published item's parts before it is saved.
 	 *
-	 * @param int $post_id Post about to be saved.
+	 * @param int $post_id Post being saved.
 	 */
 	public static function before( $post_id ) {
 		$post = get_post( $post_id );
@@ -125,12 +127,12 @@ final class Auto_Flag {
 	}
 
 	/**
-	 * Once an item is saved, flag it, or count a reviewer's work as checked.
+	 * After a save, flag the item or count a reviewer's changes as checked.
 	 *
 	 * @param int          $post_id     Post.
-	 * @param WP_Post      $post        Post, saved.
-	 * @param bool         $update      Whether it existed.
-	 * @param WP_Post|null $post_before Post before.
+	 * @param WP_Post      $post        Saved post.
+	 * @param bool         $update      Whether the post already existed.
+	 * @param WP_Post|null $post_before Post before the save.
 	 */
 	public static function after( $post_id, $post, $update, $post_before ) {
 		$before = self::$before[ $post_id ] ?? null;
@@ -157,12 +159,11 @@ final class Auto_Flag {
 	}
 
 	/**
-	 * Flag an item that was published, or whose content changed, unless it's
-	 * flagged already.
+	 * Flag an item that was published or changed, unless already flagged.
 	 *
 	 * @param WP_Post                   $post      Item.
-	 * @param bool                      $published Whether it has just been published.
-	 * @param array<string, mixed>|null $before    Its parts before, if it was on the site.
+	 * @param bool                      $published Whether it was just published.
+	 * @param array<string, mixed>|null $before    Its parts before the save, if it was published.
 	 */
 	private static function flag( WP_Post $post, $published, $before ) {
 		if ( Flags::exists( $post->ID ) ) {
@@ -174,7 +175,7 @@ final class Auto_Flag {
 				return;
 			}
 
-			// Nobody has questioned it until now, so compare with how it was.
+			// There is no checked version yet, so use the previous state as the baseline.
 			if ( ! Checked::get( $post->ID ) ) {
 				Checked::save( $post->ID, $before, 0 );
 			}

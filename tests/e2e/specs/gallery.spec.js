@@ -1,5 +1,5 @@
 /**
- * The Galerio Gallery block: its editor preview and the lightbox.
+ * Gallery block: editor preview and lightbox.
  */
 const { test, expect } = require( '@wordpress/e2e-test-utils-playwright' );
 
@@ -47,7 +47,7 @@ test.describe( 'Gallery block', () => {
 		const items = editor.canvas.locator(
 			'[data-type="galerio/gallery"] .wp-block-galerio-gallery__item'
 		);
-		// The fields can push the canvas out of view, so count rather than look.
+		// The fields can push the canvas out of view, so check the count instead of visibility.
 		await expect.poll( () => items.count() ).toBeGreaterThan( 1 );
 	} );
 
@@ -84,7 +84,7 @@ test.describe( 'Gallery block', () => {
 			'Images chosen here',
 		] );
 
-		// A general template has no content type, so it offers every list by type.
+		// Generic templates have no content type, so all lists are offered with their type.
 		await admin.visitSiteEditor( {
 			postId: 'galerio//index',
 			postType: 'wp_template',

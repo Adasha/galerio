@@ -1,18 +1,15 @@
 /**
- * The folder tree in the Media Library (grid and list views) and the media
- * picker.
+ * Folder tree in the Media Library (grid and list views) and media modal.
  *
- * The grid and the picker are built from the same "attachments browser" view,
- * so the tree is added to every browser as it renders: a column on the left
- * listing the shared folders and "My folders". Choosing a folder narrows the
- * files shown (sent as `query[galerio_folder]`), files dragged onto a folder
- * are filed there, and uploads made while a folder is open go into it.
- * Folders drag onto other folders of their space, or onto its heading to go
- * to the top, by the people who may change them.
+ * The grid and modal share the attachments browser view, so the tree is added to
+ * each instance on render. Selecting a folder filters the files
+ * (`query[galerio_folder]`), files can be dragged to folders, and uploads are
+ * assigned to the open folder. Folders can be moved by dragging within their
+ * space, or to the top level through its heading.
  *
- * The list view is a plain admin page, so there the tree sits beside the
- * table: choosing a folder reloads the list filtered to it (`?galerio_folder=`),
- * rows drag onto folders, and "Add New Media File" uploads into the open folder.
+ * The list view is a regular admin page. There, selecting a folder reloads the
+ * page (`?galerio_folder=`), rows can be dragged to folders, and "Add New Media
+ * File" uploads into the open folder.
  */
 import { __, sprintf } from '@wordpress/i18n';
 import apiFetch from '@wordpress/api-fetch';
@@ -26,9 +23,9 @@ const FOLDER_TYPE = 'application/x-galerio-folder';
 const EXPANDED_KEY = 'galerio-media-expanded';
 
 /**
- * Folder IDs the person had open, remembered in this browser.
+ * Load the expanded folder IDs from local storage.
  *
- * @return {Set<number>} Open folders.
+ * @return {Set<number>} Expanded folders.
  */
 function loadExpanded() {
 	try {
@@ -41,9 +38,9 @@ function loadExpanded() {
 }
 
 /**
- * Remember open folders.
+ * Store the expanded folder IDs.
  *
- * @param {Set<number>} expanded Open folders.
+ * @param {Set<number>} expanded Expanded folders.
  */
 function saveExpanded( expanded ) {
 	try {
@@ -55,7 +52,7 @@ function saveExpanded( expanded ) {
 }
 
 /**
- * The browser's files and uploader, so the tree can steer them.
+ * Interface to the browser's files and uploader.
  *
  * @param {Object} browser Attachments browser view.
  * @return {Object} Helpers.
@@ -73,7 +70,7 @@ function library( browser ) {
 				collection.props.unset( 'galerio_folder' );
 			}
 
-			// Uploads go into the folder that's open.
+			// Assign uploads to the open folder.
 			const value = typeof folder === 'number' ? folder : 0;
 			const uploader = browser.controller?.uploader?.uploader?.uploader;
 			if ( uploader?.settings?.multipart_params ) {
@@ -95,9 +92,9 @@ function library( browser ) {
 }
 
 /**
- * The list view's folder choice, which lives in the page's address.
+ * Interface to the list view, whose folder selection is in the URL.
  *
- * @return {Object} Helpers, as library() gives the grid.
+ * @return {Object} Helpers, with the same interface as library().
  */
 function listLibrary() {
 	const value = new URL( window.location.href ).searchParams.get(
@@ -119,8 +116,8 @@ function listLibrary() {
 			window.location.assign( next.toString() );
 		},
 
-		// Rows that leave the folder shown go; otherwise the page reloads so
-		// the Folders column is right.
+		// Remove rows that leave the current folder. Otherwise reload to update the Folders
+		// column.
 		moved( ids, leaves ) {
 			if ( ! leaves ) {
 				window.location.reload();
@@ -143,7 +140,7 @@ function FolderTree( { lib } ) {
 	const [ message, setMessage ] = useState( '' );
 	const field = useRef();
 
-	// The name field takes focus when it opens.
+	// Focus the name field when it opens.
 	useEffect( () => {
 		field.current?.focus();
 	}, [ editing?.mode, editing?.id, editing?.personal ] );
@@ -157,8 +154,7 @@ function FolderTree( { lib } ) {
 		load();
 	}, [] );
 
-	// The folders around the chosen one open, so it shows, e.g. when the
-	// list view reloads with a folder inside a closed one.
+	// Expand the ancestors of the selected folder, e.g. after the list view reloads.
 	useEffect( () => {
 		if ( ! data || typeof chosen !== 'number' ) {
 			return;
@@ -216,7 +212,7 @@ function FolderTree( { lib } ) {
 			error?.message || __( 'That didn’t work.', 'galerio-media' )
 		);
 
-	// Add a folder at the top of a space, or inside a folder.
+	// Add a folder at the top level of a space, or inside a folder.
 	const startAdd = ( personal, parent = 0 ) =>
 		setEditing( { mode: 'add', parent, personal, value: '' } );
 
@@ -291,8 +287,8 @@ function FolderTree( { lib } ) {
 			.catch( fail );
 	};
 
-	// Dropping files on a folder files them there; on "Not in a folder" or
-	// "My folders", takes them out of that space's folders.
+	// Assign dropped files to a folder, or remove them from a space's folders when dropped on "Not
+	// in a folder" or "My folders".
 	const drop = ( event, folder, owner ) => {
 		event.preventDefault();
 		setTarget( null );
@@ -304,10 +300,8 @@ function FolderTree( { lib } ) {
 			return;
 		}
 
-		// Filing only changes the files' folders in one space (the shared
-		// folders, or someone's own), so they leave the view only when it
-		// shows another folder of that space, or shows files in no shared
-		// folder and they went into one.
+		// Assignment only affects one space. Files leave the view only if it shows a different
+		// folder of that space, or unfiled files that were moved to a shared folder.
 		const space = folder ? find( folder )?.owner : owner;
 		let leaves = false;
 		if ( chosen === 'unfiled' ) {
@@ -335,9 +329,8 @@ function FolderTree( { lib } ) {
 			.catch( fail );
 	};
 
-	// A folder being dragged can go into another folder of its own space
-	// (shared, or the person's own), or to the top of it, but not into itself
-	// or a folder inside it.
+	// Folders can be moved within their own space or to its top level, but not into themselves or
+	// a descendant.
 	const canMoveTo = ( folder, owner ) => {
 		const moving = find( dragging );
 		if (
@@ -374,7 +367,7 @@ function FolderTree( { lib } ) {
 			.catch( fail );
 	};
 
-	// Where files, and folders, can be dropped. `files: false` takes folders only.
+	// Drop target props. `files: false` accepts folders only.
 	const dropProps = ( key, folder, owner, { files = true } = {} ) => ( {
 		onDragOver: ( event ) => {
 			const types = event.dataTransfer.types;
@@ -416,8 +409,8 @@ function FolderTree( { lib } ) {
 		</li>
 	);
 
-	// The hidden root of "My folders" is that section's heading, so it isn't
-	// listed among the shared folders.
+	// Exclude the hidden root of "My folders" from the shared folders, as it is that section's
+	// heading.
 	const branch = ( parent, depth ) =>
 		( byParent.get( parent ) || [] )
 			.filter( ( folder ) => ! folder.root )
@@ -523,8 +516,7 @@ function FolderTree( { lib } ) {
 
 	const canAdd = ( personal ) =>
 		personal ? data.personal : data.canAddShared;
-	// A new subfolder's name is typed under its folder; other names under the
-	// space's heading.
+	// Show the form for a new subfolder below its parent, and others below the space's heading.
 	const inside = editing?.mode === 'add' && find( editing.parent );
 	const addingInside = inside && ! inside.root ? inside.id : 0;
 	const editingForm = editing && (
@@ -582,7 +574,7 @@ function FolderTree( { lib } ) {
 				) }
 			</ul>
 
-			{ /* A person's own folders come first, above the shared ones. */ }
+			{ /* Personal folders before shared ones. */ }
 			{ data.personal && (
 				<>
 					<div
@@ -682,8 +674,8 @@ function FolderTree( { lib } ) {
 }
 
 /**
- * Let files in the browser be dragged onto folders: one, or all of those
- * selected when the dragged one is among them.
+ * Make files draggable to folders. Dragging a selected file includes the whole
+ * selection.
  *
  * @param {Object} browser Attachments browser view.
  */
@@ -716,10 +708,8 @@ function makeDraggable( browser ) {
 		event.dataTransfer.effectAllowed = 'move';
 	} );
 
-	// WordPress's uploader takes any drag over the library for files to upload
-	// and shows its "Drop files to upload" cover, which can stay up after the
-	// drop. Dragging files or folders to folders isn't uploading, so it stops
-	// short of it.
+	// Stop drags to folders from reaching WordPress's uploader, whose "Drop files to upload"
+	// overlay would appear and could remain after the drop.
 	browser.el.addEventListener( 'dragover', ( event ) => {
 		const types = event.dataTransfer?.types || [];
 		if ( types.includes( DRAG_TYPE ) || types.includes( FOLDER_TYPE ) ) {
@@ -760,10 +750,10 @@ if ( Browser ) {
 }
 
 /**
- * Let rows of the list view be dragged onto folders: one, or all of those
- * ticked when the dragged one is among them.
+ * Make list view rows draggable to folders. Dragging a checked row includes all
+ * checked rows.
  *
- * @param {HTMLElement} list The table's body.
+ * @param {HTMLElement} list Table body.
  */
 function makeRowsDraggable( list ) {
 	list.querySelectorAll( 'tr[id^="post-"]' ).forEach( ( row ) =>
@@ -790,7 +780,7 @@ function makeRowsDraggable( list ) {
 }
 
 /**
- * The tree beside the Media Library's list view.
+ * Mount the tree next to the Media Library's list view.
  */
 function mountListView() {
 	const form = document.getElementById( 'posts-filter' );
@@ -801,8 +791,8 @@ function mountListView() {
 	const lib = listLibrary();
 	const chosen = lib.chosen();
 
-	// The tree takes over from the folder dropdown; a hidden field keeps the
-	// folder when the list's other filters are applied.
+	// Replace the folder dropdown with a hidden field, which preserves the folder when other
+	// filters are applied.
 	const select = document.getElementById( 'galerio_folder' );
 	if ( select ) {
 		form.querySelector( 'label[for="galerio_folder"]' )?.remove();
@@ -813,7 +803,7 @@ function mountListView() {
 		select.replaceWith( keep );
 	}
 
-	// "Add New Media File" uploads into the open folder.
+	// Pass the open folder to "Add New Media File".
 	if ( typeof chosen === 'number' && chosen ) {
 		document
 			.querySelectorAll( '.wrap .page-title-action' )
@@ -839,7 +829,7 @@ function mountListView() {
 	}
 }
 
-// The grid view has no list form, so this only acts on the list view.
+// The grid view has no list form, so this only affects the list view.
 if ( document.readyState === 'loading' ) {
 	document.addEventListener( 'DOMContentLoaded', mountListView );
 } else {

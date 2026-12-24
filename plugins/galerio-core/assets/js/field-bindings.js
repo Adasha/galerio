@@ -1,9 +1,9 @@
 /**
- * Editor side of the `galerio/field` block bindings source: lists Galerio
- * fields in the block bindings panel and previews their values.
+ * Editor integration of the `galerio/field` block bindings source: lists fields
+ * in the bindings panel and previews their values.
  *
- * Field definitions come from PHP in `window.galerioFieldBindings`. Values are
- * read from the `galerio_fields` property of the post's REST record.
+ * Field definitions come from `window.galerioFieldBindings`, and values from the
+ * `galerio_fields` property of the post's REST record.
  */
 ( function ( wp, data ) {
 	if ( ! wp || ! data ) {
@@ -17,8 +17,8 @@
 	const { __ } = wp.i18n;
 
 	/**
-	 * Find the Galerio object being edited: from the block's post context, or
-	 * from the template when editing a Galerio template in the site editor.
+	 * Galerio object being edited, from the block's post context or the template
+	 * in the Site Editor.
 	 *
 	 * @param {Function} select  Data store selector.
 	 * @param {Object}   context Block context.
@@ -55,10 +55,10 @@
 	}
 
 	/**
-	 * The service a URL belongs to, such as "Instagram", as on the server.
+	 * Service name for a URL, e.g. "Instagram", equivalent to the server's.
 	 *
 	 * @param {string} url URL.
-	 * @return {string} Service name, or an empty string.
+	 * @return {string} Service name, or empty.
 	 */
 	function serviceOf( url ) {
 		let host = '';
@@ -71,13 +71,13 @@
 	}
 
 	/**
-	 * Preview one value of a field for an attribute.
+	 * Preview a single value for an attribute.
 	 *
 	 * @param {Function} select    Data store selector.
 	 * @param {Object}   field     Field definition.
 	 * @param {*}        value     Single raw value.
-	 * @param {string}   attribute Attribute being filled.
-	 * @return {*} Preview value, or undefined if it is not available yet.
+	 * @param {string}   attribute Bound attribute.
+	 * @return {*} Preview value, or undefined if not loaded yet.
 	 */
 	function previewOne( select, field, value, attribute ) {
 		const { getEntityRecord } = select( coreStore );
@@ -146,7 +146,7 @@
 	 * @param {Function} select    Data store selector.
 	 * @param {Object}   context   Block context.
 	 * @param {Object}   args      Binding arguments.
-	 * @param {string}   attribute Attribute being filled.
+	 * @param {string}   attribute Bound attribute.
 	 * @return {*} Preview value.
 	 */
 	function preview( select, context, args, attribute ) {
@@ -156,7 +156,7 @@
 			return args?.key;
 		}
 
-		// Without a post (e.g. in a template), show the field's name.
+		// Without a post, e.g. in a template, show the field's name.
 		if ( ! context?.postId || ! context?.postType ) {
 			return attribute === 'url' || attribute === 'id'
 				? undefined

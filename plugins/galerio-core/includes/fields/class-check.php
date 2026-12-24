@@ -10,17 +10,17 @@ namespace Galerio\Core\Fields;
 defined( 'ABSPATH' ) || exit;
 
 /**
- * Looks for two-way relationships whose sides disagree. It only reads.
+ * Finds two-way relationships whose sides disagree. Read-only.
  */
 final class Check {
 
 	/**
-	 * Level of a result that needs looking at.
+	 * Result level: needs attention.
 	 */
 	const PROBLEM = 'problem';
 
 	/**
-	 * Level of a result that's for information.
+	 * Result level: informational.
 	 */
 	const NOTE = 'note';
 

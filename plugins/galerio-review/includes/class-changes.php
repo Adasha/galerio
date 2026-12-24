@@ -1,6 +1,6 @@
 <?php
 /**
- * Changes held for review.
+ * Held changes.
  *
  * @package Galerio\Review
  */
@@ -14,15 +14,13 @@ use WP_Post;
 defined( 'ABSPATH' ) || exit;
 
 /**
- * Holds one change per published item, as a post of a hidden type under it.
+ * Stores one change per published item, as a child post of a hidden type.
  *
- * The change is a copy of the item, with a record of how the item was when the
- * copy was made, so approving it writes only what was changed. Galerio's fields
- * aren't copied: the ones that were changed are kept as plain data in a single
- * entry, so a held change is never part of a relationship and no other item
- * lists it.
+ * A change is a copy of the item plus a record of its original state, so that
+ * approval only writes what changed. Changed Galerio fields are stored as plain
+ * data in a single meta entry, so held changes do not affect relationships.
  *
- * A change is a draft while it's being worked on and pending once submitted.
+ * Changes are drafts while being edited and pending once submitted.
  */
 final class Changes {
 
@@ -32,22 +30,23 @@ final class Changes {
 	const TYPE = 'galerio_change';
 
 	/**
-	 * Permission to use the editor on changes. No role has it; see Access.
+	 * Capability to use the editor on changes. Not assigned to any role; see
+	 * Access.
 	 */
 	const EDIT_CAP = 'edit_galerio_changes';
 
 	/**
-	 * Meta holding the item's parts as they were when the change was started.
+	 * Meta: the item's parts when the change was started.
 	 */
 	const BASE = '_galerio_change_base';
 
 	/**
-	 * Meta holding the changed fields: the value each had, and has.
+	 * Meta: changed fields, with their original and new values.
 	 */
 	const FIELDS = '_galerio_change_fields';
 
 	/**
-	 * Meta holding a reviewer's note on a change they sent back.
+	 * Meta: reviewer's note on a returned change.
 	 */
 	const NOTE = '_galerio_review_note';
 
@@ -62,11 +61,13 @@ final class Changes {
 	}
 
 	/**
-	 * Register the hidden type. It has the editor's screen and REST routes, but
-	 * no menu or list. Access decides who can edit a change, so the type's own
-	 * permissions are ones no role has, and nobody can make or publish one
-	 * over REST. The taxonomies aren't told of it, as archives
-	 * treat one that serves a single type differently; see Rest.
+	 * Register the hidden type.
+	 *
+	 * It has an edit screen and REST routes but no menu or list. Its
+	 * capabilities are not assigned to any role: Access controls editing, and
+	 * changes cannot be created or published over REST. Taxonomies are not
+	 * attached, as that would alter archives of taxonomies used by a single
+	 * type; see Rest.
 	 */
 	public static function register() {
 		register_post_type(
@@ -94,10 +95,10 @@ final class Changes {
 	}
 
 	/**
-	 * Keep a change the person's who started it. Saving the editor's meta boxes
-	 * gives a post to whoever saves it, unless its type supports authors.
+	 * Preserve a change's author. Saving legacy meta boxes otherwise assigns the
+	 * post to the current user when its type does not support authors.
 	 *
-	 * @param array $data    Post data, slashed.
+	 * @param array $data    Slashed post data.
 	 * @param array $postarr Arguments of the save.
 	 * @return array
 	 */
@@ -112,7 +113,7 @@ final class Changes {
 	}
 
 	/**
-	 * The change held for an item.
+	 * An item's held change.
 	 *
 	 * @param int $post_id Item.
 	 * @return WP_Post|null
@@ -124,7 +125,7 @@ final class Changes {
 	}
 
 	/**
-	 * Changes under an item, oldest first.
+	 * An item's changes, oldest first.
 	 *
 	 * @param int      $post_id  Item.
 	 * @param string[] $statuses Statuses.
@@ -144,8 +145,8 @@ final class Changes {
 	}
 
 	/**
-	 * The item's change to work on, started if there isn't one. It's shared by
-	 * everyone who can change the item.
+	 * Get or create an item's change. It is shared by all users who can change
+	 * the item.
 	 *
 	 * @param int $post_id Item.
 	 * @return int|WP_Error Change ID.
@@ -179,7 +180,7 @@ final class Changes {
 			return $id;
 		}
 
-		// If two people started at the same moment, both get the first one.
+		// On concurrent creation, both users get the first change.
 		$first = self::find( $item->ID );
 
 		if ( $first && $first->ID !== $id ) {
@@ -191,12 +192,11 @@ final class Changes {
 	}
 
 	/**
-	 * Whether a change is an old copy that nobody has altered, left from someone
-	 * opening the editor and leaving. Starting again shows them the item as it
-	 * is now.
+	 * Whether a change is an unedited copy of an outdated version of the item,
+	 * and can be recreated.
 	 *
 	 * @param WP_Post              $change Change.
-	 * @param array<string, mixed> $parts  The item's parts as they are now.
+	 * @param array<string, mixed> $parts  Current parts of the item.
 	 * @return bool
 	 */
 	private static function is_stale( WP_Post $change, array $parts ) {
@@ -204,18 +204,18 @@ final class Changes {
 			return false;
 		}
 
-		// Someone else may have it open, with edits not yet saved.
+		// Another user may have unsaved edits.
 		$locked = function_exists( 'wp_check_post_lock' ) && wp_check_post_lock( $change->ID );
 
 		return ! $locked && ! self::differences( $change->ID );
 	}
 
 	/**
-	 * Copy an item into a new change, exactly: the copy is what was published,
-	 * so it isn't filtered by what this person may write.
+	 * Copy an item to a new change, bypassing content filtering for the current
+	 * user, since the content is already published.
 	 *
 	 * @param WP_Post              $item  Item.
-	 * @param array<string, mixed> $parts Its parts.
+	 * @param array<string, mixed> $parts Parts of the item.
 	 * @return int|WP_Error
 	 */
 	private static function insert_copy( WP_Post $item, array $parts ) {
@@ -263,9 +263,9 @@ final class Changes {
 	}
 
 	/**
-	 * Copy post meta straight into the table. Saving it the usual way drops what
-	 * this person may not write, such as a page's own CSS, and approving the
-	 * change would then drop it from the published item.
+	 * Copy post meta directly to the table. The meta API would drop values the
+	 * current user cannot write, such as a page's custom CSS, and approval would
+	 * then remove them from the published item.
 	 *
 	 * @param int    $change_id Change.
 	 * @param string $key       Meta key.
@@ -292,12 +292,12 @@ final class Changes {
 	}
 
 	/**
-	 * Save fields into a change. One set back to what the item had is no longer
-	 * a change.
+	 * Save fields to a change. Fields restored to their original value are
+	 * removed.
 	 *
 	 * @param int                  $change_id Change.
 	 * @param array<string, mixed> $values    Values by field name.
-	 * @return true|WP_Error Nothing is saved when there's an error.
+	 * @return true|WP_Error True, or an error if nothing was saved.
 	 */
 	public static function save_fields( $change_id, array $values ) {
 		$item = self::item( $change_id );
@@ -339,7 +339,7 @@ final class Changes {
 	}
 
 	/**
-	 * The changed fields of a change.
+	 * Changed fields of a change.
 	 *
 	 * @param int $change_id Change.
 	 * @return array<string, array{base: mixed, value: mixed}> By field name.
@@ -361,7 +361,7 @@ final class Changes {
 	}
 
 	/**
-	 * The item a change is for.
+	 * Item a change belongs to.
 	 *
 	 * @param int $change_id Change.
 	 * @return WP_Post|null
@@ -373,13 +373,12 @@ final class Changes {
 	}
 
 	/**
-	 * What a change changes.
+	 * Differences in a change.
 	 *
 	 * @param int $change_id Change.
-	 * @return array<string, array> By part: base (as it was), proposed, live (as
-	 *                              it is now), result (what approving writes) and
-	 *                              conflict, true when someone has since changed
-	 *                              the same thing differently.
+	 * @return array<string, array> By part: base (original), proposed, live (current), result
+	 *                              (written on approval) and conflict (whether the same part was
+	 *                              changed differently since).
 	 */
 	public static function differences( $change_id ) {
 		$item = self::item( $change_id );
@@ -421,8 +420,8 @@ final class Changes {
 	}
 
 	/**
-	 * A fingerprint of what a change proposes, so a reviewer approves what they
-	 * were shown and not something saved since.
+	 * Hash of a change's proposed content, to detect edits made after the
+	 * reviewer loaded it.
 	 *
 	 * @param int $change_id Change.
 	 * @return string
@@ -432,7 +431,7 @@ final class Changes {
 	}
 
 	/**
-	 * Send a change to be reviewed.
+	 * Submit a change for review.
 	 *
 	 * @param int $change_id Change.
 	 * @return true|WP_Error
@@ -456,10 +455,10 @@ final class Changes {
 	}
 
 	/**
-	 * Send a submitted change back to be worked on.
+	 * Return a submitted change to its author.
 	 *
 	 * @param int    $change_id Change.
-	 * @param string $note      What needs doing.
+	 * @param string $note      Reviewer's note.
 	 * @return true|WP_Error
 	 */
 	public static function send_back( $change_id, $note = '' ) {
@@ -480,7 +479,7 @@ final class Changes {
 	}
 
 	/**
-	 * Keep a reviewer's note with a change or a new item they sent back.
+	 * Store a reviewer's note on a returned change or new item.
 	 *
 	 * @param int    $post_id Change or new item.
 	 * @param string $note    Note.
@@ -500,7 +499,7 @@ final class Changes {
 	}
 
 	/**
-	 * Drop a change. It goes to the bin, so WordPress deletes it in time.
+	 * Move a change to the trash.
 	 *
 	 * @param int $change_id Change.
 	 * @return true|WP_Error
@@ -514,21 +513,21 @@ final class Changes {
 	}
 
 	/**
-	 * Put a submitted change on the site.
+	 * Apply a submitted change to its item.
 	 *
 	 * @param int   $change_id Change.
 	 * @param array $options   {
 	 *     Optional.
 	 *
-	 *     @type string $version    The version() the reviewer was shown. Approval
-	 *                              fails if the change is no longer that.
-	 *     @type bool   $overwrite  Replace what others have changed meanwhile.
-	 *     @type bool   $clear_flag Also clear the item's flag.
-	 *     @type array  $send_back  Parts to leave out, which stay in the change
-	 *                              and go back to its author.
-	 *     @type string $note       What needs doing to those parts.
+	 *     @type string $version    version() shown to the reviewer. Approval fails
+	 *                              if it no longer matches.
+	 *     @type bool   $overwrite  Overwrite conflicting changes by others.
+	 *     @type bool   $clear_flag Clear the item's flag.
+	 *     @type array  $send_back  Parts to exclude from the approval and return to
+	 *                              the author.
+	 *     @type string $note       Reviewer's note on the returned parts.
 	 * }
-	 * @return true|WP_Error The change stays held when there's an error.
+	 * @return true|WP_Error True, or an error if the change is still held.
 	 */
 	public static function approve( $change_id, array $options = array() ) {
 		$error = self::review_error( $change_id );
@@ -603,11 +602,11 @@ final class Changes {
 	}
 
 	/**
-	 * Make a change one to work on again, without the parts just approved:
-	 * those become as they now are on the site, and no longer count as changed.
+	 * Return a change to draft without its approved parts, which are reset to
+	 * the published values.
 	 *
 	 * @param WP_Post  $change   Change.
-	 * @param string[] $approved Parts.
+	 * @param string[] $approved Approved parts.
 	 * @return true|WP_Error
 	 */
 	private static function keep_only( WP_Post $change, array $approved ) {
@@ -655,8 +654,8 @@ final class Changes {
 	}
 
 	/**
-	 * Write parts to an item in the order the editor saves them, so plugins
-	 * that act on a save, and WordPress's revision, see the finished item.
+	 * Write parts to an item in the editor's save order, so that save hooks and
+	 * the revision see the final state.
 	 *
 	 * @param WP_Post              $item  Item.
 	 * @param array<string, mixed> $parts Values by part.
@@ -688,8 +687,9 @@ final class Changes {
 	}
 
 	/**
-	 * Delete an item's changes along with it, and a change's terms with it,
-	 * which WordPress leaves behind as it doesn't know the type has any.
+	 * Delete an item's changes with it, and a change's term relationships, which
+	 * WordPress does not remove because the taxonomies are not attached to the
+	 * type.
 	 *
 	 * @param int $post_id Post being deleted.
 	 */
@@ -709,7 +709,7 @@ final class Changes {
 	}
 
 	/**
-	 * Why the current user can't review a change now, if they can't.
+	 * Reason the current user cannot review a change, if any.
 	 *
 	 * @param int $change_id Change.
 	 * @return WP_Error|null
@@ -727,7 +727,7 @@ final class Changes {
 	}
 
 	/**
-	 * Move a change between being worked on and waiting for review.
+	 * Set a change's status to draft or pending.
 	 *
 	 * @param int    $change_id Change.
 	 * @param string $status    Status.
@@ -746,7 +746,7 @@ final class Changes {
 	}
 
 	/**
-	 * The error for someone who may not do this.
+	 * Permission error.
 	 *
 	 * @return WP_Error
 	 */
@@ -755,7 +755,7 @@ final class Changes {
 	}
 
 	/**
-	 * The error for a save that failed part of the way. Trying again is safe.
+	 * Error for a partially failed save. Retrying is safe.
 	 *
 	 * @return WP_Error
 	 */

@@ -1,8 +1,7 @@
 #!/usr/bin/env bash
 #
-# Regenerate the field reference in docs/field-reference.md from the field registry, using
-# the test site, which keeps the default type names (the development site may
-# rename them). A PHPUnit test checks that the two agree.
+# Regenerate docs/field-reference.md from the field registry. Uses the test site,
+# which has the default type names. A PHPUnit test checks that the file is current.
 #
 # Usage: tools/update-field-reference.sh
 

@@ -23,9 +23,8 @@ define( 'GALERIO_BLOCKS_FILE', __FILE__ );
 define( 'GALERIO_BLOCKS_DIR', plugin_dir_path( __FILE__ ) );
 
 /*
- * The blocks work with or without Galerio Core: they read posts, terms and
- * featured images through WordPress itself, so they can show any content type.
- * The scripts and styles are compiled into build/ by `npm run build`.
+ * Blocks read posts, terms and featured images through WordPress, so Galerio
+ * Core is optional. `npm run build` compiles scripts and styles into build/.
  */
 
 require_once GALERIO_BLOCKS_DIR . 'includes/class-carousel-block.php';
@@ -37,7 +36,7 @@ require_once GALERIO_BLOCKS_DIR . 'includes/class-related-query.php';
 require_once GALERIO_BLOCKS_DIR . 'includes/class-query-rows.php';
 require_once GALERIO_BLOCKS_DIR . 'includes/class-loop-covers.php';
 
-// Galerio isn't hosted on WordPress.org, so its bundled translations in languages/ are loaded here.
+// Not hosted on WordPress.org, so bundled translations need loading explicitly.
 add_action(
 	'init',
 	function () {

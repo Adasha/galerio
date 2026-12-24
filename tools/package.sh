@@ -1,12 +1,12 @@
 #!/usr/bin/env bash
 #
-# Build installable zips of the theme, the child theme starter, the galerio.net and swansea.art child themes, Galerio Core,
-# Galerio Blocks, Galerio Media and Galerio Review into dist/, named <slug>-<version>.zip, each with a <slug>/ folder
-# inside, ready for Plugins/Themes → Add New → Upload. The theme's zip is named
-# galerio-theme-<version>.zip, to tell it from the plugins; its folder is galerio/.
+# Build installable zips of the theme, child themes and plugins in dist/, named
+# <slug>-<version>.zip with a <slug>/ folder inside. The theme's zip is named
+# galerio-theme-<version>.zip to distinguish it from the plugins, but its folder
+# is galerio/.
 #
-# The version comes from each package's header. The script stops if a
-# package's versions disagree (header, readme, version constant).
+# Versions are read from the package headers. Fails if a package's header, readme
+# and version constant differ.
 #
 # Usage: npm run package
 
@@ -25,7 +25,7 @@ fail() {
 	exit 1
 }
 
-# Zip a folder, under its own name, into dist/<zip name>-<version>.zip, leaving out clutter.
+# Zip a folder to dist/<zip name>-<version>.zip, excluding development files.
 build() {
 	local dir="$1" name="$2" version="$3"
 	local zip="$dist/$name-$version.zip"
@@ -54,15 +54,15 @@ build "$theme" galerio-theme "$theme_version"
 child="$repo/themes/galerio-child-starter"
 build "$child" galerio-child-starter "$(header "$child/style.css" Version)"
 
-# galerio.net's child theme.
+# galerio.net child theme.
 net="$repo/themes/galerio-net"
 build "$net" galerio-net "$(header "$net/style.css" Version)"
 
-# swansea.art's child theme.
+# swansea.art child theme.
 swansea="$repo/themes/swansea-art"
 build "$swansea" swansea-art "$(header "$swansea/style.css" Version)"
 
-# Compiled fresh so no zip carries a stale build.
+# Rebuild, so that the zips do not contain outdated assets.
 (cd "$repo" && npm run --silent build >/dev/null) || fail "npm run build failed."
 
 # Galerio Core.

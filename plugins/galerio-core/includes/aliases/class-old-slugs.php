@@ -10,25 +10,23 @@ namespace Galerio\Core\Aliases;
 defined( 'ABSPATH' ) || exit;
 
 /**
- * Sends visitors on when a published item's own slug has changed.
+ * Redirects from a published item's previous slug.
  *
- * WordPress does this for post types that can't be nested, which covers
- * profiles, but not for the others. This does the same for them, with the same
- * `_wp_old_slug` record. Anything beyond an item's own slug, such as a
- * redirect from an address of your choice, is left to a redirect plugin.
+ * WordPress only does this for non-hierarchical post types. This covers
+ * Galerio's hierarchical types, using the same `_wp_old_slug` meta.
  */
 final class Old_Slugs {
 
 	/**
-	 * Meta key WordPress keeps old slugs in, one value for each.
+	 * WordPress's old slug meta key, one value per slug.
 	 */
 	const META = '_wp_old_slug';
 
 	/**
 	 * Hook into WordPress.
 	 *
-	 * The redirect runs after the one for a renamed type, and before
-	 * WordPress guesses at a similar address.
+	 * The redirect runs after the one for renamed types and before WordPress's
+	 * URL guessing.
 	 */
 	public static function init() {
 		add_action( 'post_updated', array( __CLASS__, 'record' ), 12, 3 );
@@ -36,7 +34,7 @@ final class Old_Slugs {
 	}
 
 	/**
-	 * Whether WordPress leaves a post type's old slugs to Galerio.
+	 * Whether WordPress does not handle old slugs for a post type.
 	 *
 	 * @param string $post_type Post type.
 	 * @return bool
@@ -46,7 +44,7 @@ final class Old_Slugs {
 	}
 
 	/**
-	 * Remember the old slug of a published item.
+	 * Record the old slug of a published item.
 	 *
 	 * @param int      $post_id Post ID.
 	 * @param \WP_Post $after   Post after the update.
@@ -63,16 +61,16 @@ final class Old_Slugs {
 			add_post_meta( $post_id, self::META, $before->post_name );
 		}
 
-		// A slug that is back in use is no longer an old one.
+		// The slug is back in use.
 		if ( in_array( $after->post_name, $old, true ) ) {
 			delete_post_meta( $post_id, self::META, $after->post_name );
 		}
 	}
 
 	/**
-	 * The address of the item that used to be at the one requested.
+	 * Current address of the item that previously had the requested one.
 	 *
-	 * @return string Empty when the request was found, or nothing matches.
+	 * @return string Empty when the request was found or nothing matches.
 	 */
 	public static function target() {
 		if ( ! is_404() || ! Aliases::get()['redirect'] ) {
@@ -85,7 +83,7 @@ final class Old_Slugs {
 			return '';
 		}
 
-		// "parent/item" for a nested item, else "item".
+		// "parent/item" for a nested item, otherwise "item".
 		$path = get_query_var( (string) get_post_type_object( $post_type )->query_var );
 		$slug = is_string( $path ) ? sanitize_title_for_query( wp_basename( $path ) ) : '';
 

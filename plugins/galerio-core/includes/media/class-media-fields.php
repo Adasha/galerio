@@ -1,6 +1,6 @@
 <?php
 /**
- * Galerio's fields in an image's details.
+ * Attachment fields.
  *
  * @package Galerio\Core
  */
@@ -10,13 +10,13 @@ namespace Galerio\Core\Media;
 defined( 'ABSPATH' ) || exit;
 
 /**
- * Shows a file's fields in its details, in the Media Library, the media pop-up
- * and its own edit screen.
+ * Shows Galerio's attachment fields in the Media Library, the media modal and
+ * the attachment edit screen.
  */
 final class Media_Fields {
 
 	/**
-	 * Prefix of the fields' names in the form.
+	 * Form field name prefix.
 	 */
 	const PREFIX = 'galerio_field_';
 
@@ -29,7 +29,7 @@ final class Media_Fields {
 	}
 
 	/**
-	 * The fields this user can edit on files.
+	 * Attachment fields the current user can edit.
 	 *
 	 * @return \Galerio\Core\Fields\Field[]
 	 */
@@ -43,7 +43,7 @@ final class Media_Fields {
 	}
 
 	/**
-	 * Add the fields to a file's details.
+	 * Add the fields to the attachment details.
 	 *
 	 * @param array    $fields Fields.
 	 * @param \WP_Post $post   Attachment.
@@ -67,10 +67,10 @@ final class Media_Fields {
 	}
 
 	/**
-	 * Save the fields sent with a file's details.
+	 * Save the submitted attachment fields.
 	 *
 	 * @param array $post       Attachment data.
-	 * @param array $attachment Fields sent.
+	 * @param array $attachment Submitted fields.
 	 * @return array
 	 */
 	public static function save( $post, $attachment ) {

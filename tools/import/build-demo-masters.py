@@ -1,12 +1,12 @@
 #!/usr/bin/env python3
 """Build demo-masters.json, the galerio.net demo content manifest.
 
-Facts about each object (title, date, medium, dimensions, accession number,
-credit line, image and record URL) are read from the Metropolitan Museum of
-Art's Open Access API (CC0 / public domain); the descriptions, profiles,
-terms and collections are written for the demo and are editorial.
+Object data (title, date, medium, dimensions, accession number, credit line,
+image and record URL) comes from the Metropolitan Museum of Art's Open Access
+API (CC0 / public domain). Descriptions, profiles, terms and collections are
+editorial.
 
-Usage: tools/import/build-demo-masters.py   (writes demo-masters.json beside it)
+Usage: tools/import/build-demo-masters.py   (writes demo-masters.json to the same folder)
 """
 
 import json
@@ -153,7 +153,7 @@ group('persian-carpet-weavers', 'Persian carpet weavers', 'Iranian', ['Weaver'],
 	'Anonymous weavers of the workshops of Safavid Iran.')
 
 # -- Works: (met id, key, profile, labels, mediums, description, related) --
-#   Descriptions are editorial; every factual field comes from the Met record.
+#   Only the descriptions are editorial.
 
 W = [
 	(437394, 'aristotle-with-a-bust-of-homer', 'rembrandt', ['Dutch Golden Age', 'Baroque'], ['Oil'],
@@ -316,8 +316,8 @@ def fetch(met_id):
 	raise SystemExit(f'Could not fetch Met object {met_id}')
 
 
-# Numeric years are given only where the Met's date states them, negative for
-# BCE. Vague dates ("mid-19th century") stay as words. key => (year, year to, show the Met's wording as well).
+# key => (year, year to, whether to include the Met's wording). Years are only set
+# if stated in the Met's date, negative for BCE. Others ("mid-19th century") remain text.
 DATES = {
 	'aristotle-with-a-bust-of-homer': (1653, None, False),
 	'young-woman-with-a-water-pitcher': (1662, None, True),
@@ -371,7 +371,7 @@ DATES = {
 
 
 def dates_of(key, record):
-	"""The work's date fields: year, year_to and date_text, where they apply."""
+	"""Return the work's applicable date fields: year, year_to and date_text."""
 	year, year_to, words = DATES[key]
 	fields = {}
 	if year:
@@ -384,9 +384,9 @@ def dates_of(key, record):
 
 
 def folder_of(profile):
-	"""The Media Library folder for a work's image: a folder per named artist
-	under "artworks", and one shared folder for peoples, guilds and anonymous
-	workshops, so there aren't a dozen folders holding a single file."""
+	"""Return the Media Library folder for a work's image: one per named artist
+	under "artworks", and a shared one for peoples, guilds and anonymous
+	workshops."""
 	named = not P[profile]['collective'] or profile == 'tiffany-studios'
 	return ['artworks', profile if named else 'collective-and-anonymous']
 

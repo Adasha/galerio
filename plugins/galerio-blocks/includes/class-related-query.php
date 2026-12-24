@@ -12,19 +12,18 @@ use WP_Block;
 defined( 'ABSPATH' ) || exit;
 
 /**
- * Lets a core Query Loop show the items a relationship field of the current
- * item points to, such as a creator's works or a collection's exhibitors.
+ * Lets a core Query Loop show the items in a relationship field of the current
+ * item, e.g. a creator's works.
  *
- * The choice is a `galerioRelated` key in the block's query (a field key such
- * as "profile.works"), with `galerioRelatedOrder` for the order: "saved" (as
- * arranged on the item, the default), "random", or "query" for the Query
- * Loop's own order. A loop with nothing related isn't shown at all, heading
- * included, unless it has a No results block with something in it.
+ * Uses two query keys: `galerioRelated`, a field key such as "profile.works",
+ * and `galerioRelatedOrder`: "saved" (default), "random" or "query" (the loop's
+ * own order). An empty loop is not rendered unless it has a non-empty No results
+ * block.
  */
 final class Related_Query {
 
 	/**
-	 * Orders a related Query Loop can use.
+	 * Orders for a related Query Loop.
 	 */
 	const ORDERS = array( 'saved', 'random', 'query' );
 
@@ -34,13 +33,13 @@ final class Related_Query {
 	public static function init() {
 		add_action( 'enqueue_block_editor_assets', array( __CLASS__, 'editor_assets' ) );
 		add_filter( 'query_loop_block_query_vars', array( __CLASS__, 'query_vars' ), 10, 2 );
-		// After priority 10: the Gutenberg plugin's own filter there returns null
-		// for every block, which would undo this one's empty output.
+		// Runs after priority 10, where the Gutenberg plugin's filter returns null for every block
+		// and would discard this output.
 		add_filter( 'pre_render_block', array( __CLASS__, 'hide_when_empty' ), 20, 2 );
 	}
 
 	/**
-	 * The relationship fields, from Galerio Core when it's active.
+	 * Relationship fields, when Galerio Core is active.
 	 *
 	 * @return array[] Each with key, label, postType and target (post types).
 	 */
@@ -67,7 +66,7 @@ final class Related_Query {
 	}
 
 	/**
-	 * The sidebar panel's script, with the relationship fields.
+	 * Enqueue the sidebar panel's script with the relationship fields.
 	 */
 	public static function editor_assets() {
 		if ( ! function_exists( 'galerio_expand_names' ) ) {
@@ -90,7 +89,7 @@ final class Related_Query {
 		);
 		wp_set_script_translations( 'galerio-related-query', 'galerio-blocks', GALERIO_BLOCKS_DIR . 'languages' );
 
-		// The Carousel offers the same relationships, through this script.
+		// The Carousel's relationship options depend on this script.
 		$carousel = wp_scripts()->query( 'galerio-carousel-editor-script' );
 		if ( $carousel && ! in_array( 'galerio-related-query', $carousel->deps, true ) ) {
 			$carousel->deps[] = 'galerio-related-query';
@@ -104,10 +103,11 @@ final class Related_Query {
 	}
 
 	/**
-	 * The relationship field a query asks for, if it suits the current item.
+	 * Relationship field requested by a query, if it applies to the current
+	 * item.
 	 *
-	 * @param array $query The Query Loop's query attribute.
-	 * @return array|null The field's data from relations(), or null.
+	 * @param array $query Query Loop's query attribute.
+	 * @return array|null Field data from relations(), or null.
 	 */
 	public static function relation_for( $query ) {
 		$key = isset( $query['galerioRelated'] ) ? (string) $query['galerioRelated'] : '';
@@ -126,8 +126,8 @@ final class Related_Query {
 	}
 
 	/**
-	 * IDs of the items related to the current one, in saved order: the
-	 * published ones, and in a preview, those Galerio Core lets the person see.
+	 * IDs of related items the visitor may see, in saved order. Previews can
+	 * include unpublished items.
 	 *
 	 * @param array $relation A field from relations().
 	 * @param int   $post_id  Current item.
@@ -142,9 +142,8 @@ final class Related_Query {
 	}
 
 	/**
-	 * The statuses a query needs to find related items, which were already
-	 * checked: Galerio Core gives unpublished ones only to people who can edit
-	 * them, in a preview.
+	 * Post statuses needed to query related items. Access was already checked by
+	 * Galerio Core.
 	 *
 	 * @param int[] $ids From related_ids().
 	 * @return string[]
@@ -154,10 +153,10 @@ final class Related_Query {
 	}
 
 	/**
-	 * Turn a related Query Loop's query into one for the related items.
+	 * Restrict a related Query Loop to the related items.
 	 *
 	 * @param array    $query Query arguments.
-	 * @param WP_Block $block The Post Template block inside the Query Loop.
+	 * @param WP_Block $block Post Template block inside the Query Loop.
 	 * @return array
 	 */
 	public static function query_vars( $query, $block ) {
@@ -187,8 +186,8 @@ final class Related_Query {
 	}
 
 	/**
-	 * Leave out a related Query Loop with nothing related, heading and all,
-	 * unless it has a No results block with something to say.
+	 * Omit a related Query Loop with no items, unless it has a non-empty No
+	 * results block.
 	 *
 	 * @param string|null $pre   Output so far; null to render as usual.
 	 * @param array       $block Parsed block.
@@ -209,7 +208,7 @@ final class Related_Query {
 	}
 
 	/**
-	 * Whether the blocks hold a No results block with blocks inside.
+	 * Whether the blocks contain a non-empty No results block.
 	 *
 	 * @param array[] $blocks Parsed blocks.
 	 * @return bool

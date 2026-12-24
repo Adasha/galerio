@@ -16,21 +16,16 @@ use WP_Query;
 defined( 'ABSPATH' ) || exit;
 
 /**
- * Makes the feeds of works, profiles, exhibitions and articles say what a
- * reader would want to know:
+ * Extends the feeds of Galerio's content types:
+ * - `media:content` holds the featured image.
+ * - `dc:creator` (or Atom author) is the work's creators, the article's authors,
+ *   the collection's curators or the profile, not the post author.
+ * - Content starts with key details and omits interactive markup such as the
+ *   lightbox button.
+ * - A standfirst is used as the description.
+ * - The collections feed is ordered by opening date, descending.
  *
- * - each item carries its featured image as `media:content`;
- * - its `dc:creator` (or Atom author) is the work's creators, the article's
- *   authors, the exhibition's curators or the profile itself, not the user
- *   who posted it;
- * - the content starts with its key details (creator, year, medium,
- *   exhibition dates and so on), and leaves out the page's interactive
- *   markup, such as the lightbox button;
- * - an exhibition or article with a standfirst uses it as its description;
- * - the exhibitions feed is ordered by opening date, latest first.
- *
- * The main feed (/feed/) can also include articles: the "Include articles in
- * the main feed" setting on Settings → Reading.
+ * The main feed can include articles (Settings → Reading).
  */
 final class Feeds {
 
@@ -40,13 +35,13 @@ final class Feeds {
 	const ARTICLES_OPTION = 'galerio_settings_feed_articles';
 
 	/**
-	 * The Media RSS namespace.
+	 * Media RSS namespace.
 	 */
 	const MEDIA_NS = 'http://search.yahoo.com/mrss/';
 
 	/**
-	 * Fields shown at the top of an item's content, by post type. A field
-	 * shown only when the profile allows it names its switch.
+	 * Fields listed before an item's content, by post type. Fields subject to a
+	 * display switch name it.
 	 */
 	const DETAILS = array(
 		'galerio_work'       => array( 'work.creator', 'work.date_label', 'work.medium', 'work.dimensions', 'work.duration' ),
@@ -56,7 +51,7 @@ final class Feeds {
 	);
 
 	/**
-	 * The people an item is by, for `dc:creator`, by post type.
+	 * Fields used for `dc:creator`, by post type.
 	 */
 	const CREATORS = array(
 		'galerio_work'       => 'work.creator',
@@ -88,7 +83,7 @@ final class Feeds {
 	}
 
 	/**
-	 * The current feed item, when it's one of Galerio's types.
+	 * Current feed item, if it is a Galerio type.
 	 *
 	 * @return WP_Post|null
 	 */
@@ -103,8 +98,8 @@ final class Feeds {
 	}
 
 	/**
-	 * Articles in the main feed, when chosen, and the exhibitions feed in
-	 * order of opening date.
+	 * Add articles to the main feed, if enabled, and order the collections feed
+	 * by opening date.
 	 *
 	 * @param WP_Query $query Query.
 	 */
@@ -113,8 +108,7 @@ final class Feeds {
 			return;
 		}
 
-		// The main feed: WordPress doesn't count it as the home page, so it's
-		// the feed that isn't an archive's, a single item's or a search's.
+		// The main feed is not flagged as is_home(), so identify it by exclusion.
 		$main = ! $query->is_archive() && ! $query->is_singular() && ! $query->is_search() && ! $query->get( 'post_type' );
 
 		if ( $main && self::articles_in_main_feed() && post_type_exists( 'galerio_article' ) ) {
@@ -126,7 +120,7 @@ final class Feeds {
 			$start = galerio_fields()->get( 'collection.start_date' );
 
 			if ( $start ) {
-				// Collections without a start date come last, newest first.
+				// Collections without a start date are last, newest first.
 				// phpcs:ignore WordPress.DB.SlowDBQuery.slow_db_query_meta_query -- Ordering by date is the point.
 				$query->set(
 					'meta_query',
@@ -155,14 +149,14 @@ final class Feeds {
 	}
 
 	/**
-	 * The Media RSS namespace, for the items' images.
+	 * Output the Media RSS namespace.
 	 */
 	public static function namespace() {
 		echo 'xmlns:media="' . esc_url( self::MEDIA_NS ) . '"' . "\n";
 	}
 
 	/**
-	 * The item's featured image, as `media:content` with a thumbnail.
+	 * Output the featured image as `media:content` with a thumbnail.
 	 */
 	public static function media() {
 		$post = get_post();
@@ -198,10 +192,10 @@ final class Feeds {
 	}
 
 	/**
-	 * Who an item is by: its creators, authors or curators, or the profile
-	 * itself. Without any, the site, rather than the user who posted it.
+	 * An item's creators, authors or curators, or the profile itself. Falls back
+	 * to the site name.
 	 *
-	 * @param string $author The post's author's name.
+	 * @param string $author Post author's name.
 	 * @return string
 	 */
 	public static function author( $author ) {
@@ -226,7 +220,7 @@ final class Feeds {
 	}
 
 	/**
-	 * An exhibition's or article's standfirst as its description.
+	 * Use the standfirst as the description.
 	 *
 	 * @param string $excerpt The excerpt.
 	 * @return string
@@ -244,8 +238,7 @@ final class Feeds {
 	}
 
 	/**
-	 * The item's key details, then its content without the page's
-	 * interactive markup.
+	 * Prepend key details to the content and remove interactive markup.
 	 *
 	 * @param string $content Content.
 	 * @return string
@@ -258,8 +251,7 @@ final class Feeds {
 	}
 
 	/**
-	 * Content without what only works on the page: the image lightbox's
-	 * button, and the Interactivity API's `data-wp-*` attributes.
+	 * Remove the lightbox button and Interactivity API `data-wp-*` attributes.
 	 *
 	 * @param string $html Content.
 	 * @return string
@@ -282,10 +274,10 @@ final class Feeds {
 	}
 
 	/**
-	 * The item's key details, as lines of "Label: value".
+	 * Key details as "Label: value" lines.
 	 *
 	 * @param WP_Post $post Item.
-	 * @return string HTML, or empty when it has none.
+	 * @return string HTML, or empty for none.
 	 */
 	public static function details( WP_Post $post ) {
 		if ( ! function_exists( 'galerio_get_field' ) || ! isset( self::DETAILS[ $post->post_type ] ) ) {
@@ -304,11 +296,11 @@ final class Feeds {
 	}
 
 	/**
-	 * One detail's label and value.
+	 * Label and value of a detail.
 	 *
 	 * @param string  $key  Field key, or "dates" or "lifespan".
 	 * @param WP_Post $post Item.
-	 * @return array|null Label, and value as HTML; null when there's nothing to show.
+	 * @return array|null Label, and value as HTML; null for none.
 	 */
 	private static function detail( $key, WP_Post $post ) {
 		if ( 'dates' === $key ) {
@@ -327,7 +319,7 @@ final class Feeds {
 		$value = $field ? galerio_get_field( $key, $post, 'display' ) : '';
 
 		if ( 'work.medium' === $key && '' === trim( wp_strip_all_tags( (string) $value ) ) ) {
-			// The mediums the work is filed under, when it has no medium text.
+			// Fall back to medium terms when there is no medium text.
 			$terms = get_the_terms( $post, 'galerio_medium' );
 			$value = is_array( $terms ) ? esc_html( implode( ', ', wp_list_pluck( $terms, 'name' ) ) ) : '';
 		}
@@ -336,14 +328,14 @@ final class Feeds {
 			return null;
 		}
 
-		// The date as shown is labelled plainly, as the year was.
+		// Use a generic label for the displayed date.
 		$label = 'work.date_label' === $key ? __( 'Date', 'galerio-core' ) : Names::expand( $field->label );
 
 		return array( $label, $value );
 	}
 
 	/**
-	 * An exhibition's dates.
+	 * A collection's dates.
 	 *
 	 * @param WP_Post $post Collection.
 	 * @return array|null
@@ -378,7 +370,7 @@ final class Feeds {
 	}
 
 	/**
-	 * A profile's years, when it shows them.
+	 * A profile's years, if shown.
 	 *
 	 * @param WP_Post $post Profile.
 	 * @return array|null
@@ -396,7 +388,7 @@ final class Feeds {
 		}
 
 		if ( ! $died ) {
-			// The field's own label, which suits people and collectives: "Born/Formed".
+			// The field's label covers individuals and collectives: "Born/Formed".
 			return array( Names::expand( galerio_fields()->get( 'profile.year_of_birth' )->label ), esc_html( Dates::year( $born ) ) );
 		}
 

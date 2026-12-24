@@ -10,12 +10,10 @@ namespace Galerio\Core\Feeds;
 defined( 'ABSPATH' ) || exit;
 
 /**
- * A "Galerio feeds and sitemap" section on Settings → Reading, next to
- * WordPress's own feed and search engine settings: whether the main feed
- * includes articles, and what the sitemap leaves out.
+ * Adds a "Galerio feeds and sitemap" section to Settings → Reading: articles in
+ * the main feed, and sitemap exclusions.
  *
- * The options keep the galerio_settings_ prefix of Settings → Galerio, so
- * they carry over when that page is Galerio's own.
+ * Options use the same galerio_settings_ prefix as Settings → Galerio.
  */
 final class Reading_Settings {
 
@@ -27,7 +25,7 @@ final class Reading_Settings {
 	}
 
 	/**
-	 * Register the settings and their section.
+	 * Register the settings and section.
 	 */
 	public static function register() {
 		register_setting(
@@ -72,7 +70,7 @@ final class Reading_Settings {
 	}
 
 	/**
-	 * Whether the main feed includes articles.
+	 * Render the main feed setting.
 	 */
 	public static function articles_field() {
 		$type = get_post_type_object( 'galerio_article' );
@@ -103,7 +101,7 @@ final class Reading_Settings {
 	}
 
 	/**
-	 * What the sitemap leaves out.
+	 * Render the sitemap exclusions.
 	 */
 	public static function sitemap_field() {
 		$excluded = Sitemaps::excluded();

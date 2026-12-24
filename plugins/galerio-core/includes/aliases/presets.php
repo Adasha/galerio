@@ -1,10 +1,9 @@
 <?php
 /**
- * Alias presets: starting values for common kinds of site.
+ * Alias presets for common kinds of site.
  *
- * A preset only fills in the settings form. Every name and slug can still be
- * changed before or after saving. Types and taxonomies a preset leaves out
- * keep their registered names. Filter with `galerio_alias_presets`.
+ * A preset only fills in the settings form. Types and taxonomies it omits keep
+ * their registered names. Filter with `galerio_alias_presets`.
  *
  * @package Galerio\Core
  */

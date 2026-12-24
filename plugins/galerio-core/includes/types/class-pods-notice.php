@@ -1,6 +1,6 @@
 <?php
 /**
- * Admin notice while Pods also handles Galerio's content.
+ * Admin notice about conflicting Pods definitions.
  *
  * @package Galerio\Core
  */
@@ -10,10 +10,10 @@ namespace Galerio\Core\Types;
 defined( 'ABSPATH' ) || exit;
 
 /**
- * Sites set up before Galerio Core 0.14.0 defined Galerio's content types in
- * the Pods plugin, and still have those definitions in their database. With
- * Pods active they apply again: it answers for linked items from its own older
- * copies, so they may show and save wrongly.
+ * Sites created before Galerio Core 0.14.0 defined the content types in Pods and
+ * still have those definitions in the database. While Pods is active, it handles
+ * linked items from its outdated copies, so relationships may display and save
+ * incorrectly.
  */
 final class Pods_Notice {
 
@@ -25,8 +25,7 @@ final class Pods_Notice {
 	}
 
 	/**
-	 * Whether Pods is active and defines Galerio's types. It may be there for
-	 * something else, with none of them.
+	 * Whether Pods is active and defines any of Galerio's types.
 	 *
 	 * @return bool
 	 */
@@ -35,7 +34,7 @@ final class Pods_Notice {
 	}
 
 	/**
-	 * Show the notice to people who can fix it.
+	 * Show the notice to users who can manage plugins.
 	 */
 	public static function show() {
 		if ( ! current_user_can( 'activate_plugins' ) || ! self::needed() ) {

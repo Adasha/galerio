@@ -12,8 +12,8 @@ use Galerio\Core\Fields\Relations;
 defined( 'ABSPATH' ) || exit;
 
 /**
- * Registers the types and taxonomies. Aliases and type capabilities apply
- * through the usual registration filters.
+ * Registers the types and taxonomies. Aliases and capabilities are applied
+ * through the registration filters.
  */
 final class Content_Types {
 
@@ -28,16 +28,16 @@ final class Content_Types {
 	}
 
 	/**
-	 * Have WordPress rebuild its addresses on the next request, when the types
-	 * are registered.
+	 * Flush the rewrite rules on the next request, after the types are
+	 * registered.
 	 */
 	public static function forget_addresses() {
 		delete_option( 'rewrite_rules' );
 	}
 
 	/**
-	 * Whether Galerio registers its own types, which it always does. Galerio
-	 * Review 0.1.4 and earlier ask.
+	 * Whether Galerio registers its own types. Always true; used by Galerio
+	 * Review 0.1.4 and earlier.
 	 *
 	 * @deprecated 0.29.0
 	 *
@@ -61,7 +61,7 @@ final class Content_Types {
 	}
 
 	/**
-	 * The post types, in menu order.
+	 * Post types, in menu order.
 	 *
 	 * @return array<string, array> Registration arguments by post type.
 	 */
@@ -138,7 +138,7 @@ final class Content_Types {
 	}
 
 	/**
-	 * The taxonomies.
+	 * Taxonomies.
 	 *
 	 * @return array<string, array> The object_type and args of each taxonomy.
 	 */
@@ -183,7 +183,7 @@ final class Content_Types {
 				'slug'         => 'role',
 				'description'  => '',
 				'object_type'  => array( 'galerio_profile' ),
-				// Its addresses nest with its terms: /role/staff/technician/.
+				// Term hierarchy in URLs, e.g. /role/staff/technician/.
 				'nested_slugs' => true,
 			),
 		);
@@ -221,7 +221,7 @@ final class Content_Types {
 	}
 
 	/**
-	 * The labels of a post type.
+	 * Post type labels.
 	 *
 	 * @param string $singular Singular name.
 	 * @param string $plural   Plural name.
@@ -265,7 +265,7 @@ final class Content_Types {
 	}
 
 	/**
-	 * The labels of a taxonomy.
+	 * Taxonomy labels.
 	 *
 	 * @param string $singular Singular name.
 	 * @param string $plural   Plural name.
@@ -300,7 +300,7 @@ final class Content_Types {
 	}
 
 	/**
-	 * Lower-case a name, for mid-sentence use.
+	 * Lower-case a name for use mid-sentence.
 	 *
 	 * @param string $text Name.
 	 * @return string

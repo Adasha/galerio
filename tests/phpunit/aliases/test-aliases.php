@@ -9,7 +9,8 @@ use Galerio\Core\Aliases\Aliases;
 use Galerio\Core\Aliases\Settings_Page;
 
 /**
- * Renaming content types and taxonomies, and redirecting their old addresses.
+ * Tests renaming of content types and taxonomies, and redirects from old
+ * addresses.
  *
  * @covers \Galerio\Core\Aliases\Aliases
  * @covers \Galerio\Core\Aliases\Settings_Page
@@ -17,7 +18,7 @@ use Galerio\Core\Aliases\Settings_Page;
 class Test_Aliases extends Galerio_TestCase {
 
 	/**
-	 * Registration arguments for collections, as a plugin might pass them.
+	 * Registration arguments for collections.
 	 *
 	 * @return array
 	 */
@@ -57,7 +58,7 @@ class Test_Aliases extends Galerio_TestCase {
 	}
 
 	/**
-	 * With no aliases, registration is untouched.
+	 * Without aliases, registration arguments are unchanged.
 	 */
 	public function test_no_aliases_leaves_args_alone() {
 		$args = self::collection_args();
@@ -66,7 +67,7 @@ class Test_Aliases extends Galerio_TestCase {
 	}
 
 	/**
-	 * Other plugins' post types are never touched.
+	 * Other plugins' post types are ignored.
 	 */
 	public function test_other_post_types_are_ignored() {
 		$this->alias_collections( array( 'plural' => 'Exhibitions' ) );
@@ -76,7 +77,7 @@ class Test_Aliases extends Galerio_TestCase {
 	}
 
 	/**
-	 * Names are replaced through the labels, as whole words, in any case.
+	 * Names are replaced in all labels, as whole words, in any case.
 	 */
 	public function test_labels_are_renamed() {
 		$this->alias_collections(
@@ -100,7 +101,7 @@ class Test_Aliases extends Galerio_TestCase {
 	}
 
 	/**
-	 * Slugs move, and an empty alias keeps the registered slug.
+	 * Slugs are changed, and an empty alias keeps the registered slug.
 	 */
 	public function test_slugs_move() {
 		$this->alias_collections( array( 'archive' => 'exhibitions' ) );
@@ -112,7 +113,7 @@ class Test_Aliases extends Galerio_TestCase {
 	}
 
 	/**
-	 * An archive registered as `true` lives at the single slug, and moves with it.
+	 * An archive registered as `true` uses the single slug, and follows it.
 	 */
 	public function test_archive_at_single_slug_follows_it() {
 		$this->alias_collections( array( 'slug' => 'exhibition' ) );
@@ -123,13 +124,13 @@ class Test_Aliases extends Galerio_TestCase {
 
 		$this->assertSame( 'exhibition', $args['has_archive'] );
 
-		// Put the real registration's originals back.
+		// Restore the registered values.
 		$registered = get_post_type_object( 'galerio_collection' );
 		Aliases::filter_post_type_args( (array) $registered, 'galerio_collection' );
 	}
 
 	/**
-	 * Taxonomies are renamed and moved the same way.
+	 * Taxonomies are renamed and their slugs changed.
 	 */
 	public function test_taxonomies() {
 		update_option(
@@ -163,7 +164,7 @@ class Test_Aliases extends Galerio_TestCase {
 	}
 
 	/**
-	 * The registered types pick up the aliases, so the rest of WordPress sees them.
+	 * The registered types have the aliases applied.
 	 */
 	public function test_registered_type_is_aliased() {
 		$this->assertSame( 'collection', Aliases::original( 'types', 'collection', 'slug' ) );
@@ -176,7 +177,7 @@ class Test_Aliases extends Galerio_TestCase {
 	}
 
 	/**
-	 * Saving new slugs records the old ones for redirecting.
+	 * Saving new slugs records the old ones for redirection.
 	 */
 	public function test_saving_records_moved_slugs() {
 		$this->alias_collections(
@@ -194,7 +195,7 @@ class Test_Aliases extends Galerio_TestCase {
 			Aliases::moved()
 		);
 
-		// Renaming back stops the original addresses redirecting, and redirects the aliases instead.
+		// Reverting removes the original redirects and redirects the aliases instead.
 		update_option( Aliases::OPTION, array() );
 
 		$this->assertSame(
@@ -207,7 +208,7 @@ class Test_Aliases extends Galerio_TestCase {
 	}
 
 	/**
-	 * A slug renamed twice redirects straight to the latest one.
+	 * A slug renamed twice redirects directly to the latest one.
 	 */
 	public function test_move_collapses_chains() {
 		$moved = Aliases::move( array(), 'collection', 'exhibition' );
@@ -223,7 +224,7 @@ class Test_Aliases extends Galerio_TestCase {
 	}
 
 	/**
-	 * Paths under an old slug move, keeping the rest of the path.
+	 * Paths under an old slug are redirected with the rest of the path intact.
 	 */
 	public function test_moved_path() {
 		$moved = array(
@@ -239,7 +240,7 @@ class Test_Aliases extends Galerio_TestCase {
 	}
 
 	/**
-	 * Redirects are on until switched off.
+	 * Redirects are enabled by default.
 	 */
 	public function test_redirect_setting() {
 		$this->assertTrue( Aliases::get()['redirect'] );
@@ -250,7 +251,7 @@ class Test_Aliases extends Galerio_TestCase {
 	}
 
 	/**
-	 * Submitted values are cleaned: names as text, slugs as slugs.
+	 * Submitted values are sanitised by type.
 	 */
 	public function test_sanitize() {
 		$clean = Settings_Page::sanitize(
@@ -273,7 +274,7 @@ class Test_Aliases extends Galerio_TestCase {
 	}
 
 	/**
-	 * Clashing and reserved slugs are refused, keeping the previous value.
+	 * Conflicting and reserved slugs are rejected, keeping the previous value.
 	 */
 	public function test_sanitize_refuses_clashing_slugs() {
 		$this->alias_collections( array( 'slug' => 'exhibition' ) );
@@ -298,7 +299,7 @@ class Test_Aliases extends Galerio_TestCase {
 	}
 
 	/**
-	 * Every preset only names known types, taxonomies and properties.
+	 * Presets only contain known types, taxonomies and properties.
 	 */
 	public function test_presets_are_well_formed() {
 		foreach ( Settings_Page::presets() as $slug => $preset ) {

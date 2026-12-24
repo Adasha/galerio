@@ -13,7 +13,7 @@ use Galerio\Core\Fields\Registry;
 defined( 'ABSPATH' ) || exit;
 
 /**
- * The shared field registry.
+ * Shared field registry.
  *
  * @return Registry
  */
@@ -22,7 +22,7 @@ function galerio_fields() {
 
 	if ( null === $registry ) {
 		/**
-		 * Filters the storage adapter fields are read through.
+		 * Filters the field storage adapter.
 		 *
 		 * @param Galerio\Core\Fields\Adapter $adapter Adapter. Defaults to post meta.
 		 */
@@ -36,12 +36,11 @@ function galerio_fields() {
 /**
  * Get a field's value for a post.
  *
- * Raw values are normalised by type: strings for text, "Y-m-d" for dates,
- * integers for years (negative for BCE), booleans, and post IDs for images and relations. Fields
- * that hold several values return lists. Display values are escaped HTML.
+ * Raw values are normalised by type (see Field::normalise()). Multiple fields
+ * return lists. Display values are escaped HTML.
  *
- * @param string           $key     Field key, e.g. "work.year", or a bare name such as "year" for the post's own type.
- * @param int|WP_Post|null $post    Post, defaulting to the current one.
+ * @param string           $key     Field key, e.g. "work.year", or a bare name for the post's own type.
+ * @param int|WP_Post|null $post    Post. Defaults to the current one.
  * @param string           $context "raw" or "display".
  * @return mixed Null when the field does not exist for this post.
  */
@@ -68,13 +67,13 @@ function galerio_get_field( $key, $post = null, $context = 'raw' ) {
 }
 
 /**
- * Get the posts an image or relationship field points to, in their saved order.
+ * Get the posts an image or relationship field refers to, in saved order.
  *
- * Unpublished related posts are left out, except in a preview, for people who
- * can edit them. See Galerio\Core\Fields\Draft_Preview.
+ * Unpublished posts are only included in previews, for users who can edit them.
+ * See Galerio\Core\Fields\Draft_Preview.
  *
  * @param string           $key  Field key or bare name, as for galerio_get_field().
- * @param int|WP_Post|null $post Post, defaulting to the current one.
+ * @param int|WP_Post|null $post Post. Defaults to the current one.
  * @return WP_Post[]
  */
 function galerio_get_related( $key, $post = null ) {
@@ -120,23 +119,19 @@ function galerio_get_related( $key, $post = null ) {
 }
 
 /**
- * An item's full name: a work's definitive title, or else the item's title.
+ * An item's full name: a work's definitive title, or the title. Use
+ * get_the_title() for links and lists of names.
  *
- * For places where the full name matters. In passing, such as in links and
- * lists of names, use get_the_title().
- *
- * @param int|WP_Post|null $post Item, defaulting to the current one.
- * @return string HTML, as get_the_title() returns.
+ * @param int|WP_Post|null $post Item. Defaults to the current one.
+ * @return string HTML, as returned by get_the_title().
  */
 function galerio_get_full_title( $post = null ) {
 	return Galerio\Core\Fields\Title::full( $post );
 }
 
 /**
- * Put the site's names for its content types into a text.
- *
- * Tokens such as "{Collections}" or "{works}" become the names set under
- * Settings → Galerio content types. See Galerio\Core\Aliases\Names.
+ * Replace name tokens such as "{Collections}" with the site's content type
+ * names. See Galerio\Core\Aliases\Names.
  *
  * @param string $text Text with name tokens.
  * @return string
@@ -146,13 +141,15 @@ function galerio_expand_names( $text ) {
 }
 
 /**
- * An image's credit and copyright as one line, e.g. "Image: Rhys Parry. © Nia Morgan".
+ * An image's credit and copyright as one line, e.g. "Image: Rhys Parry. © Nia
+ * Morgan".
  *
- * Empty when both are, or while Settings → Galerio → Show image credits is off.
+ * Empty when neither is set, or while Settings → Galerio → Show image credits is
+ * off.
  *
  * @param int    $id      Attachment ID.
- * @param string $caption Caption shown with the image. Anything it already says is left out.
- * @return string Plain text: escape it on output.
+ * @param string $caption Caption shown with the image. Text it already contains is omitted.
+ * @return string Plain text, unescaped.
  */
 function galerio_image_credit( $id, $caption = '' ) {
 	return Galerio\Core\Media\Image_Credit::line( $id, $caption );

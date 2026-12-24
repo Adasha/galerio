@@ -1,6 +1,6 @@
 <?php
 /**
- * What's waiting for review.
+ * Review queue.
  *
  * @package Galerio\Review
  */
@@ -13,13 +13,13 @@ use WP_Post;
 defined( 'ABSPATH' ) || exit;
 
 /**
- * Lists new items and changes to published ones together, for the types the
- * current user reviews.
+ * Lists new items and changes awaiting review, for the types the current user
+ * reviews.
  */
 final class Queue {
 
 	/**
-	 * The types the current user reviews.
+	 * Types the current user reviews.
 	 *
 	 * @return string[]
 	 */
@@ -35,8 +35,7 @@ final class Queue {
 	}
 
 	/**
-	 * Whether any role can write items of a type but not publish them, so that
-	 * there can be something to review.
+	 * Whether any role can edit items of a type but not publish them.
 	 *
 	 * @return bool
 	 */
@@ -55,7 +54,7 @@ final class Queue {
 	}
 
 	/**
-	 * What's waiting, longest first: new items, and changes.
+	 * New items and changes awaiting review, oldest first.
 	 *
 	 * @return WP_Post[]
 	 */
@@ -92,8 +91,8 @@ final class Queue {
 	}
 
 	/**
-	 * The item a waiting post is about: itself when new, or the published item
-	 * a change is for.
+	 * Item a pending post refers to: itself if new, or the item a change belongs
+	 * to.
 	 *
 	 * @param WP_Post $post New item or change.
 	 * @return WP_Post|null

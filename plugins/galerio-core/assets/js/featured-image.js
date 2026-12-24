@@ -1,15 +1,11 @@
 /**
- * Under the editor's Featured image panel: which image stands for the item
- * where a featured image shows (cards, lists, carousels, feeds, shared
- * links), its featured image or its own (a work's definitive image, a
- * collection's first image). With both, a switch to use its own instead of the
- * featured image. With only its own, a note that it's used.
+ * Switch below the editor's Featured image panel, which selects the image that
+ * represents the item: its featured image, or its own (definitive image, first
+ * image). With only its own image, shows a note that it is used. Profiles have
+ * this switch in the pane under the editor instead.
  *
- * Profiles have their switch in the pane under the editor instead.
- *
- * Settings come from `window.galerioFeaturedImage`, added by Featured_Image.
- * Whether the item has its own image comes from its `galerio_fields`, as
- * last saved.
+ * Settings come from `window.galerioFeaturedImage` (Featured_Image class). The
+ * item's own image is read from its saved `galerio_fields`.
  *
  * @param {Object} wp   WordPress's scripts.
  * @param {Object} data Settings from the server.

@@ -6,16 +6,16 @@
  */
 
 /**
- * The header shows the site's logo, and the home page has a footer.
+ * Tests the site logo in the header, and the home page footer.
  *
  * @coversNothing
  */
 class Test_Header_Footer extends Galerio_TestCase {
 
 	/**
-	 * A theme file's content.
+	 * Read a theme file.
 	 *
-	 * @param string $path Path in themes/.
+	 * @param string $path Path relative to themes/.
 	 * @return string
 	 */
 	private function theme_file( $path ) {
@@ -35,8 +35,8 @@ class Test_Header_Footer extends Galerio_TestCase {
 	}
 
 	/**
-	 * A logo chosen under Identity shows, linked to the home page. Without one
-	 * the header has no trace of it.
+	 * The site logo is shown and linked to the home page. Nothing is output
+	 * without one.
 	 *
 	 * @dataProvider header_parts
 	 *
@@ -57,7 +57,7 @@ class Test_Header_Footer extends Galerio_TestCase {
 	}
 
 	/**
-	 * The home page's template has the footer, as the other pages do.
+	 * The home page template includes the footer.
 	 *
 	 * @testWith ["galerio"]
 	 *           ["galerio-child-starter"]
