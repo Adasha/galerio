@@ -3,7 +3,7 @@
  *
  * Custom properties for theming:
  *
- * --galerio-gallery-gap           Space between images.
+ * --galerio-gallery-gap           Space between images; blocks can override.
  * --galerio-lightbox-background   Lightbox background.
  * --galerio-lightbox-color        Lightbox text and buttons.
  */
@@ -49,6 +49,10 @@ $block: ".wp-block-galerio-gallery";
 	display: block;
 }
 
+#{$block}.has-radius #{$block}__image {
+	border-radius: var(--galerio-gallery-radius);
+}
+
 /* Grid: equal columns with cropped images. */
 #{$block}.is-layout-grid #{$block}__items {
 	display: grid;
@@ -76,6 +80,10 @@ $block: ".wp-block-galerio-gallery";
 #{$block}.is-layout-linear #{$block}__items {
 	display: grid;
 	gap: calc(var(--galerio-gallery-gap) * 2);
+}
+
+#{$block}.is-layout-linear.has-gap #{$block}__items {
+	gap: var(--galerio-gallery-gap);
 }
 
 @media (max-width: 781px) {

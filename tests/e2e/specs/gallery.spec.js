@@ -97,6 +97,50 @@ test.describe( 'Gallery block', () => {
 		expect( all ).toContain( 'Images (Collections)' );
 	} );
 
+	test( 'previews spacing, corner radius and shape', async ( {
+		admin,
+		editor,
+		page: browser,
+	} ) => {
+		await admin.editPost( page.id );
+		const block = editor.canvas.locator( '[data-type="galerio/gallery"]' );
+		const image = block.locator( 'img' ).first();
+		await expect( image ).toBeVisible();
+		await editor.selectBlocks( block );
+		await editor.openDocumentSettingsSidebar();
+
+		await browser
+			.getByRole( 'combobox', { name: 'Shape' } )
+			.selectOption( '16/9' );
+
+		await browser.getByRole( 'tab', { name: 'Styles' } ).click();
+		await expect(
+			browser.getByRole( 'combobox', { name: 'Block spacing' } )
+		).toBeVisible();
+		await expect(
+			browser.getByRole( 'slider', { name: 'Border radius' } )
+		).toBeVisible();
+
+		await browser.evaluate( () => {
+			const { select, dispatch } = window.wp.data;
+			const { clientId } =
+				select( 'core/block-editor' ).getSelectedBlock();
+			dispatch( 'core/block-editor' ).updateBlockAttributes( clientId, {
+				style: {
+					spacing: { blockGap: '40px' },
+					border: { radius: '10px' },
+				},
+			} );
+		} );
+
+		await expect( image ).toHaveCSS( 'border-radius', '10px' );
+		await expect( image ).toHaveCSS( 'aspect-ratio', '16 / 9' );
+		await expect(
+			block.locator( '.wp-block-galerio-gallery__items' )
+		).toHaveCSS( 'column-gap', '40px' );
+		await expect( block ).toHaveCSS( 'border-radius', '0px' );
+	} );
+
 	test( 'opens images in a lightbox and moves between them', async ( {
 		page: browser,
 	} ) => {

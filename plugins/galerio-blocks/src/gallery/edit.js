@@ -58,8 +58,37 @@ const RATIOS = [
 	{ label: __( 'Landscape, 3:2', 'galerio-blocks' ), value: '3/2' },
 	{ label: __( 'Portrait, 2:3', 'galerio-blocks' ), value: '2/3' },
 	{ label: __( 'Wide, 16:9', 'galerio-blocks' ), value: '16/9' },
+	{ label: __( 'Tall, 9:16', 'galerio-blocks' ), value: '9/16' },
 	{ label: __( 'Each image’s own shape', 'galerio-blocks' ), value: 'auto' },
 ];
+
+/**
+ * Default shape of the layouts that can crop.
+ */
+const CROPPED = { grid: '1', linear: 'auto' };
+
+/**
+ * Attributes for the preview. Of the block supports, only spacing and radius are
+ * included, as they apply to the images. The editor applies the others to the
+ * block's wrapper.
+ *
+ * @param {Object} attributes Block attributes.
+ * @return {Object} Attributes.
+ */
+function previewAttributes( attributes ) {
+	const { backgroundColor, textColor, className, style, ...rest } =
+		attributes;
+	const blockGap = style?.spacing?.blockGap;
+	const radius = style?.border?.radius;
+
+	return {
+		...rest,
+		style: {
+			...( blockGap !== undefined && { spacing: { blockGap } } ),
+			...( radius !== undefined && { border: { radius } } ),
+		},
+	};
+}
 
 export default function Edit( { attributes, setAttributes, context } ) {
 	const {
@@ -229,12 +258,16 @@ export default function Edit( { attributes, setAttributes, context } ) {
 							max={ 8 }
 						/>
 					) }
-					{ layout === 'grid' && (
+					{ CROPPED[ layout ] && (
 						<SelectControl
 							__next40pxDefaultSize
 							__nextHasNoMarginBottom
 							label={ __( 'Shape', 'galerio-blocks' ) }
-							value={ aspectRatio }
+							help={ __(
+								'Crops images to one shape.',
+								'galerio-blocks'
+							) }
+							value={ aspectRatio || CROPPED[ layout ] }
 							options={ RATIOS }
 							onChange={ ( value ) =>
 								setAttributes( { aspectRatio: value } )
@@ -330,11 +363,10 @@ export default function Edit( { attributes, setAttributes, context } ) {
 				) : (
 					<ServerSideRender
 						block="galerio/gallery"
-						attributes={ attributes }
+						attributes={ previewAttributes( attributes ) }
 						urlQueryArgs={
 							context.postId ? { post_id: context.postId } : {}
 						}
-						skipBlockSupportAttributes
 					/>
 				) }
 			</div>
