@@ -120,8 +120,11 @@ export default function Edit( { attributes, setAttributes, context } ) {
 	const blockProps = useBlockProps();
 	const chosen = source === 'media';
 	const anywhere = isAnywhere( context.postType );
-	const withWorks =
-		context.postType === 'galerio_collection' && LABELS.withWorks;
+	const [ worksLabel, worksHelp ] =
+		{
+			galerio_collection: [ LABELS.withWorks, LABELS.withWorksHelp ],
+			galerio_profile: [ LABELS.works, LABELS.worksHelp ],
+		}[ context.postType ] || [];
 	const tiles = layout === 'tiles';
 	const mosaic = layout === 'mosaic';
 	const minColumns = tiles || mosaic ? 2 : 1;
@@ -129,8 +132,8 @@ export default function Edit( { attributes, setAttributes, context } ) {
 	let fieldHelp;
 	if ( field ) {
 		fieldHelp = __( 'Only the images in this field.', 'galerio-blocks' );
-	} else if ( withWorks ) {
-		fieldHelp = LABELS.withWorksHelp;
+	} else if ( worksLabel ) {
+		fieldHelp = worksHelp;
 	} else if ( anywhere ) {
 		fieldHelp = LABELS.anyItemHelp;
 	}
@@ -171,7 +174,7 @@ export default function Edit( { attributes, setAttributes, context } ) {
 						options={ [
 							{
 								label:
-									withWorks ||
+									worksLabel ||
 									__(
 										'This item’s images',
 										'galerio-blocks'

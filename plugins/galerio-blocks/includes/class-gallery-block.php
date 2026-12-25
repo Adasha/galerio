@@ -27,6 +27,14 @@ final class Gallery_Block {
 	const RATIOS = array( 'auto', '1', '4/3', '3/4', '3/2', '2/3', '16/9', '9/16' );
 
 	/**
+	 * Works fields of the content types whose galleries include works by default.
+	 */
+	const WORKS = array(
+		'galerio_collection' => 'collection.works',
+		'galerio_profile'    => 'profile.works',
+	);
+
+	/**
 	 * Layouts.
 	 */
 	const LAYOUTS = array( 'grid', 'masonry', 'tiles', 'mosaic', 'linear' );
@@ -105,8 +113,11 @@ final class Gallery_Block {
 					'withWorks'     => __( 'Images and {works}', 'galerio-blocks' ),
 					/* translators: Keep {collection} and {work} as they are: they become this site's names for a collection and a work. */
 					'withWorksHelp' => __( 'The {collection}’s images, then the definitive or featured image of each {work}.', 'galerio-blocks' ),
-					/* translators: Keep {Collections} and {works} as they are: they become this site's names for collections and works. */
-					'anyItemHelp'   => __( 'The images of the item being shown. {Collections} include their {works}.', 'galerio-blocks' ),
+					'works'         => '{Works}',
+					/* translators: Keep {work} as it is: it becomes this site's name for a work. */
+					'worksHelp'     => __( 'The definitive or featured image of each {work}.', 'galerio-blocks' ),
+					/* translators: Keep {Collections}, {profiles} and {works} as they are: they become this site's names for collections, profiles and works. */
+					'anyItemHelp'   => __( 'The images of the item being shown. {Collections} and {profiles} include their {works}.', 'galerio-blocks' ),
 				)
 			);
 		}
@@ -145,20 +156,22 @@ final class Gallery_Block {
 	}
 
 	/**
-	 * Images of a collection's works: each work's definitive image, or its featured
-	 * image.
+	 * Images of the works of a collection or profile: each work's definitive image,
+	 * or its featured image.
 	 *
-	 * @param int $post_id Collection.
-	 * @return int[]
+	 * @param int $post_id Current item.
+	 * @return int[] Empty for other content types.
 	 */
 	private static function work_images( $post_id ) {
-		if ( ! function_exists( 'galerio_get_related' ) ) {
+		$post_type = get_post_type( $post_id );
+
+		if ( ! isset( self::WORKS[ $post_type ] ) || ! function_exists( 'galerio_get_related' ) ) {
 			return array();
 		}
 
 		$ids = array();
 
-		foreach ( galerio_get_related( 'collection.works', $post_id ) as $work ) {
+		foreach ( galerio_get_related( self::WORKS[ $post_type ], $post_id ) as $work ) {
 			$image = (int) galerio_get_field( 'work.definitive_image', $work );
 			$ids[] = $image && wp_attachment_is_image( $image ) ? $image : (int) get_post_thumbnail_id( $work );
 		}
@@ -182,7 +195,7 @@ final class Gallery_Block {
 			$key = self::field_for( $attributes['field'], get_post_type( $post_id ) );
 			$ids = $key ? (array) galerio_get_field( $key, $post_id ) : array();
 
-			if ( '' === $attributes['field'] && 'galerio_collection' === get_post_type( $post_id ) ) {
+			if ( '' === $attributes['field'] ) {
 				$ids = array_merge( $ids, self::work_images( $post_id ) );
 			}
 		}

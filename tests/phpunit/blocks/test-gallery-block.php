@@ -142,6 +142,37 @@ class Test_Gallery_Block extends Galerio_TestCase {
 	}
 
 	/**
+	 * A profile's gallery shows its works. Works have no works of their own.
+	 */
+	public function test_profile_works() {
+		$create  = function ( $type ) {
+			return self::factory()->post->create(
+				array(
+					'post_type'   => $type,
+					'post_status' => 'publish',
+				)
+			);
+		};
+		$profile = $create( 'galerio_profile' );
+		$work    = $create( 'galerio_work' );
+		$other   = $create( 'galerio_work' );
+
+		$attributes = array(
+			'source' => 'field',
+			'field'  => '',
+			'order'  => 'saved',
+		);
+		$this->assertSame( array(), Gallery_Block::image_ids( $attributes, $profile ) );
+
+		galerio_fields()->save( galerio_fields()->get( 'work.definitive_image' ), $work, $this->images[1] );
+		set_post_thumbnail( $other, $this->images[0] );
+		galerio_fields()->save( galerio_fields()->get( 'profile.works' ), $profile, array( $work, $other ) );
+
+		$this->assertSame( array( $this->images[1], $this->images[0] ), Gallery_Block::image_ids( $attributes, $profile ) );
+		$this->assertSame( array(), Gallery_Block::image_ids( $attributes, $other ) );
+	}
+
+	/**
 	 * Selected images keep their order. Non-images are dropped.
 	 */
 	public function test_chosen_images() {
