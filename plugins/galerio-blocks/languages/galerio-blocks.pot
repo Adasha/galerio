@@ -8,8 +8,8 @@ msgstr ""
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "MIME-Version: 1.0\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
-"POT-Creation-Date: 2026-12-25T18:52:07+00:00\n"
-"Project-Id-Version: Galerio Blocks 0.6.0-alpha.1\n"
+"POT-Creation-Date: 2026-12-25T19:45:54+00:00\n"
+"Project-Id-Version: Galerio Blocks 0.6.1-alpha.1\n"
 "Report-Msgid-Bugs-To: https://wordpress.org/support/plugin/galerio-blocks\n"
 "X-Domain: galerio-blocks\n"
 "X-Generator: WP-CLI 3.0.1\n"
@@ -95,7 +95,7 @@ msgstr ""
 #. translators: 1: slide number, 2: number of slides.
 #. translators: 1: image number, 2: number of images.
 #: includes/class-carousel-block.php:456
-#: includes/class-gallery-block.php:239
+#: includes/class-gallery-block.php:282
 #, php-format
 msgid "%1$d of %2$d"
 msgstr ""
@@ -168,23 +168,38 @@ msgctxt "exhibition status"
 msgid "Past"
 msgstr ""
 
-#: includes/class-gallery-block.php:191
-msgid "No images to show yet."
+#. translators: Keep {works} as it is: it becomes this site's name for works.
+#: includes/class-gallery-block.php:105
+msgid "Images and {works}"
+msgstr ""
+
+#. translators: Keep {collection} and {work} as they are: they become this site's names for a collection and a work.
+#: includes/class-gallery-block.php:107
+msgid "The {collection}’s images, then the definitive or featured image of each {work}."
+msgstr ""
+
+#. translators: Keep {Collections} and {works} as they are: they become this site's names for collections and works.
+#: includes/class-gallery-block.php:109
+msgid "The images of the item being shown. {Collections} include their {works}."
 msgstr ""
 
 #: includes/class-gallery-block.php:234
+msgid "No images to show yet."
+msgstr ""
+
+#: includes/class-gallery-block.php:277
 msgid "Image viewer"
 msgstr ""
 
-#: includes/class-gallery-block.php:235
+#: includes/class-gallery-block.php:278
 msgid "Close"
 msgstr ""
 
-#: includes/class-gallery-block.php:236
+#: includes/class-gallery-block.php:279
 msgid "Previous image"
 msgstr ""
 
-#: includes/class-gallery-block.php:237
+#: includes/class-gallery-block.php:280
 msgid "Next image"
 msgstr ""
 
@@ -666,6 +681,10 @@ msgid "Each image’s own shape"
 msgstr ""
 
 #: build/gallery/index.js:2
+msgid "Only the images in this field."
+msgstr ""
+
+#: build/gallery/index.js:2
 msgid "Edit images"
 msgstr ""
 
@@ -696,10 +715,6 @@ msgid "%d image chosen. Use the toolbar to change them."
 msgid_plural "%d images chosen. Use the toolbar to change them."
 msgstr[0] ""
 msgstr[1] ""
-
-#: build/gallery/index.js:3
-msgid "Uses the current item’s own images, so it suits templates."
-msgstr ""
 
 #: build/gallery/index.js:3
 msgid "Automatic (follows the collection’s Shuffle images)"

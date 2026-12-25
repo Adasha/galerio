@@ -91,12 +91,29 @@ final class Gallery_Block {
 	}
 
 	/**
-	 * Pass the image-list fields to the editor script.
+	 * Pass the image-list fields, and texts with the site's content type names, to
+	 * the editor script.
 	 */
 	public static function editor_data() {
+		$data = array( 'fields' => self::fields() );
+
+		if ( function_exists( 'galerio_expand_names' ) ) {
+			$data['labels'] = array_map(
+				'galerio_expand_names',
+				array(
+					/* translators: Keep {works} as it is: it becomes this site's name for works. */
+					'withWorks'     => __( 'Images and {works}', 'galerio-blocks' ),
+					/* translators: Keep {collection} and {work} as they are: they become this site's names for a collection and a work. */
+					'withWorksHelp' => __( 'The {collection}’s images, then the definitive or featured image of each {work}.', 'galerio-blocks' ),
+					/* translators: Keep {Collections} and {works} as they are: they become this site's names for collections and works. */
+					'anyItemHelp'   => __( 'The images of the item being shown. {Collections} include their {works}.', 'galerio-blocks' ),
+				)
+			);
+		}
+
 		wp_add_inline_script(
 			'galerio-gallery-editor-script',
-			'window.galerioGallery = ' . wp_json_encode( array( 'fields' => self::fields() ) ) . ';',
+			'window.galerioGallery = ' . wp_json_encode( $data ) . ';',
 			'before'
 		);
 	}
@@ -128,6 +145,28 @@ final class Gallery_Block {
 	}
 
 	/**
+	 * Images of a collection's works: each work's definitive image, or its featured
+	 * image.
+	 *
+	 * @param int $post_id Collection.
+	 * @return int[]
+	 */
+	private static function work_images( $post_id ) {
+		if ( ! function_exists( 'galerio_get_related' ) ) {
+			return array();
+		}
+
+		$ids = array();
+
+		foreach ( galerio_get_related( 'collection.works', $post_id ) as $work ) {
+			$image = (int) galerio_get_field( 'work.definitive_image', $work );
+			$ids[] = $image && wp_attachment_is_image( $image ) ? $image : (int) get_post_thumbnail_id( $work );
+		}
+
+		return $ids;
+	}
+
+	/**
 	 * The gallery's image IDs, in display order.
 	 *
 	 * @param array $attributes Block attributes.
@@ -142,6 +181,10 @@ final class Gallery_Block {
 		} elseif ( $post_id ) {
 			$key = self::field_for( $attributes['field'], get_post_type( $post_id ) );
 			$ids = $key ? (array) galerio_get_field( $key, $post_id ) : array();
+
+			if ( '' === $attributes['field'] && 'galerio_collection' === get_post_type( $post_id ) ) {
+				$ids = array_merge( $ids, self::work_images( $post_id ) );
+			}
 		}
 
 		$ids = array_values(

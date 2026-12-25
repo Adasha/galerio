@@ -20,22 +20,36 @@ import {
 import ServerSideRender from '@wordpress/server-side-render';
 
 const FIELDS = window.galerioGallery?.fields || [];
+const LABELS = window.galerioGallery?.labels || {};
 
 /**
- * Image-list fields available to a gallery: those of the current item's type.
+ * Whether the block is in a template or pattern, where the current item can be of
+ * any type.
+ *
+ * @param {string|undefined} postType Content type of the block's context.
+ * @return {boolean} True if so.
+ */
+const isAnywhere = ( postType ) => ! postType || postType.startsWith( 'wp_' );
+
+/**
+ * Image-list fields available to a gallery.
+ *
  * Templates and patterns list all fields, adding the content type to duplicate
- * names. Other content types have none.
+ * names. Collections list their own, as the default option adds works. For other
+ * content types the default option is the same as the field, so none are listed.
  *
  * @param {string|undefined} postType Content type of the block's context.
  * @param {string}           selected Key of the current field, which is always included.
  * @return {Object[]} Options for the select control.
  */
 function fieldOptions( postType, selected ) {
-	const anywhere = ! postType || postType.startsWith( 'wp_' );
+	const anywhere = isAnywhere( postType );
+	const listed = anywhere || postType === 'galerio_collection';
 
 	return FIELDS.filter(
 		( item ) =>
-			anywhere || item.postType === postType || item.key === selected
+			( listed && ( anywhere || item.postType === postType ) ) ||
+			item.key === selected
 	).map( ( item, index, shown ) => ( {
 		label: shown.some(
 			( other ) => other !== item && other.label === item.label
@@ -105,10 +119,21 @@ export default function Edit( { attributes, setAttributes, context } ) {
 	} = attributes;
 	const blockProps = useBlockProps();
 	const chosen = source === 'media';
+	const anywhere = isAnywhere( context.postType );
+	const withWorks =
+		context.postType === 'galerio_collection' && LABELS.withWorks;
 	const tiles = layout === 'tiles';
 	const mosaic = layout === 'mosaic';
 	const minColumns = tiles || mosaic ? 2 : 1;
 	const shape = aspectRatio || CROPPED[ layout ];
+	let fieldHelp;
+	if ( field ) {
+		fieldHelp = __( 'Only the images in this field.', 'galerio-blocks' );
+	} else if ( withWorks ) {
+		fieldHelp = LABELS.withWorksHelp;
+	} else if ( anywhere ) {
+		fieldHelp = LABELS.anyItemHelp;
+	}
 	const onSelect = ( media ) =>
 		setAttributes( { ids: media.map( ( item ) => item.id ) } );
 
@@ -145,10 +170,12 @@ export default function Edit( { attributes, setAttributes, context } ) {
 						value={ chosen ? 'media' : field }
 						options={ [
 							{
-								label: __(
-									'This item’s images',
-									'galerio-blocks'
-								),
+								label:
+									withWorks ||
+									__(
+										'This item’s images',
+										'galerio-blocks'
+									),
 								value: '',
 							},
 							...fieldOptions( context.postType, field ),
@@ -172,10 +199,7 @@ export default function Edit( { attributes, setAttributes, context } ) {
 										),
 										ids.length
 									)
-								: __(
-										'Uses the current item’s own images, so it suits templates.',
-										'galerio-blocks'
-									)
+								: fieldHelp
 						}
 						onChange={ ( value ) =>
 							setAttributes(
