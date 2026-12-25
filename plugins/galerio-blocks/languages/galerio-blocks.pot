@@ -8,8 +8,8 @@ msgstr ""
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "MIME-Version: 1.0\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
-"POT-Creation-Date: 2026-12-25T19:45:54+00:00\n"
-"Project-Id-Version: Galerio Blocks 0.6.1-alpha.1\n"
+"POT-Creation-Date: 2026-12-25T20:12:27+00:00\n"
+"Project-Id-Version: Galerio Blocks 0.6.2-alpha.1\n"
 "Report-Msgid-Bugs-To: https://wordpress.org/support/plugin/galerio-blocks\n"
 "X-Domain: galerio-blocks\n"
 "X-Generator: WP-CLI 3.0.1\n"
@@ -95,7 +95,7 @@ msgstr ""
 #. translators: 1: slide number, 2: number of slides.
 #. translators: 1: image number, 2: number of images.
 #: includes/class-carousel-block.php:456
-#: includes/class-gallery-block.php:282
+#: includes/class-gallery-block.php:295
 #, php-format
 msgid "%1$d of %2$d"
 msgstr ""
@@ -169,37 +169,42 @@ msgid "Past"
 msgstr ""
 
 #. translators: Keep {works} as it is: it becomes this site's name for works.
-#: includes/class-gallery-block.php:105
+#: includes/class-gallery-block.php:113
 msgid "Images and {works}"
 msgstr ""
 
 #. translators: Keep {collection} and {work} as they are: they become this site's names for a collection and a work.
-#: includes/class-gallery-block.php:107
+#: includes/class-gallery-block.php:115
 msgid "The {collection}’s images, then the definitive or featured image of each {work}."
 msgstr ""
 
-#. translators: Keep {Collections} and {works} as they are: they become this site's names for collections and works.
-#: includes/class-gallery-block.php:109
-msgid "The images of the item being shown. {Collections} include their {works}."
+#. translators: Keep {work} as it is: it becomes this site's name for a work.
+#: includes/class-gallery-block.php:118
+msgid "The definitive or featured image of each {work}."
 msgstr ""
 
-#: includes/class-gallery-block.php:234
+#. translators: Keep {Collections}, {profiles} and {works} as they are: they become this site's names for collections, profiles and works.
+#: includes/class-gallery-block.php:120
+msgid "The images of the item being shown. {Collections} and {profiles} include their {works}."
+msgstr ""
+
+#: includes/class-gallery-block.php:247
 msgid "No images to show yet."
 msgstr ""
 
-#: includes/class-gallery-block.php:277
+#: includes/class-gallery-block.php:290
 msgid "Image viewer"
 msgstr ""
 
-#: includes/class-gallery-block.php:278
+#: includes/class-gallery-block.php:291
 msgid "Close"
 msgstr ""
 
-#: includes/class-gallery-block.php:279
+#: includes/class-gallery-block.php:292
 msgid "Previous image"
 msgstr ""
 
-#: includes/class-gallery-block.php:280
+#: includes/class-gallery-block.php:293
 msgid "Next image"
 msgstr ""
 

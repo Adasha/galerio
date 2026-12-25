@@ -96,6 +96,15 @@ test.describe( 'Gallery block', () => {
 			'Images chosen here',
 		] );
 
+		// Profiles have no image lists, only works.
+		const [ profile ] = await requestUtils.rest( {
+			path: '/wp/v2/galerio_profile',
+			params: { per_page: 1, context: 'edit' },
+		} );
+		await admin.editPost( profile.id );
+		await editor.insertBlock( { name: 'galerio/gallery' } );
+		expect( await options() ).toEqual( [ 'Works', 'Images chosen here' ] );
+
 		// Generic templates have no content type, so all lists are offered with their type.
 		await admin.visitSiteEditor( {
 			postId: 'galerio//index',
