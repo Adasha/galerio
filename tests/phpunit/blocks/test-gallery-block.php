@@ -153,18 +153,114 @@ class Test_Gallery_Block extends Galerio_TestCase {
 	public function test_layouts() {
 		$html = $this->render(
 			array(
-				'layout'      => 'linear',
-				'columns'     => 4,
-				'aspectRatio' => '16/9',
+				'layout'  => 'linear',
+				'columns' => 4,
 			)
 		);
 		$this->assertStringContainsString( 'is-layout-linear', $html );
 		$this->assertStringContainsString( '--galerio-gallery-columns:1', $html );
-		$this->assertStringNotContainsString( 'galerio-gallery-ratio', $html, 'Only grids crop.' );
 
 		$html = $this->render( array( 'aspectRatio' => '1;background:red' ) );
 		$this->assertMatchesRegularExpression( '/--galerio-gallery-ratio:1[;"]/', $html );
 		$this->assertStringNotContainsString( 'background:red', $html );
+	}
+
+	/**
+	 * Grids are square by default. Linear galleries only crop to a selected shape,
+	 * and masonry never does.
+	 */
+	public function test_shape() {
+		$this->assertStringContainsString( '--galerio-gallery-ratio:1"', $this->render() );
+		$this->assertStringNotContainsString( 'is-cropped', $this->render( array( 'aspectRatio' => 'auto' ) ) );
+		$this->assertStringNotContainsString( 'is-cropped', $this->render( array( 'layout' => 'linear' ) ) );
+
+		$html = $this->render(
+			array(
+				'layout'      => 'linear',
+				'aspectRatio' => '16/9',
+			)
+		);
+		$this->assertStringContainsString( 'is-cropped', $html );
+		$this->assertStringContainsString( '--galerio-gallery-ratio:16/9"', $html );
+
+		$html = $this->render(
+			array(
+				'layout'      => 'masonry',
+				'aspectRatio' => '3/2',
+			)
+		);
+		$this->assertStringNotContainsString( 'is-cropped', $html );
+	}
+
+	/**
+	 * Render with block spacing and a corner radius.
+	 *
+	 * @param mixed $gap    Block spacing.
+	 * @param mixed $radius Corner radius.
+	 * @return string
+	 */
+	private function render_style( $gap, $radius = null ) {
+		return $this->render(
+			array(
+				'style' => array(
+					'spacing' => array( 'blockGap' => $gap ),
+					'border'  => array( 'radius' => $radius ),
+				),
+			)
+		);
+	}
+
+	/**
+	 * Block spacing sets the space between images.
+	 */
+	public function test_gap() {
+		$this->assertStringNotContainsString( '--galerio-gallery-gap', $this->render() );
+		$this->assertStringContainsString( '--galerio-gallery-gap:2rem"', $this->render_style( '2rem' ) );
+		$this->assertStringContainsString( '--galerio-gallery-gap:var(--wp--preset--spacing--50)"', $this->render_style( 'var:preset|spacing|50' ) );
+		$this->assertStringContainsString( '--galerio-gallery-gap:0px"', $this->render_style( '0' ) );
+		$this->assertStringNotContainsString( 'background', $this->render_style( '1px;background:red' ) );
+	}
+
+	/**
+	 * The gap set in Styles applies to galleries without their own.
+	 */
+	public function test_gap_from_styles() {
+		$filter = function ( $data ) {
+			return $data->update_with(
+				array(
+					'version' => 3,
+					'styles'  => array( 'blocks' => array( 'galerio/gallery' => array( 'spacing' => array( 'blockGap' => '3px' ) ) ) ),
+				)
+			);
+		};
+		add_filter( 'wp_theme_json_data_user', $filter );
+		wp_clean_theme_json_cache();
+
+		$default = $this->render();
+		$own     = $this->render_style( '2rem' );
+
+		remove_filter( 'wp_theme_json_data_user', $filter );
+		wp_clean_theme_json_cache();
+
+		$this->assertStringContainsString( '--galerio-gallery-gap:3px"', $default );
+		$this->assertStringContainsString( '--galerio-gallery-gap:2rem"', $own );
+	}
+
+	/**
+	 * The corner radius applies to the images, not the block's wrapper.
+	 */
+	public function test_radius() {
+		$this->assertStringNotContainsString( 'has-radius', $this->render() );
+
+		$html = $this->render_style( null, '8px' );
+		$this->assertStringContainsString( '--galerio-gallery-radius:8px"', $html );
+		$this->assertStringNotContainsString( 'border-radius:', $html );
+
+		$corners = array(
+			'topLeft'     => '4px',
+			'bottomRight' => '1rem',
+		);
+		$this->assertStringContainsString( '--galerio-gallery-radius:4px 0 1rem 0"', $this->render_style( null, $corners ) );
 	}
 
 	/**

@@ -22,9 +22,17 @@ defined( 'ABSPATH' ) || exit;
 final class Gallery_Block {
 
 	/**
-	 * Aspect ratios for grid cropping. "auto" disables cropping.
+	 * Aspect ratios for cropping. "auto" disables cropping.
 	 */
-	const RATIOS = array( 'auto', '1', '4/3', '3/4', '3/2', '2/3', '16/9' );
+	const RATIOS = array( 'auto', '1', '4/3', '3/4', '3/2', '2/3', '16/9', '9/16' );
+
+	/**
+	 * Layouts that can crop, with their default aspect ratio.
+	 */
+	const CROPPED = array(
+		'grid'   => '1',
+		'linear' => 'auto',
+	);
 
 	/**
 	 * Hook into WordPress.
@@ -179,11 +187,29 @@ final class Gallery_Block {
 
 		$layout  = in_array( $attributes['layout'], array( 'grid', 'masonry', 'linear' ), true ) ? $attributes['layout'] : 'grid';
 		$columns = 'linear' === $layout ? 1 : max( 1, min( 8, (int) $attributes['columns'] ) );
-		$ratio   = in_array( $attributes['aspectRatio'], self::RATIOS, true ) ? $attributes['aspectRatio'] : '1';
+		$ratio   = self::ratio( $attributes['aspectRatio'], $layout );
+		$gap     = self::gap( $attributes );
+		$radius  = self::radius( $attributes );
+		$classes = array( 'is-layout-' . $layout );
 		$style   = '--galerio-gallery-columns:' . $columns . ';';
 
-		if ( 'grid' === $layout && 'auto' !== $ratio ) {
-			$style .= '--galerio-gallery-ratio:' . $ratio . ';';
+		if ( 'auto' !== $ratio ) {
+			$classes[] = 'is-cropped';
+			$style    .= '--galerio-gallery-ratio:' . $ratio . ';';
+		}
+
+		if ( '' !== $gap ) {
+			$classes[] = 'has-gap';
+			$style    .= '--galerio-gallery-gap:' . $gap . ';';
+		}
+
+		if ( '' !== $radius ) {
+			$classes[] = 'has-radius';
+			$style    .= '--galerio-gallery-radius:' . $radius . ';';
+		}
+
+		if ( $attributes['lightbox'] ) {
+			$classes[] = 'has-lightbox';
 		}
 
 		$items = '';
@@ -193,7 +219,7 @@ final class Gallery_Block {
 
 		$wrapper = get_block_wrapper_attributes(
 			array(
-				'class' => 'is-layout-' . $layout . ( 'grid' === $layout && 'auto' !== $ratio ? ' is-cropped' : '' ) . ( $attributes['lightbox'] ? ' has-lightbox' : '' ),
+				'class' => implode( ' ', $classes ),
 				'style' => $style,
 			)
 		);
@@ -213,6 +239,89 @@ final class Gallery_Block {
 			$attributes['lightbox'] ? ' data-galerio-lightbox="' . esc_attr( wp_json_encode( $labels ) ) . '"' : '',
 			$items
 		);
+	}
+
+	/**
+	 * Aspect ratio that images are cropped to.
+	 *
+	 * @param string $ratio  Selected ratio, or empty for the layout's default.
+	 * @param string $layout Layout.
+	 * @return string Ratio, or "auto" for no cropping.
+	 */
+	private static function ratio( $ratio, $layout ) {
+		if ( ! isset( self::CROPPED[ $layout ] ) ) {
+			return 'auto';
+		}
+
+		return in_array( $ratio, self::RATIOS, true ) ? $ratio : self::CROPPED[ $layout ];
+	}
+
+	/**
+	 * Space between images: the block's own, or the one set for all galleries in
+	 * Styles.
+	 *
+	 * WordPress only outputs block spacing for blocks with layout support.
+	 *
+	 * @param array $attributes Block attributes.
+	 * @return string CSS length, or empty for the stylesheet's default.
+	 */
+	private static function gap( $attributes ) {
+		$gap = $attributes['style']['spacing']['blockGap'] ?? null;
+
+		if ( null === $gap || '' === $gap ) {
+			$gap = wp_get_global_styles( array( 'spacing', 'blockGap' ), array( 'block_name' => 'galerio/gallery' ) );
+		}
+
+		if ( is_array( $gap ) ) {
+			$gap = $gap['top'] ?? '';
+		}
+
+		$gap = self::css_value( $gap );
+
+		// calc() needs a unit.
+		return '0' === $gap ? '0px' : $gap;
+	}
+
+	/**
+	 * Corner radius of the images. A radius set in Styles is output by WordPress.
+	 *
+	 * @param array $attributes Block attributes.
+	 * @return string CSS border-radius value, or empty.
+	 */
+	private static function radius( $attributes ) {
+		$radius = $attributes['style']['border']['radius'] ?? '';
+
+		if ( ! is_array( $radius ) ) {
+			return self::css_value( $radius );
+		}
+
+		$corners = array();
+		foreach ( array( 'topLeft', 'topRight', 'bottomRight', 'bottomLeft' ) as $corner ) {
+			$value     = self::css_value( $radius[ $corner ] ?? '' );
+			$corners[] = '' === $value ? '0' : $value;
+		}
+
+		return array_filter( $corners ) ? implode( ' ', $corners ) : '';
+	}
+
+	/**
+	 * A block style value as CSS, with presets as custom properties.
+	 *
+	 * @param mixed $value Value, e.g. "1rem" or "var:preset|spacing|30".
+	 * @return string CSS value, or empty if invalid.
+	 */
+	private static function css_value( $value ) {
+		if ( ! is_string( $value ) && ! is_numeric( $value ) ) {
+			return '';
+		}
+
+		$value = trim( (string) $value );
+
+		if ( preg_match( '/^var:preset\|([a-z-]+)\|([\w-]+)$/', $value, $preset ) ) {
+			return 'var(--wp--preset--' . $preset[1] . '--' . _wp_to_kebab_case( $preset[2] ) . ')';
+		}
+
+		return preg_match( '/^[\w.%+*\/(), -]+$/', $value ) && ! str_contains( $value, '/*' ) ? $value : '';
 	}
 
 	/**
