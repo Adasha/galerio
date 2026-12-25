@@ -374,6 +374,104 @@ class Test_Archives extends Galerio_TestCase {
 	}
 
 	/**
+	 * Collections can be filtered by date status and sorted by start date, with
+	 * undated ones last in both directions.
+	 */
+	public function test_collection_dates() {
+		add_filter(
+			'galerio_exhibition_today',
+			function () {
+				return '2026-06-15';
+			}
+		);
+
+		$make  = function ( $title, $start = null, $end = null ) {
+			$id    = self::factory()->post->create(
+				array(
+					'post_type'   => 'galerio_collection',
+					'post_status' => 'publish',
+					'post_title'  => $title,
+				)
+			);
+			$dates = array(
+				'start_date' => $start,
+				'end_date'   => $end,
+			);
+			foreach ( array_filter( $dates ) as $name => $date ) {
+				galerio_fields()->save( galerio_fields()->get( "collection.$name" ), $id, $date );
+			}
+			return $id;
+		};
+		$visit = function ( $args = array() ) {
+			$this->go_to( add_query_arg( $args, get_post_type_archive_link( 'galerio_collection' ) ) );
+			return wp_list_pluck( $GLOBALS['wp_query']->posts, 'post_title' );
+		};
+		$when  = function ( $status ) use ( $visit ) {
+			return $visit(
+				array(
+					'when' => $status,
+					'sort' => 'start_oldest',
+				)
+			);
+		};
+		$block = '<!-- wp:galerio/archive-filters /-->';
+
+		$make( 'Closed', '2025-01-01', '2025-02-01' );
+		$make( 'Closed yesterday', '2026-05-01', '2026-06-14' );
+		$visit();
+		$html = do_blocks( $block );
+		$this->assertStringNotContainsString( 'name="when"', $html, 'Nothing to narrow with one status.' );
+		$this->assertStringContainsString( 'value="start_oldest"', $html );
+
+		// An empty result shows a message and keeps the dropdown.
+		$this->assertSame( array(), $when( 'upcoming' ) );
+		$this->assertStringContainsString( '<option value="upcoming" selected=\'selected\'>Upcoming', do_blocks( $block ) );
+		$none = new WP_Block( array( 'blockName' => 'core/query-no-results' ), array( 'query' => array( 'inherit' => true ) ) );
+		$this->assertStringContainsString( 'Nothing matches these filters.', Archives::no_results( '<p>Nothing yet.</p>', array(), $none ) );
+
+		$make( 'Last day', '2026-06-01', '2026-06-15' );
+		$make( 'Opens today', '2026-06-15', '2026-07-01' );
+		$make( 'Open-ended', '2024-01-01' );
+		$make( 'Until', null, '2026-08-01' );
+		$make( 'Ended only', null, '2023-01-01' );
+		$make( 'Tomorrow', '2026-06-16', '2026-07-01' );
+		$make( 'Undated' );
+		$zeros = $make( 'Zeros' );
+		foreach ( array( 'start_date', 'end_date' ) as $name ) {
+			update_post_meta( $zeros, galerio_fields()->get( "collection.$name" )->source, '0000-00-00' );
+		}
+
+		$this->assertSame( array( 'Open-ended', 'Last day', 'Opens today', 'Until' ), $when( 'current' ) );
+		$this->assertSame( array( 'Tomorrow' ), $when( 'upcoming' ) );
+		$this->assertSame( array( 'Ended only', 'Closed', 'Closed yesterday' ), $when( 'past' ) );
+		$this->assertEqualSets( array( 'Undated', 'Zeros' ), $when( 'undated' ) );
+		$this->assertCount( 10, $visit( array( 'when' => 'nonsense' ) ) );
+		$this->assertCount( 3, $this->visit( array( 'when' => 'past' ) ), 'Works have no date status.' );
+
+		$dated = array( 'Ended only', 'Open-ended', 'Closed', 'Closed yesterday', 'Last day', 'Opens today', 'Tomorrow', 'Until' );
+		$this->assertSame( $dated, array_slice( $visit( array( 'sort' => 'start_oldest' ) ), 0, 8 ) );
+		$this->assertSame( array_reverse( $dated ), array_slice( $visit( array( 'sort' => 'start' ) ), 0, 8 ) );
+
+		$this->assertSame(
+			array( 'Closed yesterday' ),
+			$visit(
+				array(
+					'when' => 'past',
+					'q'    => 'yesterday',
+				)
+			),
+			'Combines with search.'
+		);
+
+		$visit( array( 'when' => 'current' ) );
+		$html = do_blocks( $block );
+		$this->assertStringContainsString( '<option value="current" selected=\'selected\'>On now', $html );
+		$this->assertStringContainsString( '<option value="undated">Undated', $html );
+		$this->assertStringContainsString( '(1 in use)', $html );
+		$this->assertTrue( Archives::robots( array() )['noindex'] );
+	}
+
+	/**
 	 * Search covers titles, public text fields, term names and creators' names,
 	 * but not private fields, and stays on the archive template.
 	 */

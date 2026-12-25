@@ -4,7 +4,7 @@ Tags: gallery, art, artist, exhibition, portfolio
 Requires at least: 6.6
 Tested up to: 7.2
 Requires PHP: 7.4
-Stable tag: 0.29.0-alpha.1
+Stable tag: 0.30.0-alpha.1
 License: GPL-2.0-or-later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -21,6 +21,9 @@ Documentation: https://github.com/Adasha/galerio/tree/main/docs
 Galerio is in alpha. Breaking changes are possible.
 
 == Changelog ==
+
+= 0.30.0-alpha.1 =
+* The collections archive can be narrowed to on now, upcoming, past or undated, and sorted by start date in either direction. Only the choices with published collections are offered.
 
 = 0.29.0-alpha.1 =
 * Breaking: Pods is no longer supported. A site that still uses it needs to run `wp galerio native switch` with 0.28.1 before updating. Sites already on native data have nothing to do.

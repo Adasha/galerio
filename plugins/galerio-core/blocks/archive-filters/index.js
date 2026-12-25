@@ -66,7 +66,7 @@
 						__nextHasNoMarginBottom: true,
 						label: __( 'Filters', 'galerio-core' ),
 						help: __(
-							'A dropdown for each of the type’s taxonomies, such as mediums, with two or more terms in use. Profiles can also be narrowed to individuals or collectives.',
+							'A dropdown for each of the type’s taxonomies, such as mediums, with two or more terms in use. Profiles can also be narrowed to individuals or collectives, and collections to on now, upcoming, past or undated.',
 							'galerio-core'
 						),
 						checked: attributes.showFilters,

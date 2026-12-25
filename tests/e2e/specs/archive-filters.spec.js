@@ -84,4 +84,31 @@ test.describe( 'Archive filters', () => {
 			'collective'
 		);
 	} );
+
+	test( 'collections narrow to on now, by start date', async ( { page } ) => {
+		await page.goto( '/collections/' );
+		const names = page.locator( '.wp-block-post-template > li h2' );
+
+		await page.getByText( 'Filters', { exact: true } ).click();
+		await Promise.all( [
+			page.waitForURL( /[?&]when=current/ ),
+			page
+				.getByLabel( 'Dates', { exact: true } )
+				.selectOption( { label: 'On now' } ),
+		] );
+		await expect( names.first() ).toBeVisible();
+		await Promise.all( [
+			page.waitForURL( /[?&]sort=start_oldest/ ),
+			page.locator( '#galerio-archive-sort' ).selectOption( {
+				label: 'Start date, oldest to newest',
+			} ),
+		] );
+
+		await expect( page.getByLabel( 'Dates', { exact: true } ) ).toHaveValue(
+			'current'
+		);
+		await expect(
+			page.locator( '.wp-block-galerio-archive-filters__count' )
+		).toHaveText( '(2 in use)' );
+	} );
 } );
