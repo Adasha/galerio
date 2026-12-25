@@ -21,10 +21,11 @@ defined( 'ABSPATH' ) || exit;
  *
  * State is held in the URL, e.g. /works/?medium=oil&sort=title, and works
  * without JavaScript. Keys are the taxonomy names without "galerio_", "q" for
- * search, "sort", and "type" (individual or collective) for profiles while
- * collective fields are shown. They apply to the main query, so Query Loops that
- * inherit it follow. Filtered, searched and sorted pages are noindex. Term pages
- * support sorting only.
+ * search, "sort", "type" (individual or collective) for profiles while
+ * collective fields are shown, and "when" (current, upcoming, past or undated)
+ * for collections. They apply to the main query, so Query Loops that inherit it
+ * follow. Filtered, searched and sorted pages are noindex. Term pages support
+ * sorting only.
  *
  * Search extends WordPress's own through posts_search to public text fields,
  * term names and related profiles' names (see search_fields()). Every word must
@@ -62,6 +63,11 @@ final class Archives {
 	const TYPE = 'type';
 
 	/**
+	 * URL key for collections by date.
+	 */
+	const WHEN = 'when';
+
+	/**
 	 * Maximum search length, in characters.
 	 */
 	const MAX_SEARCH = 100;
@@ -75,6 +81,8 @@ final class Archives {
 		add_filter( 'posts_search', array( __CLASS__, 'search_sql' ), 10, 2 );
 		add_filter( 'posts_orderby', array( __CLASS__, 'tiebreak' ), 10, 2 );
 		add_filter( 'posts_orderby', array( __CLASS__, 'year_order' ), 11, 2 );
+		add_filter( 'posts_orderby', array( __CLASS__, 'start_order' ), 11, 2 );
+		add_filter( 'posts_where', array( __CLASS__, 'when_sql' ), 10, 2 );
 		add_filter( 'wp_robots', array( __CLASS__, 'robots' ) );
 		add_filter( 'render_block_core/query-no-results', array( __CLASS__, 'no_results' ), 10, 3 );
 		add_action( 'admin_init', array( __CLASS__, 'register_settings' ) );
@@ -249,6 +257,108 @@ final class Archives {
 	}
 
 	/**
+	 * Date statuses available as a filter.
+	 *
+	 * @param string $post_type Post type, or empty for a term page.
+	 * @return array<string, string> URL value => label. Empty for other types.
+	 */
+	public static function statuses( $post_type ) {
+		if ( 'galerio_collection' !== $post_type ) {
+			return array();
+		}
+
+		return array(
+			'current'  => _x( 'On now', 'exhibition status', 'galerio-core' ),
+			'upcoming' => _x( 'Upcoming', 'exhibition status', 'galerio-core' ),
+			'past'     => _x( 'Past', 'exhibition status', 'galerio-core' ),
+			'undated'  => _x( 'Undated', 'exhibition status', 'galerio-core' ),
+		);
+	}
+
+	/**
+	 * Date statuses with published items.
+	 *
+	 * @param string $post_type Post type, or empty for a term page.
+	 * @return array<string, string> Value of statuses(), without unused ones.
+	 */
+	private static function statuses_in_use( $post_type ) {
+		return array_filter(
+			self::statuses( $post_type ),
+			function ( $status ) use ( $post_type ) {
+				return (bool) get_posts(
+					array(
+						'post_type'        => $post_type,
+						'post_status'      => 'publish',
+						'fields'           => 'ids',
+						'posts_per_page'   => 1,
+						'galerio_when'     => $status,
+						// Needed for when_sql().
+						'suppress_filters' => false,
+					)
+				);
+			},
+			ARRAY_FILTER_USE_KEY
+		);
+	}
+
+	/**
+	 * SQL for a collection's date, as "Y-m-d", or NULL without one.
+	 *
+	 * @param string $key Field key, such as "collection.start_date".
+	 * @return string
+	 */
+	private static function date_sql( $key ) {
+		global $wpdb;
+
+		// Older sites may store an empty date as "0000-00-00".
+		return $wpdb->prepare(
+			"(SELECT MAX(LEFT(galerio_d.meta_value, 10)) FROM {$wpdb->postmeta} galerio_d WHERE galerio_d.post_id = {$wpdb->posts}.ID AND galerio_d.meta_key = %s AND galerio_d.meta_value <> '' AND galerio_d.meta_value NOT LIKE %s)",
+			galerio_fields()->get( $key )->source,
+			$wpdb->esc_like( '0000-00-00' ) . '%'
+		);
+	}
+
+	/**
+	 * Limit a query to collections with a date status.
+	 *
+	 * Each collection has exactly one status. Without an end date it stays
+	 * current; with only an end date it is current until then.
+	 *
+	 * @param string   $where WHERE clause.
+	 * @param WP_Query $query Query.
+	 * @return string
+	 */
+	public static function when_sql( $where, $query ) {
+		global $wpdb;
+
+		$status = $query->get( 'galerio_when' );
+
+		if ( ! is_string( $status ) || ! isset( self::statuses( 'galerio_collection' )[ $status ] ) ) {
+			return $where;
+		}
+
+		$start = self::date_sql( 'collection.start_date' );
+		$end   = self::date_sql( 'collection.end_date' );
+
+		/** This filter is documented in plugins/galerio-blocks/includes/class-exhibitions.php */
+		$today = (string) apply_filters( 'galerio_exhibition_today', wp_date( 'Y-m-d' ) );
+
+		// phpcs:disable WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- Prepared in date_sql().
+		return $where . $wpdb->prepare(
+			" AND (CASE
+				WHEN $start > %s THEN 'upcoming'
+				WHEN $end < %s THEN 'past'
+				WHEN COALESCE($start, $end) IS NULL THEN 'undated'
+				ELSE 'current'
+			END) = %s",
+			$today,
+			$today,
+			$status
+		);
+		// phpcs:enable WordPress.DB.PreparedSQL.InterpolatedNotPrepared
+	}
+
+	/**
 	 * Post type of a term page, when its taxonomy has only one.
 	 *
 	 * @return string Post type, or empty.
@@ -295,6 +405,11 @@ final class Archives {
 			$sorts['year']        = __( 'Year made, newest to oldest', 'galerio-core' );
 		}
 
+		if ( 'galerio_collection' === $post_type ) {
+			$sorts['start_oldest'] = __( 'Start date, oldest to newest', 'galerio-core' );
+			$sorts['start']        = __( 'Start date, newest to oldest', 'galerio-core' );
+		}
+
 		/**
 		 * Filters the sort orders of a Galerio archive.
 		 *
@@ -312,7 +427,7 @@ final class Archives {
 	 * Validated filters, search and sort from the URL.
 	 *
 	 * @param string $post_type Post type, or empty for a term page.
-	 * @return array{terms: array<string, \WP_Term>, type: string, search: string, sort: string}
+	 * @return array{terms: array<string, \WP_Term>, type: string, when: string, search: string, sort: string}
 	 */
 	public static function current( $post_type ) {
 		$terms = array();
@@ -330,12 +445,14 @@ final class Archives {
 		$search = $post_type && isset( $_GET[ self::SEARCH ] ) && is_string( $_GET[ self::SEARCH ] ) ? trim( sanitize_text_field( wp_unslash( $_GET[ self::SEARCH ] ) ) ) : '';
 		$search = mb_substr( $search, 0, self::MAX_SEARCH );
 		$type   = isset( $_GET[ self::TYPE ] ) && is_string( $_GET[ self::TYPE ] ) ? sanitize_key( wp_unslash( $_GET[ self::TYPE ] ) ) : '';
+		$when   = isset( $_GET[ self::WHEN ] ) && is_string( $_GET[ self::WHEN ] ) ? sanitize_key( wp_unslash( $_GET[ self::WHEN ] ) ) : '';
 		$sort   = isset( $_GET[ self::SORT ] ) && is_string( $_GET[ self::SORT ] ) ? sanitize_key( wp_unslash( $_GET[ self::SORT ] ) ) : '';
 		// phpcs:enable WordPress.Security.NonceVerification.Recommended
 
 		return array(
 			'terms'  => $terms,
 			'type'   => isset( self::kinds( $post_type )[ $type ] ) ? $type : '',
+			'when'   => isset( self::statuses( $post_type )[ $when ] ) ? $when : '',
 			'search' => $search,
 			'sort'   => isset( self::sorts( $post_type, '' !== $search )[ $sort ] ) ? $sort : '',
 		);
@@ -348,7 +465,7 @@ final class Archives {
 	 * @return int
 	 */
 	private static function active( array $current ) {
-		return count( $current['terms'] ) + ( '' !== $current['type'] ? 1 : 0 ) + ( '' !== $current['search'] ? 1 : 0 ) + ( '' !== $current['sort'] ? 1 : 0 );
+		return count( $current['terms'] ) + ( '' !== $current['type'] ? 1 : 0 ) + ( '' !== $current['when'] ? 1 : 0 ) + ( '' !== $current['search'] ? 1 : 0 ) + ( '' !== $current['sort'] ? 1 : 0 );
 	}
 
 	/**
@@ -363,6 +480,10 @@ final class Archives {
 
 		if ( self::kinds( $post_type ) ) {
 			$keys[] = self::TYPE;
+		}
+
+		if ( self::statuses( $post_type ) ) {
+			$keys[] = self::WHEN;
 		}
 
 		// phpcs:ignore WordPress.Security.NonceVerification.Recommended -- Read-only filters in the address.
@@ -425,6 +546,10 @@ final class Archives {
 			$query->set( 'meta_query', array_merge( array( 'relation' => 'AND' ), $meta_query ) );
 		}
 
+		if ( '' !== $current['when'] ) {
+			$query->set( 'galerio_when', $current['when'] );
+		}
+
 		if ( '' !== $current['search'] ) {
 			// Set at this stage, "s" does not switch the query to the search results template.
 			// search_sql() extends the search.
@@ -454,6 +579,14 @@ final class Archives {
 				$query->set( 'orderby', 'date' );
 				$query->set( 'order', 'DESC' );
 				$query->set( 'galerio_year_order', 'year' === $current['sort'] ? 'DESC' : 'ASC' );
+				break;
+
+			case 'start':
+			case 'start_oldest':
+				// Secondary order for collections with the same date or none.
+				$query->set( 'orderby', 'date' );
+				$query->set( 'order', 'DESC' );
+				$query->set( 'galerio_start_order', 'start' === $current['sort'] ? 'DESC' : 'ASC' );
 				break;
 
 			default:
@@ -524,6 +657,26 @@ final class Archives {
 		);
 
 		return "$year IS NULL, $year $order" . ( '' === trim( $orderby ) ? '' : ", $orderby" );
+	}
+
+	/**
+	 * Order collections by start date, or end date without one, with undated
+	 * collections last in either direction.
+	 *
+	 * @param string   $orderby ORDER BY clause.
+	 * @param WP_Query $query   Query.
+	 * @return string
+	 */
+	public static function start_order( $orderby, $query ) {
+		$order = $query->get( 'galerio_start_order' );
+
+		if ( ! in_array( $order, array( 'ASC', 'DESC' ), true ) ) {
+			return $orderby;
+		}
+
+		$date = 'COALESCE(' . self::date_sql( 'collection.start_date' ) . ', ' . self::date_sql( 'collection.end_date' ) . ')';
+
+		return "$date IS NULL, $date $order" . ( '' === trim( $orderby ) ? '' : ", $orderby" );
 	}
 
 	/**
@@ -683,15 +836,16 @@ final class Archives {
 
 		$post_type = self::archive_type( $wp_query );
 
-		$current = $post_type ? self::current( $post_type ) : null;
+		$current  = $post_type ? self::current( $post_type ) : null;
+		$filtered = $current && ( $current['terms'] || '' !== $current['type'] || '' !== $current['when'] );
 
-		if ( ! $current || ( ! $current['terms'] && '' === $current['type'] && '' === $current['search'] ) ) {
+		if ( ! $current || ( ! $filtered && '' === $current['search'] ) ) {
 			return $content;
 		}
 
 		return sprintf(
 			'<div class="wp-block-query-no-results"><p>%1$s <a href="%2$s">%3$s</a></p></div>',
-			'' !== $current['search'] && ! $current['terms'] && '' === $current['type']
+			! $filtered
 				? esc_html__( 'Nothing matches your search.', 'galerio-core' )
 				: esc_html__( 'Nothing matches these filters.', 'galerio-core' ),
 			esc_url( get_post_type_archive_link( $post_type ) ),
@@ -740,6 +894,16 @@ final class Archives {
 			if ( '' !== $current['type'] || self::has_kinds( $post_type ) ) {
 				$options    = array( '' => __( 'All types', 'galerio-core' ) ) + self::kinds( $post_type );
 				$controls[] = self::select( self::TYPE, __( 'Type', 'galerio-core' ), $options, $current['type'] );
+			}
+
+			$statuses = self::statuses_in_use( $post_type );
+
+			// A single status cannot narrow the results.
+			if ( '' !== $current['when'] || 1 < count( $statuses ) ) {
+				// Keep the selected status when nothing has it.
+				$statuses   = array_intersect_key( self::statuses( $post_type ), $statuses + array( $current['when'] => true ) );
+				$options    = array( '' => __( 'All dates', 'galerio-core' ) ) + $statuses;
+				$controls[] = self::select( self::WHEN, __( 'Dates', 'galerio-core' ), $options, $current['when'] );
 			}
 
 			foreach ( ( $post_type ? self::filters( $post_type ) : array() ) as $key => $taxonomy ) {
