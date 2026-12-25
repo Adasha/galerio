@@ -8,8 +8,8 @@ msgstr ""
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "MIME-Version: 1.0\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
-"POT-Creation-Date: 2026-12-23T18:00:29+00:00\n"
-"Project-Id-Version: Galerio Blocks 0.4.8-alpha.1\n"
+"POT-Creation-Date: 2026-12-25T18:52:07+00:00\n"
+"Project-Id-Version: Galerio Blocks 0.6.0-alpha.1\n"
 "Report-Msgid-Bugs-To: https://wordpress.org/support/plugin/galerio-blocks\n"
 "X-Domain: galerio-blocks\n"
 "X-Generator: WP-CLI 3.0.1\n"
@@ -39,68 +39,68 @@ msgstr ""
 msgid "https://adasha.com"
 msgstr ""
 
-#: includes/class-carousel-block.php:79
+#: includes/class-carousel-block.php:75
 #: build/carousel/index.js:1
 msgid "Slide"
 msgstr ""
 
-#: includes/class-carousel-block.php:83
+#: includes/class-carousel-block.php:79
 #: build/carousel/index.js:1
 msgid "Fade"
 msgstr ""
 
-#: includes/class-carousel-block.php:125
+#: includes/class-carousel-block.php:121
 msgid "The related items show here when the item has some."
 msgstr ""
 
-#: includes/class-carousel-block.php:126
+#: includes/class-carousel-block.php:122
 msgid "No items to show yet. Choose another content type or other terms."
 msgstr ""
 
-#: includes/class-carousel-block.php:142
+#: includes/class-carousel-block.php:138
 msgid "carousel"
 msgstr ""
 
-#: includes/class-carousel-block.php:143
+#: includes/class-carousel-block.php:139
 msgid "Carousel"
 msgstr ""
 
-#: includes/class-carousel-block.php:152
-#: includes/class-carousel-block.php:464
+#: includes/class-carousel-block.php:148
+#: includes/class-carousel-block.php:457
 msgid "Pause the carousel"
 msgstr ""
 
-#: includes/class-carousel-block.php:161
+#: includes/class-carousel-block.php:157
 msgid "Choose a slide"
 msgstr ""
 
-#: includes/class-carousel-block.php:393
+#: includes/class-carousel-block.php:386
 msgid "Previous slide"
 msgstr ""
 
-#: includes/class-carousel-block.php:395
+#: includes/class-carousel-block.php:388
 msgid "Next slide"
 msgstr ""
 
-#: includes/class-carousel-block.php:459
+#: includes/class-carousel-block.php:452
 msgid "slide"
 msgstr ""
 
 #. translators: %d: slide number.
-#: includes/class-carousel-block.php:461
+#: includes/class-carousel-block.php:454
 #, php-format
 msgid "Go to slide %d"
 msgstr ""
 
 #. translators: 1: slide number, 2: number of slides.
 #. translators: 1: image number, 2: number of images.
-#: includes/class-carousel-block.php:463
-#: includes/class-gallery-block.php:208
+#: includes/class-carousel-block.php:456
+#: includes/class-gallery-block.php:239
 #, php-format
 msgid "%1$d of %2$d"
 msgstr ""
 
-#: includes/class-carousel-block.php:465
+#: includes/class-carousel-block.php:458
 msgid "Play the carousel"
 msgstr ""
 
@@ -150,169 +150,169 @@ msgctxt "opening date, when an exhibition closes in the same year"
 msgid "j F"
 msgstr ""
 
-#: includes/class-exhibitions.php:83
+#: includes/class-exhibitions.php:82
 #: build/exhibition-dates/index.js:1
 msgctxt "exhibition status"
 msgid "Upcoming"
+msgstr ""
+
+#: includes/class-exhibitions.php:83
+#: build/exhibition-dates/index.js:1
+msgctxt "exhibition status"
+msgid "On now"
 msgstr ""
 
 #: includes/class-exhibitions.php:84
 #: build/exhibition-dates/index.js:1
 msgctxt "exhibition status"
-msgid "On now"
-msgstr ""
-
-#: includes/class-exhibitions.php:85
-#: build/exhibition-dates/index.js:1
-msgctxt "exhibition status"
 msgid "Past"
 msgstr ""
 
-#: includes/class-gallery-block.php:178
+#: includes/class-gallery-block.php:191
 msgid "No images to show yet."
 msgstr ""
 
-#: includes/class-gallery-block.php:203
+#: includes/class-gallery-block.php:234
 msgid "Image viewer"
 msgstr ""
 
-#: includes/class-gallery-block.php:204
+#: includes/class-gallery-block.php:235
 msgid "Close"
 msgstr ""
 
-#: includes/class-gallery-block.php:205
+#: includes/class-gallery-block.php:236
 msgid "Previous image"
 msgstr ""
 
-#: includes/class-gallery-block.php:206
+#: includes/class-gallery-block.php:237
 msgid "Next image"
 msgstr ""
 
 #. translators: %s: the site's name for a content type, such as "Works".
-#: includes/class-query-variations.php:62
-#: includes/class-query-variations.php:64
-#: includes/class-query-variations.php:66
+#: includes/class-query-variations.php:59
+#: includes/class-query-variations.php:61
+#: includes/class-query-variations.php:63
 #, php-format
 msgid "Galerio %s"
 msgstr ""
 
 #. translators: %s: the site's name for collections, in lower case, e.g. "exhibitions".
-#: includes/class-query-variations.php:68
+#: includes/class-query-variations.php:65
 #, php-format
 msgid "Galerio current and upcoming %s"
 msgstr ""
 
-#: assets/js/query-rows.js:88
+#: assets/js/query-rows.js:87
 msgid "Rows"
 msgstr ""
 
-#: assets/js/query-rows.js:94
+#: assets/js/query-rows.js:93
 msgid "Rows to show"
 msgstr ""
 
-#: assets/js/query-rows.js:96
+#: assets/js/query-rows.js:95
 msgid "Counted on screen, so phones show fewer items. To load fewer, lower “Items per page”."
 msgstr ""
 
-#: assets/js/query-rows.js:100
+#: assets/js/query-rows.js:99
 msgid "All the items on the page are shown."
 msgstr ""
 
-#: assets/js/query-variations.js:94
+#: assets/js/query-variations.js:92
 msgid "Nothing to show yet."
 msgstr ""
 
-#: assets/js/query-variations.js:109
+#: assets/js/query-variations.js:107
 msgid "A grid of works, newest first, with their creators."
 msgstr ""
 
-#: assets/js/query-variations.js:134
+#: assets/js/query-variations.js:132
 msgid "A grid of creators, A to Z."
 msgstr ""
 
-#: assets/js/query-variations.js:145
+#: assets/js/query-variations.js:143
 msgid "A grid of collections, newest first, with their dates."
 msgstr ""
 
-#: assets/js/query-variations.js:156
+#: assets/js/query-variations.js:154
 msgid "Current and upcoming exhibitions, soonest first. Can be limited to current, upcoming or past."
 msgstr ""
 
-#: assets/js/query-variations.js:201
+#: assets/js/query-variations.js:199
 msgid "On now and upcoming"
 msgstr ""
 
-#: assets/js/query-variations.js:204
+#: assets/js/query-variations.js:202
 msgid "On now"
 msgstr ""
 
-#: assets/js/query-variations.js:205
+#: assets/js/query-variations.js:203
 msgid "Upcoming"
 msgstr ""
 
-#: assets/js/query-variations.js:207
+#: assets/js/query-variations.js:205
 msgid "Past, most recent first"
 msgstr ""
 
-#: assets/js/query-variations.js:236
+#: assets/js/query-variations.js:234
 #: build/exhibition-dates/index.js:5
 msgid "Dates"
 msgstr ""
 
-#: assets/js/query-variations.js:240
-#: assets/js/query-variations.js:302
-#: assets/js/related-query.js:148
+#: assets/js/query-variations.js:238
+#: assets/js/query-variations.js:300
+#: assets/js/related-query.js:146
 #: build/carousel/index.js:1
 msgid "Show"
 msgstr ""
 
-#: assets/js/query-variations.js:244
+#: assets/js/query-variations.js:242
 msgid "The editor shows them all; the site shows only those that match, by today’s date."
 msgstr ""
 
-#: assets/js/query-variations.js:293
+#: assets/js/query-variations.js:291
 msgid "Availability"
 msgstr ""
 
-#: assets/js/query-variations.js:306
+#: assets/js/query-variations.js:304
 msgid "All"
 msgstr ""
 
-#: assets/js/query-variations.js:313
+#: assets/js/query-variations.js:311
 msgid "The editor shows them all; the site shows only those that match."
 msgstr ""
 
-#: assets/js/related-query.js:28
+#: assets/js/related-query.js:26
 #: build/carousel/index.js:1
 msgid "As arranged on the item"
 msgstr ""
 
-#: assets/js/related-query.js:31
+#: assets/js/related-query.js:29
 #: build/carousel/index.js:1
 msgid "Random"
 msgstr ""
 
-#: assets/js/related-query.js:33
+#: assets/js/related-query.js:31
 msgid "Use the Query Loop’s order"
 msgstr ""
 
-#: assets/js/related-query.js:142
+#: assets/js/related-query.js:140
 msgid "Related items"
 msgstr ""
 
-#: assets/js/related-query.js:152
+#: assets/js/related-query.js:150
 msgid "Not related (normal query)"
 msgstr ""
 
-#: assets/js/related-query.js:165
+#: assets/js/related-query.js:163
 msgid "The editor previews recent items; the site shows related ones. With none, the Query Loop is hidden unless its No results block has content."
 msgstr ""
 
-#: assets/js/related-query.js:169
+#: assets/js/related-query.js:167
 msgid "Show the items this item is linked to, such as a creator’s works."
 msgstr ""
 
-#: assets/js/related-query.js:195
+#: assets/js/related-query.js:193
 #: build/carousel/index.js:1
 #: build/gallery/index.js:3
 msgid "Order"
@@ -500,7 +500,7 @@ msgid "Show the excerpt"
 msgstr ""
 
 #: build/carousel/index.js:1
-msgid "Shown for items with a written excerpt."
+msgid "Shown for items with an excerpt."
 msgstr ""
 
 #: build/carousel/index.js:1
@@ -658,6 +658,10 @@ msgid "Wide, 16:9"
 msgstr ""
 
 #: build/gallery/index.js:2
+msgid "Tall, 9:16"
+msgstr ""
+
+#: build/gallery/index.js:2
 msgid "Each image’s own shape"
 msgstr ""
 
@@ -722,11 +726,27 @@ msgid "Masonry (each image’s own shape)"
 msgstr ""
 
 #: build/gallery/index.js:3
+msgid "Tiles (even rows, each image’s own shape)"
+msgstr ""
+
+#: build/gallery/index.js:3
+msgid "Mosaic (large and small images)"
+msgstr ""
+
+#: build/gallery/index.js:3
 msgid "One after another, full width"
 msgstr ""
 
 #: build/gallery/index.js:3
+msgid "Images per row"
+msgstr ""
+
+#: build/gallery/index.js:3
 msgid "Columns"
+msgstr ""
+
+#: build/gallery/index.js:3
+msgid "Approximate. Phones show about two."
 msgstr ""
 
 #: build/gallery/index.js:3
@@ -735,6 +755,14 @@ msgstr ""
 
 #: build/gallery/index.js:3
 msgid "Shape"
+msgstr ""
+
+#: build/gallery/index.js:3
+msgid "Shape of the small images."
+msgstr ""
+
+#: build/gallery/index.js:3
+msgid "Crops images to one shape."
 msgstr ""
 
 #: build/gallery/index.js:3
@@ -859,7 +887,7 @@ msgstr ""
 
 #: build/gallery/block.json
 msgctxt "block description"
-msgid "Shows the images of the current work, collection or other item, or images you choose, as a grid, a masonry wall or one after another, with an optional lightbox."
+msgid "Shows the images of the current work, collection or other item, or images you choose, as a grid, masonry, tiles, a mosaic or one after another, with an optional lightbox."
 msgstr ""
 
 #: build/gallery/block.json
@@ -880,4 +908,14 @@ msgstr ""
 #: build/gallery/block.json
 msgctxt "block keyword"
 msgid "masonry"
+msgstr ""
+
+#: build/gallery/block.json
+msgctxt "block keyword"
+msgid "tiles"
+msgstr ""
+
+#: build/gallery/block.json
+msgctxt "block keyword"
+msgid "mosaic"
 msgstr ""

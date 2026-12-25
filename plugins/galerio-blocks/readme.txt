@@ -4,7 +4,7 @@ Tags: carousel, slider, gallery, exhibition, art
 Requires at least: 6.6
 Tested up to: 7.2
 Requires PHP: 7.4
-Stable tag: 0.5.0-alpha.1
+Stable tag: 0.6.0-alpha.1
 License: GPL-2.0-or-later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -32,9 +32,9 @@ Customisation:
 
 = Gallery =
 
-Shows images as a cropped grid, a masonry layout or full-width images in sequence. Images come from the current item, through Galerio Core, or are chosen in the block. Order is as saved, random, or automatic, which follows a collection's "Shuffle images" setting. Captions can include the title.
+Shows images as a cropped grid, masonry, tiles (rows of equal height, uncropped), a mosaic of large and small images, or full-width images in sequence. Images come from the current item, through Galerio Core, or are chosen in the block. Order is as saved, random, or automatic, which follows a collection's "Shuffle images" setting. Captions can include the title.
 
-Block spacing sets the space between images, and the corner radius applies to the images. Both can be set for all galleries under Styles. Grid and full-width images can be cropped to one shape.
+Block spacing sets the space between images, and the corner radius applies to the images. Both can be set for all galleries under Styles. Grid, mosaic and full-width images can be cropped to a chosen shape.
 
 Images open in a lightbox with buttons, arrow keys and swiping. Without JavaScript, they link to the full-size file.
 
@@ -60,6 +60,9 @@ Names follow the site's names for its content types.
 Galerio is in alpha. Breaking changes are possible.
 
 == Changelog ==
+
+= 0.6.0-alpha.1 =
+* Gallery: two new layouts. Tiles shows uncropped images in rows of equal height. Mosaic mixes large and small images.
 
 = 0.5.0-alpha.1 =
 * Gallery: settings for the space between images (Block spacing) and the images' corner radius, per block or for all galleries under Styles.

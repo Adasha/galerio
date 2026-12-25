@@ -65,7 +65,7 @@ const RATIOS = [
 /**
  * Default shape of the layouts that can crop.
  */
-const CROPPED = { grid: '1', linear: 'auto' };
+const CROPPED = { grid: '1', mosaic: '1', linear: 'auto' };
 
 /**
  * Attributes for the preview. Of the block supports, only spacing and radius are
@@ -105,6 +105,10 @@ export default function Edit( { attributes, setAttributes, context } ) {
 	} = attributes;
 	const blockProps = useBlockProps();
 	const chosen = source === 'media';
+	const tiles = layout === 'tiles';
+	const mosaic = layout === 'mosaic';
+	const minColumns = tiles || mosaic ? 2 : 1;
+	const shape = aspectRatio || CROPPED[ layout ];
 	const onSelect = ( media ) =>
 		setAttributes( { ids: media.map( ( item ) => item.id ) } );
 
@@ -231,6 +235,20 @@ export default function Edit( { attributes, setAttributes, context } ) {
 							},
 							{
 								label: __(
+									'Tiles (even rows, each image’s own shape)',
+									'galerio-blocks'
+								),
+								value: 'tiles',
+							},
+							{
+								label: __(
+									'Mosaic (large and small images)',
+									'galerio-blocks'
+								),
+								value: 'mosaic',
+							},
+							{
+								label: __(
 									'One after another, full width',
 									'galerio-blocks'
 								),
@@ -245,16 +263,27 @@ export default function Edit( { attributes, setAttributes, context } ) {
 						<RangeControl
 							__next40pxDefaultSize
 							__nextHasNoMarginBottom
-							label={ __( 'Columns', 'galerio-blocks' ) }
-							help={ __(
-								'Phones show two at most.',
-								'galerio-blocks'
-							) }
-							value={ columns }
+							label={
+								tiles
+									? __( 'Images per row', 'galerio-blocks' )
+									: __( 'Columns', 'galerio-blocks' )
+							}
+							help={
+								tiles
+									? __(
+											'Approximate. Phones show about two.',
+											'galerio-blocks'
+										)
+									: __(
+											'Phones show two at most.',
+											'galerio-blocks'
+										)
+							}
+							value={ Math.max( columns, minColumns ) }
 							onChange={ ( value ) =>
 								setAttributes( { columns: value } )
 							}
-							min={ 1 }
+							min={ minColumns }
 							max={ 8 }
 						/>
 					) }
@@ -263,12 +292,29 @@ export default function Edit( { attributes, setAttributes, context } ) {
 							__next40pxDefaultSize
 							__nextHasNoMarginBottom
 							label={ __( 'Shape', 'galerio-blocks' ) }
-							help={ __(
-								'Crops images to one shape.',
-								'galerio-blocks'
-							) }
-							value={ aspectRatio || CROPPED[ layout ] }
-							options={ RATIOS }
+							help={
+								mosaic
+									? __(
+											'Shape of the small images.',
+											'galerio-blocks'
+										)
+									: __(
+											'Crops images to one shape.',
+											'galerio-blocks'
+										)
+							}
+							value={
+								mosaic && shape === 'auto'
+									? CROPPED.mosaic
+									: shape
+							}
+							options={
+								mosaic
+									? RATIOS.filter(
+											( { value } ) => value !== 'auto'
+										)
+									: RATIOS
+							}
 							onChange={ ( value ) =>
 								setAttributes( { aspectRatio: value } )
 							}

@@ -141,6 +141,47 @@ test.describe( 'Gallery block', () => {
 		await expect( block ).toHaveCSS( 'border-radius', '0px' );
 	} );
 
+	test( 'previews tiles and mosaics', async ( {
+		admin,
+		editor,
+		page: browser,
+	} ) => {
+		await admin.editPost( page.id );
+		const block = editor.canvas.locator( '[data-type="galerio/gallery"]' );
+		const links = block.locator( '.wp-block-galerio-gallery__link' );
+		await expect( links ).toHaveCount( 3 );
+		await editor.selectBlocks( block );
+		await editor.openDocumentSettingsSidebar();
+
+		const layout = browser.getByRole( 'combobox', { name: 'Layout' } );
+		const shape = browser.getByRole( 'combobox', { name: 'Shape' } );
+		const box = ( index ) => links.nth( index ).boundingBox();
+
+		// One row of equal heights, filling the width.
+		await layout.selectOption( 'tiles' );
+		await expect( shape ).toBeHidden();
+		await expect( block.locator( '.is-layout-tiles' ) ).toBeVisible();
+		const row = [ await box( 0 ), await box( 1 ), await box( 2 ) ];
+		const { x, width } = await block.boundingBox();
+		expect( Math.abs( row[ 0 ].height - row[ 2 ].height ) ).toBeLessThan(
+			1
+		);
+		expect( row[ 2 ].y ).toBe( row[ 0 ].y );
+		expect(
+			Math.abs( row[ 2 ].x + row[ 2 ].width - x - width )
+		).toBeLessThan( 1 );
+
+		// A large image with two small ones beside it.
+		await layout.selectOption( 'mosaic' );
+		await expect( shape ).toHaveValue( '1' );
+		await expect( block.locator( '.is-layout-mosaic' ) ).toBeVisible();
+		const large = await box( 0 );
+		const small = await box( 1 );
+		expect( large.width ).toBeGreaterThan( small.width * 2 );
+		expect( ( await box( 2 ) ).x ).toBe( small.x );
+		expect( small.x ).toBeGreaterThan( large.x + large.width );
+	} );
+
 	test( 'opens images in a lightbox and moves between them', async ( {
 		page: browser,
 	} ) => {
