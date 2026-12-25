@@ -79,8 +79,20 @@ test.describe( 'Gallery block', () => {
 		await admin.editPost( collection.id );
 		await editor.insertBlock( { name: 'galerio/gallery' } );
 		expect( await options() ).toEqual( [
-			'This item’s images',
+			'Images and works',
 			'Images',
+			'Images chosen here',
+		] );
+
+		// For works, the field would repeat the first option.
+		const [ work ] = await requestUtils.rest( {
+			path: '/wp/v2/galerio_work',
+			params: { per_page: 1, context: 'edit' },
+		} );
+		await admin.editPost( work.id );
+		await editor.insertBlock( { name: 'galerio/gallery' } );
+		expect( await options() ).toEqual( [
+			'This item’s images',
 			'Images chosen here',
 		] );
 

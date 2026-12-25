@@ -99,6 +99,49 @@ class Test_Gallery_Block extends Galerio_TestCase {
 	}
 
 	/**
+	 * A collection's gallery adds the definitive image of each published work, or
+	 * its featured image, once each. The Images field alone leaves works out.
+	 */
+	public function test_collection_works() {
+		$image = function () {
+			return self::factory()->attachment->create_upload_object( DIR_TESTDATA . '/images/canola.jpg' );
+		};
+		$work  = function ( $status = 'publish' ) {
+			return self::factory()->post->create(
+				array(
+					'post_type'   => 'galerio_work',
+					'post_status' => $status,
+				)
+			);
+		};
+
+		$definitive = $image();
+		$featured   = $image();
+		$both       = $work();
+		$only       = $work();
+		$repeated   = $work();
+		$draft      = $work( 'draft' );
+		$field      = galerio_fields()->get( 'work.definitive_image' );
+
+		galerio_fields()->save( $field, $both, $definitive );
+		set_post_thumbnail( $both, $image() );
+		set_post_thumbnail( $only, $featured );
+		set_post_thumbnail( $repeated, $this->images[0] );
+		set_post_thumbnail( $draft, $image() );
+		galerio_fields()->save( galerio_fields()->get( 'collection.works' ), $this->collection, array( $only, $both, $repeated, $work(), $draft ) );
+
+		$attributes = array(
+			'source' => 'field',
+			'field'  => '',
+			'order'  => 'saved',
+		);
+		$this->assertSame( array_merge( $this->images, array( $featured, $definitive ) ), Gallery_Block::image_ids( $attributes, $this->collection ) );
+
+		$attributes['field'] = 'collection.images';
+		$this->assertSame( $this->images, Gallery_Block::image_ids( $attributes, $this->collection ) );
+	}
+
+	/**
 	 * Selected images keep their order. Non-images are dropped.
 	 */
 	public function test_chosen_images() {
