@@ -76,6 +76,68 @@ $block: ".wp-block-galerio-gallery";
 	break-inside: avoid;
 }
 
+/*
+ * Tiles: rows of uncropped images with equal heights. Shares of the row come
+ * from Gallery_Layouts. The subtracted fraction allows for rounding, which
+ * would wrap the last image.
+ */
+#{$block}.is-layout-tiles #{$block}__items {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: flex-start;
+	gap: var(--galerio-gallery-gap);
+}
+
+#{$block}.is-layout-tiles #{$block}__item {
+	--share: var(--galerio-tile-share);
+	--gaps: calc(var(--galerio-tile-count) - 1);
+
+	flex: 0 0 calc((100% - var(--galerio-gallery-gap) * var(--gaps)) * var(--share) - 0.1px);
+	min-width: 0;
+}
+
+#{$block}.is-layout-tiles #{$block}__image {
+	aspect-ratio: var(--galerio-tile-ratio);
+	object-fit: cover;
+}
+
+/*
+ * Mosaic: a grid where images span columns and rows, from Gallery_Layouts.
+ * Images fill the height left by captions, so tiles stay aligned.
+ */
+#{$block}.is-layout-mosaic #{$block}__items {
+	display: grid;
+	grid-template-columns: repeat(var(--galerio-gallery-columns, 3), minmax(0, 1fr));
+	gap: var(--galerio-gallery-gap);
+}
+
+#{$block}.is-layout-mosaic #{$block}__item {
+	--columns: var(--galerio-tile-columns);
+	--rows: var(--galerio-tile-rows);
+
+	grid-column: span var(--columns);
+	grid-row: span var(--rows);
+}
+
+#{$block}.is-layout-mosaic #{$block}__figure {
+	display: flex;
+	flex-direction: column;
+	height: 100%;
+}
+
+#{$block}.is-layout-mosaic #{$block}__link {
+	position: relative;
+	flex: 1 0 auto;
+	aspect-ratio: calc(var(--columns) / var(--rows) * var(--galerio-gallery-ratio, 1));
+}
+
+#{$block}.is-layout-mosaic #{$block}__image {
+	position: absolute;
+	inset: 0;
+	height: 100%;
+	aspect-ratio: auto;
+}
+
 /* Linear: full-width images in a single column. */
 #{$block}.is-layout-linear #{$block}__items {
 	display: grid;
@@ -93,6 +155,20 @@ $block: ".wp-block-galerio-gallery";
 
 	#{$block}.is-layout-masonry #{$block}__items {
 		column-count: min(2, var(--galerio-gallery-columns, 3));
+	}
+
+	#{$block}.is-layout-tiles #{$block}__item {
+		--share: var(--galerio-tile-share-small);
+		--gaps: calc(var(--galerio-tile-count-small) - 1);
+	}
+
+	#{$block}.is-layout-mosaic #{$block}__items {
+		grid-template-columns: repeat(2, minmax(0, 1fr));
+	}
+
+	#{$block}.is-layout-mosaic #{$block}__item {
+		--columns: var(--galerio-tile-columns-small);
+		--rows: var(--galerio-tile-rows-small);
 	}
 }
 

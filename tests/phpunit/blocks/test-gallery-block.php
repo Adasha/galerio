@@ -193,6 +193,41 @@ class Test_Gallery_Block extends Galerio_TestCase {
 	}
 
 	/**
+	 * Tiles keep each image's shape and get a share of their row.
+	 */
+	public function test_tiles() {
+		$html = $this->render(
+			array(
+				'layout'      => 'tiles',
+				'aspectRatio' => '16/9',
+			)
+		);
+
+		$this->assertStringContainsString( 'is-layout-tiles', $html );
+		$this->assertStringNotContainsString( 'is-cropped', $html );
+		$this->assertSame( 3, substr_count( $html, 'style="--galerio-tile-ratio:1.33333;--galerio-tile-share:0.33333;--galerio-tile-count:3;' ) );
+		$this->assertStringContainsString( '(max-width: 781px) 50vw, 34vw', $html );
+	}
+
+	/**
+	 * Mosaics span columns and rows, and always crop.
+	 */
+	public function test_mosaic() {
+		$html = $this->render(
+			array(
+				'layout'      => 'mosaic',
+				'aspectRatio' => 'auto',
+				'columns'     => 1,
+			)
+		);
+
+		$this->assertStringContainsString( 'is-layout-mosaic is-cropped', $html );
+		$this->assertStringContainsString( '--galerio-gallery-columns:2;--galerio-gallery-ratio:1"', $html );
+		$this->assertSame( 1, substr_count( $html, '--galerio-tile-columns:2;--galerio-tile-rows:2;' ) );
+		$this->assertSame( 2, substr_count( $html, '--galerio-tile-columns:1;--galerio-tile-rows:1;' ) );
+	}
+
+	/**
 	 * Render with block spacing and a corner radius.
 	 *
 	 * @param mixed $gap    Block spacing.

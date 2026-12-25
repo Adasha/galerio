@@ -15,8 +15,8 @@ defined( 'ABSPATH' ) || exit;
  * Registers and renders the `galerio/gallery` block.
  *
  * Images come from an image-list field of the current item, read through Galerio
- * Core, or from a selection in the block. Layouts are grid, masonry and linear,
- * with captions and a lightbox. Images link to the full-size file, so JavaScript
+ * Core, or from a selection in the block. Layouts are grid, masonry, tiles,
+ * mosaic and linear, with captions and a lightbox. Images link to the full-size file, so JavaScript
  * is optional.
  */
 final class Gallery_Block {
@@ -27,10 +27,16 @@ final class Gallery_Block {
 	const RATIOS = array( 'auto', '1', '4/3', '3/4', '3/2', '2/3', '16/9', '9/16' );
 
 	/**
+	 * Layouts.
+	 */
+	const LAYOUTS = array( 'grid', 'masonry', 'tiles', 'mosaic', 'linear' );
+
+	/**
 	 * Layouts that can crop, with their default aspect ratio.
 	 */
 	const CROPPED = array(
 		'grid'   => '1',
+		'mosaic' => '1',
 		'linear' => 'auto',
 	);
 
@@ -185,8 +191,8 @@ final class Gallery_Block {
 			return self::in_editor() ? '<p>' . esc_html__( 'No images to show yet.', 'galerio-blocks' ) . '</p>' : '';
 		}
 
-		$layout  = in_array( $attributes['layout'], array( 'grid', 'masonry', 'linear' ), true ) ? $attributes['layout'] : 'grid';
-		$columns = 'linear' === $layout ? 1 : max( 1, min( 8, (int) $attributes['columns'] ) );
+		$layout  = in_array( $attributes['layout'], self::LAYOUTS, true ) ? $attributes['layout'] : 'grid';
+		$columns = 'linear' === $layout ? 1 : max( self::min_columns( $layout ), min( 8, (int) $attributes['columns'] ) );
 		$ratio   = self::ratio( $attributes['aspectRatio'], $layout );
 		$gap     = self::gap( $attributes );
 		$radius  = self::radius( $attributes );
@@ -213,8 +219,8 @@ final class Gallery_Block {
 		}
 
 		$items = '';
-		foreach ( $ids as $id ) {
-			$items .= self::item( $id, $columns, $attributes );
+		foreach ( self::arrange( $ids, $layout, $columns ) as $id => $place ) {
+			$items .= self::item( $id, $place, $attributes );
 		}
 
 		$wrapper = get_block_wrapper_attributes(
@@ -242,6 +248,113 @@ final class Gallery_Block {
 	}
 
 	/**
+	 * Fewest columns a layout works with.
+	 *
+	 * @param string $layout Layout.
+	 * @return int
+	 */
+	private static function min_columns( $layout ) {
+		return in_array( $layout, array( 'tiles', 'mosaic' ), true ) ? 2 : 1;
+	}
+
+	/**
+	 * Each image's place in the layout. Tiles and mosaics have a second
+	 * arrangement for phones, with two columns.
+	 *
+	 * @param int[]  $ids     Attachment IDs.
+	 * @param string $layout  Layout.
+	 * @param int    $columns Columns.
+	 * @return array[] Keyed by attachment ID: `style` (inline CSS) and `sizes` (the
+	 *                 image's `sizes` attribute).
+	 */
+	private static function arrange( $ids, $layout, $columns ) {
+		$places = array();
+
+		if ( 'tiles' === $layout ) {
+			$ratios = array_map( array( __CLASS__, 'image_ratio' ), $ids );
+			$wide   = Gallery_Layouts::tiles( $ratios, $columns );
+			$small  = Gallery_Layouts::tiles( $ratios, 2 );
+
+			foreach ( $ids as $i => $id ) {
+				$places[ $id ] = array(
+					'style' => sprintf(
+						'--galerio-tile-ratio:%s;--galerio-tile-share:%s;--galerio-tile-count:%d;--galerio-tile-share-small:%s;--galerio-tile-count-small:%d',
+						self::number( $ratios[ $i ] ),
+						self::number( $wide[ $i ]['share'] ),
+						$wide[ $i ]['count'],
+						self::number( $small[ $i ]['share'] ),
+						$small[ $i ]['count']
+					),
+					'sizes' => self::sizes( $wide[ $i ]['share'], $small[ $i ]['share'] ),
+				);
+			}
+
+			return $places;
+		}
+
+		if ( 'mosaic' === $layout ) {
+			$wide  = Gallery_Layouts::mosaic( count( $ids ), $columns );
+			$small = Gallery_Layouts::mosaic( count( $ids ), 2 );
+
+			foreach ( $ids as $i => $id ) {
+				$places[ $id ] = array(
+					'style' => sprintf(
+						'--galerio-tile-columns:%d;--galerio-tile-rows:%d;--galerio-tile-columns-small:%d;--galerio-tile-rows-small:%d',
+						$wide[ $i ]['columns'],
+						$wide[ $i ]['rows'],
+						$small[ $i ]['columns'],
+						$small[ $i ]['rows']
+					),
+					'sizes' => self::sizes( $wide[ $i ]['columns'] / $columns, $small[ $i ]['columns'] / 2 ),
+				);
+			}
+
+			return $places;
+		}
+
+		return array_fill_keys(
+			$ids,
+			array(
+				'style' => '',
+				'sizes' => 1 === $columns ? '100vw' : self::sizes( 1 / $columns, 0.5 ),
+			)
+		);
+	}
+
+	/**
+	 * An image's width divided by its height.
+	 *
+	 * @param int $id Attachment ID.
+	 * @return float 1 if unknown.
+	 */
+	private static function image_ratio( $id ) {
+		$image = wp_get_attachment_image_src( $id, 'full' );
+
+		return $image && $image[1] && $image[2] ? $image[1] / $image[2] : 1.0;
+	}
+
+	/**
+	 * A number for CSS, rounded down so that shares don't exceed a full row.
+	 *
+	 * @param float $number Number.
+	 * @return string
+	 */
+	private static function number( $number ) {
+		return number_format( floor( $number * 100000 ) / 100000, 5, '.', '' );
+	}
+
+	/**
+	 * An image's `sizes` attribute.
+	 *
+	 * @param float $wide  Fraction of the width it takes up.
+	 * @param float $small The same, on phones.
+	 * @return string
+	 */
+	private static function sizes( $wide, $small ) {
+		return sprintf( '(max-width: 781px) %dvw, %dvw', ceil( 100 * $small ), ceil( 100 * $wide ) );
+	}
+
+	/**
 	 * Aspect ratio that images are cropped to.
 	 *
 	 * @param string $ratio  Selected ratio, or empty for the layout's default.
@@ -253,7 +366,12 @@ final class Gallery_Block {
 			return 'auto';
 		}
 
-		return in_array( $ratio, self::RATIOS, true ) ? $ratio : self::CROPPED[ $layout ];
+		// A mosaic's images always fill their tiles.
+		if ( ! in_array( $ratio, self::RATIOS, true ) || ( 'mosaic' === $layout && 'auto' === $ratio ) ) {
+			return self::CROPPED[ $layout ];
+		}
+
+		return $ratio;
 	}
 
 	/**
@@ -328,18 +446,18 @@ final class Gallery_Block {
 	 * Render an image.
 	 *
 	 * @param int   $id         Attachment ID.
-	 * @param int   $columns    Columns in view.
+	 * @param array $place      Place in the layout, from arrange().
 	 * @param array $attributes Block attributes.
 	 * @return string
 	 */
-	private static function item( $id, $columns, $attributes ) {
+	private static function item( $id, $place, $attributes ) {
 		$image = wp_get_attachment_image(
 			$id,
 			$attributes['imageSize'],
 			false,
 			array(
 				'class' => 'wp-block-galerio-gallery__image',
-				'sizes' => 1 === $columns ? '100vw' : sprintf( '(max-width: 781px) 50vw, %dvw', ceil( 100 / $columns ) ),
+				'sizes' => $place['sizes'],
 			)
 		);
 
@@ -361,9 +479,10 @@ final class Gallery_Block {
 		}
 
 		return sprintf(
-			'<li class="wp-block-galerio-gallery__item"><figure class="wp-block-galerio-gallery__figure">%1$s%2$s</figure></li>',
+			'<li class="wp-block-galerio-gallery__item"%3$s><figure class="wp-block-galerio-gallery__figure">%1$s%2$s</figure></li>',
 			$image,
-			$caption ? '<figcaption class="wp-block-galerio-gallery__caption">' . $caption . '</figcaption>' : ''
+			$caption ? '<figcaption class="wp-block-galerio-gallery__caption">' . $caption . '</figcaption>' : '',
+			$place['style'] ? ' style="' . esc_attr( $place['style'] ) . '"' : ''
 		);
 	}
 
