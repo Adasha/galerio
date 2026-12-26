@@ -83,14 +83,14 @@ final class Query_Variations {
 	}
 
 	/**
-	 * The theme's card template parts for the variations' types, e.g. card-work.
+	 * The theme's card template parts for Galerio's types, e.g. card-work.
 	 *
 	 * @return array Post type => part slug, for types that have one.
 	 */
 	public static function cards() {
 		$cards = array();
 
-		foreach ( array( 'galerio_work', 'galerio_profile', 'galerio_collection' ) as $post_type ) {
+		foreach ( array( 'galerio_work', 'galerio_profile', 'galerio_collection', 'galerio_article' ) as $post_type ) {
 			$slug = 'card-' . substr( $post_type, strlen( 'galerio_' ) );
 
 			if ( get_block_template( get_stylesheet() . '//' . $slug, 'wp_template_part' ) ) {

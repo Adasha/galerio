@@ -94,17 +94,52 @@ test.describe( 'Carousel transforms', () => {
 			attributes: { slug: 'card-collection' },
 		} );
 
-		// Manually selected items have no Query Loop equivalent.
-		const offered = await page.evaluate( () => {
-			const block = window.wp.blocks.createBlock( 'galerio/carousel', {
-				source: 'query',
-				postIds: [ 1, 2 ],
-			} );
-			return window.wp.blocks
-				.getPossibleBlockTransformations( [ block ] )
-				.map( ( type ) => type.name );
+		// Chosen items and mixed types have no Query Loop equivalent.
+		const offered = await page.evaluate( () =>
+			[
+				{ postTypes: [ 'galerio_work' ] },
+				{ postIds: [ 1, 2 ] },
+				{ postTypes: [ 'galerio_work', 'galerio_article' ] },
+			].map( ( attributes ) =>
+				window.wp.blocks
+					.getPossibleBlockTransformations( [
+						window.wp.blocks.createBlock(
+							'galerio/carousel',
+							attributes
+						),
+					] )
+					.some( ( type ) => type.name === 'core/query' )
+			)
+		);
+		expect( offered ).toEqual( [ true, false, false ] );
+	} );
+
+	test( 'a type’s dates and terms are kept in the Query Loop', async ( {
+		editor,
+	} ) => {
+		await editor.insertBlock( {
+			name: 'galerio/carousel',
+			attributes: {
+				postTypes: [ 'galerio_collection' ],
+				filters: {
+					galerio_collection: {
+						dates: 'current',
+						taxonomy: 'galerio_collection_category',
+						terms: [ 7 ],
+					},
+				},
+			},
 		} );
-		expect( offered ).not.toContain( 'core/query' );
+		await editor.transformBlockTo( 'core/query' );
+
+		const [ loop ] = await editor.getBlocks();
+		expect( loop.attributes ).toMatchObject( {
+			namespace: 'galerio/exhibitions',
+			query: {
+				galerioStatus: 'current',
+				taxQuery: { include: { galerio_collection_category: [ 7 ] } },
+			},
+		} );
 	} );
 
 	test( 'the carousel made from a Query Loop shows its items as slides', async ( {

@@ -8,8 +8,8 @@ msgstr ""
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "MIME-Version: 1.0\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
-"POT-Creation-Date: 2026-12-26T20:38:06+00:00\n"
-"Project-Id-Version: Galerio Blocks 0.6.4-alpha.1\n"
+"POT-Creation-Date: 2026-12-26T22:01:47+00:00\n"
+"Project-Id-Version: Galerio Blocks 0.7.0-alpha.1\n"
 "Report-Msgid-Bugs-To: https://wordpress.org/support/plugin/galerio-blocks\n"
 "X-Domain: galerio-blocks\n"
 "X-Generator: WP-CLI 3.0.1\n"
@@ -40,67 +40,67 @@ msgid "https://adasha.com"
 msgstr ""
 
 #: includes/class-carousel-block.php:75
-#: build/carousel/index.js:1
+#: build/carousel/index.js:4
 msgid "Slide"
 msgstr ""
 
 #: includes/class-carousel-block.php:79
-#: build/carousel/index.js:1
+#: build/carousel/index.js:4
 msgid "Fade"
 msgstr ""
 
-#: includes/class-carousel-block.php:121
+#: includes/class-carousel-block.php:122
 msgid "The related items show here when the item has some."
 msgstr ""
 
-#: includes/class-carousel-block.php:122
-msgid "No items to show yet. Choose another content type or other terms."
-msgstr ""
-
-#: includes/class-carousel-block.php:138
-msgid "carousel"
+#: includes/class-carousel-block.php:123
+msgid "No items to show yet. Choose other content types or change their filters."
 msgstr ""
 
 #: includes/class-carousel-block.php:139
+msgid "carousel"
+msgstr ""
+
+#: includes/class-carousel-block.php:140
 msgid "Carousel"
 msgstr ""
 
-#: includes/class-carousel-block.php:148
-#: includes/class-carousel-block.php:457
+#: includes/class-carousel-block.php:149
+#: includes/class-carousel-block.php:633
 msgid "Pause the carousel"
 msgstr ""
 
-#: includes/class-carousel-block.php:157
+#: includes/class-carousel-block.php:158
 msgid "Choose a slide"
 msgstr ""
 
-#: includes/class-carousel-block.php:386
+#: includes/class-carousel-block.php:562
 msgid "Previous slide"
 msgstr ""
 
-#: includes/class-carousel-block.php:388
+#: includes/class-carousel-block.php:564
 msgid "Next slide"
 msgstr ""
 
-#: includes/class-carousel-block.php:452
+#: includes/class-carousel-block.php:628
 msgid "slide"
 msgstr ""
 
 #. translators: %d: slide number.
-#: includes/class-carousel-block.php:454
+#: includes/class-carousel-block.php:630
 #, php-format
 msgid "Go to slide %d"
 msgstr ""
 
 #. translators: 1: slide number, 2: number of slides.
 #. translators: 1: image number, 2: number of images.
-#: includes/class-carousel-block.php:456
+#: includes/class-carousel-block.php:632
 #: includes/class-gallery-block.php:295
 #, php-format
 msgid "%1$d of %2$d"
 msgstr ""
 
-#: includes/class-carousel-block.php:458
+#: includes/class-carousel-block.php:634
 msgid "Play the carousel"
 msgstr ""
 
@@ -259,14 +259,17 @@ msgid "Current and upcoming exhibitions, soonest first. Can be limited to curren
 msgstr ""
 
 #: assets/js/query-variations.js:199
+#: build/carousel/index.js:1
 msgid "On now and upcoming"
 msgstr ""
 
 #: assets/js/query-variations.js:202
+#: build/carousel/index.js:1
 msgid "On now"
 msgstr ""
 
 #: assets/js/query-variations.js:203
+#: build/carousel/index.js:1
 msgid "Upcoming"
 msgstr ""
 
@@ -275,6 +278,7 @@ msgid "Past, most recent first"
 msgstr ""
 
 #: assets/js/query-variations.js:234
+#: build/carousel/index.js:2
 #: build/exhibition-dates/index.js:5
 msgid "Dates"
 msgstr ""
@@ -282,7 +286,7 @@ msgstr ""
 #: assets/js/query-variations.js:238
 #: assets/js/query-variations.js:300
 #: assets/js/related-query.js:146
-#: build/carousel/index.js:1
+#: build/carousel/index.js:4
 msgid "Show"
 msgstr ""
 
@@ -333,45 +337,9 @@ msgid "Show the items this item is linked to, such as a creator’s works."
 msgstr ""
 
 #: assets/js/related-query.js:193
-#: build/carousel/index.js:1
+#: build/carousel/index.js:4
 #: build/gallery/index.js:3
 msgid "Order"
-msgstr ""
-
-#: build/carousel/index.js:1
-msgid "Top left"
-msgstr ""
-
-#: build/carousel/index.js:1
-msgid "Top centre"
-msgstr ""
-
-#: build/carousel/index.js:1
-msgid "Top right"
-msgstr ""
-
-#: build/carousel/index.js:1
-msgid "Middle left"
-msgstr ""
-
-#: build/carousel/index.js:1
-msgid "Middle"
-msgstr ""
-
-#: build/carousel/index.js:1
-msgid "Middle right"
-msgstr ""
-
-#: build/carousel/index.js:1
-msgid "Bottom left"
-msgstr ""
-
-#: build/carousel/index.js:1
-msgid "Bottom centre"
-msgstr ""
-
-#: build/carousel/index.js:1
-msgid "Bottom right"
 msgstr ""
 
 #: build/carousel/index.js:1
@@ -399,232 +367,299 @@ msgid "Page order"
 msgstr ""
 
 #: build/carousel/index.js:1
-msgid "Items"
+msgid "Opening date, earliest first"
 msgstr ""
 
 #: build/carousel/index.js:1
-msgid "Latest or chosen items"
+msgid "Opening date, latest first"
 msgstr ""
 
 #: build/carousel/index.js:1
-msgid "The items this item is linked to. The carousel is hidden when there are none."
-msgstr ""
-
-#: build/carousel/index.js:1
-msgid "Most items"
-msgstr ""
-
-#: build/carousel/index.js:1
-msgid "Content type"
-msgstr ""
-
-#: build/carousel/index.js:1
-msgid "Chosen items"
-msgstr ""
-
-#: build/carousel/index.js:1
-msgid "Leave empty for the latest items. Chosen items replace the settings below and keep their order."
-msgstr ""
-
-#: build/carousel/index.js:1
-msgid "Number of items"
-msgstr ""
-
-#: build/carousel/index.js:1
-msgid "Only items in"
-msgstr ""
-
-#: build/carousel/index.js:1
-msgctxt "taxonomy"
+msgctxt "dates"
 msgid "Any"
 msgstr ""
 
 #: build/carousel/index.js:1
+msgid "Past"
+msgstr ""
+
+#. translators: 1: item's title, 2: its content type, such as "Work".
+#. translators: 1: field, such as "Images", 2: content type, such as "Works".
+#: build/carousel/index.js:2
+#: build/gallery/index.js:2
+#, js-format
+msgid "%1$s (%2$s)"
+msgstr ""
+
+#: build/carousel/index.js:2
+#: build/carousel/index.js:4
+msgid "Chosen items"
+msgstr ""
+
+#: build/carousel/index.js:2
+msgid "Shown in this order."
+msgstr ""
+
+#: build/carousel/index.js:2
+msgid "Until you choose some, the latest items are shown."
+msgstr ""
+
+#: build/carousel/index.js:2
+msgid "Only in"
+msgstr ""
+
+#: build/carousel/index.js:2
+msgctxt "taxonomy"
+msgid "Any"
+msgstr ""
+
+#: build/carousel/index.js:2
 msgid "Terms"
 msgstr ""
 
-#: build/carousel/index.js:1
-msgid "Source"
+#. translators: %s: content type, such as "Works".
+#: build/carousel/index.js:3
+#, js-format
+msgid "Remove filter: %s"
 msgstr ""
 
-#: build/carousel/index.js:1
-msgid "Slides come from"
+#. translators: %s: content type, such as "Works".
+#: build/carousel/index.js:4
+#, js-format
+msgid "Filter: %s"
 msgstr ""
 
-#: build/carousel/index.js:1
-msgid "Items with their images"
+#: build/carousel/index.js:4
+msgid "Remove filter"
 msgstr ""
 
-#: build/carousel/index.js:1
-msgid "A Query Loop"
+#: build/carousel/index.js:4
+msgctxt "verb"
+msgid "Filter"
 msgstr ""
 
-#: build/carousel/index.js:1
-msgid "Each item of the Query Loop inside becomes a slide, laid out by the loop’s own template."
+#: build/carousel/index.js:4
+msgid "Items"
 msgstr ""
 
-#: build/carousel/index.js:1
-msgid "Each item is a slide: its featured image, with its title and a button over it."
+#: build/carousel/index.js:4
+msgid "Latest items"
 msgstr ""
 
-#: build/carousel/index.js:1
+#: build/carousel/index.js:4
+msgid "The items this item is linked to. The carousel is hidden when there are none."
+msgstr ""
+
+#: build/carousel/index.js:4
+msgid "Content types"
+msgstr ""
+
+#: build/carousel/index.js:4
+msgid "Most items"
+msgstr ""
+
+#: build/carousel/index.js:4
+msgid "Number of items"
+msgstr ""
+
+#: build/carousel/index.js:4
+msgid "Top left"
+msgstr ""
+
+#: build/carousel/index.js:4
+msgid "Top centre"
+msgstr ""
+
+#: build/carousel/index.js:4
+msgid "Top right"
+msgstr ""
+
+#: build/carousel/index.js:4
+msgid "Middle left"
+msgstr ""
+
+#: build/carousel/index.js:4
+msgid "Middle"
+msgstr ""
+
+#: build/carousel/index.js:4
+msgid "Middle right"
+msgstr ""
+
+#: build/carousel/index.js:4
+msgid "Bottom left"
+msgstr ""
+
+#: build/carousel/index.js:4
+msgid "Bottom centre"
+msgstr ""
+
+#: build/carousel/index.js:4
+msgid "Bottom right"
+msgstr ""
+
+#: build/carousel/index.js:4
 msgid "Slides"
 msgstr ""
 
-#: build/carousel/index.js:1
+#: build/carousel/index.js:4
 msgid "Height"
 msgstr ""
 
-#: build/carousel/index.js:1
+#: build/carousel/index.js:4
 msgid "For example 70vh (70% of the window’s height), 500px or 30rem."
 msgstr ""
 
-#: build/carousel/index.js:1
+#: build/carousel/index.js:4
 msgid "Slide design"
 msgstr ""
 
-#: build/carousel/index.js:1
+#: build/carousel/index.js:4
 msgid "Draws each slide. Editing it in the Site Editor changes every place using it."
 msgstr ""
 
-#: build/carousel/index.js:1
+#: build/carousel/index.js:4
 msgid "Built-in: image and caption"
 msgstr ""
 
-#: build/carousel/index.js:1
+#: build/carousel/index.js:4
 msgid "Caption position"
 msgstr ""
 
-#: build/carousel/index.js:1
+#: build/carousel/index.js:4
 msgid "Image"
 msgstr ""
 
-#: build/carousel/index.js:1
+#: build/carousel/index.js:4
 msgid "Fill the slide (may crop)"
 msgstr ""
 
-#: build/carousel/index.js:1
+#: build/carousel/index.js:4
 msgid "Show it whole"
 msgstr ""
 
-#: build/carousel/index.js:1
+#: build/carousel/index.js:4
 msgid "Show the title"
 msgstr ""
 
-#: build/carousel/index.js:1
+#: build/carousel/index.js:4
 msgid "Title heading level"
 msgstr ""
 
-#: build/carousel/index.js:1
+#: build/carousel/index.js:4
 msgid "Show the excerpt"
 msgstr ""
 
-#: build/carousel/index.js:1
+#: build/carousel/index.js:4
 msgid "Shown for items with an excerpt."
 msgstr ""
 
-#: build/carousel/index.js:1
+#: build/carousel/index.js:4
 msgid "Button text"
 msgstr ""
 
-#: build/carousel/index.js:1
+#: build/carousel/index.js:4
 msgid "Leave empty for no button; the title links to the item instead."
 msgstr ""
 
-#: build/carousel/index.js:1
+#: build/carousel/index.js:4
 msgid "Link the image to the item"
 msgstr ""
 
-#: build/carousel/index.js:1
+#: build/carousel/index.js:4
 msgid "Clicking the image opens the item."
 msgstr ""
 
-#: build/carousel/index.js:1
+#: build/carousel/index.js:4
 msgid "Motion"
 msgstr ""
 
-#: build/carousel/index.js:1
+#: build/carousel/index.js:4
 msgid "Transition"
 msgstr ""
 
-#: build/carousel/index.js:1
+#: build/carousel/index.js:4
 msgid "Slides in view"
 msgstr ""
 
-#: build/carousel/index.js:1
+#: build/carousel/index.js:4
 msgid "Transition length"
 msgstr ""
 
-#: build/carousel/index.js:1
+#: build/carousel/index.js:4
 msgid "Higher is slower."
 msgstr ""
 
-#: build/carousel/index.js:1
+#: build/carousel/index.js:4
 msgid "Go back to the start after the last slide"
 msgstr ""
 
-#: build/carousel/index.js:1
+#: build/carousel/index.js:4
 msgid "Play automatically"
 msgstr ""
 
-#: build/carousel/index.js:1
+#: build/carousel/index.js:4
 msgid "Visitors get a pause button. It starts paused for visitors who prefer less motion."
 msgstr ""
 
-#: build/carousel/index.js:1
+#: build/carousel/index.js:4
 msgid "Seconds per slide"
 msgstr ""
 
-#: build/carousel/index.js:1
+#: build/carousel/index.js:4
 msgid "Pause on hover"
 msgstr ""
 
-#: build/carousel/index.js:1
+#: build/carousel/index.js:4
 msgid "Whether playing waits while the pointer is over the carousel. Keyboard focus and the pause button always stop it."
 msgstr ""
 
-#: build/carousel/index.js:1
+#: build/carousel/index.js:4
 msgid "Over a link or button"
 msgstr ""
 
-#: build/carousel/index.js:1
+#: build/carousel/index.js:4
 msgid "Anywhere on the carousel"
 msgstr ""
 
-#: build/carousel/index.js:1
+#: build/carousel/index.js:4
 msgid "Never"
 msgstr ""
 
-#: build/carousel/index.js:1
+#: build/carousel/index.js:4
 msgid "Navigation"
 msgstr ""
 
-#: build/carousel/index.js:1
+#: build/carousel/index.js:4
 msgid "Show arrows"
 msgstr ""
 
-#: build/carousel/index.js:1
+#: build/carousel/index.js:4
 msgid "Arrows sit"
 msgstr ""
 
-#: build/carousel/index.js:1
+#: build/carousel/index.js:4
 msgid "At the sides"
 msgstr ""
 
-#: build/carousel/index.js:1
+#: build/carousel/index.js:4
 msgid "On the caption"
 msgstr ""
 
-#: build/carousel/index.js:1
+#: build/carousel/index.js:4
 msgid "Show dots"
 msgstr ""
 
-#: build/carousel/index.js:1
+#: build/carousel/index.js:4
 msgid "Name for screen readers"
 msgstr ""
 
-#: build/carousel/index.js:1
+#: build/carousel/index.js:4
 msgid "For example “Current exhibitions”. Leave empty for “Carousel”."
+msgstr ""
+
+#: build/carousel/index.js:4
+msgid "Choose at least one content type in the block’s settings."
 msgstr ""
 
 #: build/exhibition-dates/index.js:5
@@ -645,12 +680,6 @@ msgstr ""
 
 #: build/exhibition-dates/index.js:5
 msgid "Exhibition dates show here when the collection has them."
-msgstr ""
-
-#. translators: 1: field, such as "Images", 2: content type, such as "Works".
-#: build/gallery/index.js:2
-#, js-format
-msgid "%1$s (%2$s)"
 msgstr ""
 
 #: build/gallery/index.js:2
@@ -840,7 +869,7 @@ msgstr ""
 
 #: build/carousel/block.json
 msgctxt "block description"
-msgid "Shows items one after another as slides, such as the latest exhibitions with their images, or the results of a Query Loop."
+msgid "Shows works, profiles, collections, articles and other items as slides to move through sideways. Each slide leads to its item."
 msgstr ""
 
 #: build/carousel/block.json
@@ -907,7 +936,7 @@ msgstr ""
 
 #: build/gallery/block.json
 msgctxt "block description"
-msgid "Shows the images of the current work, collection or other item, or images you choose, as a grid, masonry, tiles, a mosaic or one after another, with an optional lightbox."
+msgid "Shows the images of the current work, collection or other item, or images you choose, as a grid, masonry, tiles, a mosaic or full width down the page, with an optional lightbox."
 msgstr ""
 
 #: build/gallery/block.json
