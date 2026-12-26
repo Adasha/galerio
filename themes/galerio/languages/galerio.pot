@@ -8,15 +8,15 @@ msgstr ""
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "MIME-Version: 1.0\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
-"POT-Creation-Date: 2026-12-20T15:02:47+00:00\n"
-"Project-Id-Version: Galerio 3.0.0-alpha.17\n"
+"POT-Creation-Date: 2026-12-26T20:05:58+00:00\n"
+"Project-Id-Version: Galerio 3.0.0-alpha.20\n"
 "Report-Msgid-Bugs-To: https://wordpress.org/support/theme/galerio\n"
 "X-Domain: galerio\n"
 "X-Generator: WP-CLI 3.0.1\n"
 
 #. Theme Name of the theme
 #: style.css:2
-#: functions.php:38
+#: functions.php:40
 msgid "Galerio"
 msgstr ""
 
@@ -40,84 +40,93 @@ msgstr ""
 msgid "https://adasha.com"
 msgstr ""
 
-#: functions.php:51
-#: functions.php:57
+#: functions.php:53
+#: functions.php:59
 msgid "Buttons"
 msgstr ""
 
-#: functions.php:63
+#: functions.php:65
 msgid "Keep words whole"
 msgstr ""
 
-#: functions.php:67
+#: functions.php:69
 msgid "Hyphenate"
 msgstr ""
 
-#: functions.php:73
+#: functions.php:75
 msgid "Main Menu"
 msgstr ""
 
-#: functions.php:79
+#: functions.php:81
 msgid "Stays in view"
 msgstr ""
 
-#: functions.php:85
+#: functions.php:87
 msgid "Asides"
 msgstr ""
 
-#: functions.php:89
+#: functions.php:91
 msgid "Image Box"
 msgstr ""
 
 #. translators: 1: names of plugins, 2: link to the Plugins screen.
-#: functions.php:143
+#: functions.php:145
 #, php-format
 msgid "The Galerio theme requires plugins that aren’t active: %1$s. Install or activate them on the %2$s screen."
 msgstr ""
 
-#: functions.php:145
+#: functions.php:147
 msgid "Plugins"
 msgstr ""
 
 #. translators: %s: A content type's name, such as Work.
-#: functions.php:292
+#: functions.php:289
 #, php-format
 msgid "%s page"
 msgstr ""
 
 #. translators: %s: A content type's name, such as Work.
-#: functions.php:294
+#: functions.php:291
 #, php-format
 msgid "Shows one item of the type %s."
 msgstr ""
 
 #. translators: %s: A content type's plural name, such as Works.
 #. translators: %s: A taxonomy's name, such as Group.
-#: functions.php:298
-#: functions.php:309
+#: functions.php:295
+#: functions.php:306
 #, php-format
 msgid "%s archive"
 msgstr ""
 
 #. translators: %s: A content type's plural name, such as Works.
-#: functions.php:300
+#: functions.php:297
 #, php-format
 msgid "Lists the %s."
 msgstr ""
 
 #. translators: %s: A taxonomy's plural name, such as Groups.
-#: functions.php:311
+#: functions.php:308
 #, php-format
 msgid "Lists the items in one of the %s."
 msgstr ""
 
-#: functions.php:475
+#: functions.php:466
 msgctxt "template part area"
 msgid "Card"
 msgstr ""
 
-#: functions.php:476
+#: functions.php:467
 msgid "How an item looks in lists such as archives, Query Loops and carousels. Edits apply to every list using it."
+msgstr ""
+
+#: functions.php:473
+msgctxt "template part area"
+msgid "Card details"
+msgstr ""
+
+#: functions.php:474
+msgid "The words on a card, for each content type. Every card design uses them."
 msgstr ""
 
 #: patterns/card-article.php:3
@@ -132,6 +141,7 @@ msgstr ""
 
 #. translators: Before the author's name in a list of articles.
 #: patterns/card-article.php:30
+#: patterns/card-details-article.php:22
 msgid "· by "
 msgstr ""
 
@@ -142,12 +152,92 @@ msgstr ""
 
 #: patterns/card-collection.php:6
 msgctxt "Pattern description"
-msgid "The content of the Collection card template part: a collection as a slide like the front page carousel's, with its image filling the card and a caption box holding the title, dates, categories and a button. Edit the template part in the Site Editor, and every place that uses it follows: the collections archive, Query Loops and Galerio Carousels. Its height is 420px unless --galerio-collection-card-height says otherwise."
+msgid "A collection in lists of collections: the Overlay card. Edit the template part in the Site Editor, or override parts/card-collection.html in a child theme, to use another card design."
 msgstr ""
 
-#. translators: Button on a collection card. {collection} is the site's name for a collection, such as "exhibition".
-#: patterns/card-collection.php:20
+#: patterns/card-details-article.php:3
+msgctxt "Pattern title"
+msgid "Article card details"
+msgstr ""
+
+#: patterns/card-details-article.php:6
+msgctxt "Pattern description"
+msgid "An article’s title, standfirst, date, authors and categories. The standfirst shows where the design has room. Every card design shows these details for its type."
+msgstr ""
+
+#. translators: Button on a card. Keep {article} as it is: it becomes this site's name for an article.
+#: patterns/card-details-article.php:29
+msgid "Read {article}"
+msgstr ""
+
+#: patterns/card-details-collection.php:3
+msgctxt "Pattern title"
+msgid "Collection card details"
+msgstr ""
+
+#: patterns/card-details-collection.php:6
+msgctxt "Pattern description"
+msgid "A collection’s title, dates and categories. Every card design shows these details for its type."
+msgstr ""
+
+#. translators: Button on a card. Keep {collection} as it is: it becomes this site's name for a collection.
+#: patterns/card-details-collection.php:19
 msgid "View {collection}"
+msgstr ""
+
+#: patterns/card-details-profile.php:3
+msgctxt "Pattern title"
+msgid "Profile card details"
+msgstr ""
+
+#: patterns/card-details-profile.php:6
+msgctxt "Pattern description"
+msgid "A profile’s name, roles and groups. Every card design shows these details for its type."
+msgstr ""
+
+#. translators: Button on a card. Keep {profile} as it is: it becomes this site's name for a profile.
+#: patterns/card-details-profile.php:21
+msgid "View {profile}"
+msgstr ""
+
+#: patterns/card-details-work.php:3
+msgctxt "Pattern title"
+msgid "Work card details"
+msgstr ""
+
+#: patterns/card-details-work.php:6
+msgctxt "Pattern description"
+msgid "A work’s title, creator, year, mediums and labels. Every card design shows these details for its type."
+msgstr ""
+
+#. translators: Button on a card. Keep {work} as it is: it becomes this site's name for a work.
+#: patterns/card-details-work.php:31
+msgid "View {work}"
+msgstr ""
+
+#: patterns/card-details.php:3
+msgctxt "Pattern title"
+msgid "Card details (matches each item’s type)"
+msgstr ""
+
+#: patterns/card-details.php:6
+msgctxt "Pattern description"
+msgid "The words on a card: the title and a link. Items with their own type’s details, such as card-details-work, show those instead."
+msgstr ""
+
+#. translators: Button on a card.
+#: patterns/card-details.php:15
+msgid "View"
+msgstr ""
+
+#: patterns/card-overlay.php:3
+msgctxt "Pattern title"
+msgid "Overlay card"
+msgstr ""
+
+#: patterns/card-overlay.php:6
+msgctxt "Pattern description"
+msgid "The picture fills the card, with the details in a box over it. Works for every content type: the Card details part supplies the words. Edits apply to every list and carousel using it."
 msgstr ""
 
 #: patterns/card-profile.php:3
@@ -157,7 +247,37 @@ msgstr ""
 
 #: patterns/card-profile.php:6
 msgctxt "Pattern description"
-msgid "A profile in a list: its portrait, name, roles and groups. Edit the template part in the Site Editor, or override parts/card-profile.html in a child theme, and every place that uses it follows: archives, Query Loops and Galerio Carousels."
+msgid "A profile in lists of profiles: the Stacked card. Edit the template part in the Site Editor, or override parts/card-profile.html in a child theme, to use another card design."
+msgstr ""
+
+#: patterns/card-side-by-side.php:3
+msgctxt "Pattern title"
+msgid "Side by side card"
+msgstr ""
+
+#: patterns/card-side-by-side.php:6
+msgctxt "Pattern description"
+msgid "The whole picture beside the details, or above them when the card is narrow. For lists. Works for every content type: the Card details part supplies the words. Edits apply to every list and carousel using it."
+msgstr ""
+
+#: patterns/card-stacked-whole.php:3
+msgctxt "Pattern title"
+msgid "Stacked card, whole picture"
+msgstr ""
+
+#: patterns/card-stacked-whole.php:6
+msgctxt "Pattern description"
+msgid "The whole picture in a square, above the details. Works for every content type: the Card details part supplies the words. Edits apply to every list and carousel using it."
+msgstr ""
+
+#: patterns/card-stacked.php:3
+msgctxt "Pattern title"
+msgid "Stacked card"
+msgstr ""
+
+#: patterns/card-stacked.php:6
+msgctxt "Pattern description"
+msgid "A square picture above the details. Works for every content type: the Card details part supplies the words. Edits apply to every list and carousel using it."
 msgstr ""
 
 #: patterns/card-work.php:3
@@ -167,7 +287,7 @@ msgstr ""
 
 #: patterns/card-work.php:6
 msgctxt "Pattern description"
-msgid "A work in a list: its image beside its title, creator, year and mediums, stacking when the card is narrow. Edit the template part in the Site Editor, or override parts/card-work.html in a child theme, and every place that uses it follows: archives, Query Loops and Galerio Carousels."
+msgid "A work in lists of works: the Side by side card. Edit the template part in the Site Editor, or override parts/card-work.html in a child theme, to use another card design."
 msgstr ""
 
 #: patterns/card.php:3
@@ -484,12 +604,12 @@ msgid "The main content of a single work: its definitive image, title, details, 
 msgstr ""
 
 #. translators: Keep {Labels} as it is: it becomes this site's name for its labels.
-#: patterns/template-single-work.php:57
+#: patterns/template-single-work.php:59
 msgid "{Labels}:"
 msgstr ""
 
 #. translators: Keep {Mediums} as it is: it becomes this site's name for its mediums.
-#: patterns/template-single-work.php:69
+#: patterns/template-single-work.php:71
 msgid "{Mediums}:"
 msgstr ""
 
@@ -806,6 +926,51 @@ msgstr ""
 #: theme.json
 msgctxt "Template part name"
 msgid "Article card"
+msgstr ""
+
+#: theme.json
+msgctxt "Template part name"
+msgid "Overlay card"
+msgstr ""
+
+#: theme.json
+msgctxt "Template part name"
+msgid "Stacked card"
+msgstr ""
+
+#: theme.json
+msgctxt "Template part name"
+msgid "Stacked card, whole picture"
+msgstr ""
+
+#: theme.json
+msgctxt "Template part name"
+msgid "Side by side card"
+msgstr ""
+
+#: theme.json
+msgctxt "Template part name"
+msgid "Card details (matches each item's type)"
+msgstr ""
+
+#: theme.json
+msgctxt "Template part name"
+msgid "Work card details"
+msgstr ""
+
+#: theme.json
+msgctxt "Template part name"
+msgid "Profile card details"
+msgstr ""
+
+#: theme.json
+msgctxt "Template part name"
+msgid "Collection card details"
+msgstr ""
+
+#: theme.json
+msgctxt "Template part name"
+msgid "Article card details"
 msgstr ""
 
 #: theme.json

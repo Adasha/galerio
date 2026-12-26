@@ -17,6 +17,8 @@ add_filter( 'render_block_galerio/field-display', 'galerio_skip_repeated_portrai
 add_filter( 'block_editor_settings_all', 'galerio_editor_title_as_typed' );
 add_filter( 'default_wp_template_part_areas', 'galerio_template_part_areas' );
 add_filter( 'render_block_data', 'galerio_card_for_item' );
+add_filter( 'register_block_type_args', 'galerio_template_part_context', 10, 2 );
+add_action( 'enqueue_block_editor_assets', 'galerio_card_parts_script' );
 add_filter( 'render_block_data', 'galerio_lightbox_linked_image' );
 add_filter( 'default_template_types', 'galerio_template_types' );
 add_filter( 'get_block_templates', 'galerio_name_saved_templates' );
@@ -452,7 +454,8 @@ function galerio_editor_title_as_typed( $settings ) {
 }
 
 /**
- * Add a Card area for template parts.
+ * Add areas for template parts: Card, for card designs, and Card details, for
+ * the words inside them.
  *
  * @param array $areas Template part areas.
  * @return array
@@ -465,23 +468,29 @@ function galerio_template_part_areas( $areas ) {
 		'icon'        => 'layout',
 		'area_tag'    => 'div',
 	);
+	$areas[] = array(
+		'area'        => 'galerio-card-details',
+		'label'       => _x( 'Card details', 'template part area', 'galerio' ),
+		'description' => __( 'The words on a card, for each content type. Every card design uses them.', 'galerio' ),
+		'icon'        => 'layout',
+		'area_tag'    => 'div',
+	);
 
 	return $areas;
 }
 
 /**
- * Replace the generic Card part with the card of the item's type, e.g.
- * card-work, if one exists. Keeps lists of mixed types consistent with each
- * type's archive.
+ * Replace a generic Card or Card details part with the one for the item's type,
+ * e.g. card-work or card-details-work, if it exists.
  *
- * The part name is "card-" plus the post type without "galerio_". Sites can add
- * cards for other types, e.g. card-post.
+ * The name ends in the post type without "galerio_". Sites can add parts for
+ * other types, e.g. card-post or card-details-post.
  *
  * @param array $block Parsed block.
  * @return array
  */
 function galerio_card_for_item( $block ) {
-	if ( 'core/template-part' !== $block['blockName'] || ! isset( $block['attrs']['slug'] ) || 'card' !== $block['attrs']['slug'] ) {
+	if ( 'core/template-part' !== $block['blockName'] || ! isset( $block['attrs']['slug'] ) || ! in_array( $block['attrs']['slug'], array( 'card', 'card-details' ), true ) ) {
 		return $block;
 	}
 
@@ -494,7 +503,7 @@ function galerio_card_for_item( $block ) {
 		return $block;
 	}
 
-	$slug = galerio_card_slug( $post_type );
+	$slug = galerio_card_slug( $post_type, $block['attrs']['slug'] );
 	if ( $slug ) {
 		$block['attrs']['slug'] = $slug;
 	}
@@ -503,20 +512,63 @@ function galerio_card_for_item( $block ) {
 }
 
 /**
- * Card template part for a post type.
+ * Card or Card details template part for a post type.
  *
  * @param string $post_type Post type.
+ * @param string $part      Generic part: "card" or "card-details".
  * @return string Part slug, or empty for none.
  */
-function galerio_card_slug( $post_type ) {
+function galerio_card_slug( $post_type, $part = 'card' ) {
 	static $slugs = array();
 
-	if ( ! isset( $slugs[ $post_type ] ) ) {
-		$slug                = 'card-' . preg_replace( '/^galerio_/', '', $post_type );
-		$slugs[ $post_type ] = get_block_template( get_stylesheet() . '//' . $slug, 'wp_template_part' ) ? $slug : '';
+	$slug = $part . '-' . preg_replace( '/^galerio_/', '', $post_type );
+
+	if ( ! isset( $slugs[ $slug ] ) ) {
+		$slugs[ $slug ] = get_block_template( get_stylesheet() . '//' . $slug, 'wp_template_part' ) ? $slug : '';
 	}
 
-	return $slugs[ $post_type ];
+	return $slugs[ $slug ];
+}
+
+/**
+ * Give Template Part blocks the post type of the list they are in, for
+ * card-parts.js.
+ *
+ * @param array  $args Block type arguments.
+ * @param string $name Block name.
+ * @return array
+ */
+function galerio_template_part_context( $args, $name ) {
+	if ( 'core/template-part' === $name ) {
+		$args['uses_context'] = array_values( array_unique( array_merge( isset( $args['uses_context'] ) ? $args['uses_context'] : array(), array( 'postType' ) ) ) );
+	}
+
+	return $args;
+}
+
+/**
+ * Enqueue the editor script that shows generic Card parts as the item's type.
+ */
+function galerio_card_parts_script() {
+	$parts = array();
+
+	foreach ( get_post_types( array( 'public' => true ) ) as $post_type ) {
+		foreach ( array( 'card', 'card-details' ) as $part ) {
+			$slug = galerio_card_slug( $post_type, $part );
+			if ( $slug ) {
+				$parts[ $part ][ $post_type ] = $slug;
+			}
+		}
+	}
+
+	wp_enqueue_script(
+		'galerio-card-parts',
+		get_template_directory_uri() . '/assets/js/card-parts.js',
+		array( 'wp-compose', 'wp-element', 'wp-hooks' ),
+		wp_get_theme( 'galerio' )->get( 'Version' ),
+		true
+	);
+	wp_add_inline_script( 'galerio-card-parts', 'window.galerioCardParts = ' . wp_json_encode( (object) $parts ) . ';', 'before' );
 }
 
 /**

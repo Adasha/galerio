@@ -78,7 +78,9 @@ test.describe( 'Linked drafts', () => {
 		} );
 		const theirs = await visitor.newPage();
 		await theirs.goto( `${ link }?preview=true` );
-		await expect( theirs.getByText( 'A finished work' ) ).toBeVisible();
+		await expect(
+			theirs.getByRole( 'link', { name: 'A finished work' } )
+		).toBeVisible();
 		await expect( theirs.getByText( 'An unfinished work' ) ).toHaveCount(
 			0
 		);

@@ -84,10 +84,11 @@ $veil: color-mix(in srgb, #{$base} 67%, transparent);
 	overflow: hidden;
 }
 
-/* Slides from a template part: the part fills the slide, and a card inside it
-   uses the carousel's height. */
+/* Slides from a template part: the part fills the slide, and a card inside it,
+   at any depth, uses the carousel's height. */
 #{$block}.has-slide-part #{$block}__slide {
-	--galerio-collection-card-height: 100%;
+	--galerio-card-height: var(--galerio-carousel-height, 70vh);
+	--galerio-collection-card-height: var(--galerio-carousel-height, 70vh);
 	display: block;
 	padding: 0;
 	background: none;

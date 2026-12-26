@@ -3,7 +3,7 @@ Contributors: adasha
 Requires at least: 6.6
 Tested up to: 7.2
 Requires PHP: 7.4
-Version: 3.0.0-alpha.19
+Version: 3.0.0-alpha.20
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -17,7 +17,8 @@ Presents creators, works, collections and articles, with a page for each, archiv
 * Two layouts: side menu (default) or top header.
 * Style variations: Gallery White and Dark Room (colours), Editorial (typography).
 * Page content is in patterns, so a child theme can change a page without copying its template. See the Galerio Child Starter theme.
-* Card template parts draw items in archives, Query Loops and Galerio Carousel slides. `--galerio-collection-card-height` sets the Collection card's height in a list; in a carousel, the block's Height setting applies.
+* Card template parts draw items in archives, Query Loops and Galerio Carousel slides. Four designs work for every content type: Overlay, Stacked, Stacked with the whole picture, and Side by side. Each shows the Card details part for the item's type, e.g. `card-details-work`.
+* `--galerio-card-height` sets the Overlay card's least height in a list. In a carousel, the block's Height setting applies. `--galerio-collection-card-height` still works.
 * Images open in a lightbox, including those linked to their own file on works, collections, articles and profiles. Links to pages are kept. The `galerio_lightbox_post_types` filter changes the content types covered.
 * Translatable. Wording follows the names set in Settings → Galerio content types.
 
@@ -26,6 +27,11 @@ Documentation: https://github.com/Adasha/galerio/tree/main/docs
 == Changelog ==
 
 Templates and parts customised in the Site Editor do not receive template changes. Add them by hand, or reset the template.
+
+= 3.0.0-alpha.20 =
+* Upgrade: update Galerio Blocks to 0.6.3 first, or carousels that use the Collection card may have the wrong height.
+* Four card designs for every content type: Overlay, Stacked, Stacked with the whole picture, and Side by side. The words on a card are in its own part for each type, so an edit there applies to every design.
+* The Work, Profile and Collection cards use these designs. Titles are in the text colour, terms are plain capitals, and work cards also show labels.
 
 = 3.0.0-alpha.19 =
 * Both headers show the logo chosen under Appearance → Editor → Identity.
