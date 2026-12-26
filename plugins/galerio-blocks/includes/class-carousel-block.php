@@ -14,9 +14,9 @@ defined( 'ABSPATH' ) || exit;
 /**
  * Registers and renders the `galerio/carousel` block.
  *
- * Slides come from the block's own query (latest items, optionally by term, or a
- * manual selection) or from a wrapped core Query Loop, which keeps its own
- * template. Both share the wrapper and controls that view.js initialises with
+ * Slides come from the block's own query (latest items of one or more types, each
+ * with an optional filter, a manual selection, or related items) or from a wrapped
+ * core Query Loop, which keeps its own template. Both share the wrapper and controls that view.js initialises with
  * Embla. Without JavaScript the slides scroll horizontally.
  */
 final class Carousel_Block {
@@ -111,7 +111,8 @@ final class Carousel_Block {
 			}
 			$slides = $content;
 		} else {
-			$posts = get_posts( self::query_args( $attributes ) );
+			$content = self::content( $attributes );
+			$posts   = $content['postTypes'] || '' !== $attributes['related'] ? get_posts( self::query_args( $attributes ) ) : array();
 
 			if ( ! $posts ) {
 				if ( ! self::in_editor() ) {
@@ -119,7 +120,7 @@ final class Carousel_Block {
 				}
 				return '<p>' . ( '' !== $attributes['related']
 					? esc_html__( 'The related items show here when the item has some.', 'galerio-blocks' )
-					: esc_html__( 'No items to show yet. Choose another content type or other terms.', 'galerio-blocks' ) ) . '</p>';
+					: esc_html__( 'No items to show yet. Choose other content types or change their filters.', 'galerio-blocks' ) ) . '</p>';
 			}
 
 			$part   = self::slide_part( $attributes );
@@ -174,14 +175,10 @@ final class Carousel_Block {
 	 */
 	public static function query_args( $attributes ) {
 		$attributes = self::with_defaults( $attributes );
-		$post_type  = $attributes['postType'];
-
-		if ( ! post_type_exists( $post_type ) || ! is_post_type_viewable( $post_type ) ) {
-			$post_type = 'post';
-		}
+		$content    = self::content( $attributes );
 
 		$args = array(
-			'post_type'           => $post_type,
+			'post_type'           => self::one_or_all( $content['postTypes'] ),
 			'post_status'         => 'publish',
 			'posts_per_page'      => max( 1, min( self::MAX_ITEMS, (int) $attributes['perPage'] ) ),
 			'ignore_sticky_posts' => true,
@@ -205,20 +202,19 @@ final class Carousel_Block {
 			$args['post__in']       = array_slice( $ids, 0, self::MAX_ITEMS );
 			$args['orderby']        = 'post__in';
 			$args['posts_per_page'] = count( $args['post__in'] );
+		} elseif ( 'start_date' === $attributes['orderBy'] ) {
+			$args['orderby'] = 'date';
+			$args['order']   = 'DESC';
+			$args            = self::with_filters( $args, $content );
+
+			if ( 'galerio_collection' === $args['post_type'] && function_exists( 'galerio_fields' ) ) {
+				$order = 'asc' === strtolower( $attributes['order'] ) ? 'ASC' : 'DESC';
+				$args  = self::by_opening_date( $args, $order );
+			}
 		} else {
 			$args['orderby'] = in_array( $attributes['orderBy'], self::ORDER_BY, true ) && 'post__in' !== $attributes['orderBy'] ? $attributes['orderBy'] : 'date';
 			$args['order']   = 'asc' === strtolower( $attributes['order'] ) ? 'ASC' : 'DESC';
-
-			$terms = array_values( array_filter( array_map( 'absint', (array) $attributes['terms'] ) ) );
-			if ( $terms && is_object_in_taxonomy( $post_type, $attributes['taxonomy'] ) ) {
-				$args['tax_query'] = array( // phpcs:ignore WordPress.DB.SlowDBQuery.slow_db_query_tax_query -- A short list, set by an editor.
-					array(
-						'taxonomy' => $attributes['taxonomy'],
-						'field'    => 'term_id',
-						'terms'    => $terms,
-					),
-				);
-			}
+			$args            = self::with_filters( $args, $content );
 		}
 
 		/**
@@ -228,6 +224,187 @@ final class Carousel_Block {
 		 * @param array $attributes Block attributes.
 		 */
 		return apply_filters( 'galerio_carousel_query_args', $args, $attributes );
+	}
+
+	/**
+	 * Content types and their filters. Same as getContent() in content.js.
+	 *
+	 * Carousels saved before several types were possible have one `postType`, with
+	 * a `taxonomy` and `terms`.
+	 *
+	 * @param array $attributes Block attributes, with defaults.
+	 * @return array {
+	 *     @type string[] $postTypes Public post types.
+	 *     @type array    $filters   Query arguments by post type, for types with a filter.
+	 * }
+	 */
+	private static function content( $attributes ) {
+		if ( isset( $attributes['postTypes'] ) ) {
+			$post_types = array_map( 'strval', (array) $attributes['postTypes'] );
+			$settings   = (array) $attributes['filters'];
+		} else {
+			$type       = (string) $attributes['postType'];
+			$post_types = array( post_type_exists( $type ) && is_post_type_viewable( $type ) ? $type : 'post' );
+			$settings   = array( $type => $attributes );
+		}
+
+		$content = array(
+			'postTypes' => array(),
+			'filters'   => array(),
+		);
+
+		foreach ( array_unique( $post_types ) as $post_type ) {
+			if ( ! post_type_exists( $post_type ) || ! is_post_type_viewable( $post_type ) ) {
+				continue;
+			}
+
+			$content['postTypes'][] = $post_type;
+
+			$filter = isset( $settings[ $post_type ] ) ? self::filter_args( $post_type, (array) $settings[ $post_type ] ) : array();
+			if ( $filter ) {
+				$content['filters'][ $post_type ] = $filter;
+			}
+		}
+
+		return $content;
+	}
+
+	/**
+	 * Query arguments of a content type's filter.
+	 *
+	 * @param string $post_type Post type.
+	 * @param array  $filter    Settings: `taxonomy`, `terms` and, for collections, `dates`.
+	 * @return array Empty when nothing is filtered.
+	 */
+	private static function filter_args( $post_type, $filter ) {
+		$args     = array();
+		$taxonomy = isset( $filter['taxonomy'] ) ? (string) $filter['taxonomy'] : '';
+		$terms    = isset( $filter['terms'] ) ? array_values( array_filter( array_map( 'absint', (array) $filter['terms'] ) ) ) : array();
+		$dates    = isset( $filter['dates'] ) ? $filter['dates'] : '';
+
+		if ( $terms && is_object_in_taxonomy( $post_type, $taxonomy ) ) {
+			$args['tax_query'] = array( // phpcs:ignore WordPress.DB.SlowDBQuery.slow_db_query_tax_query -- A short list, set by an editor.
+				array(
+					'taxonomy' => $taxonomy,
+					'field'    => 'term_id',
+					'terms'    => $terms,
+				),
+			);
+		}
+
+		if ( 'galerio_collection' === $post_type && in_array( $dates, Query_Variations::STATUSES, true ) && function_exists( 'galerio_fields' ) ) {
+			// Only the dates: the carousel has its own order.
+			$args['meta_query'] = Query_Variations::status_args( $dates )['meta_query']; // phpcs:ignore WordPress.DB.SlowDBQuery.slow_db_query_meta_query -- Filtering by date is the point.
+		}
+
+		return $args;
+	}
+
+	/**
+	 * Apply each content type's filter to a query.
+	 *
+	 * One query can't filter some of its types only. With several types, the first
+	 * items of each filtered type, and of the others together, are found
+	 * separately. The query then orders and limits those.
+	 *
+	 * @param array $args    Query arguments, with the order and number of items.
+	 * @param array $content From content().
+	 * @return array Query arguments.
+	 */
+	private static function with_filters( $args, $content ) {
+		$filters = $content['filters'];
+
+		if ( ! $filters ) {
+			return $args;
+		}
+
+		if ( 1 === count( $content['postTypes'] ) ) {
+			return array_merge( $args, reset( $filters ) );
+		}
+
+		$queries    = array();
+		$unfiltered = array_values( array_diff( $content['postTypes'], array_keys( $filters ) ) );
+		if ( $unfiltered ) {
+			$queries[] = array( 'post_type' => $unfiltered );
+		}
+		foreach ( $filters as $post_type => $filter ) {
+			$queries[] = array_merge( $filter, array( 'post_type' => $post_type ) );
+		}
+
+		$ids = array();
+		foreach ( $queries as $query ) {
+			$ids = array_merge( $ids, get_posts( array_merge( $args, $query, array( 'fields' => 'ids' ) ) ) );
+		}
+
+		$args['post__in'] = $ids ? $ids : array( 0 );
+
+		return $args;
+	}
+
+	/**
+	 * Order a query of collections by opening date. Those without one come last,
+	 * newest first.
+	 *
+	 * @param array  $args  Query arguments, ordered newest first.
+	 * @param string $order "ASC" or "DESC".
+	 * @return array Query arguments.
+	 */
+	private static function by_opening_date( $args, $order ) {
+		$key    = galerio_fields()->get( 'collection.start_date' )->source;
+		$filter = isset( $args['meta_query'] ) ? $args['meta_query'] : array();
+		$find   = function ( $clause, $extra ) use ( $args, $filter ) {
+			$extra['meta_query'] = array_filter( array( $clause, $filter ) ); // phpcs:ignore WordPress.DB.SlowDBQuery.slow_db_query_meta_query -- Ordering by date.
+
+			return get_posts( array_merge( $args, array( 'fields' => 'ids' ), $extra ) );
+		};
+
+		// Older sites may store an empty date as "0000-00-00".
+		$empty = array( '', '0000-00-00' );
+		$ids   = $find(
+			array(
+				'key'     => $key,
+				'value'   => $empty,
+				'compare' => 'NOT IN',
+			),
+			array(
+				'meta_key' => $key, // phpcs:ignore WordPress.DB.SlowDBQuery.slow_db_query_meta_key -- Ordering by date.
+				'orderby'  => array(
+					'meta_value' => $order, // phpcs:ignore WordPress.DB.SlowDBQuery.slow_db_query_meta_value -- Ordering by date.
+					'date'       => 'DESC',
+				),
+			)
+		);
+
+		if ( count( $ids ) < $args['posts_per_page'] ) {
+			$undated = array(
+				'relation' => 'OR',
+				array(
+					'key'     => $key,
+					'compare' => 'NOT EXISTS',
+				),
+				array(
+					'key'     => $key,
+					'value'   => $empty,
+					'compare' => 'IN',
+				),
+			);
+			$ids     = array_merge( $ids, $find( $undated, array() ) );
+		}
+
+		$args['post__in'] = $ids ? $ids : array( 0 );
+		$args['orderby']  = 'post__in';
+
+		return $args;
+	}
+
+	/**
+	 * A single value on its own, or the whole list.
+	 *
+	 * @param string[] $values Values.
+	 * @return string|string[]
+	 */
+	private static function one_or_all( $values ) {
+		return 1 === count( $values ) ? $values[0] : $values;
 	}
 
 	/**

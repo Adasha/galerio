@@ -6,7 +6,7 @@
 	"title": "Galerio Gallery",
 	"category": "media",
 	"icon": "format-gallery",
-	"description": "Shows the images of the current work, collection or other item, or images you choose, as a grid, masonry, tiles, a mosaic or one after another, with an optional lightbox.",
+	"description": "Shows the images of the current work, collection or other item, or images you choose, as a grid, masonry, tiles, a mosaic or full width down the page, with an optional lightbox.",
 	"keywords": [ "gallery", "images", "lightbox", "masonry", "tiles", "mosaic", "galerio" ],
 	"textdomain": "galerio-blocks",
 	"usesContext": [ "postId", "postType" ],

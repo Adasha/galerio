@@ -6,7 +6,7 @@
 	"title": "Galerio Carousel",
 	"category": "media",
 	"icon": "slides",
-	"description": "Shows items one after another as slides, such as the latest exhibitions with their images, or the results of a Query Loop.",
+	"description": "Shows works, profiles, collections, articles and other items as slides to move through sideways. Each slide leads to its item.",
 	"keywords": [
 		"carousel",
 		"slider",
@@ -24,6 +24,16 @@
 				"loop"
 			],
 			"default": "query"
+		},
+		"postTypes": {
+			"type": "array",
+			"items": {
+				"type": "string"
+			}
+		},
+		"filters": {
+			"type": "object",
+			"default": {}
 		},
 		"postType": {
 			"type": "string",

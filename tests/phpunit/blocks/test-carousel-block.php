@@ -141,6 +141,231 @@ class Test_Carousel_Block extends Galerio_TestCase {
 	}
 
 	/**
+	 * Titles of the items a carousel shows, in order.
+	 *
+	 * @param array $attributes Block attributes.
+	 * @return string[]
+	 */
+	private function titles( $attributes ) {
+		return wp_list_pluck( get_posts( Carousel_Block::query_args( $attributes ) ), 'post_title' );
+	}
+
+	/**
+	 * Create an article a number of days into May 2026.
+	 *
+	 * @param string $title Title.
+	 * @param int    $day   Day.
+	 * @return int
+	 */
+	private function article( $title, $day ) {
+		return self::factory()->post->create(
+			array(
+				'post_type'  => 'galerio_article',
+				'post_title' => $title,
+				'post_date'  => sprintf( '2026-05-%02d 12:00:00', $day ),
+			)
+		);
+	}
+
+	/**
+	 * Several content types share one order and one number of items.
+	 */
+	public function test_several_types_are_mixed() {
+		$this->article( 'Interview', 2 );
+		$this->article( 'Old news', 1 );
+
+		$attributes = array(
+			'postTypes' => array( 'galerio_article', 'galerio_collection' ),
+			'perPage'   => 4,
+		);
+
+		$this->assertSame( array( 'Lighthouse', 'Interview', 'Harbour', 'Old news' ), $this->titles( $attributes ) );
+		$this->assertSame(
+			array( 'Harbour', 'Interview', 'Lighthouse', 'Old news' ),
+			$this->titles(
+				array_merge(
+					$attributes,
+					array(
+						'orderBy' => 'title',
+						'order'   => 'asc',
+					)
+				)
+			)
+		);
+	}
+
+	/**
+	 * A type's filter leaves the other types alone, before the items are counted.
+	 */
+	public function test_a_filter_applies_to_its_own_type() {
+		$this->article( 'Interview', 2 );
+		$term = self::factory()->term->create( array( 'taxonomy' => 'galerio_collection_category' ) );
+		wp_set_object_terms( $this->collections[0], $term, 'galerio_collection_category' );
+
+		$attributes = array(
+			'postTypes' => array( 'galerio_article', 'galerio_collection' ),
+			'filters'   => array(
+				'galerio_collection' => array(
+					'taxonomy' => 'galerio_collection_category',
+					'terms'    => array( $term ),
+				),
+			),
+			'perPage'   => 2,
+		);
+
+		$this->assertSame( array( 'Interview', 'Shore' ), $this->titles( $attributes ) );
+
+		// Alone, in one query.
+		$attributes['postTypes'] = array( 'galerio_collection' );
+		$this->assertSame( array( 'Shore' ), $this->titles( $attributes ) );
+		$this->assertArrayNotHasKey( 'post__in', Carousel_Block::query_args( $attributes ) );
+
+		// A filter without terms, or for an unticked type, does nothing.
+		$attributes['postTypes'] = array( 'galerio_article' );
+		$this->assertSame( array( 'Interview' ), $this->titles( $attributes ) );
+		$attributes['postTypes']                              = array( 'galerio_article', 'galerio_collection' );
+		$attributes['filters']['galerio_collection']['terms'] = array();
+		$this->assertSame( array( 'Lighthouse', 'Interview' ), $this->titles( $attributes ) );
+	}
+
+	/**
+	 * When nothing passes the filters, nothing is shown.
+	 */
+	public function test_filters_with_no_matches() {
+		$term = self::factory()->term->create( array( 'taxonomy' => 'galerio_collection_category' ) );
+
+		$this->assertSame(
+			array(),
+			$this->titles(
+				array(
+					'postTypes' => array( 'galerio_article', 'galerio_collection' ),
+					'filters'   => array(
+						'galerio_collection' => array(
+							'taxonomy' => 'galerio_collection_category',
+							'terms'    => array( $term ),
+						),
+					),
+				)
+			)
+		);
+	}
+
+	/**
+	 * Collections can be limited by date. The order stays the carousel's.
+	 */
+	public function test_collections_filter_by_dates() {
+		$this->article( 'Interview', 2 );
+		$dates = array(
+			array( '-20 days', '-10 days' ),
+			array( '-5 days', '+5 days' ),
+			array( '+10 days', '+20 days' ),
+		);
+		foreach ( $dates as $index => $pair ) {
+			galerio_fields()->save( galerio_fields()->get( 'collection.start_date' ), $this->collections[ $index ], wp_date( 'Y-m-d', strtotime( $pair[0] ) ) );
+			galerio_fields()->save( galerio_fields()->get( 'collection.end_date' ), $this->collections[ $index ], wp_date( 'Y-m-d', strtotime( $pair[1] ) ) );
+		}
+
+		$expected = array(
+			'past'             => array( 'Interview', 'Shore' ),
+			'current'          => array( 'Interview', 'Harbour' ),
+			'upcoming'         => array( 'Lighthouse', 'Interview' ),
+			'current-upcoming' => array( 'Lighthouse', 'Interview', 'Harbour' ),
+			'nonsense'         => array( 'Lighthouse', 'Interview', 'Harbour', 'Shore' ),
+		);
+		foreach ( $expected as $status => $titles ) {
+			$this->assertSame(
+				$titles,
+				$this->titles(
+					array(
+						'postTypes' => array( 'galerio_collection', 'galerio_article' ),
+						'filters'   => array( 'galerio_collection' => array( 'dates' => $status ) ),
+					)
+				),
+				$status
+			);
+		}
+	}
+
+	/**
+	 * Collections alone can be ordered by opening date, with undated ones last.
+	 */
+	public function test_order_by_opening_date() {
+		list( $shore, $harbour ) = $this->collections;
+
+		$field = galerio_fields()->get( 'collection.start_date' );
+		galerio_fields()->save( $field, $shore, '2026-09-01' );
+		galerio_fields()->save( $field, $harbour, '2026-07-01' );
+		$undated = self::factory()->post->create(
+			array(
+				'post_type'  => 'galerio_collection',
+				'post_title' => 'Undated',
+				'post_date'  => '2026-04-01 10:00:00',
+			)
+		);
+		update_post_meta( $undated, $field->source, '0000-00-00' );
+
+		$attributes = array(
+			'postTypes' => array( 'galerio_collection' ),
+			'orderBy'   => 'start_date',
+			'order'     => 'asc',
+		);
+		$this->assertSame( array( 'Harbour', 'Shore', 'Lighthouse', 'Undated' ), $this->titles( $attributes ) );
+		$this->assertSame( array( 'Shore', 'Harbour', 'Lighthouse', 'Undated' ), $this->titles( array_merge( $attributes, array( 'order' => 'desc' ) ) ) );
+		$this->assertSame( array( 'Harbour', 'Shore', 'Lighthouse' ), $this->titles( array_merge( $attributes, array( 'perPage' => 3 ) ) ) );
+
+		// With filters by term and by date.
+		$term = self::factory()->term->create( array( 'taxonomy' => 'galerio_collection_category' ) );
+		wp_set_object_terms( $shore, $term, 'galerio_collection_category' );
+		wp_set_object_terms( $undated, $term, 'galerio_collection_category' );
+		$attributes['filters'] = array(
+			'galerio_collection' => array(
+				'taxonomy' => 'galerio_collection_category',
+				'terms'    => array( $term ),
+			),
+		);
+		$this->assertSame( array( 'Shore', 'Undated' ), $this->titles( $attributes ) );
+
+		galerio_fields()->save( $field, $shore, wp_date( 'Y-m-d', strtotime( '+9 days' ) ) );
+		galerio_fields()->save( $field, $harbour, wp_date( 'Y-m-d', strtotime( '+2 days' ) ) );
+		$attributes['filters'] = array( 'galerio_collection' => array( 'dates' => 'upcoming' ) );
+		$this->assertSame( array( 'Harbour', 'Shore' ), $this->titles( $attributes ) );
+
+		// Other types have no opening date: newest first.
+		$this->article( 'Interview', 2 );
+		$attributes['filters']   = array();
+		$attributes['postTypes'] = array( 'galerio_collection', 'galerio_article' );
+		$this->assertSame( array( 'Lighthouse', 'Interview', 'Harbour', 'Shore', 'Undated' ), $this->titles( $attributes ) );
+	}
+
+	/**
+	 * Chosen items can be of any ticked type.
+	 */
+	public function test_chosen_items_of_several_types() {
+		$article = $this->article( 'Interview', 2 );
+
+		$this->assertSame(
+			array( 'Shore', 'Interview' ),
+			$this->titles(
+				array(
+					'postTypes' => array( 'galerio_article', 'galerio_collection' ),
+					'postIds'   => array( $this->collections[0], $article ),
+				)
+			)
+		);
+	}
+
+	/**
+	 * Unknown and private types are left out, and no types show nothing.
+	 */
+	public function test_types_are_checked() {
+		$args = Carousel_Block::query_args( array( 'postTypes' => array( 'galerio_collection', 'nav_menu_item', 'no_such_type' ) ) );
+		$this->assertSame( 'galerio_collection', $args['post_type'] );
+
+		$this->assertSame( '', trim( $this->render( array( 'postTypes' => array() ) ) ) );
+		$this->assertSame( '', trim( $this->render( array( 'postTypes' => array( 'nav_menu_item' ) ) ) ) );
+	}
+
+	/**
 	 * With a button, the title is plain text and included in the button's
 	 * accessible name. Without one, the title is the link.
 	 */

@@ -4,7 +4,7 @@ Tags: carousel, slider, gallery, exhibition, art
 Requires at least: 6.6
 Tested up to: 7.2
 Requires PHP: 7.4
-Stable tag: 0.6.4-alpha.1
+Stable tag: 0.7.0-alpha.1
 License: GPL-2.0-or-later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -18,9 +18,12 @@ Blocks for presenting creative work. Designed for the Galerio theme and Galerio 
 
 Slide sources:
 
-* **Items with their images:** the latest items of a content type, optionally limited to chosen terms, or items selected by hand. Slides show the featured image, title, and optional excerpt and button, or use a template part as their design.
+* **Latest items:** of one or more content types, in one order. Each type can have its own filter by terms and, for collections, by dates.
+* **Chosen items:** selected by hand, from any of the ticked types.
 * **Related items:** items related to the current one, such as a creator's works. Hidden when there are none.
-* **Query Loop:** each item of the Query Loop inside becomes a slide. Several can be visible at once.
+* **Query Loop:** transform a Query Loop into a carousel, and each of its items becomes a slide.
+
+Slides show the featured image, title, and optional excerpt and button, or use a template part as their design. Several can be visible at once.
 
 Slides change by sliding or fading, with arrows, dots and keyboard arrow keys. Autoplay includes a pause button, pauses on keyboard focus and, by default, when the pointer is over a link or control, and starts paused for visitors who prefer reduced motion. Slides out of view cannot receive focus. Without JavaScript, slides scroll horizontally.
 
@@ -60,6 +63,15 @@ Names follow the site's names for its content types.
 Galerio is in alpha. Breaking changes are possible.
 
 == Changelog ==
+
+= 0.7.0-alpha.1 =
+* Carousel: several content types in one carousel, e.g. articles and collections, sharing one order and number of items.
+* Carousel: a filter for each content type, by terms and, for collections, by dates: on now, upcoming, past, or on now and upcoming.
+* Carousel: collections alone can be ordered by opening date.
+* Carousel: "Show" chooses between the latest items, chosen items and related items. Chosen items can be of several types.
+* Carousel: "Slides come from" is gone. To use a Query Loop, transform it into a carousel. Existing carousels keep working.
+* Carousel: a carousel filtered by dates becomes a Query Loop with the same dates.
+* Gallery: clearer block description.
 
 = 0.6.4-alpha.1 =
 * Query Loop: changing a list's design to one of the Galerio theme's card patterns changes the card only. Filters, order, number of items, dates, related items, rows, columns and page numbers stay as they are.

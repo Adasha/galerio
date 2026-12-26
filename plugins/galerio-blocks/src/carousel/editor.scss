@@ -4,3 +4,14 @@
 .wp-block-galerio-carousel .wp-block-galerio-carousel__slide a {
 	pointer-events: none;
 }
+
+/* Even spacing in the Items panel, without the sidebar's margins. */
+.block-editor-block-inspector .galerio-carousel-items .components-base-control {
+	margin-block-end: 0;
+}
+
+/* A content type's filter lines up with its tick box's label. */
+.galerio-carousel-type-filter {
+	margin-block: 4px 12px;
+	padding-inline-start: 28px;
+}

@@ -5,6 +5,8 @@
  */
 import { createBlock } from '@wordpress/blocks';
 
+import { getContent } from './content';
+
 const POSITIONS = {
 	left: 'top left',
 	center: 'top center',
@@ -35,14 +37,21 @@ function relatedOrder( orderBy ) {
  * @return {Object} A core/query block.
  */
 function queryFromCarousel( attributes ) {
+	const { postTypes, filters } = getContent( attributes );
+	const [ postType ] = postTypes;
+	const { dates, taxonomy, terms } = filters[ postType ] ?? {};
+	// "As arranged" and opening dates are not orders of a Query Loop. Its Dates
+	// filter sorts by opening date by itself.
+	const hasOrder = ! [ 'post__in', 'start_date' ].includes(
+		attributes.orderBy
+	);
 	const query = {
 		perPage: attributes.perPage,
 		pages: 0,
 		offset: 0,
-		postType: attributes.postType,
-		order: attributes.order,
-		orderBy:
-			attributes.orderBy === 'post__in' ? 'date' : attributes.orderBy,
+		postType,
+		order: attributes.orderBy === 'start_date' ? 'desc' : attributes.order,
+		orderBy: hasOrder ? attributes.orderBy : 'date',
 		author: '',
 		search: '',
 		exclude: [],
@@ -50,21 +59,24 @@ function queryFromCarousel( attributes ) {
 		inherit: false,
 	};
 
-	if ( attributes.taxonomy && attributes.terms.length ) {
+	if ( taxonomy && terms?.length ) {
 		// WordPress 7.0 format, required by the editor.
-		query.taxQuery = {
-			include: { [ attributes.taxonomy ]: attributes.terms },
-		};
+		query.taxQuery = { include: { [ taxonomy ]: terms } };
 	}
 
 	const extra = {};
+	if ( dates ) {
+		// The variation with a Dates panel.
+		query.galerioStatus = dates;
+		extra.namespace = 'galerio/exhibitions';
+	}
 	if ( attributes.related ) {
 		query.galerioRelated = attributes.related;
 		extra.galerioRelatedOrder = relatedOrder( attributes.orderBy );
 	}
 
 	const cards = window.galerioQueryVariations?.cards ?? {};
-	const part = attributes.slidePart || cards[ attributes.postType ];
+	const part = attributes.slidePart || cards[ postType ];
 	const item = part
 		? [
 				createBlock( 'core/template-part', {
@@ -184,7 +196,7 @@ const transforms = {
 	to: [
 		{
 			// Unwrap the carousel's Query Loop, or build one from its own query. Not offered for
-			// manually selected items, which have no Query Loop equivalent.
+			// chosen items or several content types, which a Query Loop can't show.
 			type: 'block',
 			blocks: [ 'core/query' ],
 			isMatch: ( attributes, block ) =>
@@ -192,7 +204,8 @@ const transforms = {
 					? !! block?.innerBlocks?.some(
 							( inner ) => inner.name === 'core/query'
 						)
-					: ! attributes.postIds.length,
+					: ! attributes.postIds.length &&
+						getContent( attributes ).postTypes.length === 1,
 			transform: ( attributes, innerBlocks ) => {
 				if ( attributes.source === 'loop' ) {
 					const loop = innerBlocks.find(

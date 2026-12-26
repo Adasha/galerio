@@ -93,7 +93,7 @@ test.describe( 'Related items in Query Loops', () => {
 			.getByRole( 'combobox', { name: 'Show' } )
 			.selectOption( { label: 'Works' } );
 		await expect(
-			page.getByRole( 'combobox', { name: 'Content type' } )
+			page.getByRole( 'group', { name: 'Content types' } )
 		).toHaveCount( 0 );
 		await expect(
 			page.getByRole( 'combobox', { name: 'Order', exact: true } )
@@ -109,7 +109,7 @@ test.describe( 'Related items in Query Loops', () => {
 		);
 		expect( carousel.attributes ).toMatchObject( {
 			related: 'profile.works',
-			postType: 'galerio_work',
+			postTypes: [ 'galerio_work' ],
 		} );
 	} );
 } );
