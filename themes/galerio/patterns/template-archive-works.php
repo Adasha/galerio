@@ -14,7 +14,7 @@
 
 <!-- wp:galerio/archive-filters {"style":{"spacing":{"margin":{"bottom":"var:preset|spacing|40"}}}} /-->
 
-<!-- wp:query {"queryId":22,"query":{"perPage":10,"pages":0,"offset":0,"postType":"galerio_work","order":"desc","orderBy":"date","author":"","search":"","exclude":[],"sticky":"","inherit":true},"metadata":{"categories":["posts"],"patternName":"core/query-medium-posts","name":"Image at left"}} -->
+<!-- wp:query {"queryId":22,"query":{"perPage":10,"pages":0,"offset":0,"postType":"galerio_work","order":"desc","orderBy":"date","author":"","search":"","exclude":[],"sticky":"","inherit":true}} -->
 <div class="wp-block-query"><!-- wp:post-template {"layout":{"type":"grid","columnCount":null,"minimumColumnWidth":"32rem"}} -->
 <!-- wp:template-part {"slug":"card-work","tagName":"div"} /-->
 <!-- /wp:post-template -->

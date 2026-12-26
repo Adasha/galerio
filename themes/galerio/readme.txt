@@ -3,7 +3,7 @@ Contributors: adasha
 Requires at least: 6.6
 Tested up to: 7.2
 Requires PHP: 7.4
-Version: 3.0.0-alpha.20
+Version: 3.0.0-alpha.21
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -19,6 +19,7 @@ Presents creators, works, collections and articles, with a page for each, archiv
 * Page content is in patterns, so a child theme can change a page without copying its template. See the Galerio Child Starter theme.
 * Card template parts draw items in archives, Query Loops and Galerio Carousel slides. Four designs work for every content type: Overlay, Stacked, Stacked with the whole picture, and Side by side. Each shows the Card details part for the item's type, e.g. `card-details-work`.
 * `--galerio-card-height` sets the Overlay card's least height in a list. In a carousel, the block's Height setting applies. `--galerio-collection-card-height` still works.
+* The designs are also patterns for Query Loops. In a child theme's own card pattern, add `"metadata":{"galerioCards":true}` to the Query Loop so that a list keeps its settings when it is chosen.
 * Images open in a lightbox, including those linked to their own file on works, collections, articles and profiles. Links to pages are kept. The `galerio_lightbox_post_types` filter changes the content types covered.
 * Translatable. Wording follows the names set in Settings → Galerio content types.
 
@@ -27,6 +28,10 @@ Documentation: https://github.com/Adasha/galerio/tree/main/docs
 == Changelog ==
 
 Templates and parts customised in the Site Editor do not receive template changes. Add them by hand, or reset the template.
+
+= 3.0.0-alpha.21 =
+* The card designs are patterns for Query Loops: Overlay cards, Side by side cards, Stacked cards, and Stacked cards with the whole picture. Choose one for a new list, or under Change design in the toolbar. With Galerio Blocks 0.6.4, a list keeps its settings when its design changes.
+* Lists in archive templates offer Change design after Edit pattern. Their Query Loops were marked as WordPress's own patterns, which hid it.
 
 = 3.0.0-alpha.20 =
 * Upgrade: update Galerio Blocks to 0.6.3 first, or carousels that use the Collection card may have the wrong height.

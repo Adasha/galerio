@@ -32,12 +32,16 @@ function galerio_load_textdomain() {
 }
 
 /**
- * Register the theme's pattern category.
+ * Register the theme's pattern categories.
  */
 function galerio_register_pattern_category() {
 	register_block_pattern_category(
 		'galerio',
 		array( 'label' => __( 'Galerio', 'galerio' ) )
+	);
+	register_block_pattern_category(
+		'galerio-cards',
+		array( 'label' => __( 'Galerio card lists', 'galerio' ) )
 	);
 }
 

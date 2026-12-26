@@ -8,8 +8,8 @@ msgstr ""
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "MIME-Version: 1.0\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
-"POT-Creation-Date: 2026-12-26T20:05:58+00:00\n"
-"Project-Id-Version: Galerio 3.0.0-alpha.20\n"
+"POT-Creation-Date: 2026-12-26T20:38:02+00:00\n"
+"Project-Id-Version: Galerio 3.0.0-alpha.21\n"
 "Report-Msgid-Bugs-To: https://wordpress.org/support/theme/galerio\n"
 "X-Domain: galerio\n"
 "X-Generator: WP-CLI 3.0.1\n"
@@ -40,92 +40,96 @@ msgstr ""
 msgid "https://adasha.com"
 msgstr ""
 
-#: functions.php:53
-#: functions.php:59
+#: functions.php:44
+msgid "Galerio card lists"
+msgstr ""
+
+#: functions.php:57
+#: functions.php:63
 msgid "Buttons"
 msgstr ""
 
-#: functions.php:65
+#: functions.php:69
 msgid "Keep words whole"
 msgstr ""
 
-#: functions.php:69
+#: functions.php:73
 msgid "Hyphenate"
 msgstr ""
 
-#: functions.php:75
+#: functions.php:79
 msgid "Main Menu"
 msgstr ""
 
-#: functions.php:81
+#: functions.php:85
 msgid "Stays in view"
 msgstr ""
 
-#: functions.php:87
+#: functions.php:91
 msgid "Asides"
 msgstr ""
 
-#: functions.php:91
+#: functions.php:95
 msgid "Image Box"
 msgstr ""
 
 #. translators: 1: names of plugins, 2: link to the Plugins screen.
-#: functions.php:145
+#: functions.php:149
 #, php-format
 msgid "The Galerio theme requires plugins that aren’t active: %1$s. Install or activate them on the %2$s screen."
 msgstr ""
 
-#: functions.php:147
+#: functions.php:151
 msgid "Plugins"
 msgstr ""
 
 #. translators: %s: A content type's name, such as Work.
-#: functions.php:289
+#: functions.php:293
 #, php-format
 msgid "%s page"
 msgstr ""
 
 #. translators: %s: A content type's name, such as Work.
-#: functions.php:291
+#: functions.php:295
 #, php-format
 msgid "Shows one item of the type %s."
 msgstr ""
 
 #. translators: %s: A content type's plural name, such as Works.
 #. translators: %s: A taxonomy's name, such as Group.
-#: functions.php:295
-#: functions.php:306
+#: functions.php:299
+#: functions.php:310
 #, php-format
 msgid "%s archive"
 msgstr ""
 
 #. translators: %s: A content type's plural name, such as Works.
-#: functions.php:297
+#: functions.php:301
 #, php-format
 msgid "Lists the %s."
 msgstr ""
 
 #. translators: %s: A taxonomy's plural name, such as Groups.
-#: functions.php:308
+#: functions.php:312
 #, php-format
 msgid "Lists the items in one of the %s."
 msgstr ""
 
-#: functions.php:466
+#: functions.php:470
 msgctxt "template part area"
 msgid "Card"
 msgstr ""
 
-#: functions.php:467
+#: functions.php:471
 msgid "How an item looks in lists such as archives, Query Loops and carousels. Edits apply to every list using it."
 msgstr ""
 
-#: functions.php:473
+#: functions.php:477
 msgctxt "template part area"
 msgid "Card details"
 msgstr ""
 
-#: functions.php:474
+#: functions.php:478
 msgid "The words on a card, for each content type. Every card design uses them."
 msgstr ""
 
@@ -353,6 +357,53 @@ msgstr ""
 #. translators: Follows the site's name, as in "swansea.art presents…".
 #: patterns/presents.php:17
 msgid "presents…"
+msgstr ""
+
+#: patterns/query-overlay.php:3
+msgctxt "Pattern title"
+msgid "Overlay cards"
+msgstr ""
+
+#: patterns/query-overlay.php:8
+msgctxt "Pattern description"
+msgid "A list of cards with the picture filling each one and the details in a box over it. Works for every content type."
+msgstr ""
+
+#: patterns/query-overlay.php:21
+#: patterns/query-side-by-side.php:21
+#: patterns/query-stacked-whole.php:21
+#: patterns/query-stacked.php:21
+msgid "Nothing to show yet."
+msgstr ""
+
+#: patterns/query-side-by-side.php:3
+msgctxt "Pattern title"
+msgid "Side by side cards"
+msgstr ""
+
+#: patterns/query-side-by-side.php:8
+msgctxt "Pattern description"
+msgid "A list of cards with the whole picture beside the details. Works for every content type."
+msgstr ""
+
+#: patterns/query-stacked-whole.php:3
+msgctxt "Pattern title"
+msgid "Stacked cards, whole picture"
+msgstr ""
+
+#: patterns/query-stacked-whole.php:8
+msgctxt "Pattern description"
+msgid "A list of cards with the whole picture above the details. Works for every content type."
+msgstr ""
+
+#: patterns/query-stacked.php:3
+msgctxt "Pattern title"
+msgid "Stacked cards"
+msgstr ""
+
+#: patterns/query-stacked.php:8
+msgctxt "Pattern description"
+msgid "A list of cards with a square picture above the details. Works for every content type."
 msgstr ""
 
 #: patterns/side-menu-layout.php:3

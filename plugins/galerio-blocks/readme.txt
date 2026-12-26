@@ -4,7 +4,7 @@ Tags: carousel, slider, gallery, exhibition, art
 Requires at least: 6.6
 Tested up to: 7.2
 Requires PHP: 7.4
-Stable tag: 0.6.3-alpha.1
+Stable tag: 0.6.4-alpha.1
 License: GPL-2.0-or-later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -60,6 +60,9 @@ Names follow the site's names for its content types.
 Galerio is in alpha. Breaking changes are possible.
 
 == Changelog ==
+
+= 0.6.4-alpha.1 =
+* Query Loop: changing a list's design to one of the Galerio theme's card patterns changes the card only. Filters, order, number of items, dates, related items, rows, columns and page numbers stay as they are.
 
 = 0.6.3-alpha.1 =
 * Carousel: slides drawn with a card keep the carousel's height when the card uses another template part.
