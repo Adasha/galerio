@@ -15,6 +15,7 @@ add_filter( 'render_block_core/column', 'galerio_stays_in_view_script', 10, 2 );
 add_filter( 'render_block_galerio/gallery', 'galerio_skip_template_gallery', 10, 3 );
 add_filter( 'render_block_galerio/field-display', 'galerio_skip_repeated_portrait', 10, 3 );
 add_filter( 'block_editor_settings_all', 'galerio_editor_title_as_typed' );
+add_filter( 'wp_theme_json_data_theme', 'galerio_child_theme_lists' );
 add_filter( 'default_wp_template_part_areas', 'galerio_template_part_areas' );
 add_filter( 'render_block_data', 'galerio_card_for_item' );
 add_filter( 'register_block_type_args', 'galerio_template_part_context', 10, 2 );
@@ -455,6 +456,50 @@ function galerio_editor_title_as_typed( $settings ) {
 	);
 
 	return $settings;
+}
+
+/**
+ * Add a child theme's template parts and custom templates to Galerio's.
+ *
+ * WordPress merges both themes' lists in theme.json by position, so a child
+ * theme's first entry would replace Galerio's first. An entry here takes the
+ * position of Galerio's entry of the same name, or one after the last.
+ *
+ * @param WP_Theme_JSON_Data $theme_json The active theme's data, before Galerio's is merged.
+ * @return WP_Theme_JSON_Data
+ */
+function galerio_child_theme_lists( $theme_json ) {
+	if ( ! is_child_theme() ) {
+		return $theme_json;
+	}
+
+	$data    = $theme_json->get_data();
+	$parent  = null;
+	$changed = false;
+
+	foreach ( array( 'templateParts', 'customTemplates' ) as $list ) {
+		if ( empty( $data[ $list ] ) ) {
+			continue;
+		}
+
+		$parent    = $parent ?? wp_json_file_decode( get_template_directory() . '/theme.json', array( 'associative' => true ) );
+		$names     = array_column( $parent[ $list ] ?? array(), 'name' );
+		$positions = array();
+
+		foreach ( $data[ $list ] as $item ) {
+			$position = array_search( $item['name'], $names, true );
+			if ( false === $position ) {
+				$position = count( $names );
+				$names[]  = $item['name'];
+			}
+			$positions[ $position ] = $item;
+		}
+
+		$data[ $list ] = $positions;
+		$changed       = true;
+	}
+
+	return $changed ? new WP_Theme_JSON_Data( $data, 'theme' ) : $theme_json;
 }
 
 /**

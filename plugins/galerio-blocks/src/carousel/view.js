@@ -251,8 +251,8 @@ function init( root ) {
 	}
 
 	if ( settings.autoplay ) {
-		// Exclude linked images, which cover the whole slide.
-		const interactive = `:is(a, button, input, select, textarea):not(.${ BLOCK }__image-link)`;
+		// Exclude linked images, which can cover the whole slide.
+		const interactive = `:is(a, button, input, select, textarea):not(.${ BLOCK }__image-link, .wp-block-post-featured-image a)`;
 		root.addEventListener( 'pointerover', ( event ) => {
 			let over = false;
 			if ( settings.hoverPause === 'anywhere' ) {

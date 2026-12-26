@@ -29,6 +29,8 @@ Merged over Galerio's file, but each preset list replaces Galerio's whole list, 
 - **Colours:** `base`, `contrast`, `primary`, `secondary`, `custom-lower-contrast`, `custom-highlight`, `custom-hint`, `custom-lowlight`.
 - **Fonts:** `heading`, `body`. Put font files in `assets/fonts/` and add a `fontFace` list, as in Galerio's `theme.json`.
 
+Template parts (`templateParts`) and custom templates (`customTemplates`) are added to Galerio's, or replace those of the same name. A part in the `galerio-card` area is a card design, offered in carousels.
+
 ### Patterns
 
 A file in `patterns/` with the same `Slug:` as a Galerio pattern replaces it. Start from a copy of Galerio's file.

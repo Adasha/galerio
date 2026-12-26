@@ -4,7 +4,7 @@ Tags: carousel, slider, gallery, exhibition, art
 Requires at least: 6.6
 Tested up to: 7.2
 Requires PHP: 7.4
-Stable tag: 0.8.0-alpha.1
+Stable tag: 0.8.1-alpha.1
 License: GPL-2.0-or-later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -65,6 +65,9 @@ Names follow the site's names for its content types.
 Galerio is in alpha. Breaking changes are possible.
 
 == Changelog ==
+
+= 0.8.1-alpha.1 =
+* Carousel: the pointer over a card's linked picture no longer pauses autoplay, unless "Pause on hover" is set to anywhere.
 
 = 0.8.0-alpha.1 =
 * Carousel: with the Galerio theme, "Slide design" offers the theme's card designs, and new carousels start with the Overlay card. Existing carousels keep their design until another is chosen.
