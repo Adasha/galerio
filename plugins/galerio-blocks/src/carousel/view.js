@@ -141,9 +141,15 @@ function init( root ) {
 		} );
 	}
 
+	// Without anything to move to, e.g. when every slide is in view, hide the controls.
+	function checkSingle() {
+		root.classList.toggle( 'is-single', embla.scrollSnapList().length < 2 );
+	}
+
 	// Sync the dots and arrows with the selected snap.
 	function update() {
 		const selected = embla.selectedScrollSnap();
+		const { activeElement } = root.ownerDocument;
 
 		dots.forEach( ( dot, index ) => {
 			if ( index === selected ) {
@@ -158,6 +164,16 @@ function init( root ) {
 		nextButtons.forEach( ( button ) => {
 			button.disabled = ! embla.canScrollNext();
 		} );
+
+		// A disabled arrow loses focus: move it to the other one.
+		if (
+			activeElement?.disabled &&
+			activeElement.matches( `.${ BLOCK }__prev, .${ BLOCK }__next` )
+		) {
+			activeElement.parentElement
+				.querySelector( 'button:not(:disabled)' )
+				?.focus();
+		}
 	}
 
 	// Make slides out of view inert. With fade, all slides overlap, so only the selected one is
@@ -169,9 +185,26 @@ function init( root ) {
 				: embla.slidesInView()
 		);
 
+		// Keyboard focus on an arrow in a slide's caption moves to the same arrow in the new slide.
+		const { activeElement } = root.ownerDocument;
+		const arrow =
+			activeElement?.matches( ':focus-visible' ) &&
+			[ 'prev', 'next' ].find( ( name ) =>
+				activeElement.classList.contains( `${ BLOCK }__${ name }` )
+			);
+		const from = slides.findIndex( ( slide ) =>
+			slide.contains( activeElement )
+		);
+
 		slides.forEach( ( slide, index ) => {
 			slide.inert = ! inView.has( index );
 		} );
+
+		if ( arrow && from !== -1 && inView.size && ! inView.has( from ) ) {
+			slides[ embla.selectedScrollSnap() ]
+				?.querySelector( `.${ BLOCK }__${ arrow }` )
+				?.focus( { preventScroll: true } );
+		}
 	}
 
 	// Autoplay pauses while the pointer is over a link or control (or anywhere on the carousel, if
@@ -276,11 +309,13 @@ function init( root ) {
 	embla.on( 'slidesInView', hideOutOfView );
 	embla.on( 'reInit', () => {
 		buildDots();
+		checkSingle();
 		update();
 		hideOutOfView();
 	} );
 
 	buildDots();
+	checkSingle();
 	update();
 	hideOutOfView();
 	schedule();

@@ -162,6 +162,7 @@
 			"type": "string",
 			"enum": [
 				"sides",
+				"above",
 				"caption"
 			],
 			"default": "sides"

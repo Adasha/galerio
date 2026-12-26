@@ -32,6 +32,11 @@ final class Carousel_Block {
 	const MAX_ITEMS = 20;
 
 	/**
+	 * Card design of new carousels, if the theme has it.
+	 */
+	const DEFAULT_CARD = 'card-overlay';
+
+	/**
 	 * Hook into WordPress.
 	 */
 	public static function init() {
@@ -84,12 +89,17 @@ final class Carousel_Block {
 	}
 
 	/**
-	 * Pass the transitions to the editor script.
+	 * Pass the transitions and new carousels' card design to the editor script.
 	 */
 	public static function editor_data() {
+		$data = array(
+			'transitions' => self::transitions(),
+			'card'        => self::slide_part( array( 'slidePart' => self::DEFAULT_CARD ) ),
+		);
+
 		wp_add_inline_script(
 			'galerio-carousel-editor-script',
-			'window.galerioCarousel = ' . wp_json_encode( array( 'transitions' => self::transitions() ) ) . ';',
+			'window.galerioCarousel = ' . wp_json_encode( $data ) . ';',
 			'before'
 		);
 	}
@@ -104,6 +114,7 @@ final class Carousel_Block {
 	public static function render( $attributes, $content ) {
 		$attributes = self::with_defaults( $attributes );
 		$from_loop  = 'loop' === $attributes['source'];
+		$part       = $from_loop ? '' : self::slide_part( $attributes );
 
 		if ( $from_loop ) {
 			if ( '' === trim( $content ) ) {
@@ -123,7 +134,6 @@ final class Carousel_Block {
 					: esc_html__( 'No items to show yet. Choose other content types or change their filters.', 'galerio-blocks' ) ) . '</p>';
 			}
 
-			$part   = self::slide_part( $attributes );
 			$slides = '';
 			foreach ( array_values( $posts ) as $index => $post ) {
 				$slides .= $part ? self::part_slide( $post, $part ) : self::slide( $post, $index, $attributes );
@@ -131,9 +141,15 @@ final class Carousel_Block {
 			$slides = '<div class="wp-block-galerio-carousel__track">' . $slides . '</div>';
 		}
 
+		$arrows = $attributes['showArrows'] ? $attributes['arrowsPosition'] : '';
+		if ( 'caption' === $arrows && ( $from_loop || $part ) ) {
+			$slides = self::with_caption_arrows( $slides, $count );
+			$arrows = $count ? $arrows : 'sides';
+		}
+
 		$wrapper = get_block_wrapper_attributes(
 			array(
-				'class'                 => implode( ' ', self::classes( $attributes ) ),
+				'class'                 => implode( ' ', self::classes( $attributes, $arrows ) ),
 				'style'                 => self::style( $attributes ),
 				'role'                  => 'region',
 				'aria-roledescription'  => __( 'carousel', 'galerio-blocks' ),
@@ -142,15 +158,20 @@ final class Carousel_Block {
 			)
 		);
 
+		$pause    = '';
+		$bar      = '';
 		$controls = '';
 		if ( $attributes['autoplay'] ) {
-			$controls .= sprintf(
+			$pause = sprintf(
 				'<button type="button" class="wp-block-galerio-carousel__pause" aria-label="%s"><span aria-hidden="true"></span></button>',
 				esc_attr__( 'Pause the carousel', 'galerio-blocks' )
 			);
 		}
-		if ( $attributes['showArrows'] && ( $from_loop || 'sides' === $attributes['arrowsPosition'] ) ) {
-			$controls .= self::arrows();
+		if ( 'above' === $arrows ) {
+			// Before the slides, so that the focus order matches the visual order.
+			$bar = '<div class="wp-block-galerio-carousel__bar">' . $pause . self::arrows() . '</div>';
+		} else {
+			$controls .= $pause . ( 'sides' === $arrows ? self::arrows() : '' );
 		}
 		if ( $attributes['showDots'] ) {
 			$controls .= sprintf(
@@ -160,8 +181,9 @@ final class Carousel_Block {
 		}
 
 		return sprintf(
-			'<div %1$s><div class="wp-block-galerio-carousel__viewport">%2$s</div>%3$s</div>',
+			'<div %1$s>%2$s<div class="wp-block-galerio-carousel__viewport">%3$s</div>%4$s</div>',
 			$wrapper,
+			$bar,
 			$slides,
 			$controls ? '<div class="wp-block-galerio-carousel__controls">' . $controls . '</div>' : ''
 		);
@@ -551,6 +573,28 @@ final class Carousel_Block {
 	}
 
 	/**
+	 * Add arrows to the caption box of each card that has one, marked with the
+	 * `galerio-card-caption` class.
+	 *
+	 * @param string $html  Slides.
+	 * @param int    $count Set to the number of caption boxes found.
+	 * @return string
+	 */
+	private static function with_caption_arrows( $html, &$count ) {
+		$arrows = self::arrows();
+
+		return preg_replace_callback(
+			'/<[a-z]+\s(?:[^>]*\s)?class="(?:[^"]*\s)?galerio-card-caption(?:\s[^"]*)?"[^>]*>/',
+			function ( $tag ) use ( $arrows ) {
+				return $tag[0] . $arrows;
+			},
+			$html,
+			-1,
+			$count
+		);
+	}
+
+	/**
 	 * Previous and next buttons.
 	 *
 	 * @return string
@@ -570,27 +614,33 @@ final class Carousel_Block {
 	/**
 	 * Wrapper classes for the block's options.
 	 *
-	 * @param array $attributes Block attributes.
+	 * @param array  $attributes Block attributes.
+	 * @param string $arrows     Where the arrows are: "sides", "above", "caption" or empty.
 	 * @return string[]
 	 */
-	private static function classes( $attributes ) {
-		$classes = array(
-			'is-source-' . ( 'loop' === $attributes['source'] ? 'loop' : 'query' ),
-			'loop' !== $attributes['source'] && self::slide_part( $attributes ) ? 'has-slide-part' : '',
+	private static function classes( $attributes, $arrows ) {
+		$from_loop = 'loop' === $attributes['source'];
+		$classes   = array(
+			'is-source-' . ( $from_loop ? 'loop' : 'query' ),
 			'is-transition-' . sanitize_html_class( $attributes['transition'] ),
-			'is-image-' . ( 'contain' === $attributes['imageFit'] ? 'contain' : 'cover' ),
-			'is-position-' . str_replace( ' ', '-', self::position( $attributes['contentPosition'] ) ),
 		);
+
+		if ( ! $from_loop && self::slide_part( $attributes ) ) {
+			$classes[] = 'has-slide-part';
+		} else {
+			$classes[] = 'is-image-' . ( 'contain' === $attributes['imageFit'] ? 'contain' : 'cover' );
+			$classes[] = 'is-position-' . str_replace( ' ', '-', self::position( $attributes['contentPosition'] ) );
+		}
 
 		if ( self::per_view( $attributes ) > 1 ) {
 			$classes[] = 'has-several-in-view';
 		}
 
-		if ( $attributes['showArrows'] ) {
-			$classes[] = 'has-arrows-' . ( 'caption' === $attributes['arrowsPosition'] && 'loop' !== $attributes['source'] ? 'caption' : 'sides' );
+		if ( $arrows ) {
+			$classes[] = 'has-arrows-' . $arrows;
 		}
 
-		return array_values( array_filter( $classes ) );
+		return $classes;
 	}
 
 	/**

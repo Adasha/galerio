@@ -15,3 +15,20 @@
 	margin-block: 4px 12px;
 	padding-inline-start: 28px;
 }
+
+/* Show the arrows and pause button in the preview, where view.js doesn't
+   run. */
+.wp-block-galerio-carousel .wp-block-galerio-carousel:not(.is-ready) {
+
+	.wp-block-galerio-carousel__controls {
+		display: block;
+	}
+
+	.wp-block-galerio-carousel__nav {
+		display: flex;
+	}
+
+	.wp-block-galerio-carousel__bar {
+		visibility: visible;
+	}
+}

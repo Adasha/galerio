@@ -304,6 +304,218 @@ test.describe( 'Carousel block', () => {
 		expect( ( await card.boundingBox() ).height ).toBeCloseTo( 400, 0 );
 	} );
 
+	test( 'a new carousel uses the theme’s cards', async ( {
+		admin,
+		editor,
+		page,
+	} ) => {
+		await admin.createNewPost( { postType: 'page' } );
+		// Inserting from the interface applies the block's default variation.
+		await editor.insertBlock( { name: 'core/paragraph' } );
+		await editor.canvas.locator( '[data-type="core/paragraph"]' ).click();
+		await page.keyboard.type( '/galerio carousel' );
+		await expect(
+			page.locator( '.components-autocomplete__result' )
+		).toHaveText( 'Galerio Carousel' );
+		await page.keyboard.press( 'Enter' );
+		await editor.openDocumentSettingsSidebar();
+
+		const design = page.getByRole( 'combobox', { name: 'Slide design' } );
+		await expect( design.getByRole( 'option' ) ).toHaveText( [
+			'Overlay card',
+			'Stacked card',
+			'Stacked card, whole picture',
+		] );
+		await expect( design ).toHaveValue( 'card-overlay' );
+		await expect( page.getByLabel( 'Minimum height' ) ).toHaveValue( '' );
+		await expect(
+			editor.canvas.locator( '.galerio-card-overlay' ).first()
+		).toBeVisible();
+
+		// Only cards with a caption box can hold the arrows.
+		const arrows = page.getByRole( 'combobox', { name: 'Arrows sit' } );
+		await arrows.selectOption( 'On the caption' );
+		await expect(
+			editor.canvas.locator(
+				'.galerio-card-caption .wp-block-galerio-carousel__next'
+			)
+		).not.toHaveCount( 0 );
+		await design.selectOption( 'Stacked card' );
+		await expect( arrows.getByRole( 'option' ) ).toHaveText( [
+			'At the sides',
+			'Above the slides',
+		] );
+		await expect( arrows ).toHaveValue( 'sides' );
+	} );
+
+	test( 'an existing carousel keeps the built-in slide until a card is chosen', async ( {
+		admin,
+		editor,
+		page,
+	} ) => {
+		await admin.createNewPost( { postType: 'page' } );
+		await editor.setContent( CAROUSEL( { label: 'Existing' } ) );
+		await editor.selectBlocks(
+			editor.canvas.locator( '[data-type="galerio/carousel"]' )
+		);
+		await editor.openDocumentSettingsSidebar();
+
+		const design = page.getByRole( 'combobox', { name: 'Slide design' } );
+		const position = page.getByRole( 'combobox', {
+			name: 'Caption position',
+		} );
+		const height = async () =>
+			( await editor.getBlocks() )[ 0 ].attributes.height;
+
+		await expect( design ).toHaveValue( '' );
+		await expect( position ).toBeVisible();
+		expect( await height() ).toBe( '70vh' );
+
+		// The built-in slide's height doesn't stretch the cards.
+		await design.selectOption( 'Stacked card' );
+		await expect( position ).toHaveCount( 0 );
+		expect( await height() ).toBe( '' );
+
+		await design.selectOption( 'Built-in: image and caption' );
+		await expect( position ).toBeVisible();
+		expect( await height() ).toBe( '70vh' );
+	} );
+
+	test( 'fits cards to the window, with the arrows beside the heading', async ( {
+		page,
+		requestUtils,
+	} ) => {
+		const attributes = {
+			postTypes: [ 'galerio_work', 'galerio_collection' ],
+			perPage: 6,
+			slidePart: 'card-stacked',
+			height: '',
+			slidesPerView: 3,
+			arrowsPosition: 'above',
+			label: 'See and read',
+		};
+		const created = await requestUtils.createPage( {
+			title: 'Cards',
+			content: `<!-- wp:heading --><h2 class="wp-block-heading">See and read</h2><!-- /wp:heading -->${ CAROUSEL(
+				attributes
+			) }`,
+			status: 'publish',
+		} );
+		pages.push( created.id );
+
+		const carousel = page.getByRole( 'region', { name: 'See and read' } );
+		const viewport = carousel.locator(
+			'.wp-block-galerio-carousel__viewport'
+		);
+		const cards = carousel.locator( '.galerio-card' );
+		const box = ( locator ) => locator.boundingBox();
+
+		for ( const [ width, inView, gap ] of [
+			[ 1280, 3, 24 ],
+			[ 820, 2, 24 ],
+			[ 390, 1.15, 16 ],
+		] ) {
+			await page.setViewportSize( { width, height: 800 } );
+			await page.goto( created.link );
+			await expect( carousel ).toHaveClass( /is-ready/ );
+
+			const view = await box( viewport );
+			const first = await box( cards.nth( 0 ) );
+			const second = await box( cards.nth( 1 ) );
+			expect( first.x ).toBeCloseTo( view.x, 0 );
+			expect( second.x - first.x - first.width ).toBeCloseTo( gap, 0 );
+			expect( first.width ).toBeCloseTo(
+				( view.width + gap ) / inView - gap,
+				0
+			);
+			expect( second.height ).toBeCloseTo( first.height, 0 );
+			// Nothing is cut off.
+			expect( view.height ).toBeCloseTo( first.height, 0 );
+
+			// The arrows share the heading's row, and the dots are below the cards.
+			const heading = await box(
+				page.getByRole( 'heading', { name: 'See and read' } )
+			);
+			const next = await box(
+				carousel.getByRole( 'button', { name: 'Next slide' } )
+			);
+			expect( next.y + next.height ).toBeCloseTo(
+				heading.y + heading.height,
+				0
+			);
+			expect( view.y - next.y - next.height ).toBeCloseTo( 20, 0 );
+			expect( next.x + next.width ).toBeCloseTo( view.x + view.width, 0 );
+			const dot = await box(
+				carousel.getByRole( 'button', { name: 'Go to slide 1' } )
+			);
+			expect( dot.y ).toBeGreaterThanOrEqual( view.y + view.height );
+		}
+
+		// Cards still line up after moving on.
+		await carousel.getByRole( 'button', { name: 'Next slide' } ).click();
+		await expect
+			.poll( async () =>
+				Math.round(
+					( await box( cards.nth( 1 ) ) ).x -
+						( await box( viewport ) ).x
+				)
+			)
+			.toBe( 0 );
+	} );
+
+	test( 'hides the controls when every slide is in view', async ( {
+		page,
+		requestUtils,
+	} ) => {
+		await page.goto(
+			await publish( requestUtils, {
+				slidePart: 'card-stacked',
+				height: '',
+				slidesPerView: 3,
+				label: 'Two collections',
+			} )
+		);
+
+		const carousel = page.getByRole( 'region', {
+			name: 'Two collections',
+		} );
+		const next = carousel.getByRole( 'button', { name: 'Next slide' } );
+		await expect( carousel ).toHaveClass( /is-ready/ );
+		await expect( next ).toBeHidden();
+
+		await page.setViewportSize( { width: 390, height: 800 } );
+		await expect( next ).toBeVisible();
+	} );
+
+	test( 'arrows on the caption keep the keyboard focus', async ( {
+		page,
+		requestUtils,
+	} ) => {
+		await page.goto(
+			await publish( requestUtils, {
+				slidePart: 'card-overlay',
+				height: '',
+				arrowsPosition: 'caption',
+				label: 'Caption arrows',
+			} )
+		);
+
+		const slides = page
+			.getByRole( 'region', { name: 'Caption arrows' } )
+			.locator( '.wp-block-galerio-carousel__slide' );
+		const next = ( index ) =>
+			slides
+				.nth( index )
+				.locator(
+					'.galerio-card-caption > .wp-block-galerio-carousel__nav .wp-block-galerio-carousel__next'
+				);
+
+		await expect( slides.nth( 1 ) ).toHaveJSProperty( 'inert', true );
+		await next( 0 ).focus();
+		await page.keyboard.press( 'Enter' );
+		await expect( next( 1 ) ).toBeFocused();
+	} );
+
 	test( 'autoplay can be paused, and starts paused for reduced motion', async ( {
 		page,
 		requestUtils,
