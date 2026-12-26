@@ -476,21 +476,13 @@ class Test_Carousel_Block extends Galerio_TestCase {
 	 * to the built-in caption.
 	 */
 	public function test_slide_part() {
-		// A part saved in the Site Editor.
-		$part = self::factory()->post->create(
-			array(
-				'post_type'    => 'wp_template_part',
-				'post_name'    => 'card',
-				'post_status'  => 'publish',
-				'post_content' => '<!-- wp:post-title {"className":"test-card"} /-->',
-			)
-		);
-		wp_set_object_terms( $part, get_stylesheet(), 'wp_theme' );
-		wp_set_object_terms( $part, 'uncategorized', 'wp_template_part_area' );
+		$this->create_part( 'card', '<!-- wp:post-title {"className":"test-card"} /-->' );
 
 		$html = $this->render( array( 'slidePart' => 'card' ) );
 
 		$this->assertStringContainsString( 'has-slide-part', $html );
+		// Settings of the built-in slide's caption.
+		$this->assertStringNotContainsString( 'is-position-', $html );
 		$this->assertSame( 3, substr_count( $html, 'wp-block-galerio-carousel__slide is-part' ) );
 		foreach ( array( 'Shore', 'Harbour', 'Lighthouse' ) as $title ) {
 			$this->assertMatchesRegularExpression( "/test-card[^>]*>$title</", $html );
@@ -500,6 +492,99 @@ class Test_Carousel_Block extends Galerio_TestCase {
 		$html = $this->render( array( 'slidePart' => 'no-such-part' ) );
 		$this->assertStringNotContainsString( 'has-slide-part', $html );
 		$this->assertStringContainsString( 'wp-block-galerio-carousel__caption', $html );
+	}
+
+	/**
+	 * Without a height, cards set their own.
+	 */
+	public function test_card_height() {
+		$this->create_part( 'card', '<!-- wp:post-title /-->' );
+
+		$html = $this->render(
+			array(
+				'slidePart' => 'card',
+				'height'    => '',
+			)
+		);
+		$this->assertStringNotContainsString( '--galerio-carousel-height', $html );
+
+		// Carousels saved with a card before the height could be empty.
+		$html = $this->render( array( 'slidePart' => 'card' ) );
+		$this->assertStringContainsString( '--galerio-carousel-height:70vh', $html );
+	}
+
+	/**
+	 * Arrows are placed on the caption box of each card, or at the sides when the
+	 * card has none.
+	 */
+	public function test_arrows_on_a_cards_caption() {
+		$this->create_part( 'plain', '<!-- wp:post-title /-->' );
+		$this->create_part( 'captioned', '<!-- wp:group {"className":"box galerio-card-caption"} --><div class="wp-block-group box galerio-card-caption"><!-- wp:post-title /--></div><!-- /wp:group -->' );
+
+		$nav        = '<div class="wp-block-galerio-carousel__nav">';
+		$attributes = array( 'arrowsPosition' => 'caption' );
+
+		$html = $this->render( array_merge( $attributes, array( 'slidePart' => 'captioned' ) ) );
+		$this->assertStringContainsString( 'has-arrows-caption', $html );
+		$this->assertSame( 3, substr_count( $html, $nav ) );
+		$this->assertSame( 3, preg_match_all( '/class="[^"]*galerio-card-caption[^"]*">' . preg_quote( $nav, '/' ) . '/', $html ) );
+
+		$html = $this->render( array_merge( $attributes, array( 'slidePart' => 'plain' ) ) );
+		$this->assertStringContainsString( 'has-arrows-sides', $html );
+		$this->assertSame( 1, substr_count( $html, $nav ) );
+
+		$html = $this->render(
+			array_merge(
+				$attributes,
+				array(
+					'slidePart'  => 'captioned',
+					'showArrows' => false,
+				)
+			)
+		);
+		$this->assertStringNotContainsString( $nav, $html );
+
+		// A Query Loop's cards.
+		$loop = '<ul class="wp-block-post-template"><li><div class="galerio-card-caption">One</div></li><li><div class="galerio-card-caption-text">Two</div></li></ul>';
+		$html = $this->render( array_merge( $attributes, array( 'source' => 'loop' ) ), $loop );
+		$this->assertStringContainsString( 'has-arrows-caption', $html );
+		$this->assertSame( 1, substr_count( $html, $nav ) );
+	}
+
+	/**
+	 * Arrows above the slides come before them, with the pause button.
+	 */
+	public function test_arrows_above() {
+		$html = $this->render(
+			array(
+				'arrowsPosition' => 'above',
+				'autoplay'       => true,
+			)
+		);
+
+		$this->assertStringContainsString( 'has-arrows-above', $html );
+		$this->assertMatchesRegularExpression( '/__bar"><button[^>]*__pause".*__prev".*__next".*<div class="wp-block-galerio-carousel__viewport">/', $html );
+		$this->assertSame( 1, substr_count( $html, '__pause"' ) );
+		$this->assertSame( 1, substr_count( $html, '__nav"' ) );
+	}
+
+	/**
+	 * Create a template part, as saved in the Site Editor.
+	 *
+	 * @param string $slug    Slug.
+	 * @param string $content Content.
+	 */
+	private function create_part( $slug, $content ) {
+		$part = self::factory()->post->create(
+			array(
+				'post_type'    => 'wp_template_part',
+				'post_name'    => $slug,
+				'post_status'  => 'publish',
+				'post_content' => $content,
+			)
+		);
+		wp_set_object_terms( $part, get_stylesheet(), 'wp_theme' );
+		wp_set_object_terms( $part, 'uncategorized', 'wp_template_part_area' );
 	}
 
 	/**

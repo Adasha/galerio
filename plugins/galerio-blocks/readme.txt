@@ -4,7 +4,7 @@ Tags: carousel, slider, gallery, exhibition, art
 Requires at least: 6.6
 Tested up to: 7.2
 Requires PHP: 7.4
-Stable tag: 0.7.0-alpha.1
+Stable tag: 0.8.0-alpha.1
 License: GPL-2.0-or-later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -23,7 +23,9 @@ Slide sources:
 * **Related items:** items related to the current one, such as a creator's works. Hidden when there are none.
 * **Query Loop:** transform a Query Loop into a carousel, and each of its items becomes a slide.
 
-Slides show the featured image, title, and optional excerpt and button, or use a template part as their design. Several can be visible at once.
+With the Galerio theme, slides are drawn by one of its card designs, or a child theme's own: any template part in the Card area. With other themes, they show the featured image, title, and optional excerpt and button, or use a template part as their design.
+
+Several slides can be visible at once. With cards, tablets show two, and phones one and the edge of the next. Arrows sit at the sides, above the slides beside a heading placed before the carousel, or on the caption box of designs that have one (class `galerio-card-caption`).
 
 Slides change by sliding or fading, with arrows, dots and keyboard arrow keys. Autoplay includes a pause button, pauses on keyboard focus and, by default, when the pointer is over a link or control, and starts paused for visitors who prefer reduced motion. Slides out of view cannot receive focus. Without JavaScript, slides scroll horizontally.
 
@@ -63,6 +65,16 @@ Names follow the site's names for its content types.
 Galerio is in alpha. Breaking changes are possible.
 
 == Changelog ==
+
+= 0.8.0-alpha.1 =
+* Carousel: with the Galerio theme, "Slide design" offers the theme's card designs, and new carousels start with the Overlay card. Existing carousels keep their design until another is chosen.
+* Carousel: slides drawn by a card are as tall as the tallest card, and are no longer cut off. The height setting is their minimum, and can be empty.
+* Carousel: gaps between cards. Tablets show two, and phones one and the edge of the next. Also applies to carousels made from a Query Loop.
+* Carousel: arrows can sit above the slides, beside a heading placed before the carousel, and on the caption box of cards that have one.
+* Carousel: dots are below the slides when these are cards or come from a Query Loop.
+* Carousel: arrows and dots are hidden when every slide is in view.
+* Carousel: keyboard focus stays on the arrows when the slide holding them moves out of view.
+* Carousel: the editor preview shows the arrows and pause button.
 
 = 0.7.0-alpha.1 =
 * Carousel: several content types in one carousel, e.g. articles and collections, sharing one order and number of items.

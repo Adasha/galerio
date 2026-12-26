@@ -6,23 +6,29 @@ import { __ } from '@wordpress/i18n';
 import {
 	InnerBlocks,
 	InspectorControls,
+	store as blockEditorStore,
 	useBlockProps,
 } from '@wordpress/block-editor';
 import {
+	Disabled,
 	PanelBody,
 	RangeControl,
 	SelectControl,
 	TextControl,
 	ToggleControl,
 } from '@wordpress/components';
-import { store as coreStore } from '@wordpress/core-data';
 import { useSelect } from '@wordpress/data';
 import ServerSideRender from '@wordpress/server-side-render';
 
 import { getContent } from './content';
+import { useDesigns } from './designs';
 import ItemsPanel from './items-panel';
+import metadata from './block.json';
 
-const EMPTY = [];
+/**
+ * Height of built-in slides, unless set. Cards set their own.
+ */
+const BUILT_IN_HEIGHT = metadata.attributes.height.default;
 
 const POSITIONS = [
 	{ label: __( 'Top left', 'galerio-blocks' ), value: 'top left' },
@@ -50,31 +56,12 @@ function transitionOptions() {
 	);
 }
 
-/**
- * Template parts available for slides, excluding headers and footers.
- *
- * @return {Object[]} Options with `label` and `value`.
- */
-function useSlideParts() {
-	const parts = useSelect(
-		( select ) =>
-			select( coreStore ).getEntityRecords(
-				'postType',
-				'wp_template_part',
-				{ per_page: -1 }
-			) || EMPTY,
-		[]
-	);
-
-	return parts
-		.filter( ( part ) => ! [ 'header', 'footer' ].includes( part.area ) )
-		.map( ( part ) => ( {
-			label: part.title?.rendered || part.slug,
-			value: part.slug,
-		} ) );
-}
-
-export default function Edit( { attributes, setAttributes, context } ) {
+export default function Edit( {
+	attributes,
+	setAttributes,
+	clientId,
+	context,
+} ) {
 	const {
 		source,
 		slidePart,
@@ -100,9 +87,39 @@ export default function Edit( { attributes, setAttributes, context } ) {
 	} = attributes;
 	const fromLoop = source === 'loop';
 	const isEmpty = ! fromLoop && ! getContent( attributes ).postTypes.length;
-	const slideParts = useSlideParts();
-	const fromPart = ! fromLoop && !! slidePart;
-	const blockProps = useBlockProps();
+	const innerBlocks = useSelect(
+		( select ) => select( blockEditorStore ).getBlocks( clientId ),
+		[ clientId ]
+	);
+	const { options, isCard, hasCaption } = useDesigns(
+		attributes,
+		innerBlocks
+	);
+	const arrowPositions = [
+		{ label: __( 'At the sides', 'galerio-blocks' ), value: 'sides' },
+		{ label: __( 'Above the slides', 'galerio-blocks' ), value: 'above' },
+	];
+	if ( hasCaption ) {
+		arrowPositions.push( {
+			label: __( 'On the caption', 'galerio-blocks' ),
+			value: 'caption',
+		} );
+	}
+	const arrowsAbove = showArrows && arrowsPosition === 'above';
+	// A heading before the carousel shares the arrows' row.
+	const blockProps = useBlockProps( {
+		className: arrowsAbove ? 'has-arrows-above' : undefined,
+	} );
+
+	function setDesign( value ) {
+		const next = { slidePart: value };
+		if ( value && height === BUILT_IN_HEIGHT ) {
+			next.height = '';
+		} else if ( ! value && ! height ) {
+			next.height = BUILT_IN_HEIGHT;
+		}
+		setAttributes( next );
+	}
 
 	return (
 		<>
@@ -115,19 +132,6 @@ export default function Edit( { attributes, setAttributes, context } ) {
 				) }
 				{ ! fromLoop && (
 					<PanelBody title={ __( 'Slides', 'galerio-blocks' ) }>
-						<TextControl
-							__next40pxDefaultSize
-							__nextHasNoMarginBottom
-							label={ __( 'Height', 'galerio-blocks' ) }
-							help={ __(
-								'For example 70vh (70% of the window’s height), 500px or 30rem.',
-								'galerio-blocks'
-							) }
-							value={ height }
-							onChange={ ( value ) =>
-								setAttributes( { height: value.trim() } )
-							}
-						/>
 						<SelectControl
 							__next40pxDefaultSize
 							__nextHasNoMarginBottom
@@ -137,21 +141,34 @@ export default function Edit( { attributes, setAttributes, context } ) {
 								'galerio-blocks'
 							) }
 							value={ slidePart }
-							options={ [
-								{
-									label: __(
-										'Built-in: image and caption',
-										'galerio-blocks'
-									),
-									value: '',
-								},
-								...slideParts,
-							] }
+							options={ options }
+							onChange={ setDesign }
+						/>
+						<TextControl
+							__next40pxDefaultSize
+							__nextHasNoMarginBottom
+							label={
+								isCard
+									? __( 'Minimum height', 'galerio-blocks' )
+									: __( 'Height', 'galerio-blocks' )
+							}
+							help={
+								isCard
+									? __(
+											'For example 70vh (70% of the window’s height), 500px or 30rem. Leave empty to fit the cards.',
+											'galerio-blocks'
+										)
+									: __(
+											'For example 70vh (70% of the window’s height), 500px or 30rem.',
+											'galerio-blocks'
+										)
+							}
+							value={ height }
 							onChange={ ( value ) =>
-								setAttributes( { slidePart: value } )
+								setAttributes( { height: value.trim() } )
 							}
 						/>
-						{ ! fromPart && (
+						{ ! isCard && (
 							<>
 								<SelectControl
 									__next40pxDefaultSize
@@ -292,6 +309,14 @@ export default function Edit( { attributes, setAttributes, context } ) {
 							__next40pxDefaultSize
 							__nextHasNoMarginBottom
 							label={ __( 'Slides in view', 'galerio-blocks' ) }
+							help={
+								slidesPerView > 1 && ( isCard || fromLoop )
+									? __(
+											'Tablets show two. Phones show one and the edge of the next.',
+											'galerio-blocks'
+										)
+									: undefined
+							}
 							value={ slidesPerView }
 							onChange={ ( value ) =>
 								setAttributes( { slidesPerView: value } )
@@ -397,28 +422,17 @@ export default function Edit( { attributes, setAttributes, context } ) {
 							setAttributes( { showArrows: value } )
 						}
 					/>
-					{ showArrows && ! fromLoop && (
+					{ showArrows && (
 						<SelectControl
 							__next40pxDefaultSize
 							__nextHasNoMarginBottom
 							label={ __( 'Arrows sit', 'galerio-blocks' ) }
-							value={ arrowsPosition }
-							options={ [
-								{
-									label: __(
-										'At the sides',
-										'galerio-blocks'
-									),
-									value: 'sides',
-								},
-								{
-									label: __(
-										'On the caption',
-										'galerio-blocks'
-									),
-									value: 'caption',
-								},
-							] }
+							value={
+								arrowsPosition === 'caption' && ! hasCaption
+									? 'sides'
+									: arrowsPosition
+							}
+							options={ arrowPositions }
 							onChange={ ( value ) =>
 								setAttributes( { arrowsPosition: value } )
 							}
@@ -466,14 +480,18 @@ export default function Edit( { attributes, setAttributes, context } ) {
 					</p>
 				) }
 				{ ! fromLoop && ! isEmpty && (
-					<ServerSideRender
-						block="galerio/carousel"
-						attributes={ attributes }
-						urlQueryArgs={
-							context.postId ? { post_id: context.postId } : {}
-						}
-						skipBlockSupportAttributes
-					/>
+					<Disabled>
+						<ServerSideRender
+							block="galerio/carousel"
+							attributes={ attributes }
+							urlQueryArgs={
+								context.postId
+									? { post_id: context.postId }
+									: {}
+							}
+							skipBlockSupportAttributes
+						/>
+					</Disabled>
 				) }
 			</div>
 		</>
