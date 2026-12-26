@@ -79,4 +79,26 @@ class Test_Card_Parts extends Galerio_TestCase {
 		$this->assertStringNotContainsString( 'galerio/field', $html );
 		$this->assertStringNotContainsString( 'wp:post-terms', $html );
 	}
+
+	/**
+	 * Each design has a pattern offered to every Galerio list, marked to keep the
+	 * list's settings.
+	 *
+	 * @dataProvider designs
+	 *
+	 * @param string $slug Part slug.
+	 */
+	public function test_designs_have_a_list_pattern( $slug ) {
+		$file   = 'patterns/' . str_replace( 'card-', 'query-', $slug ) . '.php';
+		$html   = $this->read( $file );
+		$header = get_file_data( $this->theme() . '/' . $file, array( 'types' => 'Block Types' ) );
+		$types  = array_map( 'trim', explode( ',', $header['types'] ) );
+
+		$this->assertSame(
+			array( 'core/query', 'core/query/galerio/works', 'core/query/galerio/profiles', 'core/query/galerio/collections', 'core/query/galerio/exhibitions' ),
+			$types
+		);
+		$this->assertStringContainsString( '"slug":"' . $slug . '"', $html );
+		$this->assertStringContainsString( '"metadata":{"galerioCards":true}', $html );
+	}
 }

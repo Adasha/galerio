@@ -34,9 +34,18 @@ final class Query_Variations {
 	}
 
 	/**
-	 * Enqueue the variations script with the site's type names.
+	 * Enqueue the script that keeps a list's settings when its design changes, and
+	 * the variations script with the site's type names.
 	 */
 	public static function editor_assets() {
+		wp_enqueue_script(
+			'galerio-query-card-patterns',
+			plugins_url( 'assets/js/query-card-patterns.js', GALERIO_BLOCKS_FILE ),
+			array( 'wp-block-editor', 'wp-blocks', 'wp-data' ),
+			GALERIO_BLOCKS_VERSION,
+			true
+		);
+
 		if ( ! function_exists( 'galerio_expand_names' ) ) {
 			return;
 		}
