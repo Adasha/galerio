@@ -8,7 +8,7 @@ Description: swansea.art's theme: Galerio with the site's wordmark, colours, fon
 Requires at least: 6.6
 Tested up to: 7.2
 Requires PHP: 7.4
-Version: 0.2.1-alpha.1
+Version: 0.3.0-alpha.1
 License: GNU General Public License v2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 Text Domain: swansea-art
@@ -17,6 +17,78 @@ Text Domain: swansea-art
 /* Cards in the collections archive match the height of the front page carousel's slides. */
 .post-type-archive-galerio_collection .galerio-collection-card {
 	--galerio-collection-card-height: 90vh;
+}
+
+/* Overlay card, centre right: the picture fills the card, with the title and button in a box at
+   the centre right. --galerio-card-height sets its least height. */
+.swansea-art-card {
+	--swansea-art-card-space: var(--wp--preset--spacing--40);
+
+	position: relative;
+	display: flex;
+	align-items: center;
+	justify-content: flex-end;
+	box-sizing: border-box;
+	min-height: var(--galerio-card-height, 420px);
+	padding: var(--swansea-art-card-space);
+	overflow: hidden;
+}
+
+.swansea-art-card > .wp-block-post-featured-image {
+	position: absolute;
+	inset: 0;
+	margin: 0;
+}
+
+.swansea-art-card > .wp-block-post-featured-image :is(a, img) {
+	display: block;
+	width: 100%;
+	height: 100%;
+	object-fit: cover;
+}
+
+.swansea-art-card.swansea-art-card > .galerio-card-caption {
+	position: relative;
+	box-sizing: border-box;
+	max-width: min(32rem, 100%);
+	margin: 0;
+	padding: var(--swansea-art-card-space);
+}
+
+/* Room for a carousel's arrows on the caption, and the same below to keep it centred. */
+.has-arrows-caption .swansea-art-card.swansea-art-card > .galerio-card-caption {
+	margin-block: 2.75rem;
+}
+
+.swansea-art-card .galerio-card-details {
+	gap: 0;
+}
+
+.swansea-art-card .galerio-card-details > :not(.wp-block-heading, .wp-block-post-title, .wp-block-read-more) {
+	display: none;
+}
+
+.swansea-art-card .galerio-card-details :is(.wp-block-heading, .wp-block-post-title) {
+	font-size: var(--wp--preset--font-size--large);
+	line-height: inherit;
+}
+
+.swansea-art-card .galerio-card-details .wp-block-read-more {
+	margin-top: var(--swansea-art-card-space);
+	text-transform: uppercase;
+}
+
+/* A carousel's dots go over the picture, as this card's text is never at the bottom. */
+.wp-block-galerio-carousel:has(.swansea-art-card) .wp-block-galerio-carousel__controls .wp-block-galerio-carousel__dots {
+	position: absolute;
+	margin: 0;
+	pointer-events: none;
+}
+
+@media (max-width: 781px) {
+	.swansea-art-card {
+		--swansea-art-card-space: var(--wp--preset--spacing--30);
+	}
 }
 
 /* Page content was designed for Eclecticon, without a content width inside groups, so remove

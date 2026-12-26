@@ -537,4 +537,27 @@ test.describe( 'Carousel block', () => {
 			page.getByRole( 'button', { name: 'Play the carousel' } )
 		).toBeVisible();
 	} );
+
+	test( 'autoplay goes on while the pointer is over a card’s linked picture', async ( {
+		page,
+		requestUtils,
+	} ) => {
+		await page.goto(
+			await publish( requestUtils, {
+				slidePart: 'card-stacked',
+				height: '',
+				autoplay: true,
+				label: 'Playing cards',
+			} )
+		);
+
+		const carousel = page.getByRole( 'region', { name: 'Playing cards' } );
+		const track = carousel.locator( '.wp-block-galerio-carousel__track' );
+		const card = carousel.locator( '.galerio-card' ).first();
+
+		await card.locator( 'h2 a' ).hover();
+		await expect( track ).toHaveAttribute( 'aria-live', 'polite' );
+		await card.locator( '.wp-block-post-featured-image a' ).hover();
+		await expect( track ).toHaveAttribute( 'aria-live', 'off' );
+	} );
 } );

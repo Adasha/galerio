@@ -3,7 +3,7 @@ Contributors: adasha
 Requires at least: 6.6
 Tested up to: 7.2
 Requires PHP: 7.4
-Version: 3.0.0-alpha.21
+Version: 3.0.0-alpha.22
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -28,6 +28,10 @@ Documentation: https://github.com/Adasha/galerio/tree/main/docs
 == Changelog ==
 
 Templates and parts customised in the Site Editor do not receive template changes. Add them by hand, or reset the template.
+
+= 3.0.0-alpha.22 =
+* Card details keep their vertical layout in the Carousel's editor preview.
+* A child theme's template parts and custom templates in theme.json are added to Galerio's. WordPress replaced Galerio's first ones with them, so the Blank template lost its name and post types.
 
 = 3.0.0-alpha.21 =
 * The card designs are patterns for Query Loops: Overlay cards, Side by side cards, Stacked cards, and Stacked cards with the whole picture. Choose one for a new list, or under Change design in the toolbar. With Galerio Blocks 0.6.4, a list keeps its settings when its design changes.
