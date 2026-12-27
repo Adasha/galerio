@@ -27,6 +27,11 @@ final class Carousel_Block {
 	const ORDER_BY = array( 'date', 'title', 'modified', 'menu_order', 'rand', 'post__in' );
 
 	/**
+	 * Orders for collections alone: their opening and closing dates.
+	 */
+	const DATE_FIELDS = array( 'start_date', 'end_date' );
+
+	/**
 	 * Maximum slides from the block's own query.
 	 */
 	const MAX_ITEMS = 20;
@@ -89,12 +94,14 @@ final class Carousel_Block {
 	}
 
 	/**
-	 * Pass the transitions and new carousels' card design to the editor script.
+	 * Pass the transitions, new carousels' card design and works' availability
+	 * filters to the editor script.
 	 */
 	public static function editor_data() {
 		$data = array(
-			'transitions' => self::transitions(),
-			'card'        => self::slide_part( array( 'slidePart' => self::DEFAULT_CARD ) ),
+			'transitions'  => self::transitions(),
+			'card'         => self::slide_part( array( 'slidePart' => self::DEFAULT_CARD ) ),
+			'availability' => (object) Query_Variations::availability(),
 		);
 
 		wp_add_inline_script(
@@ -224,19 +231,19 @@ final class Carousel_Block {
 			$args['post__in']       = array_slice( $ids, 0, self::MAX_ITEMS );
 			$args['orderby']        = 'post__in';
 			$args['posts_per_page'] = count( $args['post__in'] );
-		} elseif ( 'start_date' === $attributes['orderBy'] ) {
+		} elseif ( in_array( $attributes['orderBy'], self::DATE_FIELDS, true ) ) {
 			$args['orderby'] = 'date';
 			$args['order']   = 'DESC';
-			$args            = self::with_filters( $args, $content );
+			$args            = self::with_filters( self::without_current( $args, $attributes ), $content );
 
 			if ( 'galerio_collection' === $args['post_type'] && function_exists( 'galerio_fields' ) ) {
 				$order = 'asc' === strtolower( $attributes['order'] ) ? 'ASC' : 'DESC';
-				$args  = self::by_opening_date( $args, $order );
+				$args  = self::by_collection_date( $args, $attributes['orderBy'], $order );
 			}
 		} else {
 			$args['orderby'] = in_array( $attributes['orderBy'], self::ORDER_BY, true ) && 'post__in' !== $attributes['orderBy'] ? $attributes['orderBy'] : 'date';
 			$args['order']   = 'asc' === strtolower( $attributes['order'] ) ? 'ASC' : 'DESC';
-			$args            = self::with_filters( $args, $content );
+			$args            = self::with_filters( self::without_current( $args, $attributes ), $content );
 		}
 
 		/**
@@ -246,6 +253,22 @@ final class Carousel_Block {
 		 * @param array $attributes Block attributes.
 		 */
 		return apply_filters( 'galerio_carousel_query_args', $args, $attributes );
+	}
+
+	/**
+	 * Leave out the item whose page the carousel is on, if set to.
+	 *
+	 * @param array $args       Query arguments.
+	 * @param array $attributes Block attributes.
+	 * @return array Query arguments.
+	 */
+	private static function without_current( $args, $attributes ) {
+		// Lists have no current item: there, get_the_ID() is their first one.
+		if ( $attributes['excludeCurrent'] && ( is_singular() || self::in_editor() ) && get_the_ID() ) {
+			$args['post__not_in'] = array( get_the_ID() ); // phpcs:ignore WordPressVIPMinimum.Performance.WPQueryParams.PostNotIn_post__not_in -- One item.
+		}
+
+		return $args;
 	}
 
 	/**
@@ -295,7 +318,8 @@ final class Carousel_Block {
 	 * Query arguments of a content type's filter.
 	 *
 	 * @param string $post_type Post type.
-	 * @param array  $filter    Settings: `taxonomy`, `terms` and, for collections, `dates`.
+	 * @param array  $filter    Settings: `taxonomy`, `terms`, `dates` (collections) and
+	 *                          `availability` (works).
 	 * @return array Empty when nothing is filtered.
 	 */
 	private static function filter_args( $post_type, $filter ) {
@@ -317,6 +341,10 @@ final class Carousel_Block {
 		if ( 'galerio_collection' === $post_type && in_array( $dates, Query_Variations::STATUSES, true ) && function_exists( 'galerio_fields' ) ) {
 			// Only the dates: the carousel has its own order.
 			$args['meta_query'] = Query_Variations::status_args( $dates )['meta_query']; // phpcs:ignore WordPress.DB.SlowDBQuery.slow_db_query_meta_query -- Filtering by date is the point.
+		}
+
+		if ( 'galerio_work' === $post_type && ! empty( $filter['availability'] ) ) {
+			$args = array_merge( $args, Query_Variations::availability_args( (string) $filter['availability'] ) );
 		}
 
 		return $args;
@@ -364,15 +392,16 @@ final class Carousel_Block {
 	}
 
 	/**
-	 * Order a query of collections by opening date. Those without one come last,
-	 * newest first.
+	 * Order a query of collections by opening or closing date. Those without one
+	 * come last, newest first.
 	 *
 	 * @param array  $args  Query arguments, ordered newest first.
+	 * @param string $field One of DATE_FIELDS.
 	 * @param string $order "ASC" or "DESC".
 	 * @return array Query arguments.
 	 */
-	private static function by_opening_date( $args, $order ) {
-		$key    = galerio_fields()->get( 'collection.start_date' )->source;
+	private static function by_collection_date( $args, $field, $order ) {
+		$key    = galerio_fields()->get( "collection.$field" )->source;
 		$filter = isset( $args['meta_query'] ) ? $args['meta_query'] : array();
 		$find   = function ( $clause, $extra ) use ( $args, $filter ) {
 			$extra['meta_query'] = array_filter( array( $clause, $filter ) ); // phpcs:ignore WordPress.DB.SlowDBQuery.slow_db_query_meta_query -- Ordering by date.

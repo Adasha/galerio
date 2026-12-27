@@ -155,6 +155,47 @@ test.describe( 'Carousel block', () => {
 		).toHaveCount( 0 );
 	} );
 
+	test( 'puts collections filtered by date in date order', async ( {
+		admin,
+		editor,
+		page,
+	} ) => {
+		await admin.createNewPost( { postType: 'galerio_collection' } );
+		await editor.insertBlock( { name: 'galerio/carousel' } );
+		await editor.openDocumentSettingsSidebar();
+
+		const order = page.getByRole( 'combobox', {
+			name: 'Order',
+			exact: true,
+		} );
+		const types = page.getByRole( 'group', { name: 'Content types' } );
+		const dates = types.getByRole( 'combobox', { name: 'Dates' } );
+		await types
+			.getByRole( 'button', { name: 'Filter: Collections' } )
+			.click();
+		await expect( order ).toHaveValue( 'date/desc' );
+		await dates.selectOption( 'On now' );
+		await expect( order ).toHaveValue( 'start_date/asc' );
+		await dates.selectOption( 'Past' );
+		await expect( order ).toHaveValue( 'end_date/desc' );
+		await dates.selectOption( 'Any' );
+		await expect( order ).toHaveValue( 'date/desc' );
+
+		// A chosen order stays.
+		await order.selectOption( 'title/asc' );
+		await dates.selectOption( 'Past' );
+		await expect( order ).toHaveValue( 'title/asc' );
+
+		// The setting is only offered when the carousel can show the item.
+		const leaveOut = page.getByRole( 'checkbox', {
+			name: 'Leave out the current item',
+		} );
+		await leaveOut.check();
+		await types.getByRole( 'checkbox', { name: 'Works' } ).check();
+		await types.getByRole( 'checkbox', { name: 'Collections' } ).uncheck();
+		await expect( leaveOut ).toHaveCount( 0 );
+	} );
+
 	test( 'shows chosen items of several types, in their order', async ( {
 		admin,
 		editor,

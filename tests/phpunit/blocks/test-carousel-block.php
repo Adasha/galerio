@@ -338,6 +338,112 @@ class Test_Carousel_Block extends Galerio_TestCase {
 	}
 
 	/**
+	 * Collections alone can be ordered by closing date, with those without one
+	 * last.
+	 */
+	public function test_order_by_closing_date() {
+		list( $shore, $harbour ) = $this->collections;
+
+		$start = galerio_fields()->get( 'collection.start_date' );
+		$end   = galerio_fields()->get( 'collection.end_date' );
+		// The first to open is the last to close.
+		galerio_fields()->save( $start, $shore, '2025-01-01' );
+		galerio_fields()->save( $end, $shore, '2025-12-01' );
+		galerio_fields()->save( $start, $harbour, '2025-03-01' );
+		galerio_fields()->save( $end, $harbour, '2025-04-01' );
+
+		$attributes = array(
+			'postTypes' => array( 'galerio_collection' ),
+			'orderBy'   => 'end_date',
+			'order'     => 'desc',
+		);
+		$this->assertSame( array( 'Shore', 'Harbour', 'Lighthouse' ), $this->titles( $attributes ) );
+		$this->assertSame( array( 'Harbour', 'Shore', 'Lighthouse' ), $this->titles( array_merge( $attributes, array( 'order' => 'asc' ) ) ) );
+
+		// Past collections, in the same order as a Galerio List.
+		$attributes['filters'] = array( 'galerio_collection' => array( 'dates' => 'past' ) );
+		$this->assertSame( array( 'Shore', 'Harbour' ), $this->titles( $attributes ) );
+		$list = new WP_Query( Galerio\Blocks\Query_Variations::status_args( 'past' ) );
+		$this->assertSame( array( 'Shore', 'Harbour' ), wp_list_pluck( $list->posts, 'post_title' ) );
+	}
+
+	/**
+	 * The item whose page the carousel is on can be left out, in every order and
+	 * before the items are counted.
+	 */
+	public function test_current_item_can_be_left_out() {
+		$this->article( 'Interview', 2 );
+		$attributes = array(
+			'postTypes'      => array( 'galerio_collection' ),
+			'perPage'        => 2,
+			'excludeCurrent' => true,
+		);
+
+		$this->go_to( get_permalink( $this->collections[2] ) );
+		the_post();
+
+		$this->assertSame( array( 'Harbour', 'Shore' ), $this->titles( $attributes ) );
+		$this->assertSame( array( 'Harbour', 'Shore' ), $this->titles( array_merge( $attributes, array( 'orderBy' => 'start_date' ) ) ) );
+		$this->assertSame( array( 'Lighthouse', 'Harbour' ), $this->titles( array_merge( $attributes, array( 'excludeCurrent' => false ) ) ) );
+
+		// With a filter on one of several types.
+		$term = self::factory()->term->create( array( 'taxonomy' => 'galerio_collection_category' ) );
+		wp_set_object_terms( $this->collections[2], $term, 'galerio_collection_category' );
+		wp_set_object_terms( $this->collections[0], $term, 'galerio_collection_category' );
+		$mixed = array_merge(
+			$attributes,
+			array(
+				'postTypes' => array( 'galerio_collection', 'galerio_article' ),
+				'filters'   => array(
+					'galerio_collection' => array(
+						'taxonomy' => 'galerio_collection_category',
+						'terms'    => array( $term ),
+					),
+				),
+			)
+		);
+		$this->assertSame( array( 'Interview', 'Shore' ), $this->titles( $mixed ) );
+
+		// Chosen items are all shown.
+		$this->assertSame( array( 'Lighthouse' ), $this->titles( array_merge( $attributes, array( 'postIds' => array( $this->collections[2] ) ) ) ) );
+
+		// A list page has no current item, though its first one is set up.
+		$this->go_to( get_post_type_archive_link( 'galerio_collection' ) );
+		the_post();
+		$this->assertSame( array( 'Lighthouse', 'Harbour' ), $this->titles( $attributes ) );
+	}
+
+	/**
+	 * Works can be limited by availability while the catalogue is on.
+	 */
+	public function test_works_filter_by_availability() {
+		foreach ( array( 'Sold', 'For sale' ) as $title ) {
+			$id = self::factory()->post->create(
+				array(
+					'post_type'  => 'galerio_work',
+					'post_title' => $title,
+					'post_date'  => '2026-05-02 12:00:00',
+				)
+			);
+			galerio_fields()->save( galerio_fields()->get( 'work.availability' ), $id, 'Sold' === $title ? 'sold' : 'available' );
+		}
+		$attributes = array(
+			'postTypes' => array( 'galerio_work' ),
+			'filters'   => array( 'galerio_work' => array( 'availability' => 'available' ) ),
+		);
+
+		update_option( 'galerio_settings_catalogue', '1' );
+		$this->assertSame( array( 'For sale' ), $this->titles( $attributes ) );
+
+		// Other types are left alone.
+		$attributes['postTypes'][] = 'galerio_collection';
+		$this->assertSame( array( 'Lighthouse', 'For sale', 'Harbour', 'Shore' ), $this->titles( $attributes ) );
+
+		update_option( 'galerio_settings_catalogue', '0' );
+		$this->assertCount( 2, $this->titles( array_merge( $attributes, array( 'postTypes' => array( 'galerio_work' ) ) ) ) );
+	}
+
+	/**
 	 * Chosen items can be of any ticked type.
 	 */
 	public function test_chosen_items_of_several_types() {
