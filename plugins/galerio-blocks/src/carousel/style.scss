@@ -6,7 +6,7 @@
  *
  * --galerio-carousel-height              Slide height, or cards' least height
  *                                        (block setting).
- * --galerio-carousel-gap                 Space between slides.
+ * --galerio-carousel-gap                 Space between slides (block setting).
  * --galerio-carousel-backdrop            Background of uncropped images.
  * --galerio-carousel-caption-background  Caption background.
  * --galerio-carousel-caption-color       Caption text.
@@ -60,11 +60,8 @@ $veil: color-mix(in srgb, #{$base} 67%, transparent);
 	max-width: none;
 }
 
-#{$block}.has-several-in-view {
-	--galerio-carousel-gap: var(--wp--preset--spacing--30, 1rem);
-}
-
-/* Cards: slides from a template part or a Query Loop. */
+/* Cards: slides from a template part or a Query Loop. The built-in slides have
+   no gap, unless set. */
 #{$cards}.has-several-in-view {
 	--galerio-carousel-gap: 1.5rem;
 }
@@ -76,13 +73,13 @@ $veil: color-mix(in srgb, #{$base} 67%, transparent);
 	min-width: 0;
 	max-width: none;
 	margin: 0;
-	padding-inline: calc(var(--galerio-carousel-gap, 0px) / 2);
+	scroll-margin-inline-start: calc(-1 * var(--galerio-carousel-gap, 0px));
 	scroll-snap-align: start;
 }
 
-/* The gap is before each card, and the first one's is outside the viewport, so
-   that the outer cards line up with the content around the carousel. */
-#{$cards} #{$block}__track,
+/* The gap is before each slide, and the first one's is outside the viewport, so
+   that the outer slides line up with the content around the carousel. */
+#{$block}__track,
 #{$block}.is-source-loop .wp-block-post-template {
 	// Constrained layouts centre their children with !important.
 	margin-inline-start: calc(-1 * var(--galerio-carousel-gap, 0px)) !important;
@@ -91,7 +88,6 @@ $veil: color-mix(in srgb, #{$base} 67%, transparent);
 #{$cards} #{$block}__track > *,
 #{$block}.is-source-loop .wp-block-post-template > * {
 	padding-inline: var(--galerio-carousel-gap, 0px) 0;
-	scroll-margin-inline-start: calc(-1 * var(--galerio-carousel-gap, 0px));
 }
 
 /* Slides of the block's own query: image fills the slide, with the caption on
@@ -102,7 +98,11 @@ $veil: color-mix(in srgb, #{$base} 67%, transparent);
 	box-sizing: border-box;
 	height: var(--galerio-carousel-height, 70vh);
 	padding: var(--galerio-carousel-space);
+	// The gap. The image is placed inside the border.
+	border: 0 solid transparent;
+	border-inline-start-width: var(--galerio-carousel-gap, 0);
 	background-color: var(--galerio-carousel-backdrop, transparent);
+	background-clip: padding-box;
 	overflow: hidden;
 }
 
@@ -116,6 +116,7 @@ $veil: color-mix(in srgb, #{$base} 67%, transparent);
 	min-height: var(--galerio-carousel-height, 0);
 	padding-block: 0;
 	padding-inline: var(--galerio-carousel-gap, 0) 0;
+	border: 0;
 	background: none;
 	overflow: visible;
 }

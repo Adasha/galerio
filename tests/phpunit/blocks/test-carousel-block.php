@@ -744,6 +744,23 @@ class Test_Carousel_Block extends Galerio_TestCase {
 	}
 
 	/**
+	 * Block spacing is the space between slides.
+	 */
+	public function test_gap() {
+		$gap = function ( $value ) {
+			$html = $this->render( array( 'style' => array( 'spacing' => array( 'blockGap' => $value ) ) ) );
+			return preg_match( '/--galerio-carousel-gap:([^;"]*)/', $html, $match ) ? $match[1] : null;
+		};
+
+		$this->assertNull( $gap( null ) );
+		$this->assertSame( '2rem', $gap( '2rem' ) );
+		$this->assertSame( '0px', $gap( '0' ) );
+		$this->assertSame( 'var(--wp--preset--spacing--50)', $gap( 'var:preset|spacing|50' ) );
+		$this->assertSame( '2.5cqi', $gap( '2.5%' ) );
+		$this->assertNull( $gap( '1px;color:red' ) );
+	}
+
+	/**
 	 * Saved order is ignored without a relationship.
 	 */
 	public function test_saved_order_needs_a_relationship() {

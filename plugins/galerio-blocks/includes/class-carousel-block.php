@@ -685,6 +685,13 @@ final class Carousel_Block {
 			$style .= '--galerio-carousel-height:' . trim( $attributes['height'] ) . ';';
 		}
 
+		$gap = Gallery_Block::gap( $attributes, 'galerio/carousel' );
+
+		if ( '' !== $gap ) {
+			// Borders, the gap of the built-in slides, can't use percentages.
+			$style .= '--galerio-carousel-gap:' . preg_replace( '/^([\d.]+)%$/', '$1cqi', $gap ) . ';';
+		}
+
 		return $style;
 	}
 

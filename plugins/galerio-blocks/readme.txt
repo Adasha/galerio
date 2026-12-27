@@ -4,7 +4,7 @@ Tags: carousel, slider, gallery, exhibition, art
 Requires at least: 6.6
 Tested up to: 7.2
 Requires PHP: 7.4
-Stable tag: 0.12.0-alpha.1
+Stable tag: 0.13.0-alpha.1
 License: GPL-2.0-or-later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -25,7 +25,7 @@ Slide sources:
 
 With the Galerio theme, slides are drawn by one of its card designs, or a child theme's own: any template part in the Card area. With other themes, they show the featured image, title, and optional excerpt and button, or use a template part as their design.
 
-Several slides can be visible at once. With cards, tablets show two, and phones one and the edge of the next. Arrows sit at the sides, above the slides beside a heading placed before the carousel, or on the caption box of designs that have one (class `galerio-card-caption`).
+Several slides can be visible at once. With cards, tablets show two, and phones one and the edge of the next. Block spacing sets the space between slides, for one carousel or, under Styles, for all. Arrows sit at the sides, above the slides beside a heading placed before the carousel, or on the caption box of designs that have one (class `galerio-card-caption`).
 
 Slides change by sliding or fading, with arrows, dots and keyboard arrow keys. Autoplay includes a pause button, pauses on keyboard focus and, by default, when the pointer is over a link or control, and starts paused for visitors who prefer reduced motion. Slides out of view cannot receive focus. Without JavaScript, slides scroll horizontally.
 
@@ -64,6 +64,10 @@ The inserter also finds it by the site's names for its content types.
 Galerio is in alpha. Breaking changes are possible.
 
 == Changelog ==
+
+= 0.13.0-alpha.1 =
+* Carousel: "Block spacing", under Styles, Dimensions, sets the space between slides, per block or for all carousels under Styles. Applies on every screen size, and to the built-in slides, which have none by default.
+* A Query Loop turned into a carousel keeps the space it had between columns, and a carousel turned into a Galerio List keeps its spacing.
 
 = 0.12.0-alpha.1 =
 * Galerio List: "Item spacing", under Styles, Dimensions, sets the space between items, across and down. "Block spacing" there is WordPress's own, for the space above the page links.

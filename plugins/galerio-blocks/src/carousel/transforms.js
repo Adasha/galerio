@@ -101,10 +101,13 @@ function queryFromCarousel( attributes ) {
 				} ),
 			];
 
+	const blockGap = attributes.style?.spacing?.blockGap;
+
 	return createBlock( 'core/query', { query, ...extra }, [
 		createBlock(
 			'core/post-template',
 			{
+				...( blockGap && { style: { spacing: { blockGap } } } ),
 				layout: {
 					type: 'grid',
 					columnCount: Math.min(
@@ -131,12 +134,16 @@ const transforms = {
 				const layout = template?.attributes.layout;
 				const columns =
 					layout?.type === 'grid' ? layout.columnCount || 3 : 1;
+				// The space across, where a list has two values.
+				const gap = template?.attributes.style?.spacing?.blockGap;
+				const blockGap = typeof gap === 'object' ? gap?.left : gap;
 
 				return createBlock(
 					'galerio/carousel',
 					{
 						source: 'loop',
 						slidesPerView: Math.min( columns, 6 ),
+						...( blockGap && { style: { spacing: { blockGap } } } ),
 					},
 					[ createBlock( 'core/query', attributes, innerBlocks ) ]
 				);
