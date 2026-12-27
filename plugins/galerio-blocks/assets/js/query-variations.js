@@ -17,8 +17,18 @@
 		wp.blocks;
 	const { addFilter } = wp.hooks;
 	const { createHigherOrderComponent } = wp.compose;
-	const { InspectorControls, store: blockEditorStore } = wp.blockEditor;
-	const { PanelBody, RangeControl, SelectControl } = wp.components;
+	const {
+		InspectorControls,
+		__experimentalSpacingSizesControl: SpacingSizesControl,
+		store: blockEditorStore,
+		useSettings,
+	} = wp.blockEditor;
+	const {
+		PanelBody,
+		RangeControl,
+		SelectControl,
+		__experimentalToolsPanelItem: ToolsPanelItem,
+	} = wp.components;
 	const { useDispatch, useRegistry, useSelect } = wp.data;
 	const { createElement: el, Fragment, useCallback } = wp.element;
 	const { __, _n, _x, sprintf } = wp.i18n;
@@ -292,6 +302,45 @@
 	}
 
 	/**
+	 * A list's Post Template, and what surrounds it.
+	 *
+	 * @param {string} clientId Query Loop's client ID.
+	 * @return {Object} Post Template's client ID, layout and style, whether the list
+	 *                  has page links, and whether it is in a carousel.
+	 */
+	function useTemplate( clientId ) {
+		return useSelect(
+			( select ) => {
+				const { getBlock, getBlockParentsByBlockName } =
+					select( blockEditorStore );
+				const blocks = getBlock( clientId )?.innerBlocks ?? [];
+				const template = findInList( blocks, 'core/post-template' );
+
+				return {
+					templateId: template?.clientId,
+					layout: template?.attributes.layout,
+					style: template?.attributes.style,
+					hasPages: !! findInList( blocks, 'core/query-pagination' ),
+					inCarousel: !! getBlockParentsByBlockName(
+						clientId,
+						'galerio/carousel'
+					).length,
+				};
+			},
+			[ clientId ]
+		);
+	}
+
+	/**
+	 * Column count of a Post Template.
+	 *
+	 * @param {Object|undefined} layout Post Template's layout.
+	 * @return {number|undefined} Count, or undefined for as many as fit.
+	 */
+	const getColumns = ( layout ) =>
+		layout?.type === 'grid' ? layout.columnCount || undefined : 1;
+
+	/**
 	 * Panel with the items per row and the number of rows.
 	 *
 	 * Both are stored in WordPress's own settings: the Post Template's column count
@@ -308,32 +357,15 @@
 	function ItemsPanel( { clientId, attributes } ) {
 		const { query, galerioRows: limit } = attributes;
 		const { updateBlockAttributes } = useDispatch( blockEditorStore );
-		const { templateId, layout, hasPages, inCarousel } = useSelect(
-			( select ) => {
-				const { getBlock, getBlockParentsByBlockName } =
-					select( blockEditorStore );
-				const blocks = getBlock( clientId )?.innerBlocks ?? [];
-				const template = findInList( blocks, 'core/post-template' );
-
-				return {
-					templateId: template?.clientId,
-					layout: template?.attributes.layout,
-					hasPages: !! findInList( blocks, 'core/query-pagination' ),
-					inCarousel: !! getBlockParentsByBlockName(
-						clientId,
-						'galerio/carousel'
-					).length,
-				};
-			},
-			[ clientId ]
-		);
+		const { templateId, layout, hasPages, inCarousel } =
+			useTemplate( clientId );
 
 		if ( ! templateId ) {
 			return null;
 		}
 
 		const isGrid = layout?.type === 'grid';
-		const columns = isGrid ? layout.columnCount || undefined : 1;
+		const columns = getColumns( layout );
 		const hasRows = !! columns && ! inCarousel;
 
 		const rowsFor = ( count ) => {
@@ -456,6 +488,94 @@
 					onChange: ( value ) =>
 						updateBlockAttributes( clientId, withItems( value ) ),
 				} )
+		);
+	}
+
+	/**
+	 * Space between items, in the Styles tab's Dimensions panel. The list's own
+	 * "Block spacing" there is the space between the items and the page links.
+	 *
+	 * Stored in the Post Template's block spacing, with a value for each direction.
+	 * Not for a list in a carousel, which has spacing of its own.
+	 *
+	 * @param {Object} props
+	 * @param {string} props.clientId Query Loop's client ID.
+	 */
+	function SpacingControl( { clientId } ) {
+		const { updateBlockAttributes } = useDispatch( blockEditorStore );
+		const { templateId, layout, style, inCarousel } =
+			useTemplate( clientId );
+		const [ hasBlockGap ] = useSettings( 'spacing.blockGap' );
+
+		if (
+			! SpacingSizesControl ||
+			! hasBlockGap ||
+			! templateId ||
+			inCarousel
+		) {
+			return null;
+		}
+
+		const { spacing, ...otherStyles } = style ?? {};
+		const { blockGap, ...otherSpacing } = spacing ?? {};
+		const { top, left } =
+			typeof blockGap === 'object'
+				? blockGap
+				: { top: blockGap, left: blockGap };
+		const isOneColumn = getColumns( layout ) === 1;
+		const label = __( 'Item spacing', 'galerio-blocks' );
+
+		const setGap = ( gap = {} ) => {
+			const sides = [ 'top', 'left' ]
+				.filter( ( side ) => gap[ side ] )
+				// "None" is a preset without a CSS variable, which would make both
+				// directions invalid.
+				.map( ( side ) => [
+					side,
+					gap[ side ] === 'var:preset|spacing|0' ? '0' : gap[ side ],
+				] );
+			const nextSpacing = {
+				...otherSpacing,
+				...( sides.length && {
+					blockGap: Object.fromEntries( sides ),
+				} ),
+			};
+			const nextStyle = {
+				...otherStyles,
+				...( Object.keys( nextSpacing ).length && {
+					spacing: nextSpacing,
+				} ),
+			};
+
+			updateBlockAttributes( templateId, {
+				style: Object.keys( nextStyle ).length ? nextStyle : undefined,
+			} );
+		};
+
+		return el(
+			ToolsPanelItem,
+			{
+				label,
+				panelId: clientId,
+				isShownByDefault: true,
+				hasValue: () => !! ( top || left ),
+				onDeselect: () => setGap(),
+				resetAllFilter: ( attributes ) => {
+					setGap();
+					return attributes;
+				},
+			},
+			el( SpacingSizesControl, {
+				// The control reads its sides once.
+				key: isOneColumn ? 'one' : 'both',
+				label,
+				showSideInLabel: false,
+				sides: isOneColumn
+					? [ 'vertical' ]
+					: [ 'horizontal', 'vertical' ],
+				values: { top, right: left, bottom: top, left },
+				onChange: setGap,
+			} )
 		);
 	}
 
@@ -606,6 +726,11 @@
 							),
 							onChange: setFilter( 'galerioAvailability' ),
 						} )
+				),
+				el(
+					InspectorControls,
+					{ group: 'dimensions' },
+					el( SpacingControl, { clientId } )
 				)
 			);
 		};
