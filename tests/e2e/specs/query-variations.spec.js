@@ -523,6 +523,89 @@ test.describe( 'Galerio List', () => {
 			.toMatchObject( { perPage: 9, layout: { columnCount: 3 } } );
 	} );
 
+	test( 'has its own space between items', async ( {
+		admin,
+		editor,
+		page,
+		requestUtils,
+	} ) => {
+		await admin.createNewPost( { postType: 'page', title: 'Spacing' } );
+		await openList( page, editor, {
+			layout: { type: 'grid', columnCount: 3 },
+		} );
+		const readGap = () =>
+			page.evaluate( () => {
+				const store = window.wp.data.select( 'core/block-editor' );
+				return store.getBlockAttributes(
+					store.getBlocksByName( 'core/post-template' )[ 0 ]
+				).style;
+			} );
+		const across = page.getByRole( 'combobox', {
+			name: 'Horizontal item spacing',
+		} );
+		const down = page.getByRole( 'combobox', {
+			name: 'Vertical item spacing',
+		} );
+		const pick = async ( control, option ) => {
+			await control.click();
+			await page
+				.getByRole( 'option', { name: option, exact: true } )
+				.click();
+			await expect( control ).toHaveText( option );
+			await expect( page.getByRole( 'option' ) ).toHaveCount( 0 );
+		};
+
+		const setPerRow = async ( count ) => {
+			await page.getByRole( 'tab', { name: 'Settings' } ).click();
+			await page
+				.getByRole( 'spinbutton', { name: 'Items per row' } )
+				.fill( count );
+			await page.getByRole( 'tab', { name: 'Styles' } ).click();
+		};
+
+		await page.getByRole( 'tab', { name: 'Styles' } ).click();
+		await expect( across ).toHaveText( 'Default' );
+		await pick( down, 'Large' );
+		await expect.poll( readGap ).toEqual( {
+			spacing: { blockGap: { top: 'var:preset|spacing|50' } },
+		} );
+
+		// One item per row has no space across.
+		await setPerRow( '1' );
+		await expect( down ).toHaveText( 'Large' );
+		await expect( across ).toHaveCount( 0 );
+		await setPerRow( '3' );
+
+		await page
+			.getByRole( 'button', { name: 'Dimensions options' } )
+			.click();
+		await page.getByRole( 'menuitem', { name: 'Reset all' } ).click();
+		await expect.poll( readGap ).toBeUndefined();
+		await page.keyboard.press( 'Escape' );
+
+		await pick( across, 'None' );
+		await pick( down, 'Large' );
+		await expect.poll( readGap ).toEqual( {
+			spacing: { blockGap: { top: 'var:preset|spacing|50', left: '0' } },
+		} );
+
+		const id = await editor.publishPost();
+		const [ published ] = await requestUtils.rest( {
+			path: '/wp/v2/pages',
+			params: { include: [ id ] },
+		} );
+		await page.goto( published.link );
+		const list = page.locator( '.wp-block-post-template' );
+		await expect( list ).toHaveCSS( 'column-gap', '0px' );
+		await expect( list ).not.toHaveCSS( 'row-gap', /^(0px|normal)$/ );
+
+		await requestUtils.rest( {
+			method: 'DELETE',
+			path: `/wp/v2/pages/${ id }`,
+			params: { force: true },
+		} );
+	} );
+
 	test( 'has a number of items in a carousel', async ( {
 		admin,
 		editor,
@@ -551,6 +634,13 @@ test.describe( 'Galerio List', () => {
 		).toHaveValue( '9' );
 		await expect(
 			page.getByRole( 'spinbutton', { name: /^(Items per row|Rows)$/ } )
+		).toHaveCount( 0 );
+		await page.getByRole( 'tab', { name: 'Styles' } ).click();
+		await expect(
+			page.getByRole( 'combobox', { name: 'Block spacing' } )
+		).toBeVisible();
+		await expect(
+			page.getByRole( 'combobox', { name: /item spacing/ } )
 		).toHaveCount( 0 );
 	} );
 
