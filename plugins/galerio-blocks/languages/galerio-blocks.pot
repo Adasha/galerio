@@ -8,8 +8,8 @@ msgstr ""
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "MIME-Version: 1.0\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
-"POT-Creation-Date: 2026-12-26T22:22:27+00:00\n"
-"Project-Id-Version: Galerio Blocks 0.8.1-alpha.1\n"
+"POT-Creation-Date: 2026-12-27T12:08:51+00:00\n"
+"Project-Id-Version: Galerio Blocks 0.9.0-alpha.1\n"
 "Report-Msgid-Bugs-To: https://wordpress.org/support/plugin/galerio-blocks\n"
 "X-Domain: galerio-blocks\n"
 "X-Generator: WP-CLI 3.0.1\n"
@@ -208,20 +208,6 @@ msgstr ""
 msgid "Next image"
 msgstr ""
 
-#. translators: %s: the site's name for a content type, such as "Works".
-#: includes/class-query-variations.php:68
-#: includes/class-query-variations.php:70
-#: includes/class-query-variations.php:72
-#, php-format
-msgid "Galerio %s"
-msgstr ""
-
-#. translators: %s: the site's name for collections, in lower case, e.g. "exhibitions".
-#: includes/class-query-variations.php:74
-#, php-format
-msgid "Galerio current and upcoming %s"
-msgstr ""
-
 #: assets/js/query-rows.js:87
 msgid "Rows"
 msgstr ""
@@ -238,71 +224,69 @@ msgstr ""
 msgid "All the items on the page are shown."
 msgstr ""
 
-#: assets/js/query-variations.js:92
+#: assets/js/query-variations.js:139
+msgid "Galerio List"
+msgstr ""
+
+#: assets/js/query-variations.js:140
+msgid "A list of works, profiles, collections, articles or other items, shown as cards."
+msgstr ""
+
+#: assets/js/query-variations.js:190
 msgid "Nothing to show yet."
 msgstr ""
 
-#: assets/js/query-variations.js:107
-msgid "A grid of works, newest first, with their creators."
-msgstr ""
-
-#: assets/js/query-variations.js:132
-msgid "A grid of creators, A to Z."
-msgstr ""
-
-#: assets/js/query-variations.js:143
-msgid "A grid of collections, newest first, with their dates."
-msgstr ""
-
-#: assets/js/query-variations.js:154
-msgid "Current and upcoming exhibitions, soonest first. Can be limited to current, upcoming or past."
-msgstr ""
-
-#: assets/js/query-variations.js:199
+#: assets/js/query-variations.js:217
 #: build/carousel/index.js:1
-msgid "On now and upcoming"
+msgctxt "dates"
+msgid "Any"
 msgstr ""
 
-#: assets/js/query-variations.js:202
+#: assets/js/query-variations.js:218
 #: build/carousel/index.js:1
 msgid "On now"
 msgstr ""
 
-#: assets/js/query-variations.js:203
+#: assets/js/query-variations.js:219
 #: build/carousel/index.js:1
 msgid "Upcoming"
 msgstr ""
 
-#: assets/js/query-variations.js:205
-msgid "Past, most recent first"
+#: assets/js/query-variations.js:220
+#: build/carousel/index.js:1
+msgid "Past"
 msgstr ""
 
-#: assets/js/query-variations.js:234
-#: build/carousel/index.js:2
-#: build/exhibition-dates/index.js:5
-msgid "Dates"
+#: assets/js/query-variations.js:222
+#: build/carousel/index.js:1
+msgid "On now and upcoming"
 msgstr ""
 
-#: assets/js/query-variations.js:238
-#: assets/js/query-variations.js:300
+#: assets/js/query-variations.js:249
 #: assets/js/related-query.js:146
 #: build/carousel/index.js:4
 msgid "Show"
 msgstr ""
 
-#: assets/js/query-variations.js:242
-msgid "The editor shows them all; the site shows only those that match, by today’s date."
+#: assets/js/query-variations.js:358
+#: build/carousel/index.js:2
+#: build/exhibition-dates/index.js:5
+msgid "Dates"
 msgstr ""
 
-#: assets/js/query-variations.js:291
+#: assets/js/query-variations.js:362
+msgid "In order of opening date, or closing date for past ones. The editor shows them all; the site shows only those that match, by today’s date."
+msgstr ""
+
+#: assets/js/query-variations.js:372
 msgid "Availability"
 msgstr ""
 
-#: assets/js/query-variations.js:304
+#: assets/js/query-variations.js:376
 msgid "All"
 msgstr ""
 
-#: assets/js/query-variations.js:311
+#: assets/js/query-variations.js:381
 msgid "The editor shows them all; the site shows only those that match."
 msgstr ""
 
@@ -376,15 +360,6 @@ msgstr ""
 
 #: build/carousel/index.js:1
 msgid "Opening date, latest first"
-msgstr ""
-
-#: build/carousel/index.js:1
-msgctxt "dates"
-msgid "Any"
-msgstr ""
-
-#: build/carousel/index.js:1
-msgid "Past"
 msgstr ""
 
 #. translators: 1: item's title, 2: its content type, such as "Work".

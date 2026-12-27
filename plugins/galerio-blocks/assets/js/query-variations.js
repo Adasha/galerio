@@ -1,86 +1,184 @@
 /**
- * Query Loop variations for works, creators, collections and exhibitions
- * filtered by date.
+ * Galerio List: a Query Loop of cards for any content type, with filters for
+ * collections' dates and works' availability.
  *
- * Each is a core Query Loop with a starting layout of cards. Type names come
- * from `window.galerioQueryVariations` (Query_Variations class).
+ * Also covers lists saved as one of the four variations it replaces: works,
+ * profiles, collections, and current and upcoming exhibitions.
  *
  * @param {Object} wp   WordPress's scripts.
- * @param {Object} data Settings from the server.
+ * @param {Object} data Settings from the server (Query_Variations class).
  */
 ( function ( wp, data ) {
 	if ( ! wp || ! data ) {
 		return;
 	}
 
-	const { registerBlockVariation } = wp.blocks;
+	const { createBlocksFromInnerBlocksTemplate, registerBlockVariation } =
+		wp.blocks;
 	const { addFilter } = wp.hooks;
 	const { createHigherOrderComponent } = wp.compose;
-	const { InspectorControls } = wp.blockEditor;
+	const { InspectorControls, store: blockEditorStore } = wp.blockEditor;
 	const { PanelBody, SelectControl } = wp.components;
-	const { createElement: el, Fragment } = wp.element;
-	const { __ } = wp.i18n;
+	const { useRegistry } = wp.data;
+	const { createElement: el, Fragment, useCallback } = wp.element;
+	const { __, _x } = wp.i18n;
 
-	const EXHIBITIONS = 'galerio/exhibitions';
+	const LIST = 'galerio/list';
+	const NAMESPACES = [
+		LIST,
+		// Saved before the variations were merged.
+		'galerio/works',
+		'galerio/profiles',
+		'galerio/collections',
+		'galerio/exhibitions',
+	];
+
+	const WORK = 'galerio_work';
+	const PROFILE = 'galerio_profile';
+	const COLLECTION = 'galerio_collection';
+
+	const isList = ( { namespace } ) => NAMESPACES.includes( namespace );
 
 	/**
-	 * Build the query attribute for a content type.
+	 * Whether a list is filtered by date, which also determines its order.
+	 *
+	 * @param {Object} attributes Query Loop's attributes.
+	 * @return {boolean} Whether it is.
+	 */
+	const hasDates = ( attributes ) =>
+		attributes.query?.postType === COLLECTION &&
+		!! attributes.query.galerioStatus;
+
+	/**
+	 * Starting order for a content type.
 	 *
 	 * @param {string} postType Post type.
-	 * @param {Object} extra    Overrides of the defaults.
-	 * @return {Object} Query.
+	 * @return {Object} `order` and `orderBy`.
 	 */
-	function query( postType, extra ) {
-		return Object.assign(
-			{
+	function defaultOrder( postType ) {
+		return postType === PROFILE
+			? { order: 'asc', orderBy: 'title' }
+			: { order: 'desc', orderBy: 'date' };
+	}
+
+	/**
+	 * Starting card for a content type: the theme's template part, or an image and
+	 * title with a line of details.
+	 *
+	 * @param {string} postType Post type.
+	 * @return {Array[]} Contents of the Post Template.
+	 */
+	function defaultCard( postType ) {
+		const slug = data.cards?.[ postType ] || data.cards?.default;
+
+		if ( slug ) {
+			return [ [ 'core/template-part', { slug, tagName: 'div' } ] ];
+		}
+
+		const card = [
+			[
+				'core/post-featured-image',
+				{ isLink: true, aspectRatio: '4/3' },
+			],
+			[
+				'core/post-title',
+				{ isLink: true, level: 3, fontSize: 'medium' },
+			],
+		];
+
+		if ( postType === WORK ) {
+			card.push( [
+				'core/paragraph',
+				{
+					metadata: {
+						bindings: {
+							content: {
+								source: 'galerio/field',
+								args: { key: 'work.creator' },
+							},
+						},
+					},
+				},
+			] );
+		} else if ( postType === COLLECTION ) {
+			card.push( [
+				'galerio/exhibition-dates',
+				{ format: 'short', showStatus: true },
+			] );
+		}
+
+		return card;
+	}
+
+	/**
+	 * Whether blocks are still a content type's starting card.
+	 *
+	 * @param {Object[]} blocks   Contents of the Post Template.
+	 * @param {string}   postType Post type.
+	 * @return {boolean} Whether they are.
+	 */
+	function isDefaultCard( blocks, postType ) {
+		const card = defaultCard( postType );
+
+		return (
+			blocks.length === card.length &&
+			card.every(
+				( [ name, attributes ], index ) =>
+					blocks[ index ].name === name &&
+					Object.keys( attributes ).every(
+						( key ) =>
+							JSON.stringify(
+								blocks[ index ].attributes[ key ]
+							) === JSON.stringify( attributes[ key ] )
+					)
+			)
+		);
+	}
+
+	const variation = {
+		title: __( 'Galerio List', 'galerio-blocks' ),
+		description: __(
+			'A list of works, profiles, collections, articles or other items, shown as cards.',
+			'galerio-blocks'
+		),
+		icon: 'grid-view',
+		category: 'theme',
+		// Includes the site's names for its types.
+		keywords: [ 'galerio' ].concat( data.keywords || [] ),
+	};
+
+	const CONTROLS = [
+		'postType',
+		'postCount',
+		'taxQuery',
+		'search',
+		'excludeCurrent',
+	];
+
+	registerBlockVariation( 'core/query', {
+		...variation,
+		name: LIST,
+		scope: [ 'inserter', 'block' ],
+		attributes: {
+			namespace: LIST,
+			query: {
 				perPage: 9,
 				pages: 0,
 				offset: 0,
-				postType,
-				order: 'desc',
-				orderBy: 'date',
+				postType: WORK,
+				...defaultOrder( WORK ),
 				author: '',
 				search: '',
 				exclude: [],
 				sticky: '',
 				inherit: false,
 			},
-			extra
-		);
-	}
-
-	/**
-	 * Build a grid of cards, using the theme's card template part for the type
-	 * if available, or an image and title followed by the extra blocks.
-	 *
-	 * @param {string}  postType Post type.
-	 * @param {Array[]} extra    Inner blocks below the title.
-	 * @return {Array[]} Inner blocks of the Query Loop.
-	 */
-	function cards( postType, extra ) {
-		const card = ( data.cards || {} )[ postType ];
-
-		return [
+		},
+		innerBlocks: [
 			[
 				'core/post-template',
 				{ layout: { type: 'grid', columnCount: 3 } },
-				card
-					? [
-							[
-								'core/template-part',
-								{ slug: card, tagName: 'div' },
-							],
-						]
-					: [
-							[
-								'core/post-featured-image',
-								{ isLink: true, aspectRatio: '4/3' },
-							],
-							[
-								'core/post-title',
-								{ isLink: true, level: 3, fontSize: 'medium' },
-							],
-						].concat( extra ),
+				defaultCard( WORK ),
 			],
 			[
 				'core/query-no-results',
@@ -97,235 +195,216 @@
 					],
 				],
 			],
-		];
-	}
-
-	const variations = [
-		{
-			name: 'galerio/works',
-			title: data.names.works,
-			description: __(
-				'A grid of works, newest first, with their creators.',
-				'galerio-blocks'
-			),
-			icon: 'art',
-			query: query( 'galerio_work' ),
-			extra: [
-				[
-					'core/paragraph',
-					{
-						metadata: {
-							bindings: {
-								content: {
-									source: 'galerio/field',
-									args: { key: 'work.creator' },
-								},
-							},
-						},
-					},
-				],
-			],
-		},
-		{
-			name: 'galerio/profiles',
-			title: data.names.profiles,
-			description: __( 'A grid of creators, A to Z.', 'galerio-blocks' ),
-			icon: 'groups',
-			query: query( 'galerio_profile', {
-				order: 'asc',
-				orderBy: 'title',
-			} ),
-			extra: [],
-		},
-		{
-			name: 'galerio/collections',
-			title: data.names.collections,
-			description: __(
-				'A grid of collections, newest first, with their dates.',
-				'galerio-blocks'
-			),
-			icon: 'images-alt2',
-			query: query( 'galerio_collection' ),
-			extra: [ [ 'galerio/exhibition-dates', { format: 'short' } ] ],
-		},
-		{
-			name: EXHIBITIONS,
-			title: data.names.exhibitions,
-			description: __(
-				'Current and upcoming exhibitions, soonest first. Can be limited to current, upcoming or past.',
-				'galerio-blocks'
-			),
-			icon: 'calendar-alt',
-			query: query( 'galerio_collection', {
-				galerioStatus: 'current-upcoming',
-			} ),
-			extra: [
-				[
-					'galerio/exhibition-dates',
-					{ format: 'short', showStatus: true },
-				],
-			],
-			// The date filter determines the order.
-			controls: [ 'postCount', 'taxQuery', 'search' ],
-		},
-	];
-
-	variations.forEach( ( variation ) => {
-		registerBlockVariation( 'core/query', {
-			name: variation.name,
-			title: variation.title,
-			description: variation.description,
-			icon: variation.icon,
-			category: 'theme',
-			keywords: [ 'galerio' ],
-			scope: [ 'inserter', 'block' ],
-			attributes: {
-				namespace: variation.name,
-				query: variation.query,
-			},
-			innerBlocks: cards( variation.query.postType, variation.extra ),
-			isActive: [ 'namespace' ],
-			allowedControls: variation.controls || [
-				'order',
-				'postCount',
-				'taxQuery',
-				'search',
-			],
-		} );
+		],
+		isActive: ( attributes ) =>
+			isList( attributes ) && ! hasDates( attributes ),
+		allowedControls: [ ...CONTROLS, 'order' ],
 	} );
 
-	const STATUSES = [
+	// The same list while filtered by date: without WordPress's order setting,
+	// which would do nothing. Never offered by itself.
+	registerBlockVariation( 'core/query', {
+		...variation,
+		name: `${ LIST }-by-date`,
+		scope: [],
+		isActive: ( attributes ) =>
+			isList( attributes ) && hasDates( attributes ),
+		allowedControls: CONTROLS,
+	} );
+
+	// Same as Query_Variations::STATUSES.
+	const DATES = [
+		{ label: _x( 'Any', 'dates', 'galerio-blocks' ), value: '' },
+		{ label: __( 'On now', 'galerio-blocks' ), value: 'current' },
+		{ label: __( 'Upcoming', 'galerio-blocks' ), value: 'upcoming' },
+		{ label: __( 'Past', 'galerio-blocks' ), value: 'past' },
 		{
 			label: __( 'On now and upcoming', 'galerio-blocks' ),
 			value: 'current-upcoming',
 		},
-		{ label: __( 'On now', 'galerio-blocks' ), value: 'current' },
-		{ label: __( 'Upcoming', 'galerio-blocks' ), value: 'upcoming' },
-		{
-			label: __( 'Past, most recent first', 'galerio-blocks' ),
-			value: 'past',
-		},
 	];
 
-	// Date filter of the exhibitions variation.
-	addFilter(
-		'editor.BlockEdit',
-		'galerio/exhibitions-status',
-		createHigherOrderComponent(
-			( BlockEdit ) => ( props ) => {
-				if (
-					props.name !== 'core/query' ||
-					props.attributes.namespace !== EXHIBITIONS
-				) {
-					return el( BlockEdit, props );
-				}
-
-				const current = props.attributes.query || {};
-
-				return el(
-					Fragment,
-					null,
-					el( BlockEdit, props ),
-					el(
-						InspectorControls,
-						null,
-						el(
-							PanelBody,
-							{ title: __( 'Dates', 'galerio-blocks' ) },
-							el( SelectControl, {
-								__next40pxDefaultSize: true,
-								__nextHasNoMarginBottom: true,
-								label: __( 'Show', 'galerio-blocks' ),
-								value:
-									current.galerioStatus || 'current-upcoming',
-								options: STATUSES,
-								help: __(
-									'The editor shows them all; the site shows only those that match, by today’s date.',
-									'galerio-blocks'
-								),
-								onChange: ( value ) =>
-									props.setAttributes( {
-										query: Object.assign( {}, current, {
-											galerioStatus: value,
-										} ),
-									} ),
-							} )
-						)
-					)
-				);
-			},
-			'withGalerioExhibitionsStatus'
-		)
+	// Empty while the catalogue is off.
+	const AVAILABILITY = Object.entries( data.availability || {} ).map(
+		( [ value, label ] ) => ( { label, value } )
 	);
 
-	// Availability filter of the works variation, while the catalogue is on.
-	const AVAILABILITY = Object.keys( data.availability || {} ).map(
-		( value ) => ( { label: data.availability[ value ], value } )
-	);
-
-	if ( AVAILABILITY.length ) {
-		addFilter(
-			'editor.BlockEdit',
-			'galerio/works-availability',
-			createHigherOrderComponent(
-				( BlockEdit ) => ( props ) => {
-					if (
-						props.name !== 'core/query' ||
-						props.attributes.namespace !== 'galerio/works'
-					) {
-						return el( BlockEdit, props );
-					}
-
-					const current = props.attributes.query || {};
-
-					return el(
-						Fragment,
-						null,
-						el( BlockEdit, props ),
-						el(
-							InspectorControls,
-							null,
-							el(
-								PanelBody,
-								{
-									title: __(
-										'Availability',
-										'galerio-blocks'
-									),
-									initialOpen: !! current.galerioAvailability,
-								},
-								el( SelectControl, {
-									__next40pxDefaultSize: true,
-									__nextHasNoMarginBottom: true,
-									label: __( 'Show', 'galerio-blocks' ),
-									value: current.galerioAvailability || '',
-									options: [
-										{
-											label: __(
-												'All',
-												'galerio-blocks'
-											),
-											value: '',
-										},
-									].concat( AVAILABILITY ),
-									help: __(
-										'The editor shows them all; the site shows only those that match.',
-										'galerio-blocks'
-									),
-									onChange: ( value ) =>
-										props.setAttributes( {
-											query: Object.assign( {}, current, {
-												galerioAvailability:
-													value || undefined,
-											} ),
-										} ),
-								} )
-							)
-						)
-					);
-				},
-				'withGalerioWorksAvailability'
-			)
+	/**
+	 * Panel with one filter.
+	 *
+	 * @param {Object}                  props
+	 * @param {string}                  props.title    Panel title.
+	 * @param {string}                  props.value    Current value.
+	 * @param {Object[]}                props.options  Options with `label` and `value`.
+	 * @param {string}                  props.help     Help text.
+	 * @param {(value: string) => void} props.onChange Receives the new value.
+	 */
+	function FilterPanel( { title, value, options, help, onChange } ) {
+		return el(
+			PanelBody,
+			{ title },
+			el( SelectControl, {
+				__next40pxDefaultSize: true,
+				__nextHasNoMarginBottom: true,
+				label: __( 'Show', 'galerio-blocks' ),
+				value: value || '',
+				options,
+				help,
+				onChange,
+			} )
 		);
 	}
+
+	const withListSettings = ( BlockEdit ) =>
+		function GalerioListEdit( props ) {
+			const { attributes, clientId, setAttributes } = props;
+			const { query } = attributes;
+			const registry = useRegistry();
+
+			/**
+			 * Set attributes. With a new content type, the starting order and card
+			 * follow it unless they have been changed.
+			 *
+			 * @param {Object|((current: Object) => Object)} change New attributes, or a function that
+			 *                                                      returns them from the current ones.
+			 */
+			const setListAttributes = useCallback(
+				( change ) => {
+					const current = registry
+						.select( blockEditorStore )
+						.getBlockAttributes( clientId );
+					const next =
+						typeof change === 'function'
+							? change( current )
+							: change;
+
+					if ( ! next.query ) {
+						setAttributes( next );
+						return;
+					}
+
+					const from = current.query.postType;
+					let to = next.query.postType;
+					let nextQuery = next.query;
+
+					if ( nextQuery.inherit && ! current.query.inherit ) {
+						// "Reset all" would follow the page's own query, which has no
+						// setting here.
+						to = from;
+						nextQuery = {
+							...nextQuery,
+							...defaultOrder( from ),
+							postType: from,
+							inherit: false,
+						};
+					}
+
+					if ( to === from ) {
+						setAttributes( { ...next, query: nextQuery } );
+						return;
+					}
+
+					const { order, orderBy } = defaultOrder( from );
+					if (
+						nextQuery.order === order &&
+						nextQuery.orderBy === orderBy
+					) {
+						nextQuery = { ...nextQuery, ...defaultOrder( to ) };
+					}
+
+					const template = registry
+						.select( blockEditorStore )
+						.getBlock( clientId )
+						?.innerBlocks.find(
+							( { name } ) => name === 'core/post-template'
+						);
+
+					// One undo step.
+					registry.batch( () => {
+						setAttributes( { ...next, query: nextQuery } );
+						if (
+							template &&
+							isDefaultCard( template.innerBlocks, from )
+						) {
+							registry
+								.dispatch( blockEditorStore )
+								.replaceInnerBlocks(
+									template.clientId,
+									createBlocksFromInnerBlocksTemplate(
+										defaultCard( to )
+									),
+									false
+								);
+						}
+					} );
+				},
+				[ clientId, registry, setAttributes ]
+			);
+
+			const setFilter = ( key ) => ( value ) =>
+				setAttributes( {
+					query: { ...query, [ key ]: value || undefined },
+				} );
+
+			return el(
+				Fragment,
+				null,
+				el( BlockEdit, { ...props, setAttributes: setListAttributes } ),
+				el(
+					InspectorControls,
+					null,
+					query.postType === COLLECTION &&
+						el( FilterPanel, {
+							title: __( 'Dates', 'galerio-blocks' ),
+							value: query.galerioStatus,
+							options: DATES,
+							help: query.galerioStatus
+								? __(
+										'In order of opening date, or closing date for past ones. The editor shows them all; the site shows only those that match, by today’s date.',
+										'galerio-blocks'
+									)
+								: undefined,
+							onChange: setFilter( 'galerioStatus' ),
+						} ),
+					query.postType === WORK &&
+						!! AVAILABILITY.length &&
+						el( FilterPanel, {
+							title: __( 'Availability', 'galerio-blocks' ),
+							value: query.galerioAvailability,
+							options: [
+								{
+									label: __( 'All', 'galerio-blocks' ),
+									value: '',
+								},
+								...AVAILABILITY,
+							],
+							help: __(
+								'The editor shows them all; the site shows only those that match.',
+								'galerio-blocks'
+							),
+							onChange: setFilter( 'galerioAvailability' ),
+						} )
+				)
+			);
+		};
+
+	// Late, so that the Related items panel also uses setListAttributes().
+	addFilter(
+		'editor.BlockEdit',
+		'galerio/list-settings',
+		createHigherOrderComponent( ( BlockEdit ) => {
+			const ListEdit = withListSettings( BlockEdit );
+
+			return ( props ) =>
+				el(
+					props.name === 'core/query' &&
+						isList( props.attributes ) &&
+						props.attributes.query
+						? ListEdit
+						: BlockEdit,
+					props
+				);
+		}, 'withGalerioListSettings' ),
+		20
+	);
 } )( window.wp, window.galerioQueryVariations );

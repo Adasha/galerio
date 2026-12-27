@@ -1,6 +1,6 @@
 <?php
 /**
- * Query Loop variations for Galerio's content types.
+ * The Galerio List, a Query Loop variation.
  *
  * @package Galerio\Blocks
  */
@@ -12,11 +12,12 @@ use WP_Block;
 defined( 'ABSPATH' ) || exit;
 
 /**
- * Adds Query Loop variations for works, creators, collections and exhibitions.
+ * Adds the Galerio List: a core Query Loop with a starting layout, for any
+ * content type.
  *
- * The variations are core Query Loops with a starting layout. The
- * `galerioStatus` (exhibition dates) and `galerioAvailability` (works, while the
- * catalogue is on) query keys are applied server-side.
+ * The `galerioStatus` (collections' dates) and `galerioAvailability` (works,
+ * while the catalogue is on) query keys are applied server-side. Each applies to
+ * its own content type only, as the editor keeps it when the type changes.
  */
 final class Query_Variations {
 
@@ -35,7 +36,7 @@ final class Query_Variations {
 
 	/**
 	 * Enqueue the script that keeps a list's settings when its design changes, and
-	 * the variations script with the site's type names.
+	 * the Galerio List's script.
 	 */
 	public static function editor_assets() {
 		wp_enqueue_script(
@@ -53,7 +54,7 @@ final class Query_Variations {
 		wp_enqueue_script(
 			'galerio-query-variations',
 			plugins_url( 'assets/js/query-variations.js', GALERIO_BLOCKS_FILE ),
-			array( 'wp-blocks', 'wp-block-editor', 'wp-components', 'wp-compose', 'wp-element', 'wp-hooks', 'wp-i18n' ),
+			array( 'wp-blocks', 'wp-block-editor', 'wp-components', 'wp-compose', 'wp-data', 'wp-element', 'wp-hooks', 'wp-i18n' ),
 			GALERIO_BLOCKS_VERSION,
 			true
 		);
@@ -63,15 +64,12 @@ final class Query_Variations {
 			'galerio-query-variations',
 			'window.galerioQueryVariations = ' . wp_json_encode(
 				array(
-					'names'        => array(
-						/* translators: %s: the site's name for a content type, such as "Works". */
-						'works'       => sprintf( __( 'Galerio %s', 'galerio-blocks' ), galerio_expand_names( '{Works}' ) ),
-						/* translators: %s: the site's name for a content type, such as "Works". */
-						'profiles'    => sprintf( __( 'Galerio %s', 'galerio-blocks' ), galerio_expand_names( '{Profiles}' ) ),
-						/* translators: %s: the site's name for a content type, such as "Works". */
-						'collections' => sprintf( __( 'Galerio %s', 'galerio-blocks' ), galerio_expand_names( '{Collections}' ) ),
-						/* translators: %s: the site's name for collections, in lower case, e.g. "exhibitions". */
-						'exhibitions' => sprintf( __( 'Galerio current and upcoming %s', 'galerio-blocks' ), galerio_expand_names( '{collections}' ) ),
+					// The site's names for its types, to find the list by.
+					'keywords'     => array(
+						galerio_expand_names( '{Works}' ),
+						galerio_expand_names( '{Profiles}' ),
+						galerio_expand_names( '{Collections}' ),
+						galerio_expand_names( '{Articles}' ),
 					),
 					'cards'        => self::cards(),
 					// Availability filter, while the catalogue is on.
@@ -85,14 +83,20 @@ final class Query_Variations {
 	/**
 	 * The theme's card template parts for Galerio's types, e.g. card-work.
 	 *
-	 * @return array Post type => part slug, for types that have one.
+	 * @return array Post type => part slug, for types that have one, and `default`
+	 *               for other types.
 	 */
 	public static function cards() {
 		$cards = array();
+		$parts = array(
+			'galerio_work'       => 'card-work',
+			'galerio_profile'    => 'card-profile',
+			'galerio_collection' => 'card-collection',
+			'galerio_article'    => 'card-article',
+			'default'            => 'card',
+		);
 
-		foreach ( array( 'galerio_work', 'galerio_profile', 'galerio_collection', 'galerio_article' ) as $post_type ) {
-			$slug = 'card-' . substr( $post_type, strlen( 'galerio_' ) );
-
+		foreach ( $parts as $post_type => $slug ) {
 			if ( get_block_template( get_stylesheet() . '//' . $slug, 'wp_template_part' ) ) {
 				$cards[ $post_type ] = $slug;
 			}
@@ -113,8 +117,10 @@ final class Query_Variations {
 			return $query;
 		}
 
-		$status       = isset( $block->context['query']['galerioStatus'] ) ? $block->context['query']['galerioStatus'] : '';
-		$availability = isset( $block->context['query']['galerioAvailability'] ) ? $block->context['query']['galerioAvailability'] : '';
+		$settings     = isset( $block->context['query'] ) ? $block->context['query'] : array();
+		$post_type    = isset( $settings['postType'] ) ? $settings['postType'] : '';
+		$status       = 'galerio_collection' === $post_type && isset( $settings['galerioStatus'] ) ? $settings['galerioStatus'] : '';
+		$availability = 'galerio_work' === $post_type && isset( $settings['galerioAvailability'] ) ? $settings['galerioAvailability'] : '';
 
 		if ( in_array( $status, self::STATUSES, true ) ) {
 			$query = array_merge( $query, self::status_args( $status ) );

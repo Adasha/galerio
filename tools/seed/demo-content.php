@@ -636,11 +636,11 @@ function galerio_demo_playground() {
 		return;
 	}
 
-	$loop    = function ( $variation, array $query, $card, array $extra ) {
+	$loop    = function ( array $query, $card, array $extra ) {
 		$attributes = array_merge(
 			array(
 				'queryId'   => wp_rand( 1, 9999 ),
-				'namespace' => $variation,
+				'namespace' => 'galerio/list',
 				'query'     => array_merge(
 					array(
 						'perPage' => 12,
@@ -668,7 +668,6 @@ function galerio_demo_playground() {
 	$content = galerio_demo_paragraph( 'Galerio blocks set up to try their settings. Change them in the editor to see the effect.' )
 		. $heading( 'On now and upcoming: two rows' )
 		. $loop(
-			'galerio/exhibitions',
 			array(
 				'postType'      => 'galerio_collection',
 				'galerioStatus' => 'current-upcoming',
@@ -677,10 +676,9 @@ function galerio_demo_playground() {
 			array( 'galerioRows' => 2 )
 		)
 		. $heading( 'Works: one row, the rest hidden' )
-		. $loop( 'galerio/works', array( 'postType' => 'galerio_work' ), 'card-work', array( 'galerioRows' => 1 ) )
+		. $loop( array( 'postType' => 'galerio_work' ), 'card-work', array( 'galerioRows' => 1 ) )
 		. $heading( 'Past exhibitions' )
 		. $loop(
-			'galerio/exhibitions',
 			array(
 				'postType'      => 'galerio_collection',
 				'galerioStatus' => 'past',

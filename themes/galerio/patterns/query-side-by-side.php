@@ -3,7 +3,7 @@
  * Title: Side by side cards
  * Slug: galerio/query-side-by-side
  * Categories: galerio-cards
- * Block Types: core/query, core/query/galerio/works, core/query/galerio/profiles, core/query/galerio/collections, core/query/galerio/exhibitions
+ * Block Types: core/query, core/query/galerio/list, core/query/galerio/list-by-date
  * Viewport Width: 1000
  * Description: A list of cards with the whole picture beside the details. Works for every content type.
  *

@@ -12,7 +12,7 @@ Status: alpha. Breaking changes are possible.
 | Package | Purpose |
 | --- | --- |
 | [`galerio-core`](plugins/galerio-core) | Content types, fields, settings and WP-CLI commands. Required. |
-| [`galerio-blocks`](plugins/galerio-blocks) | Carousel, Gallery and Exhibition Dates blocks, and Query Loop variations. |
+| [`galerio-blocks`](plugins/galerio-blocks) | Carousel, Gallery and Exhibition Dates blocks, and the Galerio List. |
 | [`galerio-media`](plugins/galerio-media) | Media Library folders and private uploads. |
 | [`galerio-review`](plugins/galerio-review) | Approval of changes to published items. |
 | [`galerio`](themes/galerio) | Block theme. Requires `galerio-core` and `galerio-blocks`. |

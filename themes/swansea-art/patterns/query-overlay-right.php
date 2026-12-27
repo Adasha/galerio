@@ -3,7 +3,7 @@
  * Title: Overlay cards, centre right
  * Slug: swansea-art/query-overlay-right
  * Categories: galerio-cards
- * Block Types: core/query, core/query/galerio/works, core/query/galerio/profiles, core/query/galerio/collections, core/query/galerio/exhibitions
+ * Block Types: core/query, core/query/galerio/list, core/query/galerio/list-by-date
  * Viewport Width: 1000
  * Description: A list of cards with the picture filling each one, and the title and a button in a box at the centre right. Works for every content type.
  *

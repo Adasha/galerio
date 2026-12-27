@@ -95,7 +95,7 @@ class Test_Card_Parts extends Galerio_TestCase {
 		$types  = array_map( 'trim', explode( ',', $header['types'] ) );
 
 		$this->assertSame(
-			array( 'core/query', 'core/query/galerio/works', 'core/query/galerio/profiles', 'core/query/galerio/collections', 'core/query/galerio/exhibitions' ),
+			array( 'core/query', 'core/query/galerio/list', 'core/query/galerio/list-by-date' ),
 			$types
 		);
 		$this->assertStringContainsString( '"slug":"' . $slug . '"', $html );
