@@ -161,4 +161,23 @@ test.describe( 'Query Loop rows', () => {
 			page.getByRole( 'spinbutton', { name: 'Rows to show' } )
 		).toHaveValue( '2' );
 	} );
+
+	test( 'the setting is not offered to other lists', async ( {
+		admin,
+		editor,
+		page,
+	} ) => {
+		await admin.createNewPost( { postType: 'page' } );
+		await editor.setContent( loop() );
+		await editor.selectBlocks(
+			editor.canvas.locator( '[data-type="core/query"]' )
+		);
+		await editor.openDocumentSettingsSidebar();
+		await expect(
+			page.getByRole( 'spinbutton', { name: 'Items per page' } )
+		).toBeVisible();
+		await expect(
+			page.getByRole( 'spinbutton', { name: 'Rows to show' } )
+		).toHaveCount( 0 );
+	} );
 } );

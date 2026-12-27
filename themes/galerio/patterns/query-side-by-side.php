@@ -12,7 +12,7 @@
 
 ?>
 <!-- wp:query {"query":{"perPage":9,"pages":0,"offset":0,"postType":"galerio_work","order":"desc","orderBy":"date","author":"","search":"","exclude":[],"sticky":"","inherit":false},"metadata":{"galerioCards":true}} -->
-<div class="wp-block-query"><!-- wp:post-template {"layout":{"type":"grid","columnCount":null,"minimumColumnWidth":"32rem"}} -->
+<div class="wp-block-query"><!-- wp:post-template {"layout":{"type":"grid","columnCount":2,"minimumColumnWidth":"32rem"}} -->
 <!-- wp:template-part {"slug":"card-side-by-side","tagName":"div"} /-->
 <!-- /wp:post-template -->
 

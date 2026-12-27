@@ -17,6 +17,9 @@ defined( 'ABSPATH' ) || exit;
  *
  * The view script (query-rows-view.js) counts rows from the rendered layout, so the limit follows
  * responsive column counts. It also runs in the editor canvas.
+ *
+ * Kept for lists that already use it. The Galerio List sets its rows with
+ * WordPress's items per page instead, so no items are loaded and hidden.
  */
 final class Query_Rows {
 
