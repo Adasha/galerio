@@ -8,8 +8,8 @@ msgstr ""
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "MIME-Version: 1.0\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
-"POT-Creation-Date: 2026-12-27T12:57:18+00:00\n"
-"Project-Id-Version: Galerio 3.0.0-alpha.24\n"
+"POT-Creation-Date: 2026-12-27T13:52:42+00:00\n"
+"Project-Id-Version: Galerio 3.0.0-alpha.25\n"
 "Report-Msgid-Bugs-To: https://wordpress.org/support/theme/galerio\n"
 "X-Domain: galerio\n"
 "X-Generator: WP-CLI 3.0.1\n"
@@ -140,13 +140,7 @@ msgstr ""
 
 #: patterns/card-article.php:6
 msgctxt "Pattern description"
-msgid "An article in a list: its image beside its categories, title, standfirst, date and authors, stacking when the card is narrow. Edit the template part in the Site Editor, or override parts/card-article.html in a child theme, and every place that uses it follows: archives, Query Loops and Galerio Carousels."
-msgstr ""
-
-#. translators: Before the author's name in a list of articles.
-#: patterns/card-article.php:30
-#: patterns/card-details-article.php:22
-msgid "· by "
+msgid "An article in lists of articles, one to a row: its picture beside the details, or above them when the card is narrow. The Article card details part supplies the words. Edit the template part in the Site Editor, or override parts/card-article.html in a child theme, and every place that uses it follows: archives, Query Loops and Galerio Carousels."
 msgstr ""
 
 #: patterns/card-collection.php:3
@@ -167,6 +161,11 @@ msgstr ""
 #: patterns/card-details-article.php:6
 msgctxt "Pattern description"
 msgid "An article’s title, standfirst, date, authors and categories. The standfirst shows where the design has room. Every card design shows these details for its type."
+msgstr ""
+
+#. translators: Before the author's name in a list of articles.
+#: patterns/card-details-article.php:22
+msgid "· by "
 msgstr ""
 
 #. translators: Button on a card. Keep {article} as it is: it becomes this site's name for an article.
@@ -359,6 +358,24 @@ msgstr ""
 msgid "presents…"
 msgstr ""
 
+#: patterns/query-card.php:3
+msgctxt "Pattern title"
+msgid "Standard cards"
+msgstr ""
+
+#: patterns/query-card.php:8
+msgctxt "Pattern description"
+msgid "A list of cards in their content type’s own design, as in its archive."
+msgstr ""
+
+#: patterns/query-card.php:21
+#: patterns/query-overlay.php:21
+#: patterns/query-side-by-side.php:21
+#: patterns/query-stacked-whole.php:21
+#: patterns/query-stacked.php:21
+msgid "Nothing to show yet."
+msgstr ""
+
 #: patterns/query-overlay.php:3
 msgctxt "Pattern title"
 msgid "Overlay cards"
@@ -367,13 +384,6 @@ msgstr ""
 #: patterns/query-overlay.php:8
 msgctxt "Pattern description"
 msgid "A list of cards with the picture filling each one and the details in a box over it. Works for every content type."
-msgstr ""
-
-#: patterns/query-overlay.php:21
-#: patterns/query-side-by-side.php:21
-#: patterns/query-stacked-whole.php:21
-#: patterns/query-stacked.php:21
-msgid "Nothing to show yet."
 msgstr ""
 
 #: patterns/query-side-by-side.php:3

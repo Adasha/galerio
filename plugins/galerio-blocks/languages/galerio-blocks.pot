@@ -8,8 +8,8 @@ msgstr ""
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "MIME-Version: 1.0\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
-"POT-Creation-Date: 2026-12-27T12:57:17+00:00\n"
-"Project-Id-Version: Galerio Blocks 0.11.0-alpha.1\n"
+"POT-Creation-Date: 2026-12-27T13:52:41+00:00\n"
+"Project-Id-Version: Galerio Blocks 0.11.1-alpha.1\n"
 "Report-Msgid-Bugs-To: https://wordpress.org/support/plugin/galerio-blocks\n"
 "X-Domain: galerio-blocks\n"
 "X-Generator: WP-CLI 3.0.1\n"
@@ -209,7 +209,7 @@ msgid "Next image"
 msgstr ""
 
 #: assets/js/query-rows.js:83
-#: assets/js/query-variations.js:390
+#: assets/js/query-variations.js:407
 msgid "Rows"
 msgstr ""
 
@@ -225,73 +225,73 @@ msgstr ""
 msgid "All the items on the page are shown."
 msgstr ""
 
-#: assets/js/query-variations.js:139
+#: assets/js/query-variations.js:151
 msgid "Galerio List"
 msgstr ""
 
-#: assets/js/query-variations.js:140
+#: assets/js/query-variations.js:152
 msgid "A list of works, profiles, collections, articles or other items, shown as cards."
 msgstr ""
 
-#: assets/js/query-variations.js:185
+#: assets/js/query-variations.js:202
 msgid "Nothing to show yet."
 msgstr ""
 
-#: assets/js/query-variations.js:212
+#: assets/js/query-variations.js:229
 #: build/carousel/index.js:1
 msgctxt "dates"
 msgid "Any"
 msgstr ""
 
-#: assets/js/query-variations.js:213
+#: assets/js/query-variations.js:230
 #: build/carousel/index.js:1
 msgid "On now"
 msgstr ""
 
-#: assets/js/query-variations.js:214
+#: assets/js/query-variations.js:231
 #: build/carousel/index.js:1
 msgid "Upcoming"
 msgstr ""
 
-#: assets/js/query-variations.js:215
+#: assets/js/query-variations.js:232
 #: build/carousel/index.js:1
 msgid "Past"
 msgstr ""
 
-#: assets/js/query-variations.js:217
+#: assets/js/query-variations.js:234
 #: build/carousel/index.js:1
 msgid "On now and upcoming"
 msgstr ""
 
-#: assets/js/query-variations.js:244
+#: assets/js/query-variations.js:261
 #: assets/js/related-query.js:146
 #: build/carousel/index.js:4
 msgid "Show"
 msgstr ""
 
-#: assets/js/query-variations.js:369
+#: assets/js/query-variations.js:386
 msgid "As many as fit."
 msgstr ""
 
-#: assets/js/query-variations.js:372
+#: assets/js/query-variations.js:389
 msgid "Fewer where they don’t fit."
 msgstr ""
 
-#: assets/js/query-variations.js:373
+#: assets/js/query-variations.js:390
 msgid "Phones show one."
 msgstr ""
 
-#: assets/js/query-variations.js:378
+#: assets/js/query-variations.js:395
 #: build/carousel/index.js:4
 msgid "Items"
 msgstr ""
 
-#: assets/js/query-variations.js:381
+#: assets/js/query-variations.js:398
 msgid "Items per row"
 msgstr ""
 
 #. translators: %d: number of items.
-#: assets/js/query-variations.js:394
+#: assets/js/query-variations.js:411
 #, js-format
 msgid "Shows up to %d item per page."
 msgid_plural "Shows up to %d items per page."
@@ -299,46 +299,46 @@ msgstr[0] ""
 msgstr[1] ""
 
 #. translators: %d: number of items.
-#: assets/js/query-variations.js:404
+#: assets/js/query-variations.js:421
 #, js-format
 msgid "Shows up to %d item."
 msgid_plural "Shows up to %d items."
 msgstr[0] ""
 msgstr[1] ""
 
-#: assets/js/query-variations.js:423
+#: assets/js/query-variations.js:440
 #: build/carousel/index.js:4
 msgid "Number of items"
 msgstr ""
 
 #. translators: %d: number of rows.
-#: assets/js/query-variations.js:428
+#: assets/js/query-variations.js:445
 #, js-format
 msgid "Only the first %d row shows."
 msgid_plural "Only the first %d rows show."
 msgstr[0] ""
 msgstr[1] ""
 
-#: assets/js/query-variations.js:546
+#: assets/js/query-variations.js:580
 #: build/carousel/index.js:2
 #: build/exhibition-dates/index.js:5
 msgid "Dates"
 msgstr ""
 
-#: assets/js/query-variations.js:550
+#: assets/js/query-variations.js:584
 msgid "In order of opening date, or closing date for past ones. The editor shows them all; the site shows only those that match, by today’s date."
 msgstr ""
 
-#: assets/js/query-variations.js:560
+#: assets/js/query-variations.js:594
 #: build/carousel/index.js:2
 msgid "Availability"
 msgstr ""
 
-#: assets/js/query-variations.js:564
+#: assets/js/query-variations.js:598
 msgid "All"
 msgstr ""
 
-#: assets/js/query-variations.js:569
+#: assets/js/query-variations.js:603
 msgid "The editor shows them all; the site shows only those that match."
 msgstr ""
 

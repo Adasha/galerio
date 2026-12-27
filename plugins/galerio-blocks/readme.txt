@@ -4,7 +4,7 @@ Tags: carousel, slider, gallery, exhibition, art
 Requires at least: 6.6
 Tested up to: 7.2
 Requires PHP: 7.4
-Stable tag: 0.11.0-alpha.1
+Stable tag: 0.11.1-alpha.1
 License: GPL-2.0-or-later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -64,6 +64,9 @@ The inserter also finds it by the site's names for its content types.
 Galerio is in alpha. Breaking changes are possible.
 
 == Changelog ==
+
+= 0.11.1-alpha.1 =
+* Galerio List: with the Galerio theme, a list of articles starts at one per row, which its card is made for. Lists whose items per row have been changed keep them.
 
 = 0.11.0-alpha.1 =
 * Galerio List: "Items per row" and "Rows" replace "Items per page" and "Rows to show". The list loads exactly the items it shows, on every screen size. Existing lists look the same until one of these is changed.

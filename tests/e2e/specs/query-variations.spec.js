@@ -252,6 +252,52 @@ test.describe( 'Galerio List', () => {
 				order: 'title/desc',
 				card: [ 'card-overlay' ],
 			} );
+
+		// The type's own card can be chosen again.
+		await editor.clickBlockToolbarButton( 'Change design' );
+		await page
+			.getByRole( 'option', { name: 'Standard cards', exact: true } )
+			.click();
+		await expect
+			.poll( () => readList( page ) )
+			.toMatchObject( { postType: 'galerio_article', card: [ 'card' ] } );
+		await expect(
+			editor.canvas.locator( '.galerio-card-article' ).first()
+		).toBeVisible();
+	} );
+
+	test( 'articles start at one per row, until changed', async ( {
+		admin,
+		editor,
+		page,
+	} ) => {
+		await admin.createNewPost( { postType: 'page' } );
+		await insertList( page, editor, 'Galerio List' );
+		const type = page.getByRole( 'combobox', { name: 'Post type' } );
+		const perRow = page.getByRole( 'spinbutton', {
+			name: 'Items per row',
+		} );
+		const card = async () => ( await readList( page ) ).card;
+
+		await type.selectOption( 'galerio_article' );
+		await expect( perRow ).toHaveValue( '1' );
+		await expect.poll( card ).toEqual( [ 'card-article' ] );
+		expect( await readItems( page ) ).toMatchObject( { perPage: 9 } );
+
+		// One undo step.
+		await page.evaluate( () => window.wp.data.dispatch( 'core' ).undo() );
+		await expect( perRow ).toHaveValue( '3' );
+		await expect.poll( () => readList( page ) ).toEqual( WORKS );
+
+		await type.selectOption( 'galerio_article' );
+		await expect( perRow ).toHaveValue( '1' );
+		await type.selectOption( 'galerio_collection' );
+		await expect( perRow ).toHaveValue( '3' );
+
+		await perRow.fill( '2' );
+		await type.selectOption( 'galerio_article' );
+		await expect.poll( card ).toEqual( [ 'card-article' ] );
+		await expect( perRow ).toHaveValue( '2' );
 	} );
 
 	test( 'resetting the settings keeps a list of its own', async ( {
