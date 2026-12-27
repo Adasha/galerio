@@ -124,7 +124,7 @@ test.describe( 'Field details', () => {
 		).toBeVisible();
 		// Related items from Galerio Blocks, as cards.
 		await expect(
-			main.getByRole( 'heading', { name: 'Articles' } )
+			main.getByRole( 'heading', { name: 'Further reading' } )
 		).toBeVisible();
 		await expect(
 			main.getByRole( 'heading', { name: 'In conversation: Shorelines' } )
@@ -173,7 +173,7 @@ test.describe( 'Field details', () => {
 			main.getByRole( 'link', { name: 'Instagram' } )
 		).toBeVisible();
 		await expect(
-			main.getByRole( 'heading', { name: 'Related profiles' } )
+			main.getByRole( 'heading', { name: 'More profiles' } )
 		).toBeVisible();
 		await expect(
 			main.getByRole( 'heading', { name: 'Tomos Price' } )

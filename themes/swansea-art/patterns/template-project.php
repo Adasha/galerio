@@ -1,11 +1,11 @@
 <?php
 /**
- * Title: Single-item collection
- * Slug: galerio/template-single-item-collection
+ * Title: Single-item collection (project)
+ * Slug: swansea-art/template-project
  * Inserter: no
- * Description: The main content of a collection presented as a single project. Used by the wp-custom-template-single-item-collection-project template; a child theme can override this pattern alone.
+ * Description: The main content of a collection presented as a single project, then Further reading. Used by the wp-custom-template-single-item-collection-project template.
  *
- * @package Galerio
+ * @package Swansea_Art
  */
 
 ?>
@@ -42,5 +42,7 @@
 <!-- wp:galerio/field-display {"key":"collection.notes"} /--></div>
 <!-- /wp:column --></div>
 <!-- /wp:columns --></div>
-<!-- /wp:group --></main>
+<!-- /wp:group -->
+
+<!-- wp:template-part {"slug":"further-reading-collection","tagName":"div"} /--></main>
 <!-- /wp:group -->

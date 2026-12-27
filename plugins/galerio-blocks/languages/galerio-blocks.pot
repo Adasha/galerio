@@ -8,8 +8,8 @@ msgstr ""
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "MIME-Version: 1.0\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
-"POT-Creation-Date: 2026-12-27T17:01:18+00:00\n"
-"Project-Id-Version: Galerio Blocks 0.13.0-alpha.1\n"
+"POT-Creation-Date: 2026-12-27T19:06:25+00:00\n"
+"Project-Id-Version: Galerio Blocks 0.14.0-alpha.1\n"
 "Report-Msgid-Bugs-To: https://wordpress.org/support/plugin/galerio-blocks\n"
 "X-Domain: galerio-blocks\n"
 "X-Generator: WP-CLI 3.0.1\n"
@@ -39,68 +39,68 @@ msgstr ""
 msgid "https://adasha.com"
 msgstr ""
 
-#: includes/class-carousel-block.php:85
+#: includes/class-carousel-block.php:104
 #: build/carousel/index.js:4
 msgid "Slide"
 msgstr ""
 
-#: includes/class-carousel-block.php:89
+#: includes/class-carousel-block.php:108
 #: build/carousel/index.js:4
 msgid "Fade"
 msgstr ""
 
-#: includes/class-carousel-block.php:140
+#: includes/class-carousel-block.php:159
 msgid "The related items show here when the item has some."
 msgstr ""
 
-#: includes/class-carousel-block.php:141
+#: includes/class-carousel-block.php:160
 msgid "No items to show yet. Choose other content types or change their filters."
 msgstr ""
 
-#: includes/class-carousel-block.php:162
+#: includes/class-carousel-block.php:181
 msgid "carousel"
 msgstr ""
 
-#: includes/class-carousel-block.php:163
+#: includes/class-carousel-block.php:182
 msgid "Carousel"
 msgstr ""
 
-#: includes/class-carousel-block.php:174
-#: includes/class-carousel-block.php:720
+#: includes/class-carousel-block.php:193
+#: includes/class-carousel-block.php:775
 msgid "Pause the carousel"
 msgstr ""
 
-#: includes/class-carousel-block.php:186
+#: includes/class-carousel-block.php:205
 msgid "Choose a slide"
 msgstr ""
 
-#: includes/class-carousel-block.php:636
+#: includes/class-carousel-block.php:691
 msgid "Previous slide"
 msgstr ""
 
-#: includes/class-carousel-block.php:638
+#: includes/class-carousel-block.php:693
 msgid "Next slide"
 msgstr ""
 
-#: includes/class-carousel-block.php:715
+#: includes/class-carousel-block.php:770
 msgid "slide"
 msgstr ""
 
 #. translators: %d: slide number.
-#: includes/class-carousel-block.php:717
+#: includes/class-carousel-block.php:772
 #, php-format
 msgid "Go to slide %d"
 msgstr ""
 
 #. translators: 1: slide number, 2: number of slides.
 #. translators: 1: image number, 2: number of images.
-#: includes/class-carousel-block.php:719
+#: includes/class-carousel-block.php:774
 #: includes/class-gallery-block.php:295
 #, php-format
 msgid "%1$d of %2$d"
 msgstr ""
 
-#: includes/class-carousel-block.php:721
+#: includes/class-carousel-block.php:776
 msgid "Play the carousel"
 msgstr ""
 
@@ -264,7 +264,7 @@ msgid "On now and upcoming"
 msgstr ""
 
 #: assets/js/query-variations.js:271
-#: assets/js/related-query.js:146
+#: assets/js/related-query.js:149
 #: build/carousel/index.js:4
 msgid "Show"
 msgstr ""
@@ -360,23 +360,23 @@ msgstr ""
 msgid "Use the Query Loop’s order"
 msgstr ""
 
-#: assets/js/related-query.js:140
+#: assets/js/related-query.js:143
 msgid "Related items"
 msgstr ""
 
-#: assets/js/related-query.js:150
+#: assets/js/related-query.js:153
 msgid "Not related (normal query)"
 msgstr ""
 
-#: assets/js/related-query.js:163
+#: assets/js/related-query.js:166
 msgid "The editor previews recent items; the site shows related ones. With none, the Query Loop is hidden unless its No results block has content."
 msgstr ""
 
-#: assets/js/related-query.js:167
+#: assets/js/related-query.js:170
 msgid "Show the items this item is linked to, such as a creator’s works."
 msgstr ""
 
-#: assets/js/related-query.js:193
+#: assets/js/related-query.js:196
 #: build/carousel/index.js:4
 #: build/gallery/index.js:3
 msgid "Order"
@@ -500,6 +500,14 @@ msgstr ""
 
 #: build/carousel/index.js:4
 msgid "Most items"
+msgstr ""
+
+#: build/carousel/index.js:4
+msgid "Fill up with the latest"
+msgstr ""
+
+#: build/carousel/index.js:4
+msgid "When there are few linked items or none, the latest of the same type follow them."
 msgstr ""
 
 #: build/carousel/index.js:4

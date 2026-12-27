@@ -744,6 +744,68 @@ class Test_Carousel_Block extends Galerio_TestCase {
 	}
 
 	/**
+	 * The latest items of the type follow the related ones, up to the number of
+	 * items, without the current one or repeats.
+	 */
+	public function test_related_items_filled_up() {
+		list( $shore, $harbour, $lighthouse ) = $this->collections;
+
+		$fields = galerio_fields();
+		$fields->save( $fields->get( 'collection.related_collections' ), $lighthouse, array( $shore ) );
+		self::factory()->post->create(
+			array(
+				'post_type'   => 'galerio_collection',
+				'post_status' => 'draft',
+			)
+		);
+
+		$ids = function ( $page, $attributes = array() ) {
+			$this->go_to( get_permalink( $page ) );
+			the_post();
+
+			$args = Carousel_Block::query_args(
+				$attributes + array(
+					'related' => 'collection.related_collections',
+					'fillUp'  => true,
+					'orderBy' => 'post__in',
+				)
+			);
+
+			return wp_list_pluck( get_posts( $args ), 'ID' );
+		};
+
+		$this->assertSame( array( $shore, $harbour ), $ids( $lighthouse ) );
+		$this->assertSame( array( $shore ), $ids( $lighthouse, array( 'perPage' => 1 ) ) );
+		$this->assertSame( array( $shore ), $ids( $lighthouse, array( 'fillUp' => false ) ) );
+
+		// Nothing related.
+		$this->assertSame( array( $lighthouse, $shore ), $ids( $harbour ) );
+
+		// Nothing else at all.
+		wp_delete_post( $shore, true );
+		wp_delete_post( $harbour, true );
+		$this->assertSame( array(), $ids( $lighthouse ) );
+	}
+
+	/**
+	 * A group of headings and carousels is hidden when its carousels are empty.
+	 */
+	public function test_group_hidden_with_its_carousels() {
+		$group = function ( $type, $more = '' ) {
+			return trim(
+				do_blocks(
+					'<!-- wp:group --><div class="wp-block-group"><!-- wp:heading --><h2 class="wp-block-heading">More</h2><!-- /wp:heading -->' . $more
+					. '<!-- wp:galerio/carousel ' . wp_json_encode( array( 'postTypes' => array( $type ) ) ) . ' /--></div><!-- /wp:group -->'
+				)
+			);
+		};
+
+		$this->assertStringContainsString( 'More</h2>', $group( 'galerio_collection' ) );
+		$this->assertSame( '', $group( 'galerio_article' ) );
+		$this->assertStringContainsString( 'More</h2>', $group( 'galerio_article', '<!-- wp:paragraph --><p>Words</p><!-- /wp:paragraph -->' ) );
+	}
+
+	/**
 	 * Block spacing is the space between slides.
 	 */
 	public function test_gap() {

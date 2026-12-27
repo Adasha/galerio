@@ -1,6 +1,7 @@
 /**
- * Shows a generic Card or Card details part in the editor as the part for the
- * list's content type, as galerio_card_for_item() does on the site.
+ * Shows a generic Card, Card details or Further reading part in the editor as
+ * the part for the list's or item's type, as galerio_part_for_item() does on the
+ * site.
  *
  * @param {Object} wp WordPress packages.
  */

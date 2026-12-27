@@ -70,6 +70,10 @@
 			"type": "string",
 			"default": ""
 		},
+		"fillUp": {
+			"type": "boolean",
+			"default": false
+		},
 		"excludeCurrent": {
 			"type": "boolean",
 			"default": false

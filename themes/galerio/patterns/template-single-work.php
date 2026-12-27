@@ -3,7 +3,7 @@
  * Title: Single work
  * Slug: galerio/template-single-work
  * Inserter: no
- * Description: The main content of a single work: its definitive image, title, details, description, other images and related items. Used by the single-galerio_work template; a child theme can override this pattern alone.
+ * Description: The main content of a single work: its definitive image, title, details, description, other images and Further reading. Used by the single-galerio_work template; a child theme can override this pattern alone.
  *
  * @package Galerio
  */
@@ -82,13 +82,5 @@
 <!-- /wp:columns --></div>
 <!-- /wp:group -->
 
-<?php if ( galerio_theme_has_related() ) : ?>
-	<?php galerio_related_query( 'work.related_works', '', 4 ); ?>
-
-	<?php galerio_related_query( 'work.articles', '', 1 ); ?>
-<?php else : ?>
-<!-- wp:galerio/field-display {"key":"work.related_works","label":"{field}:","layout":"list"} /-->
-
-<!-- wp:galerio/field-display {"key":"work.articles","label":"{field}:","layout":"list"} /-->
-<?php endif; ?></main>
+<!-- wp:template-part {"slug":"further-reading-work","tagName":"div"} /--></main>
 <!-- /wp:group -->

@@ -8,6 +8,15 @@
             "area": "galerio-card"
         }
     ],
+    "customTemplates": [
+        {
+            "name": "wp-custom-template-single-item-collection-project",
+            "title": "Single-item collection (project)",
+            "postTypes": [
+                "galerio_collection"
+            ]
+        }
+    ],
     "settings": {
         "color": {
             "palette": [

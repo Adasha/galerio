@@ -8,8 +8,8 @@ msgstr ""
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "MIME-Version: 1.0\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
-"POT-Creation-Date: 2026-12-27T13:52:42+00:00\n"
-"Project-Id-Version: Galerio 3.0.0-alpha.25\n"
+"POT-Creation-Date: 2026-12-27T19:06:20+00:00\n"
+"Project-Id-Version: Galerio 3.0.0-alpha.26\n"
 "Report-Msgid-Bugs-To: https://wordpress.org/support/theme/galerio\n"
 "X-Domain: galerio\n"
 "X-Generator: WP-CLI 3.0.1\n"
@@ -84,52 +84,52 @@ msgid "Plugins"
 msgstr ""
 
 #. translators: %s: A content type's name, such as Work.
-#: functions.php:294
+#: functions.php:358
 #, php-format
 msgid "%s page"
 msgstr ""
 
 #. translators: %s: A content type's name, such as Work.
-#: functions.php:296
+#: functions.php:360
 #, php-format
 msgid "Shows one item of the type %s."
 msgstr ""
 
 #. translators: %s: A content type's plural name, such as Works.
 #. translators: %s: A taxonomy's name, such as Group.
-#: functions.php:300
-#: functions.php:311
+#: functions.php:364
+#: functions.php:375
 #, php-format
 msgid "%s archive"
 msgstr ""
 
 #. translators: %s: A content type's plural name, such as Works.
-#: functions.php:302
+#: functions.php:366
 #, php-format
 msgid "Lists the %s."
 msgstr ""
 
 #. translators: %s: A taxonomy's plural name, such as Groups.
-#: functions.php:313
+#: functions.php:377
 #, php-format
 msgid "Lists the items in one of the %s."
 msgstr ""
 
-#: functions.php:515
+#: functions.php:579
 msgctxt "template part area"
 msgid "Card"
 msgstr ""
 
-#: functions.php:516
+#: functions.php:580
 msgid "How an item looks in lists such as archives, Query Loops and carousels. Edits apply to every list using it."
 msgstr ""
 
-#: functions.php:522
+#: functions.php:586
 msgctxt "template part area"
 msgid "Card details"
 msgstr ""
 
-#: functions.php:523
+#: functions.php:587
 msgid "The words on a card, for each content type. Every card design uses them."
 msgstr ""
 
@@ -310,7 +310,7 @@ msgstr ""
 
 #: patterns/collection-layout.php:8
 msgctxt "Pattern description"
-msgid "The standard collection page as blocks to rearrange: title, dates, standfirst, images, description, notes, details and related items. A starting point for a collection designed in the editor with the Blank template."
+msgid "The standard collection page as blocks to rearrange: title, dates, standfirst, images, description, notes, details, profiles and works. A starting point for a collection designed in the editor with the Blank template, which adds Further reading."
 msgstr ""
 
 #. translators: Heading above the profiles a collection features.
@@ -321,9 +321,9 @@ msgstr ""
 
 #. translators: Heading above the profiles a collection features.
 #. translators: Heading above the profiles an article features.
-#: patterns/collection-layout.php:68
+#: patterns/collection-layout.php:64
 #: patterns/template-single-article.php:43
-#: patterns/template-single-collection.php:68
+#: patterns/template-single-collection.php:64
 msgid "Featuring:"
 msgstr ""
 
@@ -341,6 +341,80 @@ msgstr ""
 #: patterns/footer-credit.php:13
 #, php-format
 msgid "Powered by %s"
+msgstr ""
+
+#: patterns/further-reading-article.php:3
+msgctxt "Pattern title"
+msgid "Further reading: article"
+msgstr ""
+
+#: patterns/further-reading-article.php:6
+msgctxt "Pattern description"
+msgid "What follows an article: related articles, then the latest ones. Edit the template part in the Site Editor, or override parts/further-reading-article.html in a child theme, and every template that uses it follows."
+msgstr ""
+
+#. translators: Heading above articles about the item on the page.
+#: patterns/further-reading-article.php:11
+#: patterns/further-reading-collection.php:11
+#: patterns/further-reading-profile.php:11
+#: patterns/further-reading-work.php:11
+#: patterns/further-reading.php:14
+msgid "Further reading"
+msgstr ""
+
+#: patterns/further-reading-collection.php:3
+msgctxt "Pattern title"
+msgid "Further reading: collection"
+msgstr ""
+
+#: patterns/further-reading-collection.php:6
+msgctxt "Pattern description"
+msgid "What follows a collection: articles about it, then related collections and the latest ones. Edit the template part in the Site Editor, or override parts/further-reading-collection.html in a child theme, and every template that uses it follows."
+msgstr ""
+
+#. translators: Heading above articles about the item on the page.
+#: patterns/further-reading-collection.php:12
+msgid "More {collections}"
+msgstr ""
+
+#: patterns/further-reading-profile.php:3
+msgctxt "Pattern title"
+msgid "Further reading: profile"
+msgstr ""
+
+#: patterns/further-reading-profile.php:6
+msgctxt "Pattern description"
+msgid "What follows a profile: articles that mention them, then related profiles and the latest ones. Edit the template part in the Site Editor, or override parts/further-reading-profile.html in a child theme, and every template that uses it follows."
+msgstr ""
+
+#. translators: Heading above articles about the item on the page.
+#: patterns/further-reading-profile.php:12
+msgid "More {profiles}"
+msgstr ""
+
+#: patterns/further-reading-work.php:3
+msgctxt "Pattern title"
+msgid "Further reading: work"
+msgstr ""
+
+#: patterns/further-reading-work.php:6
+msgctxt "Pattern description"
+msgid "What follows a work: articles about it, then related works and the latest ones. Edit the template part in the Site Editor, or override parts/further-reading-work.html in a child theme, and every template that uses it follows."
+msgstr ""
+
+#. translators: Heading above articles about the item on the page.
+#: patterns/further-reading-work.php:12
+msgid "More {works}"
+msgstr ""
+
+#: patterns/further-reading.php:3
+msgctxt "Pattern title"
+msgid "Further reading (matches each item’s type)"
+msgstr ""
+
+#: patterns/further-reading.php:6
+msgctxt "Pattern description"
+msgid "What follows an item: the latest collections and articles. Items with their own type’s part, such as further-reading-work, show that instead. Edit the template part in the Site Editor, or override parts/further-reading.html in a child theme, and every template that uses it follows."
 msgstr ""
 
 #: patterns/presents.php:3
@@ -538,6 +612,22 @@ msgstr ""
 msgid "No {works} yet."
 msgstr ""
 
+#: patterns/template-article-feature.php:3
+msgctxt "Pattern title"
+msgid "Feature"
+msgstr ""
+
+#: patterns/template-article-feature.php:6
+msgctxt "Pattern description"
+msgid "A long read: the title and standfirst over a tall picture, then the text in one narrow column with nothing beside it. Used by the wp-custom-template-article-feature template; a child theme can override this pattern alone."
+msgstr ""
+
+#. translators: Before the author's name.
+#: patterns/template-article-feature.php:24
+#: patterns/template-single-article.php:28
+msgid "By "
+msgstr ""
+
 #: patterns/template-blank.php:3
 msgctxt "Pattern title"
 msgid "Blank"
@@ -545,7 +635,17 @@ msgstr ""
 
 #: patterns/template-blank.php:6
 msgctxt "Pattern description"
-msgid "Only the item's content, with no title or fields, for pages designed entirely in the editor (with their own Page style). Used by the wp-custom-template-blank template; a child theme can override this pattern alone."
+msgid "The item's content and Further reading, with no title or fields, for pages designed in the editor (with their own Page style). Field blocks and block bindings in the content can show the item's fields. Used by the wp-custom-template-blank template; a child theme can override this pattern alone."
+msgstr ""
+
+#: patterns/template-collection-works-list.php:3
+msgctxt "Pattern title"
+msgid "Works list"
+msgstr ""
+
+#: patterns/template-collection-works-list.php:6
+msgctxt "Pattern description"
+msgid "A collection’s works as a numbered list with their details and prices, like the sheet handed out at an exhibition. Prints without the menu, footer and Further reading. Used by the wp-custom-template-collection-works-list template; a child theme can override this pattern alone."
 msgstr ""
 
 #: patterns/template-page.php:3
@@ -556,6 +656,22 @@ msgstr ""
 #: patterns/template-page.php:6
 msgctxt "Pattern description"
 msgid "A page's title and content. Used by the page template; a child theme can override this pattern alone."
+msgstr ""
+
+#: patterns/template-profile-portfolio.php:3
+msgctxt "Pattern title"
+msgid "Portfolio"
+msgstr ""
+
+#: patterns/template-profile-portfolio.php:6
+msgctxt "Pattern description"
+msgid "A creator’s works first: large, uncropped pictures in two columns under the name, with the portrait, biography and links below them. Used by the wp-custom-template-profile-portfolio template; a child theme can override this pattern alone."
+msgstr ""
+
+#. translators: Heading above a profile's links.
+#: patterns/template-profile-portfolio.php:43
+#: patterns/template-single-profile.php:69
+msgid "More links:"
 msgstr ""
 
 #: patterns/template-search.php:3
@@ -584,17 +700,12 @@ msgstr ""
 
 #: patterns/template-single-article.php:6
 msgctxt "Pattern description"
-msgid "The main content of an article: its title, standfirst, byline, text and related items. Used by the single-galerio_article template; a child theme can override this pattern alone."
+msgid "The main content of an article: its title, standfirst, byline, text and Further reading. Used by the single-galerio_article template; a child theme can override this pattern alone."
 msgstr ""
 
 #: patterns/template-single-article.php:14
 #: patterns/template-single-profile.php:14
 msgid "Write title…"
-msgstr ""
-
-#. translators: Before the author's name.
-#: patterns/template-single-article.php:28
-msgid "By "
 msgstr ""
 
 #: patterns/template-single-collection.php:3
@@ -604,17 +715,7 @@ msgstr ""
 
 #: patterns/template-single-collection.php:6
 msgctxt "Pattern description"
-msgid "The main content of a single collection: its title, dates, standfirst, images, description, notes and related items. Used by the single-galerio_collection template; a child theme can override this pattern alone."
-msgstr ""
-
-#: patterns/template-single-item-collection.php:3
-msgctxt "Pattern title"
-msgid "Single-item collection"
-msgstr ""
-
-#: patterns/template-single-item-collection.php:6
-msgctxt "Pattern description"
-msgid "The main content of a collection presented as a single project. Used by the wp-custom-template-single-item-collection-project template; a child theme can override this pattern alone."
+msgid "The main content of a single collection: its title, dates, standfirst, images, description, notes, profiles, works and Further reading. Used by the single-galerio_collection template; a child theme can override this pattern alone."
 msgstr ""
 
 #: patterns/template-single-profile.php:3
@@ -624,7 +725,7 @@ msgstr ""
 
 #: patterns/template-single-profile.php:6
 msgctxt "Pattern description"
-msgid "The main content of a creator profile: portrait, name, details, biography and related items. Used by the single-galerio_profile template; a child theme can override this pattern alone."
+msgid "The main content of a creator profile: portrait, name, details, biography, works, collections and Further reading. Used by the single-galerio_profile template; a child theme can override this pattern alone."
 msgstr ""
 
 #. translators: Heading above the collections a profile is in.
@@ -635,11 +736,6 @@ msgstr ""
 #. translators: Keep {works} as it is: it becomes this site's name for works.
 #: patterns/template-single-profile.php:64
 msgid "Featured {works}:"
-msgstr ""
-
-#. translators: Heading above a profile's links.
-#: patterns/template-single-profile.php:69
-msgid "More links:"
 msgstr ""
 
 #. translators: Heading above a profile's works. Keep {works} as it is: it becomes this site's name for works.
@@ -661,7 +757,7 @@ msgstr ""
 
 #: patterns/template-single-work.php:6
 msgctxt "Pattern description"
-msgid "The main content of a single work: its definitive image, title, details, description, other images and related items. Used by the single-galerio_work template; a child theme can override this pattern alone."
+msgid "The main content of a single work: its definitive image, title, details, description, other images and Further reading. Used by the single-galerio_work template; a child theme can override this pattern alone."
 msgstr ""
 
 #. translators: Keep {Labels} as it is: it becomes this site's name for its labels.
@@ -717,6 +813,16 @@ msgstr ""
 #. translators: Shown on a medium, label, role or category page with no items.
 #: patterns/template-taxonomy.php:34
 msgid "Nothing here yet."
+msgstr ""
+
+#: patterns/template-work-wall-label.php:3
+msgctxt "Pattern title"
+msgid "Wall label"
+msgstr ""
+
+#: patterns/template-work-wall-label.php:6
+msgctxt "Pattern description"
+msgid "A work as it hangs in a gallery: its definitive image, whole and as large as the window allows, and a small label beside it. Used by the wp-custom-template-work-wall-label template; a child theme can override this pattern alone."
 msgstr ""
 
 #: patterns/top-header-layout.php:3
@@ -1035,6 +1141,31 @@ msgid "Article card details"
 msgstr ""
 
 #: theme.json
+msgctxt "Template part name"
+msgid "Further reading (matches each item's type)"
+msgstr ""
+
+#: theme.json
+msgctxt "Template part name"
+msgid "Further reading: work"
+msgstr ""
+
+#: theme.json
+msgctxt "Template part name"
+msgid "Further reading: profile"
+msgstr ""
+
+#: theme.json
+msgctxt "Template part name"
+msgid "Further reading: collection"
+msgstr ""
+
+#: theme.json
+msgctxt "Template part name"
+msgid "Further reading: article"
+msgstr ""
+
+#: theme.json
 msgctxt "Custom template name"
 msgid "Blank"
 msgstr ""
@@ -1046,7 +1177,22 @@ msgstr ""
 
 #: theme.json
 msgctxt "Custom template name"
-msgid "Single-item collection (project)"
+msgid "Wall label"
+msgstr ""
+
+#: theme.json
+msgctxt "Custom template name"
+msgid "Portfolio"
+msgstr ""
+
+#: theme.json
+msgctxt "Custom template name"
+msgid "Works list"
+msgstr ""
+
+#: theme.json
+msgctxt "Custom template name"
+msgid "Feature"
 msgstr ""
 
 #: styles/block/main-menu.json
