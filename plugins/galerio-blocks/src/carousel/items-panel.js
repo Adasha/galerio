@@ -13,6 +13,7 @@ import {
 	PanelBody,
 	RangeControl,
 	SelectControl,
+	ToggleControl,
 } from '@wordpress/components';
 import { useDebounce, useInstanceId } from '@wordpress/compose';
 import { store as coreStore } from '@wordpress/core-data';
@@ -20,10 +21,16 @@ import { useSelect } from '@wordpress/data';
 import { useMemo, useRef, useState } from '@wordpress/element';
 import { decodeEntities } from '@wordpress/html-entities';
 
-import { contentAttributes, getContent, hasOpeningDates } from './content';
+import {
+	contentAttributes,
+	followingOrder,
+	getContent,
+	hasDateOrders,
+} from './content';
 
 const EMPTY = [];
 const COLLECTION = 'galerio_collection';
+const WORK = 'galerio_work';
 const CHOSEN = '/chosen';
 
 const ORDERS = [
@@ -39,7 +46,7 @@ const ORDERS = [
 	{ label: __( 'Random', 'galerio-blocks' ), value: 'rand/desc' },
 ];
 
-const OPENING_ORDERS = [
+const DATE_ORDERS = [
 	{
 		label: __( 'Opening date, earliest first', 'galerio-blocks' ),
 		value: 'start_date/asc',
@@ -47,6 +54,14 @@ const OPENING_ORDERS = [
 	{
 		label: __( 'Opening date, latest first', 'galerio-blocks' ),
 		value: 'start_date/desc',
+	},
+	{
+		label: __( 'Closing date, earliest first', 'galerio-blocks' ),
+		value: 'end_date/asc',
+	},
+	{
+		label: __( 'Closing date, latest first', 'galerio-blocks' ),
+		value: 'end_date/desc',
 	},
 	...ORDERS,
 ];
@@ -70,6 +85,11 @@ const DATES = [
 		value: 'current-upcoming',
 	},
 ];
+
+// Empty while Galerio Core's catalogue is off.
+const AVAILABILITY = Object.entries(
+	window.galerioCarousel?.availability || {}
+).map( ( [ value, label ] ) => ( { label, value } ) );
 
 const NO_RELATIONS = () => EMPTY;
 
@@ -106,6 +126,22 @@ function usePostTypes() {
 			...types.filter( ( type ) => ! isOurs( type ) ),
 		];
 	}, [ all ] );
+}
+
+/**
+ * Whether the item whose page the carousel is on can be one of its items. In
+ * templates and patterns, it can be any item.
+ *
+ * @param {string[]} postTypes The carousel's post types.
+ * @return {boolean} Whether it can.
+ */
+function useCanShowCurrent( postTypes ) {
+	const type = useSelect(
+		( select ) => select( 'core/editor' )?.getCurrentPostType(),
+		[]
+	);
+
+	return ! type || type.startsWith( 'wp_' ) || postTypes.includes( type );
 }
 
 /**
@@ -245,16 +281,22 @@ function ChosenItems( { types, value, onChange } ) {
 }
 
 /**
- * Filter of one content type: dates, for collections, and terms.
+ * Filter of one content type: dates, for collections, availability, for works,
+ * and terms.
  *
  * @param {Object}                 props
  * @param {string}                 props.postType   Post type.
  * @param {Object[]}               props.taxonomies The type's taxonomies.
- * @param {Object}                 props.filter     Filter: `dates`, `taxonomy` and `terms`.
+ * @param {Object}                 props.filter     Filter: `dates`, `availability`, `taxonomy` and `terms`.
  * @param {(next: Object) => void} props.onChange   Receives the new filter.
  */
 function TypeFilter( { postType, taxonomies, filter, onChange } ) {
-	const { dates = '', taxonomy = '', terms = EMPTY } = filter;
+	const {
+		dates = '',
+		availability = '',
+		taxonomy = '',
+		terms = EMPTY,
+	} = filter;
 	const records = useSelect(
 		( select ) =>
 			taxonomy
@@ -277,6 +319,31 @@ function TypeFilter( { postType, taxonomies, filter, onChange } ) {
 					options={ DATES }
 					onChange={ ( value ) =>
 						onChange( { ...filter, dates: value || undefined } )
+					}
+				/>
+			) }
+			{ postType === WORK && !! AVAILABILITY.length && (
+				<SelectControl
+					__next40pxDefaultSize
+					__nextHasNoMarginBottom
+					label={ __( 'Availability', 'galerio-blocks' ) }
+					value={ availability }
+					options={ [
+						{
+							label: _x(
+								'Any',
+								'availability',
+								'galerio-blocks'
+							),
+							value: '',
+						},
+						...AVAILABILITY,
+					] }
+					onChange={ ( value ) =>
+						onChange( {
+							...filter,
+							availability: value || undefined,
+						} )
 					}
 				/>
 			) }
@@ -356,7 +423,9 @@ function ContentType( {
 	const hasFilters =
 		isTicked &&
 		canFilter &&
-		( type.slug === COLLECTION || !! taxonomies.length );
+		( type.slug === COLLECTION ||
+			( type.slug === WORK && !! AVAILABILITY.length ) ||
+			!! taxonomies.length );
 
 	return (
 		<>
@@ -417,10 +486,12 @@ function ContentType( {
  * @param {(next: Object) => void} props.setAttributes Attribute setter.
  */
 export default function ItemsPanel( { attributes, setAttributes } ) {
-	const { perPage, orderBy, order, postIds, related } = attributes;
+	const { perPage, orderBy, order, postIds, related, excludeCurrent } =
+		attributes;
 	const { postTypes, filters } = getContent( attributes );
 	const relations = useRelations();
 	const available = usePostTypes();
+	const canShowCurrent = useCanShowCurrent( postTypes );
 	const groupId = useInstanceId( ItemsPanel, 'galerio-carousel-types' );
 	const [ isChoosing, setIsChoosing ] = useState( false );
 	const lastChosen = useRef( EMPTY );
@@ -434,15 +505,11 @@ export default function ItemsPanel( { attributes, setAttributes } ) {
 		const content = { postTypes, filters, ...next };
 		setAttributes( {
 			...contentAttributes( content ),
-			...( orderBy === 'start_date' &&
-				! hasOpeningDates( content.postTypes ) && {
-					orderBy: 'date',
-					order: 'desc',
-				} ),
+			...followingOrder( attributes, content ),
 		} );
 	};
 
-	let orders = hasOpeningDates( postTypes ) ? OPENING_ORDERS : ORDERS;
+	let orders = hasDateOrders( postTypes ) ? DATE_ORDERS : ORDERS;
 	if ( related ) {
 		orders = RELATED_ORDERS;
 	}
@@ -598,6 +665,23 @@ export default function ItemsPanel( { attributes, setAttributes } ) {
 							} }
 						/>
 					</>
+				) }
+				{ ! related && ! showChosen && canShowCurrent && (
+					<ToggleControl
+						__nextHasNoMarginBottom
+						label={ __(
+							'Leave out the current item',
+							'galerio-blocks'
+						) }
+						help={ __(
+							'The one whose page the carousel is on.',
+							'galerio-blocks'
+						) }
+						checked={ excludeCurrent }
+						onChange={ ( value ) =>
+							setAttributes( { excludeCurrent: value } )
+						}
+					/>
 				) }
 			</VStack>
 		</PanelBody>

@@ -143,6 +143,29 @@ test.describe( 'Carousel transforms', () => {
 		} );
 	} );
 
+	test( 'availability and leaving out the current item are kept too', async ( {
+		admin,
+		editor,
+	} ) => {
+		// WordPress only keeps "Exclude current" on an item of the listed type.
+		await admin.createNewPost( { postType: 'galerio_work' } );
+		await editor.insertBlock( {
+			name: 'galerio/carousel',
+			attributes: {
+				postTypes: [ 'galerio_work' ],
+				filters: { galerio_work: { availability: 'available' } },
+				excludeCurrent: true,
+			},
+		} );
+		await editor.transformBlockTo( 'core/query' );
+
+		const [ loop ] = await editor.getBlocks();
+		expect( loop.attributes.query ).toMatchObject( {
+			galerioAvailability: 'available',
+			excludeCurrent: true,
+		} );
+	} );
+
 	test( 'the carousel made from a Query Loop shows its items as slides', async ( {
 		editor,
 		page,

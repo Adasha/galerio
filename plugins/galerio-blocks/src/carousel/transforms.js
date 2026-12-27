@@ -39,18 +39,19 @@ function relatedOrder( orderBy ) {
 function queryFromCarousel( attributes ) {
 	const { postTypes, filters } = getContent( attributes );
 	const [ postType ] = postTypes;
-	const { dates, taxonomy, terms } = filters[ postType ] ?? {};
-	// "As arranged" and opening dates are not orders of a Query Loop. Its Dates
-	// filter sorts by opening date by itself.
-	const hasOrder = ! [ 'post__in', 'start_date' ].includes(
+	const { dates, availability, taxonomy, terms } = filters[ postType ] ?? {};
+	// "As arranged" and collections' dates are not orders of a Query Loop. Its
+	// Dates filter sorts by date by itself.
+	const isDateOrder = [ 'start_date', 'end_date' ].includes(
 		attributes.orderBy
 	);
+	const hasOrder = ! isDateOrder && attributes.orderBy !== 'post__in';
 	const query = {
 		perPage: attributes.perPage,
 		pages: 0,
 		offset: 0,
 		postType,
-		order: attributes.orderBy === 'start_date' ? 'desc' : attributes.order,
+		order: isDateOrder ? 'desc' : attributes.order,
 		orderBy: hasOrder ? attributes.orderBy : 'date',
 		author: '',
 		search: '',
@@ -67,6 +68,12 @@ function queryFromCarousel( attributes ) {
 	const extra = { namespace: 'galerio/list' };
 	if ( dates ) {
 		query.galerioStatus = dates;
+	}
+	if ( availability ) {
+		query.galerioAvailability = availability;
+	}
+	if ( attributes.excludeCurrent ) {
+		query.excludeCurrent = true;
 	}
 	if ( attributes.related ) {
 		query.galerioRelated = attributes.related;

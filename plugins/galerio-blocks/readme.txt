@@ -4,7 +4,7 @@ Tags: carousel, slider, gallery, exhibition, art
 Requires at least: 6.6
 Tested up to: 7.2
 Requires PHP: 7.4
-Stable tag: 0.9.0-alpha.1
+Stable tag: 0.10.0-alpha.1
 License: GPL-2.0-or-later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -18,7 +18,7 @@ Blocks for presenting creative work. Designed for the Galerio theme and Galerio 
 
 Slide sources:
 
-* **Latest items:** of one or more content types, in one order. Each type can have its own filter by terms and, for collections, by dates.
+* **Latest items:** of one or more content types, in one order. Each type can have its own filter: by terms, by dates for collections and, with Galerio Core's catalogue on, by availability for works. The item whose page the carousel is on can be left out.
 * **Chosen items:** selected by hand, from any of the ticked types.
 * **Related items:** items related to the current one, such as a creator's works. Hidden when there are none.
 * **Query Loop:** transform a Query Loop into a carousel, and each of its items becomes a slide.
@@ -62,6 +62,13 @@ The inserter also finds it by the site's names for its content types.
 Galerio is in alpha. Breaking changes are possible.
 
 == Changelog ==
+
+= 0.10.0-alpha.1 =
+* Carousel: "Leave out the current item", so that a carousel on an exhibition's page can show the others.
+* Carousel: with Galerio Core's catalogue on, works can be filtered by availability.
+* Carousel: collections alone can be ordered by closing date.
+* Carousel: choosing dates for collections alone puts them in date order, as in a Galerio List: past ones by closing date, others by opening date. Another order can still be chosen. Existing carousels keep theirs.
+* A carousel turned into a Galerio List keeps these settings.
 
 = 0.9.0-alpha.1 =
 * New Galerio List, a Query Loop for any content type, replaces Galerio Works, Profiles, Collections, and current and upcoming collections. Existing lists look the same and have the new list's settings.

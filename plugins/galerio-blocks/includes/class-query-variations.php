@@ -73,7 +73,7 @@ final class Query_Variations {
 					),
 					'cards'        => self::cards(),
 					// Availability filter, while the catalogue is on.
-					'availability' => self::has_catalogue() ? \Galerio\Core\Catalogue\Catalogue::filters() : (object) array(),
+					'availability' => (object) self::availability(),
 				)
 			) . ';',
 			'before'
@@ -126,8 +126,8 @@ final class Query_Variations {
 			$query = array_merge( $query, self::status_args( $status ) );
 		}
 
-		if ( $availability && self::has_catalogue() ) {
-			$args = \Galerio\Core\Catalogue\Catalogue::query_args( $availability );
+		if ( $availability ) {
+			$args = self::availability_args( $availability );
 
 			if ( $args ) {
 				// phpcs:ignore WordPress.DB.SlowDBQuery.slow_db_query_meta_query -- Filtering by availability is the point.
@@ -142,6 +142,25 @@ final class Query_Variations {
 		}
 
 		return $query;
+	}
+
+	/**
+	 * Availability filters for works. Requires Galerio Core's catalogue.
+	 *
+	 * @return array<string, string> Value => label. Empty while the catalogue is off.
+	 */
+	public static function availability() {
+		return self::has_catalogue() ? \Galerio\Core\Catalogue\Catalogue::filters() : array();
+	}
+
+	/**
+	 * Query for works with an availability.
+	 *
+	 * @param string $availability Key from availability().
+	 * @return array A meta_query, or empty for another value.
+	 */
+	public static function availability_args( $availability ) {
+		return self::has_catalogue() ? \Galerio\Core\Catalogue\Catalogue::query_args( $availability ) : array();
 	}
 
 	/**

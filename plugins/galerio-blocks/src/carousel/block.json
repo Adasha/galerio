@@ -70,6 +70,10 @@
 			"type": "string",
 			"default": ""
 		},
+		"excludeCurrent": {
+			"type": "boolean",
+			"default": false
+		},
 		"postIds": {
 			"type": "array",
 			"items": {
