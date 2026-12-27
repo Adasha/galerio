@@ -3,7 +3,7 @@
  * Title: Overlay cards
  * Slug: galerio/query-overlay
  * Categories: galerio-cards
- * Block Types: core/query, core/query/galerio/works, core/query/galerio/profiles, core/query/galerio/collections, core/query/galerio/exhibitions
+ * Block Types: core/query, core/query/galerio/list, core/query/galerio/list-by-date
  * Viewport Width: 1000
  * Description: A list of cards with the picture filling each one and the details in a box over it. Works for every content type.
  *

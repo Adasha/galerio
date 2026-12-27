@@ -296,13 +296,18 @@ class Test_Catalogue extends Galerio_TestCase {
 			)
 		);
 
-		$markup = '<!-- wp:query {"queryId":3,"query":{"perPage":10,"postType":"galerio_work","inherit":false,"galerioAvailability":"sold"},"namespace":"galerio/works"} -->'
+		$markup = '<!-- wp:query {"queryId":3,"query":{"perPage":10,"postType":"galerio_work","inherit":false,"galerioAvailability":"sold"},"namespace":"galerio/list"} -->'
 			. '<div class="wp-block-query"><!-- wp:post-template --><!-- wp:post-title /--><!-- /wp:post-template --></div><!-- /wp:query -->';
 		$html   = do_blocks( $markup );
 
 		$this->assertSame( 1, substr_count( $html, 'wp-block-post-title' ) );
 		$this->assertStringContainsString( '>Gone<', $html );
 		$this->assertStringContainsString( 'galerio-availability-marker--sold', $html );
+
+		// The editor keeps it for a list changed to another content type.
+		self::factory()->post->create( array( 'post_type' => 'galerio_collection' ) );
+		$html = do_blocks( str_replace( 'galerio_work', 'galerio_collection', $markup ) );
+		$this->assertStringContainsString( 'wp-block-post-title', $html );
 	}
 
 	/**

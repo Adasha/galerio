@@ -1,6 +1,6 @@
 <?php
 /**
- * Query Loop variation tests.
+ * Galerio List tests.
  *
  * @package Galerio\Tests
  */
@@ -98,7 +98,7 @@ class Test_Query_Variations extends Galerio_TestCase {
 	 * A filtered Query Loop shows only matching collections.
 	 */
 	public function test_query_loop() {
-		$markup = '<!-- wp:query {"queryId":1,"query":{"perPage":10,"postType":"galerio_collection","inherit":false,"galerioStatus":"upcoming"},"namespace":"galerio/exhibitions"} -->'
+		$markup = '<!-- wp:query {"queryId":1,"query":{"perPage":10,"postType":"galerio_collection","inherit":false,"galerioStatus":"upcoming"},"namespace":"galerio/list"} -->'
 			. '<div class="wp-block-query"><!-- wp:post-template --><!-- wp:post-title /--><!-- /wp:post-template --></div><!-- /wp:query -->';
 
 		$html = do_blocks( $markup );
@@ -107,6 +107,27 @@ class Test_Query_Variations extends Galerio_TestCase {
 		$this->assertStringContainsString( '>later<', $html );
 		$this->assertStringNotContainsString( '>on now<', $html );
 		$this->assertStringNotContainsString( '>past<', $html );
+	}
+
+	/**
+	 * The editor keeps the dates of a list changed to another content type. They
+	 * don't apply to it.
+	 */
+	public function test_dates_apply_to_collections_only() {
+		self::factory()->post->create(
+			array(
+				'post_type'   => 'galerio_work',
+				'post_title'  => 'a work',
+				'post_status' => 'publish',
+			)
+		);
+		$markup = '<!-- wp:query {"queryId":3,"query":{"perPage":10,"postType":"galerio_work","inherit":false,"galerioStatus":"upcoming"},"namespace":"galerio/list"} -->'
+			. '<div class="wp-block-query"><!-- wp:post-template --><!-- wp:post-title /--><!-- /wp:post-template --></div><!-- /wp:query -->';
+
+		$html = do_blocks( $markup );
+
+		$this->assertStringContainsString( '>a work<', $html );
+		$this->assertStringNotContainsString( '>upcoming<', $html );
 	}
 
 	/**

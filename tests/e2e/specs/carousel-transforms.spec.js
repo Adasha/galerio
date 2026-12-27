@@ -79,6 +79,7 @@ test.describe( 'Carousel transforms', () => {
 
 		const [ loop ] = await editor.getBlocks();
 		expect( loop.name ).toBe( 'core/query' );
+		expect( loop.attributes.namespace ).toBe( 'galerio/list' );
 		expect( loop.attributes.query ).toMatchObject( {
 			perPage: 4,
 			postType: 'galerio_collection',
@@ -134,7 +135,7 @@ test.describe( 'Carousel transforms', () => {
 
 		const [ loop ] = await editor.getBlocks();
 		expect( loop.attributes ).toMatchObject( {
-			namespace: 'galerio/exhibitions',
+			namespace: 'galerio/list',
 			query: {
 				galerioStatus: 'current',
 				taxQuery: { include: { galerio_collection_category: [ 7 ] } },

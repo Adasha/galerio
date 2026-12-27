@@ -3,7 +3,7 @@
  * Title: Stacked cards, whole picture
  * Slug: galerio/query-stacked-whole
  * Categories: galerio-cards
- * Block Types: core/query, core/query/galerio/works, core/query/galerio/profiles, core/query/galerio/collections, core/query/galerio/exhibitions
+ * Block Types: core/query, core/query/galerio/list, core/query/galerio/list-by-date
  * Viewport Width: 1000
  * Description: A list of cards with the whole picture above the details. Works for every content type.
  *

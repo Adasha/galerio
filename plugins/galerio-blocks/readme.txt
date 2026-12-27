@@ -4,7 +4,7 @@ Tags: carousel, slider, gallery, exhibition, art
 Requires at least: 6.6
 Tested up to: 7.2
 Requires PHP: 7.4
-Stable tag: 0.8.1-alpha.1
+Stable tag: 0.9.0-alpha.1
 License: GPL-2.0-or-later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -53,18 +53,23 @@ Shows a collection's opening and closing dates, in full or as a short range such
 
 Query Loops in single templates and in the content of works, profiles, collections and articles have a Related items panel. It limits the loop to published items in a chosen relationship of the current item, in the item's order, at random or in the loop's order. With no related items, the loop and its heading are hidden unless the No results block has content. The editor previews recent items instead.
 
-= Query Loop variations =
+= Galerio List =
 
-* Galerio Works, with creators.
-* Galerio Profiles, A to Z.
-* Galerio Collections, with dates.
-* Galerio current and upcoming exhibitions, with a setting to show on now, upcoming, both or past. The editor previews all exhibitions.
+A Query Loop that shows works, profiles, collections, articles or any other content type as cards, with WordPress's own settings and design patterns. Collections can be limited to those on now, upcoming, both or past, and are then in date order. With Galerio Core's catalogue on, works can be limited by availability. The editor previews all items.
 
-Names follow the site's names for its content types.
+The inserter also finds it by the site's names for its content types.
 
 Galerio is in alpha. Breaking changes are possible.
 
 == Changelog ==
+
+= 0.9.0-alpha.1 =
+* New Galerio List, a Query Loop for any content type, replaces Galerio Works, Profiles, Collections, and current and upcoming collections. Existing lists look the same and have the new list's settings.
+* Galerio List: the content type can be changed. The order and card follow it, unless they have been changed.
+* Galerio List: the Dates setting is available for any list of collections, and Availability for any list of works.
+* Galerio List: WordPress's "Exclude current" setting, so that a list on an exhibition's page can leave that exhibition out. Requires WordPress 7.1.
+* Galerio List: "Reset all" no longer turns a list into one that follows the page it is on.
+* A carousel turned into a Query Loop becomes a Galerio List.
 
 = 0.8.1-alpha.1 =
 * Carousel: the pointer over a card's linked picture no longer pauses autoplay, unless "Pause on hover" is set to anywhere.

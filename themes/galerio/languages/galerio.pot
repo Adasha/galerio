@@ -8,15 +8,15 @@ msgstr ""
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "MIME-Version: 1.0\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
-"POT-Creation-Date: 2026-12-26T20:38:02+00:00\n"
-"Project-Id-Version: Galerio 3.0.0-alpha.22\n"
+"POT-Creation-Date: 2026-12-27T12:08:51+00:00\n"
+"Project-Id-Version: Galerio 3.0.0-alpha.23\n"
 "Report-Msgid-Bugs-To: https://wordpress.org/support/theme/galerio\n"
 "X-Domain: galerio\n"
 "X-Generator: WP-CLI 3.0.1\n"
 
 #. Theme Name of the theme
 #: style.css:2
-#: functions.php:40
+#: functions.php:41
 msgid "Galerio"
 msgstr ""
 
@@ -40,96 +40,96 @@ msgstr ""
 msgid "https://adasha.com"
 msgstr ""
 
-#: functions.php:44
+#: functions.php:45
 msgid "Galerio card lists"
 msgstr ""
 
-#: functions.php:57
-#: functions.php:63
+#: functions.php:58
+#: functions.php:64
 msgid "Buttons"
 msgstr ""
 
-#: functions.php:69
+#: functions.php:70
 msgid "Keep words whole"
 msgstr ""
 
-#: functions.php:73
+#: functions.php:74
 msgid "Hyphenate"
 msgstr ""
 
-#: functions.php:79
+#: functions.php:80
 msgid "Main Menu"
 msgstr ""
 
-#: functions.php:85
+#: functions.php:86
 msgid "Stays in view"
 msgstr ""
 
-#: functions.php:91
+#: functions.php:92
 msgid "Asides"
 msgstr ""
 
-#: functions.php:95
+#: functions.php:96
 msgid "Image Box"
 msgstr ""
 
 #. translators: 1: names of plugins, 2: link to the Plugins screen.
-#: functions.php:149
+#: functions.php:150
 #, php-format
 msgid "The Galerio theme requires plugins that aren’t active: %1$s. Install or activate them on the %2$s screen."
 msgstr ""
 
-#: functions.php:151
+#: functions.php:152
 msgid "Plugins"
 msgstr ""
 
 #. translators: %s: A content type's name, such as Work.
-#: functions.php:293
+#: functions.php:294
 #, php-format
 msgid "%s page"
 msgstr ""
 
 #. translators: %s: A content type's name, such as Work.
-#: functions.php:295
+#: functions.php:296
 #, php-format
 msgid "Shows one item of the type %s."
 msgstr ""
 
 #. translators: %s: A content type's plural name, such as Works.
 #. translators: %s: A taxonomy's name, such as Group.
-#: functions.php:299
-#: functions.php:310
+#: functions.php:300
+#: functions.php:311
 #, php-format
 msgid "%s archive"
 msgstr ""
 
 #. translators: %s: A content type's plural name, such as Works.
-#: functions.php:301
+#: functions.php:302
 #, php-format
 msgid "Lists the %s."
 msgstr ""
 
 #. translators: %s: A taxonomy's plural name, such as Groups.
-#: functions.php:312
+#: functions.php:313
 #, php-format
 msgid "Lists the items in one of the %s."
 msgstr ""
 
-#: functions.php:470
+#: functions.php:515
 msgctxt "template part area"
 msgid "Card"
 msgstr ""
 
-#: functions.php:471
+#: functions.php:516
 msgid "How an item looks in lists such as archives, Query Loops and carousels. Edits apply to every list using it."
 msgstr ""
 
-#: functions.php:477
+#: functions.php:522
 msgctxt "template part area"
 msgid "Card details"
 msgstr ""
 
-#: functions.php:478
+#: functions.php:523
 msgid "The words on a card, for each content type. Every card design uses them."
 msgstr ""
 

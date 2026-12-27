@@ -30,7 +30,7 @@ function relatedOrder( orderBy ) {
 }
 
 /**
- * Build a Query Loop equivalent to a carousel's own query. Items use the
+ * Build a Galerio List equivalent to a carousel's own query. Items use the
  * carousel's slide part, the theme's card for the type, or an image and title.
  *
  * @param {Object} attributes Carousel's attributes.
@@ -64,11 +64,9 @@ function queryFromCarousel( attributes ) {
 		query.taxQuery = { include: { [ taxonomy ]: terms } };
 	}
 
-	const extra = {};
+	const extra = { namespace: 'galerio/list' };
 	if ( dates ) {
-		// The variation with a Dates panel.
 		query.galerioStatus = dates;
-		extra.namespace = 'galerio/exhibitions';
 	}
 	if ( attributes.related ) {
 		query.galerioRelated = attributes.related;
