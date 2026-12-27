@@ -1,6 +1,7 @@
 /**
- * Adds the "Rows" panel to the Query Loop, which limits the number of visible
- * rows.
+ * Adds the "Rows" panel to Query Loops that limit the number of visible rows.
+ * Not offered to others: the Galerio List has its own rows setting
+ * (query-variations.js).
  *
  * Registers the `galerioRows` attribute and marks the block in the editor.
  * query-rows-view.js hides the extra items in the editor and on the site.
@@ -16,7 +17,7 @@
 	const { createHigherOrderComponent } = wp.compose;
 	const { InspectorControls } = wp.blockEditor;
 	const { PanelBody, RangeControl } = wp.components;
-	const { createElement: el, Fragment } = wp.element;
+	const { createElement: el, Fragment, useState } = wp.element;
 	const { __ } = wp.i18n;
 
 	// Same as Query_Rows::MAX.
@@ -63,30 +64,23 @@
 		)
 	);
 
-	addFilter(
-		'editor.BlockEdit',
-		'galerio/query-rows',
-		createHigherOrderComponent(
-			( BlockEdit ) => ( props ) => {
-				if ( props.name !== 'core/query' ) {
-					return el( BlockEdit, props );
-				}
+	const withRowsPanel = ( BlockEdit ) =>
+		function QueryRowsEdit( props ) {
+			const { galerioRows: rows } = props.attributes;
+			// Stays once the limit is cleared, so that it can be retyped.
+			const [ hadRows ] = useState( !! rows );
 
-				const { galerioRows: rows } = props.attributes;
-
-				return el(
-					Fragment,
-					null,
-					el( BlockEdit, props ),
+			return el(
+				Fragment,
+				null,
+				el( BlockEdit, props ),
+				( hadRows || !! rows ) &&
 					el(
 						InspectorControls,
 						null,
 						el(
 							PanelBody,
-							{
-								title: __( 'Rows', 'galerio-blocks' ),
-								initialOpen: !! rows,
-							},
+							{ title: __( 'Rows', 'galerio-blocks' ) },
 							el( RangeControl, {
 								__next40pxDefaultSize: true,
 								__nextHasNoMarginBottom: true,
@@ -112,9 +106,23 @@
 							} )
 						)
 					)
+			);
+		};
+
+	addFilter(
+		'editor.BlockEdit',
+		'galerio/query-rows',
+		createHigherOrderComponent( ( BlockEdit ) => {
+			const RowsEdit = withRowsPanel( BlockEdit );
+
+			return ( props ) =>
+				el(
+					props.name === 'core/query' &&
+						! props.attributes.namespace?.startsWith( 'galerio/' )
+						? RowsEdit
+						: BlockEdit,
+					props
 				);
-			},
-			'withGalerioQueryRows'
-		)
+		}, 'withGalerioQueryRows' )
 	);
 } )( window.wp );

@@ -46,6 +46,74 @@ function readList( page ) {
 	} );
 }
 
+/**
+ * How many items the page's list shows.
+ *
+ * @param {Object} page Page.
+ * @return {Promise<Object>} Items per page, row limit and Post Template layout.
+ */
+function readItems( page ) {
+	return page.evaluate( () => {
+		const store = window.wp.data.select( 'core/block-editor' );
+		const attributes = ( name ) =>
+			store.getBlockAttributes( store.getBlocksByName( name )[ 0 ] );
+		const { query, galerioRows } = attributes( 'core/query' );
+		return {
+			perPage: query.perPage,
+			limit: galerioRows,
+			layout: attributes( 'core/post-template' ).layout,
+		};
+	} );
+}
+
+/**
+ * Set the content to a list, and open its settings.
+ *
+ * @param {Object} page            Page.
+ * @param {Object} editor          Editor utilities.
+ * @param {Object} options
+ * @param {Object} options.layout  Post Template's layout.
+ * @param {number} options.perPage Items per page.
+ * @param {Object} options.list    Other attributes of the list.
+ * @param {string} options.after   Markup after the Post Template.
+ */
+async function openList(
+	page,
+	editor,
+	{ layout, perPage = 9, list = {}, after = '' }
+) {
+	const attributes = {
+		queryId: 1,
+		query: {
+			perPage,
+			pages: 0,
+			offset: 0,
+			postType: 'galerio_work',
+			order: 'desc',
+			orderBy: 'date',
+			inherit: false,
+		},
+		namespace: 'galerio/list',
+		...list,
+	};
+	await editor.setContent(
+		`<!-- wp:query ${ JSON.stringify( attributes ) } -->
+<div class="wp-block-query"><!-- wp:post-template ${ JSON.stringify( {
+			layout,
+		} ) } -->
+<!-- wp:post-title /-->
+<!-- /wp:post-template -->${ after }</div>
+<!-- /wp:query -->`
+	);
+	await page.evaluate( () => {
+		const { select, dispatch } = window.wp.data;
+		dispatch( 'core/block-editor' ).selectBlock(
+			select( 'core/block-editor' ).getBlocksByName( 'core/query' )[ 0 ]
+		);
+	} );
+	await editor.openDocumentSettingsSidebar();
+}
+
 const WORKS = {
 	postType: 'galerio_work',
 	order: 'date/desc',
@@ -98,18 +166,15 @@ test.describe( 'Galerio List', () => {
 
 		expect( renders ).toBe( 0 );
 
-		// The number of items is configurable.
-		const perPage = page.getByRole( 'spinbutton', {
-			name: 'Items per page',
-		} );
-		await expect( perPage ).toHaveValue( '9' );
-		await perPage.fill( '12' );
+		// Its rows set the number of items.
+		const rows = page.getByRole( 'spinbutton', { name: 'Rows' } );
+		await expect( rows ).toHaveValue( '3' );
+		await rows.fill( '4' );
 		await expect
-			.poll( async () => {
-				const [ block ] = await editor.getBlocks();
-				return block.attributes.query.perPage;
-			} )
-			.toBe( 12 );
+			.poll( () => readItems( page ) )
+			.toMatchObject( {
+				perPage: 12,
+			} );
 
 		// The preview matches the front end.
 		const previews = await editor.canvas
@@ -247,6 +312,200 @@ test.describe( 'Galerio List', () => {
 				postType: 'galerio_collection',
 				card: [ 'card-collection' ],
 			} );
+	} );
+
+	test( 'shows whole rows of a chosen length', async ( {
+		admin,
+		editor,
+		page,
+		requestUtils,
+	} ) => {
+		await admin.createNewPost( { postType: 'page', title: 'Rows' } );
+		await insertList( page, editor, 'Galerio List' );
+		const perRow = page.getByRole( 'spinbutton', {
+			name: 'Items per row',
+		} );
+		const rows = page.getByRole( 'spinbutton', { name: 'Rows' } );
+		await expect( perRow ).toHaveValue( '3' );
+		await expect( rows ).toHaveValue( '3' );
+		await expect(
+			page.getByText( 'Shows up to 9 items.', { exact: true } )
+		).toBeVisible();
+		// Replaced by the two above.
+		await expect(
+			page.getByRole( 'spinbutton', {
+				name: /Items per page|Rows to show/,
+			} )
+		).toHaveCount( 0 );
+
+		await rows.fill( '1' );
+		await expect
+			.poll( () => readItems( page ) )
+			.toEqual( {
+				perPage: 3,
+				limit: 0,
+				layout: { type: 'grid', columnCount: 3 },
+			} );
+
+		// The rows stay as their length changes, in one undo step.
+		await perRow.fill( '2' );
+		const two = {
+			perPage: 2,
+			limit: 0,
+			layout: { type: 'grid', columnCount: 2 },
+		};
+		await expect.poll( () => readItems( page ) ).toEqual( two );
+		await page.evaluate( () => window.wp.data.dispatch( 'core' ).undo() );
+		await expect
+			.poll( () => readItems( page ) )
+			.toMatchObject( { perPage: 3, layout: { columnCount: 3 } } );
+		await perRow.fill( '2' );
+		await expect.poll( () => readItems( page ) ).toEqual( two );
+
+		// Every item loaded is shown, on any screen.
+		const id = await editor.publishPost();
+		const [ published ] = await requestUtils.rest( {
+			path: '/wp/v2/pages',
+			params: { include: [ id ] },
+		} );
+		const items = page.locator( '.wp-block-post-template > li' );
+		for ( const width of [ 1280, 390 ] ) {
+			await page.setViewportSize( { width, height: 900 } );
+			await page.goto( published.link );
+			await expect( items ).toHaveCount( 2 );
+			await expect( items.locator( 'visible=true' ) ).toHaveCount( 2 );
+		}
+
+		await requestUtils.rest( {
+			method: 'DELETE',
+			path: `/wp/v2/pages/${ id }`,
+			params: { force: true },
+		} );
+	} );
+
+	test( 'keeps a saved limit to a number of rows until changed', async ( {
+		admin,
+		editor,
+		page,
+	} ) => {
+		const layout = { type: 'grid', columnCount: 3 };
+		await admin.createNewPost( { postType: 'page' } );
+		await openList( page, editor, {
+			layout,
+			list: { galerioRows: 1, namespace: 'galerio/works' },
+			after: `<!-- wp:query-pagination -->
+<!-- wp:query-pagination-numbers /-->
+<!-- /wp:query-pagination -->`,
+		} );
+
+		await expect(
+			page.getByRole( 'spinbutton', { name: 'Rows' } )
+		).toHaveValue( '1' );
+		await expect(
+			page.getByText( 'Shows up to 3 items per page.' )
+		).toBeVisible();
+		expect( await readItems( page ) ).toEqual( {
+			perPage: 9,
+			limit: 1,
+			layout,
+		} );
+
+		await page
+			.getByRole( 'spinbutton', { name: 'Items per row' } )
+			.fill( '4' );
+		await expect
+			.poll( () => readItems( page ) )
+			.toEqual( {
+				perPage: 4,
+				limit: 0,
+				layout: { type: 'grid', columnCount: 4 },
+			} );
+	} );
+
+	test( 'has a number of items while as many as fit are in a row', async ( {
+		admin,
+		editor,
+		page,
+	} ) => {
+		await admin.createNewPost( { postType: 'page' } );
+		await openList( page, editor, {
+			layout: {
+				type: 'grid',
+				columnCount: null,
+				minimumColumnWidth: '32rem',
+			},
+		} );
+
+		const perRow = page.getByRole( 'spinbutton', {
+			name: 'Items per row',
+		} );
+		const rows = page.getByRole( 'spinbutton', { name: 'Rows' } );
+		const number = page.getByRole( 'spinbutton', {
+			name: 'Number of items',
+		} );
+		await expect( perRow ).toHaveValue( '' );
+		await expect( rows ).toHaveCount( 0 );
+		await expect( number ).toHaveValue( '9' );
+		await number.fill( '7' );
+		await expect
+			.poll( () => readItems( page ) )
+			.toMatchObject( { perPage: 7 } );
+
+		// The chosen number is always reached, so the minimum width goes.
+		await perRow.fill( '3' );
+		await expect
+			.poll( () => readItems( page ) )
+			.toEqual( {
+				perPage: 9,
+				limit: 0,
+				layout: { type: 'grid', columnCount: 3 },
+			} );
+		await expect( rows ).toHaveValue( '3' );
+
+		// One undo step. Not checked on the work card, as WordPress loses the redo of
+		// any setting when a card has template parts inside it.
+		await page.evaluate( () => window.wp.data.dispatch( 'core' ).undo() );
+		await expect
+			.poll( () => readItems( page ) )
+			.toMatchObject( {
+				perPage: 7,
+				layout: { minimumColumnWidth: '32rem' },
+			} );
+		await page.evaluate( () => window.wp.data.dispatch( 'core' ).redo() );
+		await expect
+			.poll( () => readItems( page ) )
+			.toMatchObject( { perPage: 9, layout: { columnCount: 3 } } );
+	} );
+
+	test( 'has a number of items in a carousel', async ( {
+		admin,
+		editor,
+		page,
+	} ) => {
+		await admin.createNewPost( { postType: 'page' } );
+		await openList( page, editor, {
+			layout: { type: 'grid', columnCount: 3 },
+		} );
+		await page.evaluate( () => {
+			const { select, dispatch } = window.wp.data;
+			const store = select( 'core/block-editor' );
+			const [ list ] = store.getBlocksByName( 'core/query' );
+			const [ carousel ] = window.wp.blocks.switchToBlockType(
+				store.getBlock( list ),
+				'galerio/carousel'
+			);
+			dispatch( 'core/block-editor' ).replaceBlock( list, carousel );
+			dispatch( 'core/block-editor' ).selectBlock(
+				store.getBlocksByName( 'core/query' )[ 0 ]
+			);
+		} );
+
+		await expect(
+			page.getByRole( 'spinbutton', { name: 'Number of items' } )
+		).toHaveValue( '9' );
+		await expect(
+			page.getByRole( 'spinbutton', { name: /^(Items per row|Rows)$/ } )
+		).toHaveCount( 0 );
 	} );
 
 	test( 'can leave out the item whose page it is on', async ( {

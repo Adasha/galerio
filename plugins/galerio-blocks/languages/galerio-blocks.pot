@@ -8,8 +8,8 @@ msgstr ""
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "MIME-Version: 1.0\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
-"POT-Creation-Date: 2026-12-27T12:14:30+00:00\n"
-"Project-Id-Version: Galerio Blocks 0.10.0-alpha.1\n"
+"POT-Creation-Date: 2026-12-27T12:57:17+00:00\n"
+"Project-Id-Version: Galerio Blocks 0.11.0-alpha.1\n"
 "Report-Msgid-Bugs-To: https://wordpress.org/support/plugin/galerio-blocks\n"
 "X-Domain: galerio-blocks\n"
 "X-Generator: WP-CLI 3.0.1\n"
@@ -208,19 +208,20 @@ msgstr ""
 msgid "Next image"
 msgstr ""
 
-#: assets/js/query-rows.js:87
+#: assets/js/query-rows.js:83
+#: assets/js/query-variations.js:390
 msgid "Rows"
 msgstr ""
 
-#: assets/js/query-rows.js:93
+#: assets/js/query-rows.js:87
 msgid "Rows to show"
 msgstr ""
 
-#: assets/js/query-rows.js:95
+#: assets/js/query-rows.js:89
 msgid "Counted on screen, so phones show fewer items. To load fewer, lower “Items per page”."
 msgstr ""
 
-#: assets/js/query-rows.js:99
+#: assets/js/query-rows.js:93
 msgid "All the items on the page are shown."
 msgstr ""
 
@@ -232,62 +233,112 @@ msgstr ""
 msgid "A list of works, profiles, collections, articles or other items, shown as cards."
 msgstr ""
 
-#: assets/js/query-variations.js:190
+#: assets/js/query-variations.js:185
 msgid "Nothing to show yet."
 msgstr ""
 
-#: assets/js/query-variations.js:217
+#: assets/js/query-variations.js:212
 #: build/carousel/index.js:1
 msgctxt "dates"
 msgid "Any"
 msgstr ""
 
-#: assets/js/query-variations.js:218
+#: assets/js/query-variations.js:213
 #: build/carousel/index.js:1
 msgid "On now"
 msgstr ""
 
-#: assets/js/query-variations.js:219
+#: assets/js/query-variations.js:214
 #: build/carousel/index.js:1
 msgid "Upcoming"
 msgstr ""
 
-#: assets/js/query-variations.js:220
+#: assets/js/query-variations.js:215
 #: build/carousel/index.js:1
 msgid "Past"
 msgstr ""
 
-#: assets/js/query-variations.js:222
+#: assets/js/query-variations.js:217
 #: build/carousel/index.js:1
 msgid "On now and upcoming"
 msgstr ""
 
-#: assets/js/query-variations.js:249
+#: assets/js/query-variations.js:244
 #: assets/js/related-query.js:146
 #: build/carousel/index.js:4
 msgid "Show"
 msgstr ""
 
-#: assets/js/query-variations.js:358
+#: assets/js/query-variations.js:369
+msgid "As many as fit."
+msgstr ""
+
+#: assets/js/query-variations.js:372
+msgid "Fewer where they don’t fit."
+msgstr ""
+
+#: assets/js/query-variations.js:373
+msgid "Phones show one."
+msgstr ""
+
+#: assets/js/query-variations.js:378
+#: build/carousel/index.js:4
+msgid "Items"
+msgstr ""
+
+#: assets/js/query-variations.js:381
+msgid "Items per row"
+msgstr ""
+
+#. translators: %d: number of items.
+#: assets/js/query-variations.js:394
+#, js-format
+msgid "Shows up to %d item per page."
+msgid_plural "Shows up to %d items per page."
+msgstr[0] ""
+msgstr[1] ""
+
+#. translators: %d: number of items.
+#: assets/js/query-variations.js:404
+#, js-format
+msgid "Shows up to %d item."
+msgid_plural "Shows up to %d items."
+msgstr[0] ""
+msgstr[1] ""
+
+#: assets/js/query-variations.js:423
+#: build/carousel/index.js:4
+msgid "Number of items"
+msgstr ""
+
+#. translators: %d: number of rows.
+#: assets/js/query-variations.js:428
+#, js-format
+msgid "Only the first %d row shows."
+msgid_plural "Only the first %d rows show."
+msgstr[0] ""
+msgstr[1] ""
+
+#: assets/js/query-variations.js:546
 #: build/carousel/index.js:2
 #: build/exhibition-dates/index.js:5
 msgid "Dates"
 msgstr ""
 
-#: assets/js/query-variations.js:362
+#: assets/js/query-variations.js:550
 msgid "In order of opening date, or closing date for past ones. The editor shows them all; the site shows only those that match, by today’s date."
 msgstr ""
 
-#: assets/js/query-variations.js:372
+#: assets/js/query-variations.js:560
 #: build/carousel/index.js:2
 msgid "Availability"
 msgstr ""
 
-#: assets/js/query-variations.js:376
+#: assets/js/query-variations.js:564
 msgid "All"
 msgstr ""
 
-#: assets/js/query-variations.js:381
+#: assets/js/query-variations.js:569
 msgid "The editor shows them all; the site shows only those that match."
 msgstr ""
 
@@ -432,10 +483,6 @@ msgid "Filter"
 msgstr ""
 
 #: build/carousel/index.js:4
-msgid "Items"
-msgstr ""
-
-#: build/carousel/index.js:4
 msgid "Latest items"
 msgstr ""
 
@@ -449,10 +496,6 @@ msgstr ""
 
 #: build/carousel/index.js:4
 msgid "Most items"
-msgstr ""
-
-#: build/carousel/index.js:4
-msgid "Number of items"
 msgstr ""
 
 #: build/carousel/index.js:4

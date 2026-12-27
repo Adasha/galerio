@@ -4,7 +4,7 @@ Tags: carousel, slider, gallery, exhibition, art
 Requires at least: 6.6
 Tested up to: 7.2
 Requires PHP: 7.4
-Stable tag: 0.10.0-alpha.1
+Stable tag: 0.11.0-alpha.1
 License: GPL-2.0-or-later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -57,11 +57,17 @@ Query Loops in single templates and in the content of works, profiles, collectio
 
 A Query Loop that shows works, profiles, collections, articles or any other content type as cards, with WordPress's own settings and design patterns. Collections can be limited to those on now, upcoming, both or past, and are then in date order. With Galerio Core's catalogue on, works can be limited by availability. The editor previews all items.
 
+The number of items is set as items per row and rows. Phones show one item per row. These are WordPress's own column count and items per page, so the Post Template's "Max. columns" changes the same setting.
+
 The inserter also finds it by the site's names for its content types.
 
 Galerio is in alpha. Breaking changes are possible.
 
 == Changelog ==
+
+= 0.11.0-alpha.1 =
+* Galerio List: "Items per row" and "Rows" replace "Items per page" and "Rows to show". The list loads exactly the items it shows, on every screen size. Existing lists look the same until one of these is changed.
+* Query Loop: "Rows to show" is only offered where it is already used.
 
 = 0.10.0-alpha.1 =
 * Carousel: "Leave out the current item", so that a carousel on an exhibition's page can show the others.

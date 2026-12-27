@@ -1,6 +1,6 @@
 /**
- * Galerio List: a Query Loop of cards for any content type, with filters for
- * collections' dates and works' availability.
+ * Galerio List: a Query Loop of cards for any content type, laid out as a number
+ * of rows, with filters for collections' dates and works' availability.
  *
  * Also covers lists saved as one of the four variations it replaces: works,
  * profiles, collections, and current and upcoming exhibitions.
@@ -18,10 +18,10 @@
 	const { addFilter } = wp.hooks;
 	const { createHigherOrderComponent } = wp.compose;
 	const { InspectorControls, store: blockEditorStore } = wp.blockEditor;
-	const { PanelBody, SelectControl } = wp.components;
-	const { useRegistry } = wp.data;
+	const { PanelBody, RangeControl, SelectControl } = wp.components;
+	const { useDispatch, useRegistry, useSelect } = wp.data;
 	const { createElement: el, Fragment, useCallback } = wp.element;
-	const { __, _x } = wp.i18n;
+	const { __, _n, _x, sprintf } = wp.i18n;
 
 	const LIST = 'galerio/list';
 	const NAMESPACES = [
@@ -147,13 +147,8 @@
 		keywords: [ 'galerio' ].concat( data.keywords || [] ),
 	};
 
-	const CONTROLS = [
-		'postType',
-		'postCount',
-		'taxQuery',
-		'search',
-		'excludeCurrent',
-	];
+	// Without `postCount`, as ItemsPanel sets the number of items.
+	const CONTROLS = [ 'postType', 'taxQuery', 'search', 'excludeCurrent' ];
 
 	registerBlockVariation( 'core/query', {
 		...variation,
@@ -255,6 +250,198 @@
 		);
 	}
 
+	// WordPress's limit for a Query Loop.
+	const MAX_ITEMS = 100;
+
+	/**
+	 * Find a list's block by name, leaving out lists inside it.
+	 *
+	 * @param {Object[]} blocks List's inner blocks.
+	 * @param {string}   name   Block name.
+	 * @return {Object|undefined} First match.
+	 */
+	function findInList( blocks, name ) {
+		for ( const block of blocks ) {
+			if ( block.name === name ) {
+				return block;
+			}
+			if ( block.name !== 'core/query' ) {
+				const found = findInList( block.innerBlocks, name );
+				if ( found ) {
+					return found;
+				}
+			}
+		}
+	}
+
+	/**
+	 * Panel with the items per row and the number of rows.
+	 *
+	 * Both are stored in WordPress's own settings: the Post Template's column count
+	 * and the Query Loop's items per page, which is one multiplied by the other. A
+	 * list without a column count, or in a carousel, has a number of items instead.
+	 *
+	 * Lists limited by `galerioRows` (Query_Rows class) keep the limit until one of
+	 * these settings changes.
+	 *
+	 * @param {Object} props
+	 * @param {string} props.clientId   Query Loop's client ID.
+	 * @param {Object} props.attributes Query Loop's attributes.
+	 */
+	function ItemsPanel( { clientId, attributes } ) {
+		const { query, galerioRows: limit } = attributes;
+		const { updateBlockAttributes } = useDispatch( blockEditorStore );
+		const { templateId, layout, hasPages, inCarousel } = useSelect(
+			( select ) => {
+				const { getBlock, getBlockParentsByBlockName } =
+					select( blockEditorStore );
+				const blocks = getBlock( clientId )?.innerBlocks ?? [];
+				const template = findInList( blocks, 'core/post-template' );
+
+				return {
+					templateId: template?.clientId,
+					layout: template?.attributes.layout,
+					hasPages: !! findInList( blocks, 'core/query-pagination' ),
+					inCarousel: !! getBlockParentsByBlockName(
+						clientId,
+						'galerio/carousel'
+					).length,
+				};
+			},
+			[ clientId ]
+		);
+
+		if ( ! templateId ) {
+			return null;
+		}
+
+		const isGrid = layout?.type === 'grid';
+		const columns = isGrid ? layout.columnCount || undefined : 1;
+		const hasRows = !! columns && ! inCarousel;
+
+		const rowsFor = ( count ) => {
+			const rows = Math.ceil( query.perPage / count );
+			return limit ? Math.min( limit, rows ) : rows;
+		};
+		const rows = hasRows ? rowsFor( columns ) : undefined;
+		const items = hasRows
+			? Math.min( query.perPage, rows * columns )
+			: query.perPage;
+
+		const withItems = ( perPage ) => ( {
+			query: { ...query, perPage },
+			galerioRows: 0,
+		} );
+
+		const setColumns = ( count ) => {
+			const nextRows = Math.min(
+				rows ?? rowsFor( count ),
+				Math.floor( MAX_ITEMS / count )
+			);
+			// Without a minimum width, which could leave no room for the chosen number.
+			const { minimumColumnWidth, ...rest } = isGrid ? layout : {};
+
+			// One action, so one undo step.
+			updateBlockAttributes(
+				[ templateId, clientId ],
+				{
+					[ templateId ]: {
+						layout: { ...rest, type: 'grid', columnCount: count },
+					},
+					[ clientId ]: query.inherit
+						? {}
+						: withItems( nextRows * count ),
+				},
+				{ uniqueByBlock: true }
+			);
+		};
+
+		const control = ( props ) =>
+			el( RangeControl, {
+				__next40pxDefaultSize: true,
+				__nextHasNoMarginBottom: true,
+				min: 1,
+				...props,
+			} );
+
+		let columnsHelp;
+		if ( ! columns ) {
+			columnsHelp = __( 'As many as fit.', 'galerio-blocks' );
+		} else if ( columns > 1 ) {
+			columnsHelp = layout.minimumColumnWidth
+				? __( 'Fewer where they don’t fit.', 'galerio-blocks' )
+				: __( 'Phones show one.', 'galerio-blocks' );
+		}
+
+		return el(
+			PanelBody,
+			{ title: __( 'Items', 'galerio-blocks' ) },
+			! inCarousel &&
+				control( {
+					label: __( 'Items per row', 'galerio-blocks' ),
+					help: columnsHelp,
+					value: columns,
+					max: Math.max( 6, columns || 0 ),
+					onChange: setColumns,
+				} ),
+			! query.inherit &&
+				hasRows &&
+				control( {
+					label: __( 'Rows', 'galerio-blocks' ),
+					help: hasPages
+						? sprintf(
+								/* translators: %d: number of items. */
+								_n(
+									'Shows up to %d item per page.',
+									'Shows up to %d items per page.',
+									items,
+									'galerio-blocks'
+								),
+								items
+							)
+						: sprintf(
+								/* translators: %d: number of items. */
+								_n(
+									'Shows up to %d item.',
+									'Shows up to %d items.',
+									items,
+									'galerio-blocks'
+								),
+								items
+							),
+					value: rows,
+					max: Math.max( rows, Math.floor( MAX_ITEMS / columns ) ),
+					onChange: ( value ) =>
+						updateBlockAttributes(
+							clientId,
+							withItems( value * columns )
+						),
+				} ),
+			! query.inherit &&
+				! hasRows &&
+				control( {
+					label: __( 'Number of items', 'galerio-blocks' ),
+					help:
+						limit && ! inCarousel
+							? sprintf(
+									/* translators: %d: number of rows. */
+									_n(
+										'Only the first %d row shows.',
+										'Only the first %d rows show.',
+										limit,
+										'galerio-blocks'
+									),
+									limit
+								)
+							: undefined,
+					value: items,
+					max: MAX_ITEMS,
+					onChange: ( value ) =>
+						updateBlockAttributes( clientId, withItems( value ) ),
+				} )
+		);
+	}
+
 	const withListSettings = ( BlockEdit ) =>
 		function GalerioListEdit( props ) {
 			const { attributes, clientId, setAttributes } = props;
@@ -353,6 +540,7 @@
 				el(
 					InspectorControls,
 					null,
+					el( ItemsPanel, { clientId, attributes } ),
 					query.postType === COLLECTION &&
 						el( FilterPanel, {
 							title: __( 'Dates', 'galerio-blocks' ),

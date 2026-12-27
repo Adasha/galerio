@@ -636,24 +636,21 @@ function galerio_demo_playground() {
 		return;
 	}
 
-	$loop    = function ( array $query, $card, array $extra ) {
-		$attributes = array_merge(
-			array(
-				'queryId'   => wp_rand( 1, 9999 ),
-				'namespace' => 'galerio/list',
-				'query'     => array_merge(
-					array(
-						'perPage' => 12,
-						'pages'   => 0,
-						'offset'  => 0,
-						'order'   => 'desc',
-						'orderBy' => 'date',
-						'inherit' => false,
-					),
-					$query
+	$loop    = function ( array $query, $card ) {
+		$attributes = array(
+			'queryId'   => wp_rand( 1, 9999 ),
+			'namespace' => 'galerio/list',
+			'query'     => array_merge(
+				array(
+					'perPage' => 6,
+					'pages'   => 0,
+					'offset'  => 0,
+					'order'   => 'desc',
+					'orderBy' => 'date',
+					'inherit' => false,
 				),
+				$query
 			),
-			$extra
 		);
 
 		return '<!-- wp:query ' . wp_json_encode( $attributes ) . ' --><div class="wp-block-query">'
@@ -672,19 +669,23 @@ function galerio_demo_playground() {
 				'postType'      => 'galerio_collection',
 				'galerioStatus' => 'current-upcoming',
 			),
-			'card-collection',
-			array( 'galerioRows' => 2 )
+			'card-collection'
 		)
-		. $heading( 'Works: one row, the rest hidden' )
-		. $loop( array( 'postType' => 'galerio_work' ), 'card-work', array( 'galerioRows' => 1 ) )
+		. $heading( 'Works: one row' )
+		. $loop(
+			array(
+				'postType' => 'galerio_work',
+				'perPage'  => 3,
+			),
+			'card-work'
+		)
 		. $heading( 'Past exhibitions' )
 		. $loop(
 			array(
 				'postType'      => 'galerio_collection',
 				'galerioStatus' => 'past',
 			),
-			'card-collection',
-			array()
+			'card-collection'
 		)
 		. $heading( 'Carousel' )
 		. '<!-- wp:galerio/carousel {"postType":"galerio_collection","perPage":8,"slidesPerView":2,"height":"60vh"} /-->';
