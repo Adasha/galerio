@@ -250,7 +250,7 @@ final class Gallery_Block {
 		$layout  = in_array( $attributes['layout'], self::LAYOUTS, true ) ? $attributes['layout'] : 'grid';
 		$columns = 'linear' === $layout ? 1 : max( self::min_columns( $layout ), min( 8, (int) $attributes['columns'] ) );
 		$ratio   = self::ratio( $attributes['aspectRatio'], $layout );
-		$gap     = self::gap( $attributes );
+		$gap     = self::gap( $attributes, 'galerio/gallery' );
 		$radius  = self::radius( $attributes );
 		$classes = array( 'is-layout-' . $layout );
 		$style   = '--galerio-gallery-columns:' . $columns . ';';
@@ -431,19 +431,20 @@ final class Gallery_Block {
 	}
 
 	/**
-	 * Space between images: the block's own, or the one set for all galleries in
-	 * Styles.
+	 * Space between a gallery's images or a carousel's slides: the block's own, or
+	 * the one set for all blocks of its type in Styles.
 	 *
 	 * WordPress only outputs block spacing for blocks with layout support.
 	 *
-	 * @param array $attributes Block attributes.
+	 * @param array  $attributes Block attributes.
+	 * @param string $block_name Block type.
 	 * @return string CSS length, or empty for the stylesheet's default.
 	 */
-	private static function gap( $attributes ) {
+	public static function gap( $attributes, $block_name ) {
 		$gap = $attributes['style']['spacing']['blockGap'] ?? null;
 
 		if ( null === $gap || '' === $gap ) {
-			$gap = wp_get_global_styles( array( 'spacing', 'blockGap' ), array( 'block_name' => 'galerio/gallery' ) );
+			$gap = wp_get_global_styles( array( 'spacing', 'blockGap' ), array( 'block_name' => $block_name ) );
 		}
 
 		if ( is_array( $gap ) ) {

@@ -27,7 +27,14 @@ test.describe( 'Carousel transforms', () => {
 			innerBlocks: [
 				{
 					name: 'core/post-template',
-					attributes: { layout: { type: 'grid', columnCount: 4 } },
+					attributes: {
+						layout: { type: 'grid', columnCount: 4 },
+						style: {
+							spacing: {
+								blockGap: { top: '1rem', left: '3rem' },
+							},
+						},
+					},
 					innerBlocks: [ { name: 'core/post-title' } ],
 				},
 			],
@@ -38,6 +45,7 @@ test.describe( 'Carousel transforms', () => {
 		expect( carousel.name ).toBe( 'galerio/carousel' );
 		expect( carousel.attributes.source ).toBe( 'loop' );
 		expect( carousel.attributes.slidesPerView ).toBe( 4 );
+		expect( carousel.attributes.style.spacing.blockGap ).toBe( '3rem' );
 		expect( carousel.innerBlocks[ 0 ].name ).toBe( 'core/query' );
 		expect( carousel.innerBlocks[ 0 ].attributes.query ).toMatchObject(
 			query
@@ -73,6 +81,7 @@ test.describe( 'Carousel transforms', () => {
 				taxonomy: 'galerio_collection_category',
 				terms: [ 7 ],
 				slidesPerView: 2,
+				style: { spacing: { blockGap: '3rem' } },
 			},
 		} );
 		await editor.transformBlockTo( 'core/query' );
@@ -89,6 +98,7 @@ test.describe( 'Carousel transforms', () => {
 		} );
 		const template = loop.innerBlocks[ 0 ];
 		expect( template.attributes.layout.columnCount ).toBe( 2 );
+		expect( template.attributes.style.spacing.blockGap ).toBe( '3rem' );
 		// The theme's collection card.
 		expect( template.innerBlocks[ 0 ] ).toMatchObject( {
 			name: 'core/template-part',

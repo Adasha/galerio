@@ -504,6 +504,85 @@ test.describe( 'Carousel block', () => {
 			.toBe( 0 );
 	} );
 
+	test( 'has a chosen space between slides', async ( {
+		page,
+		requestUtils,
+	} ) => {
+		const style = { spacing: { blockGap: '40px' } };
+
+		// Cards and the built-in slides.
+		for ( const [ slidePart, height ] of [
+			[ 'card-stacked', '' ],
+			[ '', '300px' ],
+		] ) {
+			const link = await publish( requestUtils, {
+				postTypes: [ 'galerio_work' ],
+				perPage: 6,
+				slidePart,
+				height,
+				slidesPerView: 3,
+				label: 'Spaced',
+				style,
+			} );
+			const carousel = page.getByRole( 'region', { name: 'Spaced' } );
+			const viewport = carousel.locator(
+				'.wp-block-galerio-carousel__viewport'
+			);
+			const pictures = carousel.locator(
+				'.wp-block-galerio-carousel__slide img'
+			);
+			const box = ( locator ) => locator.boundingBox();
+
+			await page.setViewportSize( { width: 1280, height: 800 } );
+			await page.goto( link );
+			await expect( carousel ).toHaveClass( /is-ready/ );
+
+			const view = await box( viewport );
+			const first = await box( pictures.nth( 0 ) );
+			const second = await box( pictures.nth( 1 ) );
+			const third = await box( pictures.nth( 2 ) );
+			expect( first.x ).toBeCloseTo( view.x, 0 );
+			expect( second.x - first.x - first.width ).toBeCloseTo( 40, 0 );
+			expect( third.x + third.width ).toBeCloseTo(
+				view.x + view.width,
+				0
+			);
+
+			await carousel
+				.getByRole( 'button', { name: 'Next slide' } )
+				.click();
+			await expect
+				.poll( async () =>
+					Math.round( ( await box( pictures.nth( 1 ) ) ).x - view.x )
+				)
+				.toBe( 0 );
+		}
+	} );
+
+	test( 'previews the chosen space between slides', async ( {
+		admin,
+		editor,
+		page,
+	} ) => {
+		await admin.createNewPost( { postType: 'page' } );
+		await editor.insertBlock( {
+			name: 'galerio/carousel',
+			attributes: { postTypes: [ 'galerio_work' ], slidesPerView: 3 },
+		} );
+		await editor.openDocumentSettingsSidebar();
+		await page.getByRole( 'tab', { name: 'Styles' } ).click();
+		await page.getByRole( 'combobox', { name: 'Block spacing' } ).click();
+		await page
+			.getByRole( 'option', { name: 'Large', exact: true } )
+			.click();
+		await expect(
+			editor.canvas.locator( '.wp-block-galerio-carousel[style*="gap"]' )
+		).toHaveAttribute(
+			'style',
+			/--galerio-carousel-gap:\s*var\(--wp--preset--spacing--50\)/
+		);
+	} );
+
 	test( 'hides the controls when every slide is in view', async ( {
 		page,
 		requestUtils,

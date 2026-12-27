@@ -56,6 +56,23 @@ function transitionOptions() {
 	);
 }
 
+/**
+ * Attributes for the preview. Of the block supports, only the space between
+ * slides is included. The editor applies the others to the block's wrapper.
+ *
+ * @param {Object} attributes Block attributes.
+ * @return {Object} Attributes.
+ */
+function previewAttributes( attributes ) {
+	const { backgroundColor, textColor, className, style, ...rest } =
+		attributes;
+	const blockGap = style?.spacing?.blockGap;
+
+	return blockGap === undefined
+		? rest
+		: { ...rest, style: { spacing: { blockGap } } };
+}
+
 export default function Edit( {
 	attributes,
 	setAttributes,
@@ -483,13 +500,12 @@ export default function Edit( {
 					<Disabled>
 						<ServerSideRender
 							block="galerio/carousel"
-							attributes={ attributes }
+							attributes={ previewAttributes( attributes ) }
 							urlQueryArgs={
 								context.postId
 									? { post_id: context.postId }
 									: {}
 							}
-							skipBlockSupportAttributes
 						/>
 					</Disabled>
 				) }
