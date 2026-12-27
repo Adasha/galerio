@@ -6,6 +6,25 @@ To customise the theme, use a child theme: see the [Galerio Child Starter](../th
 
 Templates contain the layout and one pattern block, `<!-- wp:pattern {"slug":"galerio/template-…"} /-->`. The content is in `themes/galerio/patterns/template-*.php`, where it can be translated, and a child theme can override one pattern without copying the template. The generic fallbacks (`archive`, `index`, `front-page` and `title-page`) hold their content inline.
 
+Each content type has three templates:
+
+| Type | Default | Blank | Other layout |
+| --- | --- | --- | --- |
+| Work | `single-galerio_work` | `wp-custom-template-blank` | Wall label: the definitive image, whole, with a museum-style label |
+| Profile | `single-galerio_profile` | same | Portfolio: large pictures of the works, then the biography |
+| Collection | `single-galerio_collection` | same | Works list: a numbered list with details and prices, for printing |
+| Article | `single-galerio_article` | same | Feature: the title over a tall picture, and one narrow column of text |
+
+The default shows the fields and the editor's content. Blank shows only the content, which can use Field blocks and bindings. The other layouts show some of the fields and, except for Feature, not the content.
+
+### Further reading
+
+Every template above ends with a Further reading part, `further-reading-{type}`: a carousel of articles linked to the item, and one of related items of the same type, filled up with the latest. For articles there is one carousel, of related and latest articles. Edit the part to change it in every template, or remove it from a template. A row without items is hidden.
+
+`further-reading` is generic. Like `card` and `card-details`, it becomes the part for the item's type, if there is one. A site can add `further-reading-post`, for example.
+
+### Fields
+
 Fields are shown with [block bindings](fields.md#block-bindings) and [Field blocks](fields.md#field-block) only.
 
 Pattern helpers:
@@ -14,6 +33,8 @@ Pattern helpers:
 | --- | --- |
 | `galerio_theme_text()` | Replaces [name tokens](content-types.md#name-tokens) in translated text. |
 | `galerio_theme_attr()` | Writes a translated string into a block attribute. |
+| `galerio_related_query()` | Writes a heading and a Query Loop of related items. |
+| `galerio_further_reading()` | Writes a heading and a carousel of related items. |
 
 ## Layouts
 

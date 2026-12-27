@@ -47,6 +47,25 @@ final class Carousel_Block {
 	public static function init() {
 		add_action( 'init', array( __CLASS__, 'register' ) );
 		add_action( 'enqueue_block_editor_assets', array( __CLASS__, 'editor_data' ) );
+		add_filter( 'render_block_core/group', array( __CLASS__, 'hide_empty_group' ), 10, 2 );
+	}
+
+	/**
+	 * Omit a Group of headings and carousels when none of its carousels has
+	 * anything to show, so that no heading is left on its own.
+	 *
+	 * @param string $html  Rendered group.
+	 * @param array  $block Parsed block.
+	 * @return string
+	 */
+	public static function hide_empty_group( $html, $block ) {
+		$names = array_column( $block['innerBlocks'], 'blockName' );
+
+		if ( ! in_array( 'galerio/carousel', $names, true ) || array_diff( $names, array( 'galerio/carousel', 'core/heading' ) ) ) {
+			return $html;
+		}
+
+		return false === strpos( $html, 'data-galerio-carousel=' ) ? '' : $html;
 	}
 
 	/**
@@ -226,6 +245,10 @@ final class Carousel_Block {
 			$args['post__in']    = $related ? $related : array( 0 );
 			$args['orderby']     = in_array( $attributes['orderBy'], self::ORDER_BY, true ) ? $attributes['orderBy'] : 'post__in';
 			$args['order']       = 'asc' === strtolower( $attributes['order'] ) ? 'ASC' : 'DESC';
+
+			if ( $attributes['fillUp'] ) {
+				$args = self::filled_up( $args );
+			}
 		} elseif ( $ids ) {
 			// Manually selected items take precedence, in selection order.
 			$args['post__in']       = array_slice( $ids, 0, self::MAX_ITEMS );
@@ -253,6 +276,38 @@ final class Carousel_Block {
 		 * @param array $attributes Block attributes.
 		 */
 		return apply_filters( 'galerio_carousel_query_args', $args, $attributes );
+	}
+
+	/**
+	 * Add the latest items of the same type after the related ones, up to the
+	 * number of items. The current item is left out.
+	 *
+	 * @param array $args Query arguments for the related items.
+	 * @return array Query arguments.
+	 */
+	private static function filled_up( $args ) {
+		$ids  = array( 0 ) === $args['post__in'] ? array() : get_posts( array_merge( $args, array( 'fields' => 'ids' ) ) );
+		$room = $args['posts_per_page'] - count( $ids );
+
+		if ( $room > 0 ) {
+			$latest = get_posts(
+				array(
+					'post_type'        => $args['post_type'],
+					'post_status'      => 'publish',
+					'posts_per_page'   => $room,
+					'post__not_in'     => array_merge( $ids, array( (int) get_the_ID() ) ), // phpcs:ignore WordPressVIPMinimum.Performance.WPQueryParams.PostNotIn_post__not_in -- A short list.
+					'fields'           => 'ids',
+					'no_found_rows'    => true,
+					'suppress_filters' => false,
+				)
+			);
+			$ids    = array_merge( $ids, $latest );
+		}
+
+		$args['post__in'] = $ids ? $ids : array( 0 );
+		$args['orderby']  = 'post__in';
+
+		return $args;
 	}
 
 	/**

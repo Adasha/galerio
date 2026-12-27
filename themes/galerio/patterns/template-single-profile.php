@@ -3,7 +3,7 @@
  * Title: Single profile
  * Slug: galerio/template-single-profile
  * Inserter: no
- * Description: The main content of a creator profile: portrait, name, details, biography and related items. Used by the single-galerio_profile template; a child theme can override this pattern alone.
+ * Description: The main content of a creator profile: portrait, name, details, biography, works, collections and Further reading. Used by the single-galerio_profile template; a child theme can override this pattern alone.
  *
  * @package Galerio
  */
@@ -86,9 +86,7 @@
 	<?php galerio_related_query( 'profile.curated_collections', '', 3 ); ?>
 
 	<?php galerio_related_query( 'profile.authored_articles', '', 1 ); ?>
+<?php endif; ?>
 
-	<?php galerio_related_query( 'profile.article_mentions', '', 1 ); ?>
-
-	<?php galerio_related_query( 'profile.related_profiles', '', 4 ); ?>
-<?php endif; ?></main>
+<!-- wp:template-part {"slug":"further-reading-profile","tagName":"div"} /--></main>
 <!-- /wp:group -->

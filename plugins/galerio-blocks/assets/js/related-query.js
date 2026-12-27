@@ -35,8 +35,9 @@
 
 	/**
 	 * Relationships available in the current context: those of the edited item's
-	 * or single template's type, all of them in a generic custom template, or
-	 * none.
+	 * or single template's type, those of the type a template part is named
+	 * after (such as further-reading-work), all of them in a generic custom
+	 * template, or none.
 	 *
 	 * @return {Object[]} Relationships.
 	 */
@@ -58,6 +59,8 @@
 			} else if ( slug.startsWith( 'wp-custom-template-' ) ) {
 				return data.relations;
 			}
+		} else if ( 'wp_template_part' === postType ) {
+			type = 'galerio_' + slug.split( '-' ).pop();
 		}
 
 		return data.relations.filter(

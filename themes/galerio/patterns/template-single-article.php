@@ -3,7 +3,7 @@
  * Title: Single article
  * Slug: galerio/template-single-article
  * Inserter: no
- * Description: The main content of an article: its title, standfirst, byline, text and related items. Used by the single-galerio_article template; a child theme can override this pattern alone.
+ * Description: The main content of an article: its title, standfirst, byline, text and Further reading. Used by the single-galerio_article template; a child theme can override this pattern alone.
  *
  * @package Galerio
  */
@@ -44,17 +44,11 @@
 
 <!-- wp:galerio/field-display {"key":"article.works","label":"{field}:","layout":"list"} /-->
 
-<!-- wp:galerio/field-display {"key":"article.collections","label":"{field}:","layout":"list"} /-->
-<?php if ( ! galerio_theme_has_related() ) : ?>
-
-<!-- wp:galerio/field-display {"key":"article.related_articles","label":"{field}:","layout":"list"} /-->
-<?php endif; ?></div>
+<!-- wp:galerio/field-display {"key":"article.collections","label":"{field}:","layout":"list"} /--></div>
 <!-- /wp:group --></div>
 <!-- /wp:column --></div>
 <!-- /wp:columns --></div>
 <!-- /wp:group -->
 
-<?php if ( galerio_theme_has_related() ) : ?>
-	<?php galerio_related_query( 'article.related_articles', '', 1 ); ?>
-<?php endif; ?></main>
+<!-- wp:template-part {"slug":"further-reading-article","tagName":"div"} /--></main>
 <!-- /wp:group -->

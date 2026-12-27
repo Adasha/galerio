@@ -486,8 +486,15 @@ function ContentType( {
  * @param {(next: Object) => void} props.setAttributes Attribute setter.
  */
 export default function ItemsPanel( { attributes, setAttributes } ) {
-	const { perPage, orderBy, order, postIds, related, excludeCurrent } =
-		attributes;
+	const {
+		perPage,
+		orderBy,
+		order,
+		postIds,
+		related,
+		fillUp,
+		excludeCurrent,
+	} = attributes;
 	const { postTypes, filters } = getContent( attributes );
 	const relations = useRelations();
 	const available = usePostTypes();
@@ -527,7 +534,12 @@ export default function ItemsPanel( { attributes, setAttributes } ) {
 	function onShow( value ) {
 		const relation = relations.find( ( { key } ) => key === value );
 		const leaving = related
-			? { related: '', orderBy: 'date', order: 'desc' }
+			? {
+					related: '',
+					fillUp: false,
+					orderBy: 'date',
+					order: 'desc',
+				}
 			: {};
 
 		if ( postIds.length ) {
@@ -577,7 +589,7 @@ export default function ItemsPanel( { attributes, setAttributes } ) {
 						} ) ),
 					] }
 					help={
-						related
+						related && ! fillUp
 							? __(
 									'The items this item is linked to. The carousel is hidden when there are none.',
 									'galerio-blocks'
@@ -665,6 +677,23 @@ export default function ItemsPanel( { attributes, setAttributes } ) {
 							} }
 						/>
 					</>
+				) }
+				{ !! related && (
+					<ToggleControl
+						__nextHasNoMarginBottom
+						label={ __(
+							'Fill up with the latest',
+							'galerio-blocks'
+						) }
+						help={ __(
+							'When there are few linked items or none, the latest of the same type follow them.',
+							'galerio-blocks'
+						) }
+						checked={ fillUp }
+						onChange={ ( value ) =>
+							setAttributes( { fillUp: value } )
+						}
+					/>
 				) }
 				{ ! related && ! showChosen && canShowCurrent && (
 					<ToggleControl

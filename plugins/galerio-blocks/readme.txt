@@ -4,7 +4,7 @@ Tags: carousel, slider, gallery, exhibition, art
 Requires at least: 6.6
 Tested up to: 7.2
 Requires PHP: 7.4
-Stable tag: 0.13.0-alpha.1
+Stable tag: 0.14.0-alpha.1
 License: GPL-2.0-or-later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -20,10 +20,12 @@ Slide sources:
 
 * **Latest items:** of one or more content types, in one order. Each type can have its own filter: by terms, by dates for collections and, with Galerio Core's catalogue on, by availability for works. The item whose page the carousel is on can be left out.
 * **Chosen items:** selected by hand, from any of the ticked types.
-* **Related items:** items related to the current one, such as a creator's works. Hidden when there are none.
+* **Related items:** items related to the current one, such as a creator's works. Hidden when there are none, unless set to fill up with the latest items of the same type.
 * **Query Loop:** transform a Query Loop into a carousel, and each of its items becomes a slide.
 
 With the Galerio theme, slides are drawn by one of its card designs, or a child theme's own: any template part in the Card area. With other themes, they show the featured image, title, and optional excerpt and button, or use a template part as their design.
+
+A Group holding only headings and carousels is hidden while its carousels have nothing to show.
 
 Several slides can be visible at once. With cards, tablets show two, and phones one and the edge of the next. Block spacing sets the space between slides, for one carousel or, under Styles, for all. Arrows sit at the sides, above the slides beside a heading placed before the carousel, or on the caption box of designs that have one (class `galerio-card-caption`).
 
@@ -64,6 +66,11 @@ The inserter also finds it by the site's names for its content types.
 Galerio is in alpha. Breaking changes are possible.
 
 == Changelog ==
+
+= 0.14.0-alpha.1 =
+* Carousel: "Fill up with the latest" adds the latest items of the same type after the related ones, when there are fewer than the most items.
+* A Group holding only headings and carousels is hidden while its carousels have nothing to show.
+* Related items can be chosen when editing a template part named after a content type, such as `further-reading-work`.
 
 = 0.13.0-alpha.1 =
 * Carousel: "Block spacing", under Styles, Dimensions, sets the space between slides, per block or for all carousels under Styles. Applies on every screen size, and to the built-in slides, which have none by default.

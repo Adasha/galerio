@@ -17,7 +17,7 @@ add_filter( 'render_block_galerio/field-display', 'galerio_skip_repeated_portrai
 add_filter( 'block_editor_settings_all', 'galerio_editor_title_as_typed' );
 add_filter( 'wp_theme_json_data_theme', 'galerio_child_theme_lists' );
 add_filter( 'default_wp_template_part_areas', 'galerio_template_part_areas' );
-add_filter( 'render_block_data', 'galerio_card_for_item' );
+add_filter( 'render_block_data', 'galerio_part_for_item' );
 add_filter( 'register_block_type_args', 'galerio_template_part_context', 10, 2 );
 add_action( 'enqueue_block_editor_assets', 'galerio_card_parts_script' );
 add_filter( 'render_block_data', 'galerio_lightbox_linked_image' );
@@ -254,6 +254,70 @@ if ( ! function_exists( 'galerio_related_query' ) ) {
 			esc_html( $heading ),
 			serialize_block_attributes( array( 'layout' => $layout ) ), // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Escaped for a block comment.
 			esc_attr( $field->target )
+		);
+	}
+}
+
+if ( ! function_exists( 'galerio_further_reading' ) ) {
+	/**
+	 * Echo a heading and a carousel of related items for a Further reading
+	 * pattern. The heading is hidden with the carousel.
+	 *
+	 * @param string $key      Relationship field key, e.g. "work.related_works".
+	 * @param string $heading  Translated heading.
+	 * @param int    $per_view Slides in view.
+	 * @param bool   $fill_up  Whether the latest items follow the related ones.
+	 */
+	function galerio_further_reading( $key, $heading, $per_view, $fill_up = false ) {
+		$field = galerio_theme_has_related() && galerio_theme_has_block( 'galerio/carousel' ) ? galerio_fields()->get( $key ) : null;
+		if ( ! $field || ! isset( \Galerio\Core\Fields\Registry::OBJECTS[ $field->target ] ) ) {
+			return;
+		}
+
+		galerio_carousel_row(
+			$heading,
+			array(
+				'postTypes' => array( \Galerio\Core\Fields\Registry::OBJECTS[ $field->target ] ),
+				'related'   => $key,
+				'fillUp'    => $fill_up,
+				'orderBy'   => 'post__in',
+				'order'     => 'asc',
+			),
+			$per_view
+		);
+	}
+}
+
+if ( ! function_exists( 'galerio_carousel_row' ) ) {
+	/**
+	 * Echo a heading and a carousel of cards.
+	 *
+	 * @param string $heading  Translated heading.
+	 * @param array  $items    The carousel's attributes for its items.
+	 * @param int    $per_view Slides in view.
+	 */
+	function galerio_carousel_row( $heading, $items, $per_view ) {
+		$group = array(
+			'metadata' => array( 'name' => $heading ),
+			'style'    => array( 'spacing' => array( 'margin' => array( 'top' => 'var:preset|spacing|70' ) ) ),
+			'layout'   => array( 'type' => 'default' ),
+		);
+		$attrs = $items + array(
+			'perPage'        => 2 * $per_view,
+			'slidePart'      => 'card-stacked',
+			'height'         => '',
+			'slidesPerView'  => $per_view,
+			'loop'           => false,
+			'arrowsPosition' => 'above',
+			'showDots'       => false,
+			'label'          => $heading,
+		);
+
+		printf(
+			"<!-- wp:group %1\$s -->\n<div class=\"wp-block-group\" style=\"margin-top:var(--wp--preset--spacing--70)\"><!-- wp:heading -->\n<h2 class=\"wp-block-heading\">%2\$s</h2>\n<!-- /wp:heading -->\n\n<!-- wp:galerio/carousel %3\$s /--></div>\n<!-- /wp:group -->\n",
+			serialize_block_attributes( $group ), // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Escaped for a block comment.
+			esc_html( $heading ),
+			serialize_block_attributes( $attrs ) // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Escaped for a block comment.
 		);
 	}
 }
@@ -529,17 +593,26 @@ function galerio_template_part_areas( $areas ) {
 }
 
 /**
- * Replace a generic Card or Card details part with the one for the item's type,
- * e.g. card-work or card-details-work, if it exists.
+ * Template parts replaced with the one for the item's type.
+ *
+ * @return string[] Slugs.
+ */
+function galerio_parts_by_type() {
+	return array( 'card', 'card-details', 'further-reading' );
+}
+
+/**
+ * Replace a generic Card, Card details or Further reading part with the one for
+ * the item's type, e.g. card-work or further-reading-work, if it exists.
  *
  * The name ends in the post type without "galerio_". Sites can add parts for
- * other types, e.g. card-post or card-details-post.
+ * other types, e.g. card-post or further-reading-post.
  *
  * @param array $block Parsed block.
  * @return array
  */
-function galerio_card_for_item( $block ) {
-	if ( 'core/template-part' !== $block['blockName'] || ! isset( $block['attrs']['slug'] ) || ! in_array( $block['attrs']['slug'], array( 'card', 'card-details' ), true ) ) {
+function galerio_part_for_item( $block ) {
+	if ( 'core/template-part' !== $block['blockName'] || ! isset( $block['attrs']['slug'] ) || ! in_array( $block['attrs']['slug'], galerio_parts_by_type(), true ) ) {
 		return $block;
 	}
 
@@ -552,7 +625,7 @@ function galerio_card_for_item( $block ) {
 		return $block;
 	}
 
-	$slug = galerio_card_slug( $post_type, $block['attrs']['slug'] );
+	$slug = galerio_part_slug( $post_type, $block['attrs']['slug'] );
 	if ( $slug ) {
 		$block['attrs']['slug'] = $slug;
 	}
@@ -561,13 +634,13 @@ function galerio_card_for_item( $block ) {
 }
 
 /**
- * Card or Card details template part for a post type.
+ * Template part for a post type.
  *
  * @param string $post_type Post type.
- * @param string $part      Generic part: "card" or "card-details".
+ * @param string $part      Generic part, from galerio_parts_by_type().
  * @return string Part slug, or empty for none.
  */
-function galerio_card_slug( $post_type, $part = 'card' ) {
+function galerio_part_slug( $post_type, $part ) {
 	static $slugs = array();
 
 	$slug = $part . '-' . preg_replace( '/^galerio_/', '', $post_type );
@@ -596,14 +669,14 @@ function galerio_template_part_context( $args, $name ) {
 }
 
 /**
- * Enqueue the editor script that shows generic Card parts as the item's type.
+ * Enqueue the editor script that shows generic parts as the item's type.
  */
 function galerio_card_parts_script() {
 	$parts = array();
 
 	foreach ( get_post_types( array( 'public' => true ) ) as $post_type ) {
-		foreach ( array( 'card', 'card-details' ) as $part ) {
-			$slug = galerio_card_slug( $post_type, $part );
+		foreach ( galerio_parts_by_type() as $part ) {
+			$slug = galerio_part_slug( $post_type, $part );
 			if ( $slug ) {
 				$parts[ $part ][ $post_type ] = $slug;
 			}

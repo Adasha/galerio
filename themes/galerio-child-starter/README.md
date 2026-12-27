@@ -45,7 +45,9 @@ A file in `patterns/` with the same `Slug:` as a Galerio pattern replaces it. St
 | `galerio/template-taxonomy-group` | Group page |
 | `galerio/template-taxonomy-role` | Role page |
 | `galerio/template-404` | "Page not found" page |
-| `galerio/template-single-item-collection` | Single-item collection template |
+| `galerio/template-blank` | Blank template |
+| `galerio/template-work-wall-label`, `-profile-portfolio`, `-collection-works-list`, `-article-feature` | Wall label, Portfolio, Works list and Feature templates |
+| `galerio/further-reading-work`, `-profile`, `-collection`, `-article` | Further reading, at the end of each item's page |
 | `galerio/footer-credit` | Footer credit |
 
 Functions for pattern text:

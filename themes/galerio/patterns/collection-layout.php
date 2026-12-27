@@ -5,7 +5,7 @@
  * Categories: galerio
  * Post Types: galerio_collection
  * Keywords: collection, exhibition, layout
- * Description: The standard collection page as blocks to rearrange: title, dates, standfirst, images, description, notes, details and related items. A starting point for a collection designed in the editor with the Blank template.
+ * Description: The standard collection page as blocks to rearrange: title, dates, standfirst, images, description, notes, details, profiles and works. A starting point for a collection designed in the editor with the Blank template, which adds Further reading.
  *
  * @package Galerio
  */
@@ -60,17 +60,9 @@
 	<?php galerio_related_query( 'collection.profiles', galerio_theme_text( /* translators: Heading above the profiles a collection features. */ __( 'Featuring', 'galerio' ) ), 4 ); ?>
 
 	<?php galerio_related_query( 'collection.works', '', 4 ); ?>
-
-	<?php galerio_related_query( 'collection.articles', '', 1 ); ?>
-
-	<?php galerio_related_query( 'collection.related_collections', '', 3 ); ?>
 <?php else : ?>
 <!-- wp:galerio/field-display {"key":"collection.profiles","label":<?php galerio_theme_attr( /* translators: Heading above the profiles a collection features. */ __( 'Featuring:', 'galerio' ) ); ?>,"layout":"list"} /-->
 
 <!-- wp:galerio/field-display {"key":"collection.works","label":"{field}:","layout":"list"} /-->
-
-<!-- wp:galerio/field-display {"key":"collection.articles","label":"{field}:","layout":"list"} /-->
-
-<!-- wp:galerio/field-display {"key":"collection.related_collections","label":"{field}:","layout":"list"} /-->
 <?php endif; ?></div>
 <!-- /wp:group -->

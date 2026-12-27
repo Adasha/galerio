@@ -3,7 +3,7 @@ Contributors: adasha
 Requires at least: 6.6
 Tested up to: 7.2
 Requires PHP: 7.4
-Version: 3.0.0-alpha.25
+Version: 3.0.0-alpha.26
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -20,6 +20,7 @@ Presents creators, works, collections and articles, with a page for each, archiv
 * Card template parts draw items in archives, Query Loops and Galerio Carousel slides. Four designs work for every content type: Overlay, Stacked, Stacked with the whole picture, and Side by side. Each shows the Card details part for the item's type, e.g. `card-details-work`.
 * `--galerio-card-height` sets the Overlay card's least height in a list. In a carousel, the block's Height setting applies. `--galerio-collection-card-height` still works.
 * The designs are also patterns for Query Loops. In a child theme's own card pattern, add `"metadata":{"galerioCards":true}` to the Query Loop so that a list keeps its settings when it is chosen.
+* Three templates for each content type: the default, Blank, and another layout (Wall label, Portfolio, Works list or Feature). Each ends with a Further reading part for its type.
 * Images open in a lightbox, including those linked to their own file on works, collections, articles and profiles. Links to pages are kept. The `galerio_lightbox_post_types` filter changes the content types covered.
 * Translatable. Wording follows the names set in Settings → Galerio content types.
 
@@ -28,6 +29,14 @@ Documentation: https://github.com/Adasha/galerio/tree/main/docs
 == Changelog ==
 
 Templates and parts customised in the Site Editor do not receive template changes. Add them by hand, or reset the template.
+
+= 3.0.0-alpha.26 =
+* Item pages end with Further reading: a carousel of linked articles, and one of related and latest items of the same type. They replace the lists of articles and related items. Each content type has a template part for it. Requires Galerio Blocks 0.14.0-alpha.1.
+* The Blank template is offered for works and profiles too, and ends with Further reading. Remove any similar list from the content of pages using it.
+* New templates: Wall label (works), Portfolio (profiles), Works list (collections) and Feature (articles).
+* The Single-item collection (project) template moved to the swansea.art theme. Update that theme before this one. On other sites, collections using it show the default template.
+* The Collection layout pattern no longer includes articles and related collections, which Further reading shows.
+* Titles on work cards in carousels have no underline, as in lists.
 
 = 3.0.0-alpha.25 =
 * Article card: its words are the Article card details part, as in the other designs, so its title and categories match other cards. The picture, layout and dotted line are as before.
