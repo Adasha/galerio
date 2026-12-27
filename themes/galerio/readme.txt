@@ -3,7 +3,7 @@ Contributors: adasha
 Requires at least: 6.6
 Tested up to: 7.2
 Requires PHP: 7.4
-Version: 3.0.0-alpha.24
+Version: 3.0.0-alpha.25
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -28,6 +28,10 @@ Documentation: https://github.com/Adasha/galerio/tree/main/docs
 == Changelog ==
 
 Templates and parts customised in the Site Editor do not receive template changes. Add them by hand, or reset the template.
+
+= 3.0.0-alpha.25 =
+* Article card: its words are the Article card details part, as in the other designs, so its title and categories match other cards. The picture, layout and dotted line are as before.
+* New Standard cards pattern for lists, which is also under Change design: each content type's own card, to go back to after choosing another design.
 
 = 3.0.0-alpha.24 =
 * Side by side cards pattern: at most two cards per row.

@@ -103,6 +103,19 @@ class Test_Card_Parts extends Galerio_TestCase {
 	}
 
 	/**
+	 * Lists are also offered the content type's own card, through the generic part.
+	 */
+	public function test_own_card_has_a_list_pattern() {
+		$file   = 'patterns/query-card.php';
+		$html   = $this->read( $file );
+		$header = get_file_data( $this->theme() . '/' . $file, array( 'types' => 'Block Types' ) );
+
+		$this->assertStringContainsString( 'core/query/galerio/list,', $header['types'] );
+		$this->assertStringContainsString( '"slug":"card"', $html );
+		$this->assertStringContainsString( '"metadata":{"galerioCards":true}', $html );
+	}
+
+	/**
 	 * Load the theme's functions, which tests don't, and add its filter. Hooks are
 	 * reset after each test.
 	 */

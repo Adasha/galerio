@@ -36,6 +36,7 @@
 	const WORK = 'galerio_work';
 	const PROFILE = 'galerio_profile';
 	const COLLECTION = 'galerio_collection';
+	const ARTICLE = 'galerio_article';
 
 	const isList = ( { namespace } ) => NAMESPACES.includes( namespace );
 
@@ -135,6 +136,17 @@
 		);
 	}
 
+	/**
+	 * Starting number of items per row for a content type. The theme's article card
+	 * is made for a whole row.
+	 *
+	 * @param {string} postType Post type.
+	 * @return {number} Column count.
+	 */
+	function defaultColumns( postType ) {
+		return postType === ARTICLE && data.cards?.[ ARTICLE ] ? 1 : 3;
+	}
+
 	const variation = {
 		title: __( 'Galerio List', 'galerio-blocks' ),
 		description: __(
@@ -172,7 +184,12 @@
 		innerBlocks: [
 			[
 				'core/post-template',
-				{ layout: { type: 'grid', columnCount: 3 } },
+				{
+					layout: {
+						type: 'grid',
+						columnCount: defaultColumns( WORK ),
+					},
+				},
 				defaultCard( WORK ),
 			],
 			[
@@ -449,8 +466,8 @@
 			const registry = useRegistry();
 
 			/**
-			 * Set attributes. With a new content type, the starting order and card
-			 * follow it unless they have been changed.
+			 * Set attributes. With a new content type, the starting order, card and items
+			 * per row follow it unless they have been changed.
 			 *
 			 * @param {Object|((current: Object) => Object)} change New attributes, or a function that
 			 *                                                      returns them from the current ones.
@@ -499,16 +516,33 @@
 						nextQuery = { ...nextQuery, ...defaultOrder( to ) };
 					}
 
-					const template = registry
-						.select( blockEditorStore )
-						.getBlock( clientId )
-						?.innerBlocks.find(
-							( { name } ) => name === 'core/post-template'
-						);
+					const template = findInList(
+						registry.select( blockEditorStore ).getBlock( clientId )
+							?.innerBlocks ?? [],
+						'core/post-template'
+					);
+					const layout = template?.attributes.layout;
+					const isDefaultLayout =
+						layout?.type === 'grid' &&
+						! layout.minimumColumnWidth &&
+						layout.columnCount === defaultColumns( from );
 
 					// One undo step.
 					registry.batch( () => {
 						setAttributes( { ...next, query: nextQuery } );
+						if (
+							isDefaultLayout &&
+							layout.columnCount !== defaultColumns( to )
+						) {
+							registry
+								.dispatch( blockEditorStore )
+								.updateBlockAttributes( template.clientId, {
+									layout: {
+										...layout,
+										columnCount: defaultColumns( to ),
+									},
+								} );
+						}
 						if (
 							template &&
 							isDefaultCard( template.innerBlocks, from )
