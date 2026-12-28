@@ -5,3 +5,34 @@
 	pointer-events: none;
 	cursor: default;
 }
+
+/* Show the controls in the preview, where slides.js doesn't run. */
+.wp-block-galerio-gallery .wp-block-galerio-gallery:not(.is-ready) :is(.wp-block-galerio-gallery__nav, .wp-block-galerio-gallery__pause, .wp-block-galerio-gallery__thumbs) {
+	visibility: visible;
+}
+
+/* Layout setting: a drawing beside each name, with a hint below the name. */
+.galerio-gallery-layouts {
+	margin-block-end: 16px;
+
+	.components-radio-control__option {
+		align-items: center;
+	}
+}
+
+.galerio-gallery-layout {
+	display: flex;
+	align-items: center;
+	gap: 12px;
+	line-height: 1.3;
+
+	svg {
+		flex: none;
+	}
+}
+
+.galerio-gallery-layout__hint {
+	display: block;
+	color: #757575;
+	font-size: 12px;
+}

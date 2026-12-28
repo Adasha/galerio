@@ -5,8 +5,19 @@
 	"title": "Galerio Gallery",
 	"category": "media",
 	"icon": "format-gallery",
-	"description": "Shows the images of the current work, collection or other item, or images you choose, as a grid, masonry, tiles, a mosaic or full width down the page, with an optional lightbox.",
-	"keywords": [ "gallery", "images", "lightbox", "masonry", "tiles", "mosaic", "galerio" ],
+	"description": "Shows the images of the current work, collection or other item, or images you choose, as a grid, masonry, tiles, a mosaic, full width down the page, a slideshow or a filmstrip, with an optional lightbox.",
+	"keywords": [
+		"gallery",
+		"images",
+		"lightbox",
+		"masonry",
+		"tiles",
+		"mosaic",
+		"slideshow",
+		"slider",
+		"filmstrip",
+		"galerio"
+	],
 	"textdomain": "galerio-blocks",
 	"usesContext": [ "postId", "postType" ],
 	"attributes": {
@@ -26,7 +37,15 @@
 		},
 		"layout": {
 			"type": "string",
-			"enum": [ "grid", "masonry", "tiles", "mosaic", "linear" ],
+			"enum": [
+				"grid",
+				"masonry",
+				"tiles",
+				"mosaic",
+				"linear",
+				"slideshow",
+				"filmstrip"
+			],
 			"default": "grid"
 		},
 		"columns": {
@@ -54,6 +73,44 @@
 		"imageSize": {
 			"type": "string",
 			"default": "large"
+		},
+		"height": {
+			"type": "string",
+			"default": ""
+		},
+		"perView": {
+			"type": "number",
+			"default": 1
+		},
+		"transition": {
+			"type": "string",
+			"enum": [ "slide", "fade" ],
+			"default": "slide"
+		},
+		"loop": {
+			"type": "boolean",
+			"default": true
+		},
+		"autoplay": {
+			"type": "boolean",
+			"default": false
+		},
+		"interval": {
+			"type": "number",
+			"default": 6000
+		},
+		"showArrows": {
+			"type": "boolean",
+			"default": true
+		},
+		"navigation": {
+			"type": "string",
+			"enum": [ "dots", "thumbnails", "none" ],
+			"default": "dots"
+		},
+		"label": {
+			"type": "string",
+			"default": ""
 		}
 	},
 	"supports": {
@@ -88,5 +145,5 @@
 	"editorScript": "file:./index.js",
 	"editorStyle": "file:./index.css",
 	"style": "file:./style-index.css",
-	"viewScript": "file:./view.js"
+	"viewScript": [ "file:./view.js", "file:./slides.js" ]
 }

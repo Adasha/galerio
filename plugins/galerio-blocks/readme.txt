@@ -4,7 +4,7 @@ Tags: carousel, slider, gallery, exhibition, art
 Requires at least: 6.6
 Tested up to: 7.2
 Requires PHP: 7.4
-Stable tag: 0.14.1-alpha.1
+Stable tag: 0.15.0-alpha.1
 License: GPL-2.0-or-later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -39,13 +39,15 @@ Customisation:
 
 = Gallery =
 
-Shows images as a cropped grid, masonry, tiles (rows of equal height, uncropped), a mosaic of large and small images, or full-width images in sequence. Images come from the current item, through Galerio Core, or are chosen in the block. For a collection or profile, they can include the definitive or featured image of each of its works. Order is as saved, random, or automatic, which follows a collection's "Shuffle images" setting. Captions can include the title.
+Shows images as a cropped grid, masonry, tiles (rows of equal height, uncropped), a mosaic of large and small images, full-width images in sequence, a slideshow or a filmstrip. Images come from the current item, through Galerio Core, or are chosen in the block. For a collection or profile, they can include the definitive or featured image of each of its works. Order is as saved, random, or automatic, which follows a collection's "Shuffle images" setting. Captions can include the title.
 
-Block spacing sets the space between images, and the corner radius applies to the images. Both can be set for all galleries under Styles. Grid, mosaic and full-width images can be cropped to a chosen shape.
+Block spacing sets the space between images, and the corner radius applies to the images. Both can be set for all galleries under Styles. Grid, mosaic, full-width and slideshow images can be cropped to a chosen shape.
+
+A slideshow shows one image at a time, or up to six, and slides or fades. Images are shown whole unless a shape is chosen, up to a maximum height. Below them are dots, thumbnails (with one image at a time) or nothing. A filmstrip is a row of whole images of one height, each as wide as its own shape. Both have optional arrows and autoplay, which work as in the Carousel. Without JavaScript, the images scroll sideways.
 
 Images open in a lightbox with buttons, arrow keys and swiping. Without JavaScript, they link to the full-size file.
 
-Customisation: `--galerio-gallery-gap`, `--galerio-lightbox-background` and `--galerio-lightbox-color` in CSS, and the `galerio_gallery_images` filter.
+Customisation: the CSS custom properties listed in `src/gallery/style.scss`, the `galerio_gallery_images` filter, and for slideshows and filmstrips the JavaScript hooks `galerio.gallery.options`, `galerio.gallery.plugins` and `galerio.gallery.init`.
 
 = Exhibition Dates =
 
@@ -66,6 +68,11 @@ The inserter also finds it by the site's names for its content types.
 Galerio is in alpha. Breaking changes are possible.
 
 == Changelog ==
+
+= 0.15.0-alpha.1 =
+* Gallery: two new layouts. Slideshow shows one or several images at a time, sliding or fading, with dots or thumbnails. Filmstrip is a row of whole images of one height that moves sideways. Both have optional arrows and autoplay.
+* Gallery: the Layout setting is a list with a drawing of each layout.
+* Gallery: in the editor, links in the preview no longer take the keyboard focus.
 
 = 0.14.1-alpha.1 =
 * Fixed: after an update, browsers and CDNs could keep showing the old styles of the Carousel, Gallery and Exhibition Dates blocks for days. The address of each stylesheet now carries the plugin's version.

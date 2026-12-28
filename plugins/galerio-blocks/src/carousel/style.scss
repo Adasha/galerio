@@ -14,6 +14,8 @@
  * --galerio-carousel-control-color       Control icons.
  */
 
+@use "../shared/slider";
+
 $block: ".wp-block-galerio-carousel";
 $base: var(--galerio-carousel-base);
 $contrast: var(--galerio-carousel-contrast);
@@ -237,43 +239,7 @@ $veil: color-mix(in srgb, #{$base} 67%, transparent);
 	display: none;
 }
 
-#{$block}__prev,
-#{$block}__next,
-#{$block}__pause,
-#{$block}__dot {
-	display: inline-flex;
-	align-items: center;
-	justify-content: center;
-	margin: 0;
-	padding: 0;
-	border: 0;
-	border-radius: 0;
-	background-color: var(--galerio-carousel-control-background, #{$contrast});
-	color: var(--galerio-carousel-control-color, #{$base});
-	cursor: pointer;
-
-	&:focus-visible {
-		outline: 2px solid #{$contrast};
-		outline-offset: 2px;
-		box-shadow: 0 0 0 2px #{$base};
-	}
-}
-
-#{$block}__prev,
-#{$block}__next,
-#{$block}__pause {
-	width: $arrow;
-	height: $arrow;
-
-	&:hover {
-		opacity: 0.85;
-	}
-
-	&:disabled {
-		opacity: 0.4;
-		cursor: default;
-	}
-}
+@include slider.buttons($block, "carousel", $base, $contrast, $arrow);
 
 /* Arrows at the sides, vertically centred. */
 #{$block}.has-arrows-sides #{$block}__controls #{$block}__nav {
@@ -403,48 +369,14 @@ $veil: color-mix(in srgb, #{$base} 67%, transparent);
 	top: calc(50% - 0.875rem);
 }
 
-#{$block}__dot {
-	position: relative;
-	width: 0.75rem;
-	height: 0.75rem;
-	border-radius: 50%;
-	box-shadow: 0 0 0 2px #{$base};
-	opacity: 0.5;
-	pointer-events: auto;
-
-	// Enlarge the hit area.
-	&::after {
-		content: "";
-		position: absolute;
-		inset: -0.5rem;
-	}
-
-	&[aria-current="true"] {
-		opacity: 1;
-	}
-}
+@include slider.dot($block, $base);
 
 #{$block}__pause {
 	position: absolute;
 	top: calc(var(--galerio-carousel-space) / 2);
 	left: calc(var(--galerio-carousel-space) / 2);
 
-	// Pause and play icons.
-	span {
-		width: 0.75rem;
-		height: 0.875rem;
-		border-inline: 0.25rem solid currentcolor;
-		box-sizing: border-box;
-	}
-
-	&.is-paused span {
-		width: 0;
-		height: 0;
-		border-block: 0.4375rem solid transparent;
-		border-inline: 0.75rem solid currentcolor;
-		border-inline-end-width: 0;
-		margin-inline-start: 0.2rem;
-	}
+	@include slider.pause-icon;
 }
 
 #{$block} .screen-reader-text {

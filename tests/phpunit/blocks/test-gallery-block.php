@@ -302,6 +302,170 @@ class Test_Gallery_Block extends Galerio_TestCase {
 	}
 
 	/**
+	 * Settings passed to slides.js.
+	 *
+	 * @param string $html Rendered block.
+	 * @return array|null Null without any.
+	 */
+	private function slides_settings( $html ) {
+		$tags = new WP_HTML_Tag_Processor( $html );
+		$tags->next_tag( array( 'class_name' => 'wp-block-galerio-gallery' ) );
+
+		$settings = $tags->get_attribute( 'data-galerio-slides' );
+
+		return $settings ? json_decode( $settings, true ) : null;
+	}
+
+	/**
+	 * Slideshows show whole images, one at a time, with arrows and dots.
+	 */
+	public function test_slideshow() {
+		$html = $this->render( array( 'layout' => 'slideshow' ) );
+
+		$this->assertStringContainsString( 'is-layout-slideshow', $html );
+		$this->assertStringNotContainsString( 'is-cropped', $html );
+		$this->assertStringNotContainsString( 'has-several-in-view', $html );
+		$this->assertStringNotContainsString( '<ul', $html );
+		$this->assertSame( 3, substr_count( $html, '<div class="wp-block-galerio-gallery__item" style="--galerio-tile-ratio:1.33333">' ) );
+		$this->assertStringContainsString( '--galerio-gallery-ratio:1.33333"', $html );
+		$this->assertStringContainsString( 'min(100vw, calc(80vh * 1.33333))', $html );
+		$this->assertStringContainsString( 'role="region"', $html );
+		$this->assertStringContainsString( 'aria-label="Images"', $html );
+		$this->assertStringContainsString( 'wp-block-galerio-gallery__next', $html );
+		$this->assertStringContainsString( 'wp-block-galerio-gallery__dots', $html );
+		$this->assertStringNotContainsString( 'wp-block-galerio-gallery__pause', $html );
+		$this->assertStringContainsString( 'data-galerio-lightbox=', $html );
+
+		// Images that aren't in view wait for the first one.
+		$this->assertSame( 2, substr_count( $html, 'fetchpriority="low"' ) );
+
+		$settings = $this->slides_settings( $html );
+		$this->assertSame( 'slide', $settings['transition'] );
+		$this->assertTrue( $settings['loop'] );
+		$this->assertFalse( $settings['autoplay'] );
+	}
+
+	/**
+	 * Slideshow options: shape, height, images in view, autoplay and thumbnails.
+	 */
+	public function test_slideshow_options() {
+		$html = $this->render(
+			array(
+				'layout'      => 'slideshow',
+				'aspectRatio' => '16/9',
+				'height'      => '500px',
+				'autoplay'    => true,
+				'interval'    => 100,
+				'showArrows'  => false,
+				'navigation'  => 'thumbnails',
+				'label'       => 'Installation views',
+			)
+		);
+
+		$this->assertStringContainsString( 'is-cropped', $html );
+		$this->assertStringContainsString( '--galerio-gallery-ratio:16/9;', $html );
+		$this->assertStringContainsString( '--galerio-gallery-height:500px;', $html );
+		$this->assertStringContainsString( 'aria-label="Installation views"', $html );
+		$this->assertStringContainsString( 'aria-label="Pause the slideshow"', $html );
+		$this->assertStringNotContainsString( 'wp-block-galerio-gallery__next', $html );
+		$this->assertStringNotContainsString( 'wp-block-galerio-gallery__dots', $html );
+		$this->assertSame( 3, substr_count( $html, 'class="wp-block-galerio-gallery__thumb"' ) );
+		$this->assertStringContainsString( 'aria-label="Go to image 3"', $html );
+		$this->assertSame( 2000, $this->slides_settings( $html )['interval'] );
+
+		// Thumbnails need one image at a time.
+		$html = $this->render(
+			array(
+				'layout'     => 'slideshow',
+				'perView'    => 3,
+				'navigation' => 'thumbnails',
+			)
+		);
+		$this->assertStringContainsString( 'has-several-in-view', $html );
+		$this->assertStringContainsString( '--galerio-gallery-per-view:3;', $html );
+		$this->assertStringNotContainsString( 'wp-block-galerio-gallery__thumb', $html );
+		$this->assertStringContainsString( 'wp-block-galerio-gallery__dots', $html );
+
+		// Fades show one image at a time.
+		$html = $this->render(
+			array(
+				'layout'     => 'slideshow',
+				'perView'    => 3,
+				'transition' => 'fade',
+			)
+		);
+		$this->assertStringContainsString( '--galerio-gallery-per-view:1;', $html );
+		$this->assertSame( 'fade', $this->slides_settings( $html )['transition'] );
+
+		$html = $this->render(
+			array(
+				'layout' => 'slideshow',
+				'height' => '10px;background:red',
+			)
+		);
+		$this->assertStringNotContainsString( '--galerio-gallery-height', $html );
+	}
+
+	/**
+	 * Filmstrips never crop or fade, and gaps in percent follow the block's width.
+	 */
+	public function test_filmstrip() {
+		$html = $this->render(
+			array(
+				'layout'      => 'filmstrip',
+				'aspectRatio' => '16/9',
+				'transition'  => 'fade',
+				'perView'     => 3,
+				'navigation'  => 'none',
+				'style'       => array( 'spacing' => array( 'blockGap' => '5%' ) ),
+			)
+		);
+
+		$this->assertStringContainsString( 'is-layout-filmstrip', $html );
+		$this->assertStringNotContainsString( 'is-cropped', $html );
+		$this->assertStringNotContainsString( 'has-several-in-view', $html );
+		$this->assertStringContainsString( 'min(100vw, calc(20rem * 1.33333))', $html );
+		$this->assertStringContainsString( '--galerio-gallery-gap:5cqi"', $html );
+		$this->assertStringNotContainsString( 'wp-block-galerio-gallery__dots', $html );
+		$this->assertSame( 'slide', $this->slides_settings( $html )['transition'] );
+	}
+
+	/**
+	 * A single image has no controls.
+	 */
+	public function test_single_slide() {
+		galerio_fields()->save( galerio_fields()->get( 'collection.images' ), $this->collection, array( $this->images[0] ) );
+
+		$html = $this->render(
+			array(
+				'layout'   => 'slideshow',
+				'autoplay' => true,
+			)
+		);
+
+		$this->assertStringContainsString( 'wp-block-galerio-gallery__image', $html );
+		$this->assertStringNotContainsString( '<button', $html );
+		$this->assertStringNotContainsString( 'role="region"', $html );
+		$this->assertNull( $this->slides_settings( $html ) );
+	}
+
+	/**
+	 * Only layouts with slides load slides.js.
+	 */
+	public function test_slides_script() {
+		$handle = Gallery_Block::SLIDES_SCRIPT;
+		$this->assertTrue( wp_script_is( $handle, 'registered' ), 'Run `npm run build` before the tests.' );
+
+		wp_dequeue_script( $handle );
+		$html = $this->render();
+		$this->assertNull( $this->slides_settings( $html ) );
+		$this->assertFalse( wp_script_is( $handle ) );
+
+		$this->render( array( 'layout' => 'filmstrip' ) );
+		$this->assertTrue( wp_script_is( $handle ) );
+	}
+
+	/**
 	 * Render with block spacing and a corner radius.
 	 *
 	 * @param mixed $gap    Block spacing.

@@ -188,10 +188,7 @@ final class Carousel_Block {
 		$bar      = '';
 		$controls = '';
 		if ( $attributes['autoplay'] ) {
-			$pause = sprintf(
-				'<button type="button" class="wp-block-galerio-carousel__pause" aria-label="%s"><span aria-hidden="true"></span></button>',
-				esc_attr__( 'Pause the carousel', 'galerio-blocks' )
-			);
+			$pause = Slider_Controls::pause( 'wp-block-galerio-carousel', __( 'Pause the carousel', 'galerio-blocks' ) );
 		}
 		if ( 'above' === $arrows ) {
 			// Before the slides, so that the focus order matches the visual order.
@@ -200,10 +197,7 @@ final class Carousel_Block {
 			$controls .= $pause . ( 'sides' === $arrows ? self::arrows() : '' );
 		}
 		if ( $attributes['showDots'] ) {
-			$controls .= sprintf(
-				'<div class="wp-block-galerio-carousel__dots" role="group" aria-label="%s"></div>',
-				esc_attr__( 'Choose a slide', 'galerio-blocks' )
-			);
+			$controls .= Slider_Controls::dots( 'wp-block-galerio-carousel', __( 'Choose a slide', 'galerio-blocks' ) );
 		}
 
 		return sprintf(
@@ -684,15 +678,7 @@ final class Carousel_Block {
 	 * @return string
 	 */
 	private static function arrows() {
-		$icon = '<svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true" focusable="false"><path d="%s" fill="currentColor"/></svg>';
-
-		return sprintf(
-			'<div class="wp-block-galerio-carousel__nav"><button type="button" class="wp-block-galerio-carousel__prev" aria-label="%1$s">%2$s</button><button type="button" class="wp-block-galerio-carousel__next" aria-label="%3$s">%4$s</button></div>',
-			esc_attr__( 'Previous slide', 'galerio-blocks' ),
-			sprintf( $icon, 'M15.41 7.41 14 6l-6 6 6 6 1.41-1.41L10.83 12z' ),
-			esc_attr__( 'Next slide', 'galerio-blocks' ),
-			sprintf( $icon, 'M10 6 8.59 7.41 13.17 12l-4.58 4.59L10 18l6-6z' )
-		);
+		return Slider_Controls::arrows( 'wp-block-galerio-carousel', __( 'Previous slide', 'galerio-blocks' ), __( 'Next slide', 'galerio-blocks' ) );
 	}
 
 	/**
