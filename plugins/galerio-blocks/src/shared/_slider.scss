@@ -1,5 +1,6 @@
 /**
- * Slider controls shared by the Carousel and Gallery blocks.
+ * Slider controls shared by the Carousel and Gallery blocks, and thumbnails
+ * shared by slideshows and the lightbox.
  */
 
 /* Arrows, pause button and dots. `$name` is part of the custom properties'
@@ -85,5 +86,50 @@
 		border-inline: 0.75rem solid currentcolor;
 		border-inline-end-width: 0;
 		margin-inline-start: 0.2rem;
+	}
+}
+
+/* A row of thumbnails that scrolls. */
+@mixin thumbs {
+	display: flex;
+	justify-content: safe center;
+	gap: 0.5rem;
+	// Room for focus outlines.
+	padding: 0.25rem;
+	overflow-x: auto;
+	overscroll-behavior-x: contain;
+}
+
+@mixin thumb($color, $height, $max-width, $opacity) {
+	flex: none;
+	box-sizing: border-box;
+	margin: 0;
+	padding: 0 0 0.25rem;
+	border: 0;
+	border-bottom: 3px solid transparent;
+	border-radius: 0;
+	background: none;
+	cursor: pointer;
+
+	img {
+		display: block;
+		width: auto;
+		height: $height;
+		max-width: $max-width;
+		object-fit: cover;
+		opacity: $opacity;
+	}
+
+	&[aria-current="true"] {
+		border-bottom-color: $color;
+	}
+
+	&:is(:hover, [aria-current="true"]) img {
+		opacity: 1;
+	}
+
+	&:focus-visible {
+		outline: 2px solid $color;
+		outline-offset: 1px;
 	}
 }

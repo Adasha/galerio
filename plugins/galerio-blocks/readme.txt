@@ -4,7 +4,7 @@ Tags: carousel, slider, gallery, exhibition, art
 Requires at least: 6.6
 Tested up to: 7.2
 Requires PHP: 7.4
-Stable tag: 0.17.0-alpha.1
+Stable tag: 0.18.0-alpha.1
 License: GPL-2.0-or-later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -45,7 +45,7 @@ Block spacing sets the space between images, and the corner radius applies to th
 
 A slideshow shows one image at a time, or up to six, and slides or fades. Images are shown whole unless a shape is chosen, up to a maximum height. Below them are dots, thumbnails (with one image at a time) or nothing. A filmstrip is a row of whole images of one height, each as wide as its own shape. Both have optional arrows and autoplay, which work as in the Carousel. Without JavaScript, the images scroll sideways.
 
-Clicking an image opens a lightbox with buttons, arrow keys and swiping, the page of the work whose definitive or featured image it is (with Galerio Core), or the image file, or does nothing. Without JavaScript, the lightbox's images link to the full-size file. Phones show two columns at most, or one if chosen.
+Clicking an image opens a lightbox with zoom, thumbnails, buttons, arrow keys and swiping, the page of the work whose definitive or featured image it is (with Galerio Core), or the image file, or does nothing. Without JavaScript, the lightbox's images link to the full-size file. Phones show two columns at most, or one if chosen.
 
 Customisation: the CSS custom properties listed in `src/gallery/style.scss`, the `galerio_gallery_images` filter, and for slideshows and filmstrips the JavaScript hooks `galerio.gallery.options`, `galerio.gallery.plugins` and `galerio.gallery.init`.
 
@@ -68,6 +68,13 @@ The inserter also finds it by the site's names for its content types.
 Galerio is in alpha. Breaking changes are possible.
 
 == Changelog ==
+
+= 0.18.0-alpha.1 =
+* Gallery lightbox: zoom, with a button or by clicking the image. Drag, scroll or use the arrow keys to move around it.
+* Gallery lightbox: a row of thumbnails, if there are several images. Visitors can hide it, and "Thumbnails in the lightbox" turns it off for a gallery.
+* Gallery lightbox: images are downloaded at the size the screen needs, instead of the full-size file. Zooming in downloads the full file.
+* Gallery lightbox: the next and previous images are downloaded ahead, and the thumbnail is shown until an image has loaded.
+* Fixed: spreading two fingers in the lightbox could move to another image.
 
 = 0.17.0-alpha.1 =
 * Gallery: slideshows and filmstrips show three lines of a caption, so a long one no longer leaves a gap below the others. Hovering, focusing or tapping shows the rest over the image. Themes can change the number with `--galerio-gallery-caption-lines`.

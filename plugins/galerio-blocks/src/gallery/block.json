@@ -75,6 +75,10 @@
 			"enum": [ "", "lightbox", "work", "file", "none" ],
 			"default": ""
 		},
+		"lightboxThumbnails": {
+			"type": "boolean",
+			"default": true
+		},
 		"singleOnPhones": {
 			"type": "boolean",
 			"default": false

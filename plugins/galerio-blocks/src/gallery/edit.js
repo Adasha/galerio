@@ -156,6 +156,7 @@ export default function Edit( { attributes, setAttributes, context } ) {
 		caption,
 		lightbox,
 		click,
+		lightboxThumbnails,
 		singleOnPhones,
 		imageSize,
 		height,
@@ -469,6 +470,23 @@ export default function Edit( { attributes, setAttributes, context } ) {
 							} )
 						}
 					/>
+					{ clicked === 'lightbox' && (
+						<ToggleControl
+							__nextHasNoMarginBottom
+							label={ __(
+								'Thumbnails in the lightbox',
+								'galerio-blocks'
+							) }
+							help={ __(
+								'Visitors can hide them. Not shown for a single image.',
+								'galerio-blocks'
+							) }
+							checked={ lightboxThumbnails }
+							onChange={ ( value ) =>
+								setAttributes( { lightboxThumbnails: value } )
+							}
+						/>
+					) }
 				</PanelBody>
 				{ slides && (
 					<SlidesPanel

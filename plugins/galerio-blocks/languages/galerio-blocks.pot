@@ -8,8 +8,8 @@ msgstr ""
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "MIME-Version: 1.0\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
-"POT-Creation-Date: 2026-12-28T17:22:12+00:00\n"
-"Project-Id-Version: Galerio Blocks 0.17.0-alpha.1\n"
+"POT-Creation-Date: 2026-12-28T18:25:55+00:00\n"
+"Project-Id-Version: Galerio Blocks 0.18.0-alpha.1\n"
 "Report-Msgid-Bugs-To: https://wordpress.org/support/plugin/galerio-blocks\n"
 "X-Domain: galerio-blocks\n"
 "X-Generator: WP-CLI 3.0.1\n"
@@ -86,7 +86,7 @@ msgid "Next slide"
 msgstr ""
 
 #: includes/class-carousel-block.php:756
-#: includes/class-gallery-block.php:611
+#: includes/class-gallery-block.php:618
 msgid "slide"
 msgstr ""
 
@@ -99,8 +99,8 @@ msgstr ""
 #. translators: 1: slide number, 2: number of slides.
 #. translators: 1: image number, 2: number of images.
 #: includes/class-carousel-block.php:760
-#: includes/class-gallery-block.php:432
-#: includes/class-gallery-block.php:614
+#: includes/class-gallery-block.php:437
+#: includes/class-gallery-block.php:621
 #, php-format
 msgid "%1$d of %2$d"
 msgstr ""
@@ -221,44 +221,55 @@ msgid "Close"
 msgstr ""
 
 #: includes/class-gallery-block.php:429
-#: includes/class-gallery-block.php:462
+#: includes/class-gallery-block.php:469
 msgid "Previous image"
 msgstr ""
 
 #: includes/class-gallery-block.php:430
-#: includes/class-gallery-block.php:462
+#: includes/class-gallery-block.php:469
 msgid "Next image"
 msgstr ""
 
-#: includes/class-gallery-block.php:459
-#: includes/class-gallery-block.php:615
-msgid "Pause the slideshow"
+#: includes/class-gallery-block.php:431
+msgid "Zoom"
 msgstr ""
 
-#: includes/class-gallery-block.php:469
-#: includes/class-gallery-block.php:511
+#: includes/class-gallery-block.php:432
+#: build/gallery/index.js:1
+msgid "Thumbnails"
+msgstr ""
+
+#: includes/class-gallery-block.php:433
+#: includes/class-gallery-block.php:476
+#: includes/class-gallery-block.php:518
 msgid "Choose an image"
 msgstr ""
 
 #. translators: %d: image number.
-#: includes/class-gallery-block.php:495
-#: includes/class-gallery-block.php:599
+#: includes/class-gallery-block.php:435
+#: includes/class-gallery-block.php:502
+#: includes/class-gallery-block.php:606
 #, php-format
 msgid "Go to image %d"
 msgstr ""
 
+#: includes/class-gallery-block.php:466
+#: includes/class-gallery-block.php:622
+msgid "Pause the slideshow"
+msgstr ""
+
 #. translators: %d: number of a group of images.
-#: includes/class-gallery-block.php:596
+#: includes/class-gallery-block.php:603
 #, php-format
 msgid "Go to group %d"
 msgstr ""
 
-#: includes/class-gallery-block.php:616
+#: includes/class-gallery-block.php:623
 msgid "Play the slideshow"
 msgstr ""
 
 #. translators: %d: image number.
-#: includes/class-gallery-block.php:949
+#: includes/class-gallery-block.php:956
 #, php-format
 msgid "Image %d"
 msgstr ""
@@ -901,10 +912,6 @@ msgid "Dots"
 msgstr ""
 
 #: build/gallery/index.js:1
-msgid "Thumbnails"
-msgstr ""
-
-#: build/gallery/index.js:1
 msgid "Nothing"
 msgstr ""
 
@@ -1090,6 +1097,14 @@ msgstr ""
 
 #: build/gallery/index.js:3
 msgid "Does nothing"
+msgstr ""
+
+#: build/gallery/index.js:3
+msgid "Thumbnails in the lightbox"
+msgstr ""
+
+#: build/gallery/index.js:3
+msgid "Visitors can hide them. Not shown for a single image."
 msgstr ""
 
 #: build/gallery/index.js:3

@@ -541,6 +541,9 @@ class Test_Gallery_Block extends Galerio_TestCase {
 	 */
 	public function test_lightbox() {
 		$this->assertStringContainsString( 'data-galerio-lightbox=', $this->render() );
+		$this->assertStringContainsString( esc_attr( '"zoom":"Zoom"' ), $this->render() );
+		$this->assertStringContainsString( esc_attr( '"strip":true' ), $this->render() );
+		$this->assertStringContainsString( esc_attr( '"strip":false' ), $this->render( array( 'lightboxThumbnails' => false ) ) );
 		$this->assertStringNotContainsString( 'data-galerio-lightbox=', $this->render( array( 'lightbox' => false ) ) );
 	}
 

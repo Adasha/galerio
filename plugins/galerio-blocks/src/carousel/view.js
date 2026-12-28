@@ -14,7 +14,8 @@
  *   `galerio_carousel_transitions` filter.
  * - `galerio.carousel.init` fires when a carousel is ready ( embla, element ).
  */
-import { createSlider, inEditor } from '../shared/slider';
+import { initBlocks } from '../shared/page';
+import { createSlider } from '../shared/slider';
 
 const BLOCK = 'wp-block-galerio-carousel';
 
@@ -45,22 +46,4 @@ function init( root ) {
 	} );
 }
 
-function initAll() {
-	if ( inEditor() ) {
-		return;
-	}
-
-	document
-		.querySelectorAll( `.${ BLOCK }[data-galerio-carousel]` )
-		.forEach( ( root ) => {
-			if ( ! root.classList.contains( 'is-ready' ) ) {
-				init( root );
-			}
-		} );
-}
-
-if ( document.readyState === 'loading' ) {
-	document.addEventListener( 'DOMContentLoaded', initAll );
-} else {
-	initAll();
-}
+initBlocks( `.${ BLOCK }[data-galerio-carousel]:not(.is-ready)`, init );

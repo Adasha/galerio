@@ -349,48 +349,14 @@ $contrast: var(--wp--preset--color--contrast, #111);
 /* Thumbnails, in a row that scrolls. */
 #{$block}__thumbs {
 	position: relative;
-	display: flex;
-	justify-content: safe center;
-	gap: 0.5rem;
 	margin-top: 1rem;
-	// Room for focus outlines.
-	padding: 0.25rem;
-	overflow-x: auto;
-	overscroll-behavior-x: contain;
+
+	@include slider.thumbs;
 }
 
 #{$block}__thumb {
-	flex: none;
-	box-sizing: border-box;
-	margin: 0;
-	padding: 0 0 0.25rem;
-	border: 0;
-	border-bottom: 3px solid transparent;
-	border-radius: 0;
-	background: none;
-	cursor: pointer;
 
-	img {
-		display: block;
-		width: auto;
-		height: 4rem;
-		max-width: 8rem;
-		object-fit: cover;
-		opacity: 0.6;
-	}
-
-	&[aria-current="true"] {
-		border-bottom-color: $contrast;
-	}
-
-	&:is(:hover, [aria-current="true"]) img {
-		opacity: 1;
-	}
-
-	&:focus-visible {
-		outline: 2px solid $contrast;
-		outline-offset: 1px;
-	}
+	@include slider.thumb($contrast, 4rem, 8rem, 0.6);
 }
 
 @media (scripting: none) {
@@ -456,6 +422,8 @@ $contrast: var(--wp--preset--color--contrast, #111);
 .galerio-lightbox {
 	--galerio-lightbox-background: rgba(0, 0, 0, 0.92);
 	--galerio-lightbox-color: #fff;
+	// Height, in rem, kept for everything but the image. Also read by view.js.
+	--reserved: 9;
 
 	box-sizing: border-box;
 	width: 100vw;
@@ -468,6 +436,13 @@ $contrast: var(--wp--preset--color--contrast, #111);
 	border: 0;
 	background: var(--galerio-lightbox-background);
 	color: var(--galerio-lightbox-color);
+	overscroll-behavior: contain;
+
+	&.has-thumbs {
+		--reserved: 13.5;
+
+		padding-bottom: 7rem;
+	}
 
 	&::backdrop {
 		background: transparent;
@@ -498,10 +473,48 @@ $contrast: var(--wp--preset--color--contrast, #111);
 .galerio-lightbox__image {
 	min-height: 0;
 	max-width: 100%;
-	max-height: calc(100dvh - 9rem);
+	max-height: calc(100dvh - var(--reserved) * 1rem);
 	width: auto;
 	height: auto;
 	object-fit: contain;
+	// The thumbnail, until the image has loaded.
+	background: center / contain no-repeat;
+
+	.can-zoom & {
+		cursor: zoom-in;
+	}
+}
+
+/* Zoomed: the image scrolls in the whole window, below the buttons. */
+.galerio-lightbox.is-zoomed {
+
+	.galerio-lightbox__figure {
+		position: absolute;
+		inset: 0;
+		display: flex;
+		align-items: flex-start;
+		max-width: none;
+		max-height: none;
+		overflow: auto;
+		overscroll-behavior: contain;
+		cursor: zoom-out;
+	}
+
+	.galerio-lightbox__image {
+		flex: none;
+		max-width: none;
+		max-height: none;
+		margin: auto;
+		cursor: inherit;
+	}
+
+	:is(.galerio-lightbox__caption, .galerio-lightbox__prev, .galerio-lightbox__next, .galerio-lightbox__count, .galerio-lightbox__plus, .galerio-lightbox__thumbs, .galerio-lightbox__toggle) {
+		display: none;
+	}
+
+	:is(.galerio-lightbox__zoom, .galerio-lightbox__close) {
+		background: rgba(0, 0, 0, 0.7);
+	}
 }
 
 .galerio-lightbox__caption {
@@ -523,9 +536,12 @@ $contrast: var(--wp--preset--color--contrast, #111);
 }
 
 .galerio-lightbox__close,
+.galerio-lightbox__zoom,
+.galerio-lightbox__toggle,
 .galerio-lightbox__prev,
 .galerio-lightbox__next {
 	position: absolute;
+	z-index: 1;
 	display: flex;
 	align-items: center;
 	justify-content: center;
@@ -558,6 +574,57 @@ $contrast: var(--wp--preset--color--contrast, #111);
 	right: 0.5rem;
 }
 
+.galerio-lightbox__thumbs {
+	position: absolute;
+	inset-inline: 4rem;
+	bottom: 0.75rem;
+	scrollbar-width: none;
+
+	@include slider.thumbs;
+
+	&[hidden] {
+		display: none;
+	}
+}
+
+.galerio-lightbox__thumb {
+	color: inherit;
+
+	@include slider.thumb(currentcolor, 3.5rem, 6rem, 0.5);
+}
+
+/* Hides and shows the thumbnails: above them, or at the bottom. */
+.galerio-lightbox .galerio-lightbox__toggle {
+	bottom: 0.25rem;
+	left: 50%;
+	height: 1.5rem;
+	border-radius: 0.75rem;
+	opacity: 0.6;
+	transform: translateX(-50%);
+
+	svg {
+		width: 1.25rem;
+		height: 1.25rem;
+	}
+
+	&[aria-expanded="false"] svg {
+		transform: rotate(180deg);
+	}
+
+	&:is(:hover, :focus-visible) {
+		opacity: 1;
+	}
+}
+
+.galerio-lightbox.has-thumbs .galerio-lightbox__toggle {
+	bottom: 5.5rem;
+}
+
+.galerio-lightbox__zoom {
+	top: 0.5rem;
+	right: 3.5rem;
+}
+
 .galerio-lightbox__prev,
 .galerio-lightbox__next {
 	top: 50%;
@@ -576,6 +643,27 @@ $contrast: var(--wp--preset--color--contrast, #111);
 
 	.galerio-lightbox {
 		padding: 3.5rem 0.5rem 2rem;
+
+		&.has-thumbs {
+			--reserved: 12;
+
+			padding-bottom: 5.75rem;
+		}
+	}
+
+	/* Between the arrows. */
+	.galerio-lightbox__thumbs {
+		inset-inline: 3.5rem;
+		bottom: 0.25rem;
+	}
+
+	.galerio-lightbox.has-thumbs .galerio-lightbox__toggle {
+		bottom: 4.125rem;
+	}
+
+	.galerio-lightbox__thumb img {
+		height: 2.75rem;
+		max-width: 4.5rem;
 	}
 
 	.galerio-lightbox__prev,
@@ -583,5 +671,22 @@ $contrast: var(--wp--preset--color--contrast, #111);
 		top: auto;
 		bottom: 0.5rem;
 		transform: none;
+	}
+}
+
+/* Low windows, such as phones on their side, have no room for thumbnails. */
+@media (max-height: 480px) {
+
+	.galerio-lightbox {
+
+		&.has-thumbs {
+			--reserved: 9;
+
+			padding-bottom: 2.5rem;
+		}
+
+		:is(.galerio-lightbox__thumbs, .galerio-lightbox__toggle) {
+			display: none;
+		}
 	}
 }
