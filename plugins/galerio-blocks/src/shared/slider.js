@@ -8,6 +8,8 @@
 import EmblaCarousel from 'embla-carousel';
 import Fade from 'embla-carousel-fade';
 
+import { format, reducedMotion } from './page';
+
 /**
  * Apply a `wp.hooks` filter, if hooks are loaded.
  *
@@ -19,20 +21,6 @@ import Fade from 'embla-carousel-fade';
 function applyFilters( name, value, ...args ) {
 	const hooks = window.wp?.hooks;
 	return hooks ? hooks.applyFilters( name, value, ...args ) : value;
-}
-
-/**
- * Insert numbers into a translated label, e.g. "Go to slide %d".
- *
- * @param {string}    label   Label with `%d` or `%1$d`, `%2$d` placeholders.
- * @param {...number} numbers Numbers, in order.
- * @return {string} Label.
- */
-export function format( label, ...numbers ) {
-	let next = 0;
-	return label.replace( /%(?:(\d)\$)?d/g, ( match, position ) =>
-		String( numbers[ position ? position - 1 : next++ ] )
-	);
 }
 
 /**
@@ -59,9 +47,6 @@ export function createSlider(
 	const viewport = root.querySelector( `.${ block }__viewport` );
 	const labels = settings.labels || {};
 	const slides = Array.from( container.children );
-	const reducedMotion = window.matchMedia(
-		'(prefers-reduced-motion: reduce)'
-	).matches;
 
 	container.classList.add( `${ block }__track` );
 	slides.forEach( ( slide, index ) => {
@@ -201,7 +186,7 @@ export function createSlider(
 	let timer = null;
 	let hovering = false;
 	let focused = false;
-	let paused = reducedMotion;
+	let paused = reducedMotion();
 
 	function playing() {
 		return (
@@ -315,18 +300,4 @@ export function createSlider(
 	window.wp?.hooks?.doAction( `${ hooks }.init`, embla, root );
 
 	return embla;
-}
-
-/**
- * Whether the page is the block editor, where previews stay static so that
- * blocks can be selected.
- *
- * @return {boolean} True in the editor.
- */
-export function inEditor() {
-	const { classList } = document.body;
-	return (
-		classList.contains( 'block-editor-iframe__body' ) ||
-		classList.contains( 'block-editor-page' )
-	);
 }

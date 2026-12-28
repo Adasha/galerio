@@ -428,8 +428,15 @@ final class Gallery_Block {
 			'close'  => __( 'Close', 'galerio-blocks' ),
 			'prev'   => __( 'Previous image', 'galerio-blocks' ),
 			'next'   => __( 'Next image', 'galerio-blocks' ),
+			'zoom'   => __( 'Zoom', 'galerio-blocks' ),
+			'thumbs' => __( 'Thumbnails', 'galerio-blocks' ),
+			'choose' => __( 'Choose an image', 'galerio-blocks' ),
+			/* translators: %d: image number. */
+			'goTo'   => __( 'Go to image %d', 'galerio-blocks' ),
 			/* translators: 1: image number, 2: number of images. */
 			'count'  => __( '%1$d of %2$d', 'galerio-blocks' ),
+			// Not a label: whether to show thumbnails.
+			'strip'  => (bool) $attributes['lightboxThumbnails'],
 		);
 
 		return sprintf(

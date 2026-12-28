@@ -7,7 +7,9 @@
  * Extensible through `wp.hooks`, like the Carousel: `galerio.gallery.options`,
  * `galerio.gallery.plugins` and `galerio.gallery.init`.
  */
-import { createSlider, inEditor } from '../shared/slider';
+import { initBlocks, reducedMotion } from '../shared/page';
+import { createSlider } from '../shared/slider';
+import { markThumbnail } from '../shared/thumbnails';
 
 const BLOCK = 'wp-block-galerio-gallery';
 
@@ -62,28 +64,10 @@ function initThumbnails( root, embla, instant ) {
 		return;
 	}
 
-	const thumbs = Array.from( strip.children );
+	const update = () =>
+		markThumbnail( strip, embla.selectedScrollSnap(), instant );
 
-	function update() {
-		const selected = embla.selectedScrollSnap();
-
-		thumbs.forEach( ( thumb, index ) => {
-			if ( index === selected ) {
-				thumb.setAttribute( 'aria-current', 'true' );
-			} else {
-				thumb.removeAttribute( 'aria-current' );
-			}
-		} );
-
-		// Not scrollIntoView(), which can scroll the page.
-		const { offsetLeft, offsetWidth } = thumbs[ selected ];
-		strip.scrollTo( {
-			left: offsetLeft - ( strip.clientWidth - offsetWidth ) / 2,
-			behavior: instant ? 'auto' : 'smooth',
-		} );
-	}
-
-	thumbs.forEach( ( thumb, index ) =>
+	Array.from( strip.children ).forEach( ( thumb, index ) =>
 		thumb.addEventListener( 'click', () => embla.scrollTo( index ) )
 	);
 	embla.on( 'select', update );
@@ -204,12 +188,10 @@ function init( root ) {
 		return;
 	}
 
-	const reducedMotion = window.matchMedia(
-		'(prefers-reduced-motion: reduce)'
-	).matches;
+	const instant = reducedMotion();
 	const options = {};
 
-	if ( reducedMotion ) {
+	if ( instant ) {
 		options.duration = 0;
 	}
 	if ( settings.layout === 'filmstrip' ) {
@@ -233,7 +215,7 @@ function init( root ) {
 		return;
 	}
 
-	initThumbnails( root, embla, reducedMotion );
+	initThumbnails( root, embla, instant );
 	preloadNeighbours( root, embla );
 
 	// Move to the image last seen in the lightbox, which is about to get focus.
@@ -252,18 +234,4 @@ function init( root ) {
 	} );
 }
 
-function initAll() {
-	if ( inEditor() ) {
-		return;
-	}
-
-	document
-		.querySelectorAll( `.${ BLOCK }[data-galerio-slides]:not(.is-ready)` )
-		.forEach( init );
-}
-
-if ( document.readyState === 'loading' ) {
-	document.addEventListener( 'DOMContentLoaded', initAll );
-} else {
-	initAll();
-}
+initBlocks( `.${ BLOCK }[data-galerio-slides]:not(.is-ready)`, init );

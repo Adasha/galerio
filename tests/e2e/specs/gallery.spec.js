@@ -16,10 +16,18 @@ test.describe( 'Gallery block', () => {
 	 * @return {Promise<Object>} The page.
 	 */
 	async function publish( requestUtils, count, attributes = {} ) {
-		const images = await requestUtils.rest( {
+		const newest = await requestUtils.rest( {
 			path: '/wp/v2/media',
-			params: { media_type: 'image', per_page: count, orderby: 'id' },
+			params: {
+				media_type: 'image',
+				per_page: count + 20,
+				orderby: 'id',
+			},
 		} );
+		// Not the temporary images of tests running at the same time.
+		const images = newest
+			.filter( ( image ) => ! image.slug.startsWith( 'caption-test' ) )
+			.slice( 0, count );
 		const created = await requestUtils.createPage( {
 			title: 'Gallery',
 			status: 'publish',
@@ -39,7 +47,7 @@ test.describe( 'Gallery block', () => {
 	} );
 
 	test.afterAll( async ( { requestUtils } ) => {
-		for ( const id of pages ) {
+		for ( const id of pages.splice( 0 ) ) {
 			await requestUtils.rest( {
 				method: 'DELETE',
 				path: `/wp/v2/pages/${ id }`,
@@ -446,7 +454,13 @@ test.describe( 'Gallery block', () => {
 			'Does nothing',
 		] );
 
+		const thumbnails = browser.getByRole( 'checkbox', {
+			name: 'Thumbnails in the lightbox',
+		} );
+		await expect( thumbnails ).toBeChecked();
+
 		await click.selectOption( 'none' );
+		await expect( thumbnails ).toBeHidden();
 		await expect( links ).toHaveCount( 0 );
 		await expect( block.locator( 'img' ) ).toHaveCount( 3 );
 	} );
@@ -498,6 +512,154 @@ test.describe( 'Gallery block', () => {
 		}
 	} );
 
+	test( 'zooms into an image in the lightbox', async ( {
+		page: browser,
+	} ) => {
+		await browser.setViewportSize( { width: 600, height: 500 } );
+		await browser.goto( page.link );
+		await browser
+			.locator( '.wp-block-galerio-gallery__link' )
+			.first()
+			.click();
+
+		const lightbox = browser.locator( '.galerio-lightbox' );
+		const image = lightbox.locator( '.galerio-lightbox__image' );
+		const figure = lightbox.locator( '.galerio-lightbox__figure' );
+		const zoom = lightbox.getByRole( 'button', { name: 'Zoom' } );
+		const width = () => image.evaluate( ( img ) => img.offsetWidth );
+		const left = () => figure.evaluate( ( element ) => element.scrollLeft );
+		const fitted = await width();
+		expect( fitted ).toBeLessThanOrEqual( 600 );
+
+		// The place that is clicked stays under the pointer.
+		const box = await image.boundingBox();
+		const x = box.x + box.width * 0.7;
+		await browser.mouse.click( x, box.y + box.height / 2 );
+		await expect( zoom ).toHaveAttribute( 'aria-pressed', 'true' );
+		const zoomed = await width();
+		expect( zoomed ).toBeGreaterThan( fitted * 1.2 );
+		expect(
+			Math.abs( ( ( await left() ) + x ) / zoomed - 0.7 )
+		).toBeLessThan( 0.02 );
+
+		// Dragging and arrow keys move the image, and don't zoom out or change it.
+		const start = await left();
+		await browser.mouse.move( 300, 250 );
+		await browser.mouse.down();
+		await browser.mouse.move( 360, 250, { steps: 4 } );
+		await browser.mouse.up();
+		expect( Math.round( await left() ) ).toBe( Math.round( start - 60 ) );
+		await browser.keyboard.press( 'ArrowRight' );
+		expect( await left() ).toBeGreaterThan( start - 60 );
+		await expect( zoom ).toHaveAttribute( 'aria-pressed', 'true' );
+
+		await zoom.click();
+		await expect( zoom ).toHaveAttribute( 'aria-pressed', 'false' );
+		expect( await width() ).toBe( fitted );
+		await browser.keyboard.press( 'ArrowRight' );
+		await expect( lightbox.getByText( '2 of 3' ) ).toBeVisible();
+	} );
+
+	test( 'chooses an image from the thumbnails in the lightbox', async ( {
+		page: browser,
+		requestUtils,
+	} ) => {
+		await browser.goto( page.link );
+		await browser
+			.locator( '.wp-block-galerio-gallery__link' )
+			.nth( 1 )
+			.click();
+
+		const lightbox = browser.locator( '.galerio-lightbox' );
+		const thumbs = lightbox.getByRole( 'group', {
+			name: 'Choose an image',
+		} );
+		const thumb = ( number ) =>
+			thumbs.getByRole( 'button', { name: `Go to image ${ number }` } );
+		await expect( thumbs.getByRole( 'button' ) ).toHaveCount( 3 );
+		await expect( thumb( 2 ) ).toHaveAttribute( 'aria-current', 'true' );
+
+		await thumb( 3 ).click();
+		await expect( lightbox.getByText( '3 of 3' ) ).toBeVisible();
+		await expect( thumb( 3 ) ).toHaveAttribute( 'aria-current', 'true' );
+		await expect( thumbs.locator( '[aria-current]' ) ).toHaveCount( 1 );
+
+		// The image, caption and thumbnails don't overlap.
+		const top = ( await thumbs.boundingBox() ).y;
+		const figure = await lightbox
+			.locator( '.galerio-lightbox__figure' )
+			.boundingBox();
+		expect( figure.y + figure.height ).toBeLessThanOrEqual( top );
+
+		await lightbox.getByRole( 'button', { name: 'Zoom' } ).click();
+		await expect( thumbs ).toBeHidden();
+		await lightbox.getByRole( 'button', { name: 'Zoom' } ).click();
+		await expect( thumbs ).toBeVisible();
+
+		// Hiding them leaves more room for the image, and is remembered.
+		const toggle = lightbox.getByRole( 'button', { name: 'Thumbnails' } );
+		await expect( toggle ).toHaveAttribute( 'aria-expanded', 'true' );
+		await toggle.click();
+		await expect( toggle ).toHaveAttribute( 'aria-expanded', 'false' );
+		await expect( thumbs ).toBeHidden();
+		const image = lightbox.locator( '.galerio-lightbox__image' );
+		const height = ( await image.boundingBox() ).height;
+		await browser.reload();
+		await browser
+			.locator( '.wp-block-galerio-gallery__link' )
+			.first()
+			.click();
+		await expect( toggle ).toBeVisible();
+		await expect( thumbs ).toBeHidden();
+		await toggle.click();
+		await expect( thumb( 1 ) ).toHaveAttribute( 'aria-current', 'true' );
+		expect( ( await image.boundingBox() ).height ).toBeLessThan( height );
+
+		// Neither a single image nor a gallery with the setting off has them.
+		for ( const [ count, attributes ] of [
+			[ 1, {} ],
+			[ 3, { lightboxThumbnails: false } ],
+		] ) {
+			const { link } = await publish( requestUtils, count, attributes );
+			await browser.goto( link );
+			await browser
+				.locator( '.wp-block-galerio-gallery__link' )
+				.first()
+				.click();
+			await expect( lightbox ).toBeVisible();
+			await expect( toggle ).toBeHidden();
+			await expect( thumbs ).toBeHidden();
+		}
+	} );
+
+	test( 'downloads lightbox images at the size needed, and the next ones ahead', async ( {
+		page: browser,
+	} ) => {
+		await browser.setViewportSize( { width: 600, height: 700 } );
+		await browser.goto( page.link );
+		const links = browser.locator( '.wp-block-galerio-gallery__link' );
+		const files = await links.evaluateAll( ( all ) =>
+			all.map( ( link ) => link.href )
+		);
+		const requests = [];
+		browser.on( 'request', ( request ) => requests.push( request.url() ) );
+		await links.first().click();
+
+		const image = browser.locator( '.galerio-lightbox__image' );
+		const current = () => image.evaluate( ( img ) => img.currentSrc );
+		await expect.poll( current ).not.toBe( '' );
+		expect( files ).not.toContain( await current() );
+
+		// The neighbours are fetched or cached, never as full files.
+		await browser.waitForLoadState( 'networkidle' );
+		for ( const file of files ) {
+			expect( requests ).not.toContain( file );
+		}
+
+		await browser.getByRole( 'button', { name: 'Zoom' } ).click();
+		await expect.poll( current ).toBe( files[ 0 ] );
+	} );
+
 	test.describe( 'long captions', () => {
 		const LONG = 'A caption that needs several lines. '.repeat( 20 ).trim();
 		const media = [];
@@ -506,7 +668,12 @@ test.describe( 'Gallery block', () => {
 		test.beforeAll( async ( { requestUtils } ) => {
 			const file = await requestUtils.rest( {
 				path: '/wp/v2/media',
-				params: { media_type: 'image', per_page: 1, orderby: 'id' },
+				params: {
+					media_type: 'image',
+					per_page: 1,
+					orderby: 'id',
+					order: 'asc',
+				},
 			} );
 			const image = await fetch( file[ 0 ].source_url );
 			const data = Buffer.from( await image.arrayBuffer() );
@@ -535,7 +702,7 @@ test.describe( 'Gallery block', () => {
 		} );
 
 		test.afterAll( async ( { requestUtils } ) => {
-			for ( const id of media ) {
+			for ( const id of media.splice( 0 ) ) {
 				await requestUtils.rest( {
 					method: 'DELETE',
 					path: `/wp/v2/media/${ id }`,
