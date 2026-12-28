@@ -4,7 +4,7 @@ Tags: gallery, art, artist, exhibition, portfolio
 Requires at least: 6.6
 Tested up to: 7.2
 Requires PHP: 7.4
-Stable tag: 0.30.0-alpha.1
+Stable tag: 0.30.1-alpha.1
 License: GPL-2.0-or-later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -21,6 +21,9 @@ Documentation: https://github.com/Adasha/galerio/tree/main/docs
 Galerio is in alpha. Breaking changes are possible.
 
 == Changelog ==
+
+= 0.30.1-alpha.1 =
+* Fixed: captioned images added in a formatted text field showed as `[caption]` code outside the page's content, and in the description for search engines.
 
 = 0.30.0-alpha.1 =
 * The collections archive can be narrowed to on now, upcoming, past or undated, and sorted by start date in either direction. Only the choices with published collections are offered.
