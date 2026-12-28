@@ -7,6 +7,8 @@
  *                                       override.
  * --galerio-gallery-height              Height of a filmstrip, or maximum of a
  *                                       slideshow (block setting).
+ * --galerio-gallery-caption-lines       Lines of a slide's caption shown until
+ *                                       it is opened.
  * --galerio-gallery-control-background  Arrows, dots and pause button.
  * --galerio-gallery-control-color       Control icons.
  * --galerio-lightbox-background         Lightbox background.
@@ -221,6 +223,45 @@ $contrast: var(--wp--preset--color--contrast, #111);
 		object-fit: cover;
 	}
 
+	/*
+	 * Long captions are cut after a few lines. slides.js opens them upwards, over
+	 * the image: the caption keeps its height and the text overflows its top.
+	 */
+	#{$block}__caption {
+		--lines: var(--galerio-gallery-caption-lines, 3);
+
+		position: relative;
+		display: flex;
+		flex-direction: column;
+		justify-content: flex-end;
+		max-height: calc(var(--lines) * 1lh);
+	}
+
+	#{$block}__caption-text {
+		display: -webkit-box;
+		flex: none;
+		overflow: hidden;
+		-webkit-box-orient: vertical;
+		-webkit-line-clamp: var(--lines);
+		line-clamp: var(--lines);
+
+		&:focus-visible {
+			outline: 2px solid $contrast;
+			outline-offset: -2px;
+		}
+
+		&.is-open {
+			display: block;
+			box-sizing: border-box;
+			max-height: var(--frame);
+			padding-top: 0.5em;
+			overflow-y: auto;
+			overscroll-behavior: contain;
+			background-color: $base;
+			color: $contrast;
+		}
+	}
+
 	#{$block}__nav {
 		position: absolute;
 		z-index: 1;
@@ -356,6 +397,14 @@ $contrast: var(--wp--preset--color--contrast, #111);
 
 	:is(#{$block}__dots, #{$block}__thumbs) {
 		display: none !important;
+	}
+
+	#{$slides} #{$block}__caption {
+		max-height: none;
+	}
+
+	#{$slides} #{$block}__caption-text {
+		display: block;
 	}
 }
 

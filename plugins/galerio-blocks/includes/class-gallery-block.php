@@ -880,6 +880,11 @@ final class Gallery_Block {
 		$image   = self::link( $image, $id, $place, self::click( $attributes ) );
 		$caption = self::caption( $id, $attributes['caption'] );
 
+		// Slides shorten long captions, which needs an inner element.
+		if ( '' !== $caption && isset( self::SLIDES[ $attributes['layout'] ] ) ) {
+			$caption = '<div class="wp-block-galerio-gallery__caption-text">' . $caption . '</div>';
+		}
+
 		return sprintf(
 			'<%4$s class="wp-block-galerio-gallery__item"%3$s><figure class="wp-block-galerio-gallery__figure">%1$s%2$s</figure></%4$s>',
 			$image,

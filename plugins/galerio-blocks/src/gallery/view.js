@@ -166,9 +166,12 @@ function show( index ) {
 
 	const link = links[ dialog.index ];
 	const thumbnail = link.querySelector( 'img' );
-	const caption = link
+	const figcaption = link
 		.closest( `.${ BLOCK }__figure` )
 		?.querySelector( `.${ BLOCK }__caption` );
+	// Slides have an inner element.
+	const caption =
+		figcaption?.querySelector( `.${ BLOCK }__caption-text` ) || figcaption;
 
 	dialog.image.src = link.href;
 	dialog.image.alt = thumbnail ? thumbnail.alt : '';
