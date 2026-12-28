@@ -4,7 +4,7 @@ Tags: carousel, slider, gallery, exhibition, art
 Requires at least: 6.6
 Tested up to: 7.2
 Requires PHP: 7.4
-Stable tag: 0.14.0-alpha.1
+Stable tag: 0.14.1-alpha.1
 License: GPL-2.0-or-later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -66,6 +66,9 @@ The inserter also finds it by the site's names for its content types.
 Galerio is in alpha. Breaking changes are possible.
 
 == Changelog ==
+
+= 0.14.1-alpha.1 =
+* Fixed: after an update, browsers and CDNs could keep showing the old styles of the Carousel, Gallery and Exhibition Dates blocks for days. The address of each stylesheet now carries the plugin's version.
 
 = 0.14.0-alpha.1 =
 * Carousel: "Fill up with the latest" adds the latest items of the same type after the related ones, when there are fewer than the most items.
