@@ -4,7 +4,7 @@ Tags: carousel, slider, gallery, exhibition, art
 Requires at least: 6.6
 Tested up to: 7.2
 Requires PHP: 7.4
-Stable tag: 0.16.0-alpha.1
+Stable tag: 0.17.0-alpha.1
 License: GPL-2.0-or-later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -68,6 +68,9 @@ The inserter also finds it by the site's names for its content types.
 Galerio is in alpha. Breaking changes are possible.
 
 == Changelog ==
+
+= 0.17.0-alpha.1 =
+* Gallery: slideshows and filmstrips show three lines of a caption, so a long one no longer leaves a gap below the others. Hovering, focusing or tapping shows the rest over the image. Themes can change the number with `--galerio-gallery-caption-lines`.
 
 = 0.16.0-alpha.1 =
 * Gallery: "Clicking an image" replaces the lightbox switch. Images can open a lightbox, their work's page or the image file, or do nothing. Existing galleries are unchanged.

@@ -632,6 +632,26 @@ class Test_Gallery_Block extends Galerio_TestCase {
 	}
 
 	/**
+	 * Slides have an inner caption element, which shortens long captions.
+	 */
+	public function test_slide_captions() {
+		foreach ( array( 'slideshow', 'filmstrip' ) as $layout ) {
+			$this->assertStringContainsString( '<figcaption class="wp-block-galerio-gallery__caption"><div class="wp-block-galerio-gallery__caption-text">Shore at dawn</div></figcaption>', $this->render( array( 'layout' => $layout ) ) );
+		}
+
+		$this->assertStringNotContainsString( 'caption-text', $this->render() );
+		$this->assertStringNotContainsString(
+			'caption',
+			$this->render(
+				array(
+					'layout'  => 'slideshow',
+					'caption' => 'none',
+				)
+			)
+		);
+	}
+
+	/**
 	 * Phones show two columns, or one if chosen.
 	 */
 	public function test_single_column_on_phones() {

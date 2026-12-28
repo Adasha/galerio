@@ -91,6 +91,107 @@ function initThumbnails( root, embla, instant ) {
 }
 
 /**
+ * Show the whole of a shortened caption on hover, keyboard focus or tap. Escape
+ * and moving to another image close it.
+ *
+ * @param {HTMLElement} root  Block wrapper.
+ * @param {Object|null} embla Embla, or null with a single image.
+ */
+function initCaptions( root, embla ) {
+	const captions = Array.from(
+		root.querySelectorAll( `.${ BLOCK }__caption-text` )
+	);
+	let opened = null;
+
+	function close() {
+		if ( opened ) {
+			opened.classList.remove( 'is-open' );
+			opened.scrollTop = 0;
+			opened = null;
+		}
+	}
+
+	function open( caption ) {
+		if ( caption !== opened && caption.tabIndex === 0 ) {
+			close();
+			caption.classList.add( 'is-open' );
+			opened = caption;
+		}
+	}
+
+	// Shortened captions can be focused.
+	function measure() {
+		captions.forEach( ( caption ) => {
+			if ( caption === opened ) {
+				return;
+			}
+			if ( caption.scrollHeight > caption.clientHeight + 1 ) {
+				caption.tabIndex = 0;
+			} else {
+				caption.removeAttribute( 'tabindex' );
+			}
+		} );
+	}
+
+	captions.forEach( ( caption ) => {
+		let touched = false;
+
+		caption.addEventListener( 'pointerenter', ( event ) => {
+			if ( event.pointerType === 'mouse' ) {
+				open( caption );
+			}
+		} );
+		caption.addEventListener( 'pointerleave', ( event ) => {
+			if (
+				event.pointerType === 'mouse' &&
+				! caption.matches( ':focus-visible, :has(:focus-visible)' )
+			) {
+				close();
+			}
+		} );
+		caption.addEventListener( 'pointerdown', ( event ) => {
+			touched = event.pointerType !== 'mouse';
+		} );
+		caption.addEventListener( 'click', ( event ) => {
+			if ( ! touched || event.target.closest( 'a' ) ) {
+				return;
+			}
+			if ( caption === opened ) {
+				close();
+				caption.blur();
+			} else {
+				open( caption );
+				// Pauses autoplay, and closes the caption on a tap elsewhere.
+				caption.focus( { preventScroll: true } );
+			}
+		} );
+		caption.addEventListener( 'focusin', ( event ) => {
+			if ( event.target.matches( ':focus-visible' ) ) {
+				open( caption );
+			}
+		} );
+		caption.addEventListener( 'focusout', ( event ) => {
+			if ( ! caption.contains( event.relatedTarget ) ) {
+				close();
+			}
+		} );
+	} );
+
+	root.ownerDocument.addEventListener( 'keydown', ( event ) => {
+		if ( event.key === 'Escape' ) {
+			close();
+		}
+	} );
+	embla?.on( 'select', close );
+
+	new window.ResizeObserver( () => {
+		close();
+		measure();
+	} ).observe( root );
+	root.ownerDocument.fonts?.ready.then( measure );
+}
+
+/**
  * Initialise a slideshow or filmstrip.
  *
  * @param {HTMLElement} root Block wrapper.
@@ -125,6 +226,8 @@ function init( root ) {
 		hooks: 'galerio.gallery',
 		options,
 	} );
+
+	initCaptions( root, embla );
 
 	if ( ! embla ) {
 		return;

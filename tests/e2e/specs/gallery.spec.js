@@ -497,4 +497,140 @@ test.describe( 'Gallery block', () => {
 			}
 		}
 	} );
+
+	test.describe( 'long captions', () => {
+		const LONG = 'A caption that needs several lines. '.repeat( 20 ).trim();
+		const media = [];
+		let link;
+
+		test.beforeAll( async ( { requestUtils } ) => {
+			const file = await requestUtils.rest( {
+				path: '/wp/v2/media',
+				params: { media_type: 'image', per_page: 1, orderby: 'id' },
+			} );
+			const image = await fetch( file[ 0 ].source_url );
+			const data = Buffer.from( await image.arrayBuffer() );
+			for ( const caption of [ LONG, 'Short' ] ) {
+				const created = await requestUtils.rest( {
+					method: 'POST',
+					path: '/wp/v2/media',
+					headers: {
+						'Content-Type': file[ 0 ].mime_type,
+						'Content-Disposition':
+							'attachment; filename="caption-test.jpg"',
+					},
+					data,
+				} );
+				media.push( created.id );
+				await requestUtils.rest( {
+					method: 'POST',
+					path: `/wp/v2/media/${ created.id }`,
+					data: { caption },
+				} );
+			}
+			( { link } = await publish( requestUtils, 1, {
+				ids: media,
+				layout: 'slideshow',
+			} ) );
+		} );
+
+		test.afterAll( async ( { requestUtils } ) => {
+			for ( const id of media ) {
+				await requestUtils.rest( {
+					method: 'DELETE',
+					path: `/wp/v2/media/${ id }`,
+					params: { force: true },
+				} );
+			}
+		} );
+
+		const measure = ( caption ) =>
+			caption.evaluate( ( element ) => ( {
+				cut: element.scrollHeight > element.clientHeight + 1,
+				lines: Math.round(
+					element.clientHeight /
+						parseFloat(
+							window.getComputedStyle( element ).lineHeight
+						)
+				),
+				page: document.documentElement.scrollHeight,
+			} ) );
+
+		test( 'open with the pointer and keyboard', async ( {
+			page: browser,
+		} ) => {
+			await browser.goto( link );
+			const captions = browser.locator(
+				'.wp-block-galerio-gallery__caption-text'
+			);
+			const long = captions.first();
+			await expect( long ).toHaveAttribute( 'tabindex', '0' );
+			await expect( captions.last() ).not.toHaveAttribute( 'tabindex' );
+
+			const closed = await measure( long );
+			expect( closed ).toMatchObject( { cut: true, lines: 3 } );
+
+			await long.hover();
+			await expect( long ).toHaveClass( /is-open/ );
+			await expect( long ).toBeInViewport();
+			const opened = await measure( long );
+			expect( opened.cut ).toBe( false );
+			expect( opened.lines ).toBeGreaterThan( 3 );
+			expect( opened.page ).toBe( closed.page );
+
+			await browser.keyboard.press( 'Escape' );
+			await expect( long ).not.toHaveClass( /is-open/ );
+			await browser.mouse.move( 0, 0 );
+			await long.click();
+			await expect( long ).toHaveClass( /is-open/ );
+			await browser.mouse.move( 0, 0 );
+			await expect( long ).not.toHaveClass( /is-open/ );
+
+			await browser
+				.locator( '.wp-block-galerio-gallery__link' )
+				.first()
+				.focus();
+			await browser.keyboard.press( 'Tab' );
+			await expect( long ).toBeFocused();
+			await expect( long ).toHaveClass( /is-open/ );
+			await browser.keyboard.press( 'ArrowRight' );
+			await expect( long ).not.toHaveClass( /is-open/ );
+		} );
+
+		test( 'open and close with a tap, and are whole in the lightbox', async ( {
+			browser: chromium,
+			baseURL,
+		} ) => {
+			const context = await chromium.newContext( {
+				baseURL,
+				hasTouch: true,
+				isMobile: true,
+				viewport: { width: 390, height: 800 },
+			} );
+			const phone = await context.newPage();
+			await phone.goto( link );
+			const long = phone
+				.locator( '.wp-block-galerio-gallery__caption-text' )
+				.first();
+			await expect( long ).toHaveAttribute( 'tabindex', '0' );
+
+			await long.tap();
+			await expect( long ).toHaveClass( /is-open/ );
+			await long.tap();
+			await expect( long ).not.toHaveClass( /is-open/ );
+			await long.tap();
+			await expect( long ).toHaveClass( /is-open/ );
+
+			await phone
+				.locator( '.wp-block-galerio-gallery__link' )
+				.first()
+				.tap( { position: { x: 20, y: 10 } } );
+			const caption = phone.locator( '.galerio-lightbox__caption' );
+			await expect( caption ).toHaveText( LONG );
+			await expect(
+				caption.locator( '.wp-block-galerio-gallery__caption-text' )
+			).toHaveCount( 0 );
+			await context.close();
+		} );
+	} );
 } );
