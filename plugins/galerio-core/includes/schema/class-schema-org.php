@@ -387,7 +387,7 @@ final class Schema_Org {
 	 * @return string|null Plain text.
 	 */
 	private static function description( WP_Post $post, $key ) {
-		$summary = self::summary( galerio_get_field( $key, $post ) );
+		$summary = self::summary( strip_shortcodes( (string) galerio_get_field( $key, $post ) ) );
 
 		if ( null !== $summary || '' !== $post->post_password ) {
 			return $summary;

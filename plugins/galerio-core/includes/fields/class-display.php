@@ -90,7 +90,7 @@ final class Display {
 				return wpautop( esc_html( $value ) );
 
 			case 'html':
-				return wp_kses_post( wpautop( $value ) );
+				return wp_kses_post( self::captions( wpautop( $value ) ) );
 
 			case 'url':
 				return sprintf( '<a href="%1$s">%2$s</a>', esc_url( $value ), esc_html( self::url_label( $value ) ) );
@@ -131,6 +131,24 @@ final class Display {
 			default:
 				return esc_html( $value );
 		}
+	}
+
+	/**
+	 * Render the caption shortcodes that the field editor adds with images.
+	 * Block templates only process shortcodes inside the post's content. Other
+	 * shortcodes are left as they are.
+	 *
+	 * @param string $html HTML.
+	 * @return string
+	 */
+	private static function captions( $html ) {
+		if ( false === strpos( $html, '[caption' ) ) {
+			return $html;
+		}
+
+		$pattern = '/' . get_shortcode_regex( array( 'caption' ) ) . '/s';
+
+		return (string) preg_replace_callback( $pattern, 'do_shortcode_tag', shortcode_unautop( $html ) );
 	}
 
 	/**

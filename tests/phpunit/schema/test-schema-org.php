@@ -73,7 +73,7 @@ class Test_Schema_Org extends Galerio_TestCase {
 
 			$this->assertSame( 'Salt & tide. Mud.', Schema_Org::data( get_post( $post->ID ) )['description'] );
 
-			galerio_fields()->save( galerio_fields()->get( $key ), $post->ID, '<p>Its own words.</p>' );
+			galerio_fields()->save( galerio_fields()->get( $key ), $post->ID, '<p>Its own words.</p>[caption width="10"]<img src="/a.jpg" /> A[/caption]' );
 			$this->assertSame( 'Its own words.', Schema_Org::data( get_post( $post->ID ) )['description'] );
 
 			galerio_fields()->save( galerio_fields()->get( $key ), $post->ID, '' );

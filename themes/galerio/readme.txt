@@ -30,6 +30,9 @@ Documentation: https://github.com/Adasha/galerio/tree/main/docs
 
 Templates and parts customised in the Site Editor do not receive template changes. Add them by hand, or reset the template.
 
+= 3.0.0-alpha.28 =
+* Captioned images in fields, such as a collection's Description, no longer run off the page.
+
 = 3.0.0-alpha.27 =
 * The lightbox's colours are settings in `theme.json`: `settings.custom.lightbox.background` and `text`. They apply to WordPress's lightbox for single images and, with Galerio Blocks 0.19.0-alpha.1, to galleries. The default is the site's background and text colours, so style variations are followed.
 
