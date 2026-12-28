@@ -11,8 +11,11 @@
  *                                       it is opened.
  * --galerio-gallery-control-background  Arrows, dots and pause button.
  * --galerio-gallery-control-color       Control icons.
- * --galerio-lightbox-background         Lightbox background.
- * --galerio-lightbox-color              Lightbox text and buttons.
+ * --galerio-lightbox-background         Lightbox background. Themes can set it
+ *                                       in theme.json, as
+ *                                       settings.custom.lightbox.background.
+ * --galerio-lightbox-color              Lightbox text and buttons. The same, as
+ *                                       settings.custom.lightbox.text.
  */
 
 @use "../shared/slider";
@@ -414,14 +417,15 @@ $contrast: var(--wp--preset--color--contrast, #111);
 	}
 }
 
-#{$block}.has-lightbox #{$block}__link {
+#{$block}.has-lightbox #{$block}__link,
+.galerio-lightbox-link {
 	cursor: zoom-in;
 }
 
 /* Lightbox. */
 .galerio-lightbox {
-	--galerio-lightbox-background: rgba(0, 0, 0, 0.92);
-	--galerio-lightbox-color: #fff;
+	--galerio-lightbox-background: var(--wp--custom--lightbox--background, rgba(0, 0, 0, 0.92));
+	--galerio-lightbox-color: var(--wp--custom--lightbox--text, #fff);
 	// Height, in rem, kept for everything but the image. Also read by view.js.
 	--reserved: 9;
 
@@ -446,6 +450,10 @@ $contrast: var(--wp--preset--color--contrast, #111);
 
 	&::backdrop {
 		background: transparent;
+	}
+
+	&.is-closing {
+		pointer-events: none;
 	}
 
 	&[open] {
@@ -513,7 +521,7 @@ $contrast: var(--wp--preset--color--contrast, #111);
 	}
 
 	:is(.galerio-lightbox__zoom, .galerio-lightbox__close) {
-		background: rgba(0, 0, 0, 0.7);
+		background: color-mix(in srgb, var(--galerio-lightbox-background) 75%, transparent);
 	}
 }
 
@@ -556,7 +564,7 @@ $contrast: var(--wp--preset--color--contrast, #111);
 
 	&:hover,
 	&:focus-visible {
-		background: rgba(255, 255, 255, 0.15);
+		background: color-mix(in srgb, currentcolor 15%, transparent);
 	}
 
 	&:focus-visible {

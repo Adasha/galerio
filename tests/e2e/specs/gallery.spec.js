@@ -512,6 +512,134 @@ test.describe( 'Gallery block', () => {
 		}
 	} );
 
+	test( 'grows images from their place on the page, and returns them', async ( {
+		page: browser,
+		requestUtils,
+	} ) => {
+		// Cropped to squares.
+		const { link } = await publish( requestUtils, 3 );
+		await browser.goto( link );
+		const pictures = browser.locator( '.wp-block-galerio-gallery__image' );
+		const lightbox = browser.locator( '.galerio-lightbox' );
+
+		// The visible part of the lightbox's image at a moment of its animation.
+		const freeze = ( time ) =>
+			lightbox.evaluate( ( dialog, moment ) => {
+				const image = dialog.querySelector(
+					'.galerio-lightbox__image'
+				);
+				image
+					.getAnimations( { subtree: true } )
+					.forEach( ( motion ) => {
+						motion.pause();
+						motion.currentTime = moment;
+					} );
+				const box = image.getBoundingClientRect();
+				const scale = box.width / image.offsetWidth;
+				const [ top, right = top, bottom = top, left = right ] = window
+					.getComputedStyle( image )
+					.clipPath.match( /inset\(([^r)]*)/ )[ 1 ]
+					.trim()
+					.split( ' ' )
+					.map( ( side ) => parseFloat( side ) * scale );
+				return {
+					x: box.x + left,
+					y: box.y + top,
+					width: box.width - left - right,
+					height: box.height - top - bottom,
+				};
+			}, time );
+		const resume = () =>
+			lightbox.evaluate( ( dialog ) =>
+				dialog
+					.getAnimations( { subtree: true } )
+					.forEach( ( motion ) => motion.play() )
+			);
+		const expectOver = ( part, box ) =>
+			Object.keys( box ).forEach( ( side ) =>
+				expect( Math.abs( part[ side ] - box[ side ] ) ).toBeLessThan(
+					1.5
+				)
+			);
+
+		const first = await pictures.nth( 0 ).boundingBox();
+		// One evaluation, as the animation is short.
+		await pictures.nth( 0 ).evaluate( ( image ) => {
+			image.closest( 'a' ).click();
+			document
+				.getAnimations()
+				.forEach(
+					( motion ) => motion.effect.target && motion.pause()
+				);
+		} );
+		expectOver( await freeze( 0 ), first );
+		await resume();
+		await expect
+			.poll( () =>
+				lightbox.evaluate(
+					( dialog ) =>
+						dialog.getAnimations( { subtree: true } ).length
+				)
+			)
+			.toBe( 0 );
+		await expect( pictures.nth( 0 ) ).not.toHaveAttribute(
+			'style',
+			/visibility/
+		);
+
+		// To the place of the image last shown.
+		await browser.keyboard.press( 'ArrowRight' );
+		await expect( lightbox.getByText( '2 of 3' ) ).toBeVisible();
+		await lightbox.evaluate(
+			( dialog ) =>
+				new Promise( ( resolve ) => {
+					dialog.querySelector( '.galerio-lightbox__close' ).click();
+					const wait = () => {
+						const motions = dialog.getAnimations( {
+							subtree: true,
+						} );
+						motions.forEach( ( motion ) => motion.pause() );
+						if ( motions.length ) {
+							resolve();
+						} else {
+							window.requestAnimationFrame( wait );
+						}
+					};
+					wait();
+				} )
+		);
+		expectOver(
+			await freeze( 399.9 ),
+			await pictures.nth( 1 ).boundingBox()
+		);
+		await resume();
+		await expect( lightbox ).toBeHidden();
+		await expect(
+			browser.locator( '.wp-block-galerio-gallery__link' ).nth( 1 )
+		).toBeFocused();
+
+		// Closed at once, while still opening.
+		await pictures.nth( 2 ).click();
+		await browser.keyboard.press( 'Escape' );
+		await expect( lightbox ).toBeHidden();
+		await expect( pictures.nth( 2 ) ).not.toHaveAttribute(
+			'style',
+			/visibility/
+		);
+
+		// Not for visitors who prefer less motion.
+		await browser.emulateMedia( { reducedMotion: 'reduce' } );
+		await pictures.nth( 0 ).click();
+		await expect( lightbox ).toBeVisible();
+		expect(
+			await lightbox.evaluate(
+				( dialog ) => dialog.getAnimations( { subtree: true } ).length
+			)
+		).toBe( 0 );
+		await browser.keyboard.press( 'Escape' );
+		await expect( lightbox ).toBeHidden();
+	} );
+
 	test( 'zooms into an image in the lightbox', async ( {
 		page: browser,
 	} ) => {
@@ -530,6 +658,11 @@ test.describe( 'Gallery block', () => {
 		const left = () => figure.evaluate( ( element ) => element.scrollLeft );
 		const fitted = await width();
 		expect( fitted ).toBeLessThanOrEqual( 600 );
+		await expect
+			.poll( () =>
+				image.evaluate( ( img ) => img.getAnimations().length )
+			)
+			.toBe( 0 );
 
 		// The place that is clicked stays under the pointer.
 		const box = await image.boundingBox();
