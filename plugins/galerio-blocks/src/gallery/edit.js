@@ -92,6 +92,36 @@ const CROPPED = { grid: '1', mosaic: '1', linear: 'auto', slideshow: 'auto' };
 const SLIDES = [ 'slideshow', 'filmstrip' ];
 
 /**
+ * What clicking an image can do. Works need Galerio Core.
+ *
+ * @param {string} selected Current option, which is always included.
+ * @return {Object[]} Options for the select control.
+ */
+function clickOptions( selected ) {
+	return [
+		{
+			label: __( 'Opens a lightbox', 'galerio-blocks' ),
+			value: 'lightbox',
+		},
+		...( LABELS.click || selected === 'work'
+			? [
+					{
+						label:
+							LABELS.click ||
+							__( 'Opens the work’s page', 'galerio-blocks' ),
+						value: 'work',
+					},
+				]
+			: [] ),
+		{
+			label: __( 'Opens the image file', 'galerio-blocks' ),
+			value: 'file',
+		},
+		{ label: __( 'Does nothing', 'galerio-blocks' ), value: 'none' },
+	];
+}
+
+/**
  * Attributes for the preview. Of the block supports, only spacing and radius are
  * included, as they apply to the images. The editor applies the others to the
  * block's wrapper.
@@ -125,6 +155,8 @@ export default function Edit( { attributes, setAttributes, context } ) {
 		order,
 		caption,
 		lightbox,
+		click,
+		singleOnPhones,
 		imageSize,
 		height,
 	} = attributes;
@@ -139,8 +171,20 @@ export default function Edit( { attributes, setAttributes, context } ) {
 	const tiles = layout === 'tiles';
 	const mosaic = layout === 'mosaic';
 	const slides = SLIDES.includes( layout );
+	// Galleries saved before `click` existed have a `lightbox` switch.
+	const clicked = click || ( lightbox ? 'lightbox' : 'file' );
 	const minColumns = tiles || mosaic ? 2 : 1;
 	const shape = aspectRatio || CROPPED[ layout ];
+	let columnsHelp;
+	if ( singleOnPhones ) {
+		columnsHelp = tiles
+			? __( 'Approximate.', 'galerio-blocks' )
+			: undefined;
+	} else {
+		columnsHelp = tiles
+			? __( 'Approximate. Phones show about two.', 'galerio-blocks' )
+			: __( 'Phones show two at most.', 'galerio-blocks' );
+	}
 	let fieldHelp;
 	if ( field ) {
 		fieldHelp = __( 'Only the images in this field.', 'galerio-blocks' );
@@ -270,17 +314,7 @@ export default function Edit( { attributes, setAttributes, context } ) {
 									? __( 'Images per row', 'galerio-blocks' )
 									: __( 'Columns', 'galerio-blocks' )
 							}
-							help={
-								tiles
-									? __(
-											'Approximate. Phones show about two.',
-											'galerio-blocks'
-										)
-									: __(
-											'Phones show two at most.',
-											'galerio-blocks'
-										)
-							}
+							help={ columnsHelp }
 							value={ Math.max( columns, minColumns ) }
 							onChange={ ( value ) =>
 								setAttributes( { columns: value } )
@@ -289,6 +323,21 @@ export default function Edit( { attributes, setAttributes, context } ) {
 							max={ 8 }
 						/>
 					) }
+					{ layout !== 'linear' &&
+						! slides &&
+						Math.max( columns, minColumns ) > 1 && (
+							<ToggleControl
+								__nextHasNoMarginBottom
+								label={ __(
+									'One column on phones',
+									'galerio-blocks'
+								) }
+								checked={ singleOnPhones }
+								onChange={ ( value ) =>
+									setAttributes( { singleOnPhones: value } )
+								}
+							/>
+						) }
 					{ CROPPED[ layout ] && (
 						<SelectControl
 							__next40pxDefaultSize
@@ -404,15 +453,20 @@ export default function Edit( { attributes, setAttributes, context } ) {
 							setAttributes( { imageSize: value } )
 						}
 					/>
-					<ToggleControl
+					<SelectControl
+						__next40pxDefaultSize
 						__nextHasNoMarginBottom
-						label={ __(
-							'Open images in a lightbox',
-							'galerio-blocks'
-						) }
-						checked={ lightbox }
+						label={ __( 'Clicking an image', 'galerio-blocks' ) }
+						help={
+							clicked === 'work' ? LABELS.clickHelp : undefined
+						}
+						value={ clicked }
+						options={ clickOptions( clicked ) }
 						onChange={ ( value ) =>
-							setAttributes( { lightbox: value } )
+							setAttributes( {
+								click: value,
+								lightbox: undefined,
+							} )
 						}
 					/>
 				</PanelBody>

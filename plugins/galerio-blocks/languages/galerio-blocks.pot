@@ -8,8 +8,8 @@ msgstr ""
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "MIME-Version: 1.0\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
-"POT-Creation-Date: 2026-12-28T16:16:19+00:00\n"
-"Project-Id-Version: Galerio Blocks 0.15.0-alpha.1\n"
+"POT-Creation-Date: 2026-12-28T16:49:34+00:00\n"
+"Project-Id-Version: Galerio Blocks 0.16.0-alpha.1\n"
 "Report-Msgid-Bugs-To: https://wordpress.org/support/plugin/galerio-blocks\n"
 "X-Domain: galerio-blocks\n"
 "X-Generator: WP-CLI 3.0.1\n"
@@ -60,7 +60,7 @@ msgid "No items to show yet. Choose other content types or change their filters.
 msgstr ""
 
 #: includes/class-carousel-block.php:181
-#: includes/class-gallery-block.php:328
+#: includes/class-gallery-block.php:417
 msgid "carousel"
 msgstr ""
 
@@ -86,7 +86,7 @@ msgid "Next slide"
 msgstr ""
 
 #: includes/class-carousel-block.php:756
-#: includes/class-gallery-block.php:522
+#: includes/class-gallery-block.php:611
 msgid "slide"
 msgstr ""
 
@@ -99,8 +99,8 @@ msgstr ""
 #. translators: 1: slide number, 2: number of slides.
 #. translators: 1: image number, 2: number of images.
 #: includes/class-carousel-block.php:760
-#: includes/class-gallery-block.php:343
-#: includes/class-gallery-block.php:525
+#: includes/class-gallery-block.php:432
+#: includes/class-gallery-block.php:614
 #, php-format
 msgid "%1$d of %2$d"
 msgstr ""
@@ -174,77 +174,93 @@ msgid "Past"
 msgstr ""
 
 #. translators: Keep {works} as it is: it becomes this site's name for works.
-#: includes/class-gallery-block.php:140
+#: includes/class-gallery-block.php:141
 msgid "Images and {works}"
 msgstr ""
 
 #. translators: Keep {collection} and {work} as they are: they become this site's names for a collection and a work.
-#: includes/class-gallery-block.php:142
+#: includes/class-gallery-block.php:143
 msgid "The {collection}’s images, then the definitive or featured image of each {work}."
 msgstr ""
 
 #. translators: Keep {work} as it is: it becomes this site's name for a work.
-#: includes/class-gallery-block.php:145
+#: includes/class-gallery-block.php:146
 msgid "The definitive or featured image of each {work}."
 msgstr ""
 
+#. translators: Keep {work} as it is: it becomes this site's name for a work.
+#: includes/class-gallery-block.php:148
+msgid "Opens the {work}’s page"
+msgstr ""
+
+#. translators: Keep {works} as it is: it becomes this site's name for works.
+#: includes/class-gallery-block.php:150
+msgid "For definitive and featured images of {works}. Other images do nothing."
+msgstr ""
+
 #. translators: Keep {Collections}, {profiles} and {works} as they are: they become this site's names for collections, profiles and works.
-#: includes/class-gallery-block.php:147
+#: includes/class-gallery-block.php:152
 msgid "The images of the item being shown. {Collections} and {profiles} include their {works}."
 msgstr ""
 
-#: includes/class-gallery-block.php:274
+#: includes/class-gallery-block.php:351
 msgid "No images to show yet."
 msgstr ""
 
-#: includes/class-gallery-block.php:329
+#: includes/class-gallery-block.php:418
 #: build/gallery/index.js:2
 msgid "Images"
 msgstr ""
 
-#: includes/class-gallery-block.php:338
+#: includes/class-gallery-block.php:427
 msgid "Image viewer"
 msgstr ""
 
-#: includes/class-gallery-block.php:339
+#: includes/class-gallery-block.php:428
 msgid "Close"
 msgstr ""
 
-#: includes/class-gallery-block.php:340
-#: includes/class-gallery-block.php:373
+#: includes/class-gallery-block.php:429
+#: includes/class-gallery-block.php:462
 msgid "Previous image"
 msgstr ""
 
-#: includes/class-gallery-block.php:341
-#: includes/class-gallery-block.php:373
+#: includes/class-gallery-block.php:430
+#: includes/class-gallery-block.php:462
 msgid "Next image"
 msgstr ""
 
-#: includes/class-gallery-block.php:370
-#: includes/class-gallery-block.php:526
+#: includes/class-gallery-block.php:459
+#: includes/class-gallery-block.php:615
 msgid "Pause the slideshow"
 msgstr ""
 
-#: includes/class-gallery-block.php:380
-#: includes/class-gallery-block.php:422
+#: includes/class-gallery-block.php:469
+#: includes/class-gallery-block.php:511
 msgid "Choose an image"
 msgstr ""
 
 #. translators: %d: image number.
-#: includes/class-gallery-block.php:406
-#: includes/class-gallery-block.php:510
+#: includes/class-gallery-block.php:495
+#: includes/class-gallery-block.php:599
 #, php-format
 msgid "Go to image %d"
 msgstr ""
 
 #. translators: %d: number of a group of images.
-#: includes/class-gallery-block.php:507
+#: includes/class-gallery-block.php:596
 #, php-format
 msgid "Go to group %d"
 msgstr ""
 
-#: includes/class-gallery-block.php:527
+#: includes/class-gallery-block.php:616
 msgid "Play the slideshow"
+msgstr ""
+
+#. translators: %d: image number.
+#: includes/class-gallery-block.php:944
+#, php-format
+msgid "Image %d"
 msgstr ""
 
 #: assets/js/query-rows.js:83
@@ -929,6 +945,18 @@ msgid "Each image’s own shape"
 msgstr ""
 
 #: build/gallery/index.js:2
+msgid "Approximate."
+msgstr ""
+
+#: build/gallery/index.js:2
+msgid "Approximate. Phones show about two."
+msgstr ""
+
+#: build/gallery/index.js:2
+msgid "Phones show two at most."
+msgstr ""
+
+#: build/gallery/index.js:2
 msgid "Only the images in this field."
 msgstr ""
 
@@ -981,11 +1009,7 @@ msgid "Columns"
 msgstr ""
 
 #: build/gallery/index.js:3
-msgid "Approximate. Phones show about two."
-msgstr ""
-
-#: build/gallery/index.js:3
-msgid "Phones show two at most."
+msgid "One column on phones"
 msgstr ""
 
 #: build/gallery/index.js:3
@@ -1049,7 +1073,23 @@ msgid "Full size"
 msgstr ""
 
 #: build/gallery/index.js:3
-msgid "Open images in a lightbox"
+msgid "Clicking an image"
+msgstr ""
+
+#: build/gallery/index.js:3
+msgid "Opens a lightbox"
+msgstr ""
+
+#: build/gallery/index.js:3
+msgid "Opens the work’s page"
+msgstr ""
+
+#: build/gallery/index.js:3
+msgid "Opens the image file"
+msgstr ""
+
+#: build/gallery/index.js:3
+msgid "Does nothing"
 msgstr ""
 
 #: build/gallery/index.js:3

@@ -545,6 +545,130 @@ class Test_Gallery_Block extends Galerio_TestCase {
 	}
 
 	/**
+	 * Clicking an image opens a lightbox or the file, or does nothing. Galleries
+	 * saved with the older `lightbox` switch are unchanged.
+	 */
+	public function test_click() {
+		$link = '<a class="wp-block-galerio-gallery__link" href="' . wp_get_attachment_image_url( $this->images[0], 'full' ) . '"';
+
+		foreach ( array( array(), array( 'click' => 'lightbox' ) ) as $attributes ) {
+			$html = $this->render( $attributes );
+			$this->assertStringContainsString( $link, $html );
+			$this->assertStringContainsString( 'has-lightbox', $html );
+		}
+
+		foreach ( array( array( 'lightbox' => false ), array( 'click' => 'file' ) ) as $attributes ) {
+			$html = $this->render( $attributes );
+			$this->assertStringContainsString( $link, $html );
+			$this->assertStringNotContainsString( 'lightbox', $html );
+		}
+
+		$html = $this->render( array( 'click' => 'none' ) );
+		$this->assertStringNotContainsString( '<a ', $html );
+		$this->assertStringNotContainsString( 'lightbox', $html );
+		$this->assertSame( 3, substr_count( $html, '<span class="wp-block-galerio-gallery__link"><img ' ) );
+	}
+
+	/**
+	 * Images open the work whose definitive or featured image they are. The
+	 * collection's own works come first, and other images aren't links.
+	 */
+	public function test_click_opens_work() {
+		$work  = function ( $title, $status = 'publish' ) {
+			return self::factory()->post->create(
+				array(
+					'post_type'   => 'galerio_work',
+					'post_status' => $status,
+					'post_title'  => $title,
+				)
+			);
+		};
+		$other = $work( 'Other' );
+		$own   = $work( 'Own & only' );
+		$draft = $work( 'Draft', 'draft' );
+		$field = galerio_fields()->get( 'work.definitive_image' );
+
+		set_post_thumbnail( $other, $this->images[0] );
+		galerio_fields()->save( $field, $other, $this->images[1] );
+		set_post_thumbnail( $own, $this->images[0] );
+		set_post_thumbnail( $draft, $this->images[2] );
+		galerio_fields()->save( galerio_fields()->get( 'collection.works' ), $this->collection, array( $own ) );
+
+		$this->assertEquals(
+			array(
+				$this->images[0] => $own,
+				$this->images[1] => $other,
+			),
+			Gallery_Block::works_shown( $this->images, $this->collection )
+		);
+
+		// A work's own gallery doesn't link to the work.
+		$this->assertArrayNotHasKey( $this->images[1], Gallery_Block::works_shown( $this->images, $other ) );
+
+		$html = $this->render( array( 'click' => 'work' ) );
+		$this->assertStringContainsString( 'href="' . esc_url( get_permalink( $own ) ) . '" aria-label="Own &amp; only"', $html );
+		$this->assertSame( 2, substr_count( $html, '<a ' ) );
+		$this->assertSame( 1, substr_count( $html, '<span class="wp-block-galerio-gallery__link">' ) );
+		$this->assertStringNotContainsString( 'lightbox', $html );
+	}
+
+	/**
+	 * Links to images without alt text are named by the caption or number.
+	 */
+	public function test_link_names() {
+		update_post_meta( $this->images[0], '_wp_attachment_image_alt', 'Boats on a beach' );
+		wp_update_post(
+			array(
+				'ID'           => $this->images[2],
+				'post_excerpt' => '',
+			)
+		);
+
+		$html = $this->render( array( 'caption' => 'none' ) );
+
+		$this->assertStringNotContainsString( 'aria-label="Shore', $html );
+		$this->assertStringContainsString( 'aria-label="Harbour at dawn"', $html );
+		$this->assertStringContainsString( 'aria-label="Image 3"', $html );
+	}
+
+	/**
+	 * Phones show two columns, or one if chosen.
+	 */
+	public function test_single_column_on_phones() {
+		$this->assertStringNotContainsString( 'columns-small', $this->render() );
+
+		$html = $this->render( array( 'singleOnPhones' => true ) );
+		$this->assertStringContainsString( '--galerio-gallery-columns-small:1"', str_replace( ';--galerio-gallery-ratio:1"', '"', $html ) );
+		$this->assertStringContainsString( '(max-width: 781px) 100vw, 34vw', $html );
+
+		foreach ( array( 'linear', 'slideshow', 'filmstrip' ) as $layout ) {
+			$html = $this->render(
+				array(
+					'layout'         => $layout,
+					'singleOnPhones' => true,
+				)
+			);
+			$this->assertStringNotContainsString( 'columns-small', $html );
+		}
+
+		$html = $this->render(
+			array(
+				'layout'         => 'tiles',
+				'singleOnPhones' => true,
+			)
+		);
+		$this->assertSame( 3, substr_count( $html, '--galerio-tile-share-small:1.00000;--galerio-tile-count-small:1' ) );
+
+		$html = $this->render(
+			array(
+				'layout'         => 'mosaic',
+				'singleOnPhones' => true,
+			)
+		);
+		$this->assertSame( 3, substr_count( $html, '--galerio-tile-columns-small:1;--galerio-tile-rows-small:1"' ) );
+	}
+
+	/**
 	 * Nothing is rendered without images.
 	 */
 	public function test_empty() {

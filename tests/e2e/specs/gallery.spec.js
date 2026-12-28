@@ -422,4 +422,79 @@ test.describe( 'Gallery block', () => {
 			)
 		).toBe( true );
 	} );
+
+	test( 'chooses what clicking an image does', async ( {
+		admin,
+		editor,
+		page: browser,
+	} ) => {
+		await admin.editPost( page.id );
+		const block = editor.canvas.locator( '[data-type="galerio/gallery"]' );
+		const links = block.locator( 'a.wp-block-galerio-gallery__link' );
+		await expect( links ).toHaveCount( 3 );
+		await editor.selectBlocks( block );
+		await editor.openDocumentSettingsSidebar();
+
+		const click = browser.getByRole( 'combobox', {
+			name: 'Clicking an image',
+		} );
+		await expect( click ).toHaveValue( 'lightbox' );
+		await expect( click.locator( 'option' ) ).toHaveText( [
+			'Opens a lightbox',
+			'Opens the work’s page',
+			'Opens the image file',
+			'Does nothing',
+		] );
+
+		await click.selectOption( 'none' );
+		await expect( links ).toHaveCount( 0 );
+		await expect( block.locator( 'img' ) ).toHaveCount( 3 );
+	} );
+
+	test( 'opens a work from its image, also in a slideshow', async ( {
+		page: browser,
+		requestUtils,
+	} ) => {
+		const [ work ] = await requestUtils.rest( {
+			path: '/wp/v2/galerio_work',
+			params: { slug: 'low-tide-rhossili' },
+		} );
+		const { link } = await publish( requestUtils, 3, {
+			ids: [ work.galerio_fields.definitive_image ],
+			layout: 'slideshow',
+			click: 'work',
+		} );
+		await browser.goto( link );
+		await browser
+			.locator( '.wp-block-galerio-gallery' )
+			.getByRole( 'link', { name: 'Low Tide, Rhossili' } )
+			.click();
+		await expect( browser ).toHaveURL( work.link );
+	} );
+
+	test( 'shows one column on phones if chosen', async ( {
+		page: browser,
+		requestUtils,
+	} ) => {
+		await browser.setViewportSize( { width: 390, height: 800 } );
+
+		for ( const layout of [ 'grid', 'masonry', 'tiles', 'mosaic' ] ) {
+			const { link } = await publish( requestUtils, 3, {
+				layout,
+				singleOnPhones: true,
+			} );
+			await browser.goto( link );
+
+			const gallery = browser.locator( '.wp-block-galerio-gallery' );
+			const { width } = await gallery.boundingBox();
+			const widths = await gallery
+				.locator( 'img' )
+				.evaluateAll( ( all ) =>
+					all.map( ( image ) => image.offsetWidth )
+				);
+			for ( const image of widths ) {
+				expect( Math.abs( image - width ), layout ).toBeLessThan( 2 );
+			}
+		}
+	} );
 } );

@@ -70,6 +70,15 @@
 			"type": "boolean",
 			"default": true
 		},
+		"click": {
+			"type": "string",
+			"enum": [ "", "lightbox", "work", "file", "none" ],
+			"default": ""
+		},
+		"singleOnPhones": {
+			"type": "boolean",
+			"default": false
+		},
 		"imageSize": {
 			"type": "string",
 			"default": "large"
