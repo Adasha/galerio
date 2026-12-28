@@ -3,7 +3,7 @@
  * Plugin Name:       Galerio Blocks
  * Plugin URI:        https://galerio.net
  * Description:       Blocks for galleries, artists and publishers: a carousel, a gallery, exhibition dates and related items, for exhibitions, works and creators.
- * Version:           0.14.0-alpha.1
+ * Version:           0.14.1-alpha.1
  * Requires at least: 6.6
  * Requires PHP:      7.4
  * Author:            Adam Shailer
@@ -18,7 +18,7 @@
 
 defined( 'ABSPATH' ) || exit;
 
-define( 'GALERIO_BLOCKS_VERSION', '0.14.0-alpha.1' );
+define( 'GALERIO_BLOCKS_VERSION', '0.14.1-alpha.1' );
 define( 'GALERIO_BLOCKS_FILE', __FILE__ );
 define( 'GALERIO_BLOCKS_DIR', plugin_dir_path( __FILE__ ) );
 
@@ -44,6 +44,18 @@ add_action(
 		load_plugin_textdomain( 'galerio-blocks', false, dirname( plugin_basename( GALERIO_BLOCKS_FILE ) ) . '/languages' );
 	},
 	1
+);
+
+// Version in the address of each block's stylesheet, so that browsers and CDNs fetch it again after an update.
+add_filter(
+	'block_type_metadata',
+	function ( $metadata ) {
+		if ( isset( $metadata['file'] ) && 0 === strpos( $metadata['file'], wp_normalize_path( realpath( GALERIO_BLOCKS_DIR ) ) . '/' ) ) {
+			$metadata['version'] = GALERIO_BLOCKS_VERSION;
+		}
+
+		return $metadata;
+	}
 );
 
 Galerio\Blocks\Carousel_Block::init();
