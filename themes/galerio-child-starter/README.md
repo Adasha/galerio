@@ -29,6 +29,8 @@ Merged over Galerio's file, but each preset list replaces Galerio's whole list, 
 - **Colours:** `base`, `contrast`, `primary`, `secondary`, `custom-lower-contrast`, `custom-highlight`, `custom-hint`, `custom-lowlight`.
 - **Fonts:** `heading`, `body`. Put font files in `assets/fonts/` and add a `fontFace` list, as in Galerio's `theme.json`.
 
+The lightbox's colours are `settings.custom.lightbox.background` and `settings.custom.lightbox.text`, by default the `base` and `contrast` colours. Any CSS colour works, e.g. `rgba(0, 0, 0, 0.92)` and `#fff` for a dark lightbox.
+
 Template parts (`templateParts`) and custom templates (`customTemplates`) are added to Galerio's, or replace those of the same name. A part in the `galerio-card` area is a card design, offered in carousels.
 
 ### Patterns

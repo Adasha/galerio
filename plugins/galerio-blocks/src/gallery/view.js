@@ -1,13 +1,19 @@
 /**
  * Gallery block front end: a lightbox with captions, zoom, thumbnails,
- * navigation buttons, arrow keys and swipes. One dialog is shared by all galleries on the page.
+ * navigation buttons, arrow keys and swipes. One dialog is shared by all
+ * galleries on the page. Galleries with the same `set` are shown as one, with a
+ * work's main image (see class-work-image.php).
  *
  * Without this script, images link to the full-size file.
  */
 import { format, initBlocks, reducedMotion } from '../shared/page';
 import { markThumbnail } from '../shared/thumbnails';
+import { fade, morph, place } from './motion';
 
 const BLOCK = 'wp-block-galerio-gallery';
+
+// Links to the images of a gallery, and to a work's main image.
+const LINKS = `.${ BLOCK }__link, .galerio-lightbox-link`;
 
 // Session storage key, set while the visitor has hidden the thumbnails.
 const HIDDEN_KEY = 'galerio-lightbox-thumbnails-hidden';
@@ -130,10 +136,12 @@ function lightbox( labels ) {
 		toggle,
 		links: [],
 		index: 0,
+		opener: null,
+		motion: null,
 		labels,
 	};
 
-	close.addEventListener( 'click', () => element.close() );
+	close.addEventListener( 'click', closeLightbox );
 	prev.addEventListener( 'click', () => show( dialog.index - 1 ) );
 	next.addEventListener( 'click', () => show( dialog.index + 1 ) );
 	zoom.addEventListener( 'click', () => setZoom( ! isZoomed() ) );
@@ -148,11 +156,18 @@ function lightbox( labels ) {
 	// Close when the backdrop is clicked.
 	element.addEventListener( 'click', ( event ) => {
 		if ( event.target === element ) {
-			element.close();
+			closeLightbox();
 		}
+	} );
+	element.addEventListener( 'cancel', ( event ) => {
+		event.preventDefault();
+		closeLightbox();
 	} );
 
 	element.addEventListener( 'keydown', ( event ) => {
+		if ( isClosing() ) {
+			return;
+		}
 		if ( isZoomed() ) {
 			const [ x, y ] = PAN_KEYS[ event.key ] || [];
 			if ( x !== undefined ) {
@@ -198,20 +213,132 @@ function lightbox( labels ) {
 		{ passive: true }
 	);
 
-	// Return focus to the image that opened the lightbox.
+	// Return focus to the image last shown. Browsers can close a dialog without
+	// a cancelable event, so nothing here depends on closeLightbox().
 	element.addEventListener( 'close', () => {
-		document.documentElement.classList.remove( 'has-galerio-lightbox' );
+		if ( ! isClosing() ) {
+			revealLink();
+		}
+		dialog.motion?.stop();
+		dialog.motion = null;
+		element.classList.remove( 'is-closing' );
+		lockPage( false );
 		setZoom( false );
-
-		const link = dialog.links[ dialog.index ];
-		// Slides out of view can't be focused until slides.js moves to them.
-		link?.dispatchEvent(
-			new CustomEvent( 'galerio-lightbox-close', { bubbles: true } )
-		);
-		link?.focus();
+		currentLink().focus( { preventScroll: true } );
 	} );
 
 	return dialog;
+}
+
+/**
+ * Stop the page from scrolling, without moving it when its scrollbar goes.
+ *
+ * @param {boolean} locked Whether the lightbox is open.
+ */
+function lockPage( locked ) {
+	const root = document.documentElement;
+	const scrollbar = window.innerWidth - root.clientWidth;
+
+	root.style.paddingInlineEnd =
+		locked && scrollbar > 0 ? `${ scrollbar }px` : '';
+	root.classList.toggle( 'has-galerio-lightbox', locked );
+}
+
+/**
+ * The link of the image being shown. A set can have two links to an image, of
+ * which the one that was clicked is used.
+ *
+ * @return {HTMLAnchorElement} Link.
+ */
+function currentLink() {
+	const { links, index, opener } = dialog;
+	return opener.href === links[ index ].href ? opener : links[ index ];
+}
+
+/**
+ * Bring the current image's link into view. Slides are moved to by slides.js, and
+ * can't be focused before.
+ */
+function revealLink() {
+	const link = currentLink();
+	link.dispatchEvent(
+		new CustomEvent( 'galerio-lightbox-close', { bubbles: true } )
+	);
+
+	const { top, bottom } = link.getBoundingClientRect();
+	if ( bottom <= 0 || top >= window.innerHeight ) {
+		link.scrollIntoView( { block: 'center', behavior: 'instant' } );
+	}
+}
+
+function isClosing() {
+	return dialog.element.classList.contains( 'is-closing' );
+}
+
+/**
+ * Open the dialog. The image grows from its place on the page.
+ */
+function openLightbox() {
+	const { element } = dialog;
+
+	lockPage( true );
+	element.showModal();
+	markThumbnail( dialog.thumbs, dialog.index, true );
+
+	if ( reducedMotion() ) {
+		return;
+	}
+	const picture = currentLink().querySelector( 'img' );
+	const from = place( picture, dialog.image );
+	const motion = morph( dialog.image, from && picture, [ from, null ] );
+	motion.add( fade( element, dialog.image, true, ! from ) );
+	// Otherwise the last frame would override hover styles.
+	motion.finished.then( motion.stop );
+	dialog.motion = motion;
+}
+
+/**
+ * Close the dialog. The image returns to its place on the page, or fades if it
+ * has none.
+ */
+function closeLightbox() {
+	const { element, image, motion } = dialog;
+
+	if ( isClosing() ) {
+		return;
+	}
+	element.classList.add( 'is-closing' );
+	revealLink();
+
+	if ( reducedMotion() ) {
+		element.close();
+		return;
+	}
+
+	// Closed while still opening.
+	if ( motion?.reverse( image ) ) {
+		motion.finished.then( () => element.close() );
+		return;
+	}
+	motion?.stop();
+
+	const shown = image.getBoundingClientRect();
+	const zoomed = isZoomed();
+
+	// Slides take their new position in the next frame.
+	window.requestAnimationFrame( () => {
+		if ( ! element.open ) {
+			return;
+		}
+		setZoom( false );
+
+		const picture = currentLink().querySelector( 'img' );
+		const to = place( picture, image );
+		const from = zoomed ? place( shown, image ) : null;
+		dialog.motion = morph( image, to && picture, [ from, to ] );
+		dialog.motion.add( fade( element, image, false, ! to ) );
+		dialog.motion.finished.then( () => element.close() );
+	} );
 }
 
 /**
@@ -226,9 +353,10 @@ function source( link ) {
 	const thumbnail = link.querySelector( 'img' );
 	const width = Number( link.dataset.width ) || 0;
 	const height = Number( link.dataset.height ) || 0;
+	// A work's main image has no size attributes.
 	const shape =
-		thumbnail?.getAttribute( 'width' ) /
-		thumbnail?.getAttribute( 'height' );
+		( thumbnail?.getAttribute( 'width' ) || thumbnail?.naturalWidth ) /
+		( thumbnail?.getAttribute( 'height' ) || thumbnail?.naturalHeight );
 	const whole = Math.abs( ( shape * height ) / width - 1 ) < 0.02;
 
 	return {
@@ -331,6 +459,10 @@ function setZoom( zoomed, event ) {
 	const x = event ? ( event.clientX - box.left ) / box.width : 0.5;
 	const y = event ? ( event.clientY - box.top ) / box.height : 0.5;
 
+	if ( zoomed ) {
+		// The image may still be opening.
+		dialog.motion?.stop();
+	}
 	element.classList.toggle( 'is-zoomed', zoomed );
 	zoom.setAttribute( 'aria-pressed', String( zoomed ) );
 	fit();
@@ -464,8 +596,10 @@ function buildThumbnails( wanted ) {
 				const image = document.createElement( 'img' );
 				image.alt = '';
 				image.loading = 'lazy';
-				image.width = original.getAttribute( 'width' );
-				image.height = original.getAttribute( 'height' );
+				image.width =
+					original.getAttribute( 'width' ) || original.naturalWidth;
+				image.height =
+					original.getAttribute( 'height' ) || original.naturalHeight;
 				image.sizes = '6rem';
 				image.srcset = original.srcset;
 				image.src = original.src;
@@ -509,7 +643,10 @@ function show( index ) {
 		?.querySelector( `.${ BLOCK }__caption` );
 	// Slides have an inner element.
 	const caption =
-		figcaption?.querySelector( `.${ BLOCK }__caption-text` ) || figcaption;
+		(
+			figcaption?.querySelector( `.${ BLOCK }__caption-text` ) ||
+			figcaption
+		)?.innerHTML || link.dataset.caption;
 
 	// A new element, as the previous image would stay until the next one loads.
 	// Until then the thumbnail is shown.
@@ -537,7 +674,7 @@ function show( index ) {
 	dialog.image.replaceWith( image );
 	dialog.image = image;
 	setZoom( false );
-	dialog.caption.innerHTML = caption ? caption.innerHTML : '';
+	dialog.caption.innerHTML = caption || '';
 	dialog.caption.hidden = ! caption;
 	dialog.count.textContent =
 		total > 1 ? format( dialog.labels.count, dialog.index + 1, total ) : '';
@@ -546,17 +683,33 @@ function show( index ) {
 	markThumbnail( dialog.thumbs, dialog.index, reducedMotion() );
 }
 
-function init( gallery ) {
-	let labels;
+// Images shown together, by the name of their set.
+const sets = new Map();
+
+/**
+ * Add a gallery's images, or a work's main image, to their set.
+ *
+ * @param {HTMLElement} element Element with the lightbox's settings.
+ */
+function init( element ) {
+	let settings;
 	try {
-		labels = JSON.parse( gallery.dataset.galerioLightbox );
+		settings = JSON.parse( element.dataset.galerioLightbox );
 	} catch {
 		return;
 	}
 
-	const links = Array.from( gallery.querySelectorAll( `.${ BLOCK }__link` ) );
+	const name = settings.set || element;
+	const set = sets.get( name ) || { links: [], strip: true };
+	sets.set( name, set );
+	set.strip = set.strip && settings.strip;
 
-	links.forEach( ( link, index ) => {
+	element.querySelectorAll( LINKS ).forEach( ( link ) => {
+		let index = set.links.findIndex( ( { href } ) => href === link.href );
+		if ( index < 0 ) {
+			index = set.links.push( link ) - 1;
+		}
+
 		link.addEventListener( 'click', ( event ) => {
 			if (
 				event.metaKey ||
@@ -568,17 +721,16 @@ function init( gallery ) {
 			}
 			event.preventDefault();
 
-			const box = lightbox( labels );
-			if ( box.links !== links ) {
-				box.links = links;
-				buildThumbnails( labels.strip );
+			const box = lightbox( settings );
+			box.opener = link;
+			if ( box.links !== set.links ) {
+				box.links = set.links;
+				buildThumbnails( set.strip );
 			}
 			show( index );
-			document.documentElement.classList.add( 'has-galerio-lightbox' );
-			box.element.showModal();
-			markThumbnail( box.thumbs, box.index, true );
+			openLightbox();
 		} );
 	} );
 }
 
-initBlocks( `.${ BLOCK }[data-galerio-lightbox]`, init );
+initBlocks( '[data-galerio-lightbox]', init );

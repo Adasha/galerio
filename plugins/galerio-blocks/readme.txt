@@ -4,7 +4,7 @@ Tags: carousel, slider, gallery, exhibition, art
 Requires at least: 6.6
 Tested up to: 7.2
 Requires PHP: 7.4
-Stable tag: 0.18.0-alpha.1
+Stable tag: 0.19.0-alpha.1
 License: GPL-2.0-or-later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -45,7 +45,9 @@ Block spacing sets the space between images, and the corner radius applies to th
 
 A slideshow shows one image at a time, or up to six, and slides or fades. Images are shown whole unless a shape is chosen, up to a maximum height. Below them are dots, thumbnails (with one image at a time) or nothing. A filmstrip is a row of whole images of one height, each as wide as its own shape. Both have optional arrows and autoplay, which work as in the Carousel. Without JavaScript, the images scroll sideways.
 
-Clicking an image opens a lightbox with zoom, thumbnails, buttons, arrow keys and swiping, the page of the work whose definitive or featured image it is (with Galerio Core), or the image file, or does nothing. Without JavaScript, the lightbox's images link to the full-size file. Phones show two columns at most, or one if chosen.
+Clicking an image opens a lightbox with zoom, thumbnails, buttons, arrow keys and swiping, the page of the work whose definitive or featured image it is (with Galerio Core), or the image file, or does nothing. Without JavaScript, the lightbox's images link to the full-size file. On a work's own page, the lightbox holds its main image and all of its galleries' images, in page order. The main image is an Image block showing `work.definitive_image`.
+
+The lightbox's colours come from the theme: `settings.custom.lightbox.background` and `settings.custom.lightbox.text` in `theme.json`. Without them it is dark. Phones show two columns at most, or one if chosen.
 
 Customisation: the CSS custom properties listed in `src/gallery/style.scss`, the `galerio_gallery_images` filter, and for slideshows and filmstrips the JavaScript hooks `galerio.gallery.options`, `galerio.gallery.plugins` and `galerio.gallery.init`.
 
@@ -68,6 +70,12 @@ The inserter also finds it by the site's names for its content types.
 Galerio is in alpha. Breaking changes are possible.
 
 == Changelog ==
+
+= 0.19.0-alpha.1 =
+* Gallery lightbox: the theme sets its colours, in `theme.json`. With the Galerio theme (3.0.0-alpha.27) it has the site's background and text colours. Other themes keep the dark one.
+* Gallery lightbox: images grow from their place on the page, and return to it on closing. No animation for visitors who prefer reduced motion.
+* A work's main image opens in the same lightbox as the images of the galleries on its page.
+* Fixed: opening the lightbox could move the page sideways by the width of its scrollbar.
 
 = 0.18.0-alpha.1 =
 * Gallery lightbox: zoom, with a button or by clicking the image. Drag, scroll or use the arrow keys to move around it.

@@ -8,8 +8,8 @@ msgstr ""
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "MIME-Version: 1.0\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
-"POT-Creation-Date: 2026-12-28T18:25:55+00:00\n"
-"Project-Id-Version: Galerio Blocks 0.18.0-alpha.1\n"
+"POT-Creation-Date: 2026-12-28T19:00:06+00:00\n"
+"Project-Id-Version: Galerio Blocks 0.19.0-alpha.1\n"
 "Report-Msgid-Bugs-To: https://wordpress.org/support/plugin/galerio-blocks\n"
 "X-Domain: galerio-blocks\n"
 "X-Generator: WP-CLI 3.0.1\n"
@@ -86,7 +86,7 @@ msgid "Next slide"
 msgstr ""
 
 #: includes/class-carousel-block.php:756
-#: includes/class-gallery-block.php:618
+#: includes/class-gallery-block.php:630
 msgid "slide"
 msgstr ""
 
@@ -99,8 +99,8 @@ msgstr ""
 #. translators: 1: slide number, 2: number of slides.
 #. translators: 1: image number, 2: number of images.
 #: includes/class-carousel-block.php:760
-#: includes/class-gallery-block.php:437
-#: includes/class-gallery-block.php:621
+#: includes/class-gallery-block.php:454
+#: includes/class-gallery-block.php:633
 #, php-format
 msgid "%1$d of %2$d"
 msgstr ""
@@ -212,64 +212,64 @@ msgstr ""
 msgid "Images"
 msgstr ""
 
-#: includes/class-gallery-block.php:427
+#: includes/class-gallery-block.php:444
 msgid "Image viewer"
 msgstr ""
 
-#: includes/class-gallery-block.php:428
+#: includes/class-gallery-block.php:445
 msgid "Close"
 msgstr ""
 
-#: includes/class-gallery-block.php:429
-#: includes/class-gallery-block.php:469
+#: includes/class-gallery-block.php:446
+#: includes/class-gallery-block.php:481
 msgid "Previous image"
 msgstr ""
 
-#: includes/class-gallery-block.php:430
-#: includes/class-gallery-block.php:469
+#: includes/class-gallery-block.php:447
+#: includes/class-gallery-block.php:481
 msgid "Next image"
 msgstr ""
 
-#: includes/class-gallery-block.php:431
+#: includes/class-gallery-block.php:448
 msgid "Zoom"
 msgstr ""
 
-#: includes/class-gallery-block.php:432
+#: includes/class-gallery-block.php:449
 #: build/gallery/index.js:1
 msgid "Thumbnails"
 msgstr ""
 
-#: includes/class-gallery-block.php:433
-#: includes/class-gallery-block.php:476
-#: includes/class-gallery-block.php:518
+#: includes/class-gallery-block.php:450
+#: includes/class-gallery-block.php:488
+#: includes/class-gallery-block.php:530
 msgid "Choose an image"
 msgstr ""
 
 #. translators: %d: image number.
-#: includes/class-gallery-block.php:435
-#: includes/class-gallery-block.php:502
-#: includes/class-gallery-block.php:606
+#: includes/class-gallery-block.php:452
+#: includes/class-gallery-block.php:514
+#: includes/class-gallery-block.php:618
 #, php-format
 msgid "Go to image %d"
 msgstr ""
 
-#: includes/class-gallery-block.php:466
-#: includes/class-gallery-block.php:622
+#: includes/class-gallery-block.php:478
+#: includes/class-gallery-block.php:634
 msgid "Pause the slideshow"
 msgstr ""
 
 #. translators: %d: number of a group of images.
-#: includes/class-gallery-block.php:603
+#: includes/class-gallery-block.php:615
 #, php-format
 msgid "Go to group %d"
 msgstr ""
 
-#: includes/class-gallery-block.php:623
+#: includes/class-gallery-block.php:635
 msgid "Play the slideshow"
 msgstr ""
 
 #. translators: %d: image number.
-#: includes/class-gallery-block.php:956
+#: includes/class-gallery-block.php:968
 #, php-format
 msgid "Image %d"
 msgstr ""

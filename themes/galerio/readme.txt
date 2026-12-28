@@ -3,7 +3,7 @@ Contributors: adasha
 Requires at least: 6.6
 Tested up to: 7.2
 Requires PHP: 7.4
-Version: 3.0.0-alpha.26
+Version: 3.0.0-alpha.27
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -21,7 +21,7 @@ Presents creators, works, collections and articles, with a page for each, archiv
 * `--galerio-card-height` sets the Overlay card's least height in a list. In a carousel, the block's Height setting applies. `--galerio-collection-card-height` still works.
 * The designs are also patterns for Query Loops. In a child theme's own card pattern, add `"metadata":{"galerioCards":true}` to the Query Loop so that a list keeps its settings when it is chosen.
 * Three templates for each content type: the default, Blank, and another layout (Wall label, Portfolio, Works list or Feature). Each ends with a Further reading part for its type.
-* Images open in a lightbox, including those linked to their own file on works, collections, articles and profiles. Links to pages are kept. The `galerio_lightbox_post_types` filter changes the content types covered.
+* Images open in a lightbox, including those linked to their own file on works, collections, articles and profiles. Links to pages are kept. The `galerio_lightbox_post_types` filter changes the content types covered. Its colours are `settings.custom.lightbox` in `theme.json`.
 * Translatable. Wording follows the names set in Settings → Galerio content types.
 
 Documentation: https://github.com/Adasha/galerio/tree/main/docs
@@ -29,6 +29,9 @@ Documentation: https://github.com/Adasha/galerio/tree/main/docs
 == Changelog ==
 
 Templates and parts customised in the Site Editor do not receive template changes. Add them by hand, or reset the template.
+
+= 3.0.0-alpha.27 =
+* The lightbox's colours are settings in `theme.json`: `settings.custom.lightbox.background` and `text`. They apply to WordPress's lightbox for single images and, with Galerio Blocks 0.19.0-alpha.1, to galleries. The default is the site's background and text colours, so style variations are followed.
 
 = 3.0.0-alpha.26 =
 * Item pages end with Further reading: a carousel of linked articles, and one of related and latest items of the same type. They replace the lists of articles and related items. Each content type has a template part for it. Requires Galerio Blocks 0.14.0-alpha.1.

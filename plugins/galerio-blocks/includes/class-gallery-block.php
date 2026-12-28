@@ -423,7 +423,24 @@ final class Gallery_Block {
 
 		$wrapper = get_block_wrapper_attributes( $extra );
 
-		$labels = array(
+		return sprintf(
+			'<div %1$s%2$s>%3$s</div>',
+			$wrapper,
+			'lightbox' === $click ? self::lightbox_attribute( (bool) $attributes['lightboxThumbnails'], Work_Image::set_name( $post_id ) ) : '',
+			$slides ? self::slides( $items, $ids, $layout, $attributes ) : '<ul class="wp-block-galerio-gallery__items">' . $items . '</ul>'
+		);
+	}
+
+	/**
+	 * Translated labels and settings for the lightbox in view.js.
+	 *
+	 * @param bool   $strip Whether to show thumbnails.
+	 * @param string $set   Name shared by elements whose images are shown together,
+	 *                      or empty.
+	 * @return string Attribute with a leading space.
+	 */
+	public static function lightbox_attribute( $strip, $set ) {
+		$settings = array(
 			'dialog' => __( 'Image viewer', 'galerio-blocks' ),
 			'close'  => __( 'Close', 'galerio-blocks' ),
 			'prev'   => __( 'Previous image', 'galerio-blocks' ),
@@ -435,16 +452,11 @@ final class Gallery_Block {
 			'goTo'   => __( 'Go to image %d', 'galerio-blocks' ),
 			/* translators: 1: image number, 2: number of images. */
 			'count'  => __( '%1$d of %2$d', 'galerio-blocks' ),
-			// Not a label: whether to show thumbnails.
-			'strip'  => (bool) $attributes['lightboxThumbnails'],
+			'strip'  => $strip,
+			'set'    => $set,
 		);
 
-		return sprintf(
-			'<div %1$s%2$s>%3$s</div>',
-			$wrapper,
-			'lightbox' === $click ? ' data-galerio-lightbox="' . esc_attr( wp_json_encode( $labels ) ) . '"' : '',
-			$slides ? self::slides( $items, $ids, $layout, $attributes ) : '<ul class="wp-block-galerio-gallery__items">' . $items . '</ul>'
-		);
+		return ' data-galerio-lightbox="' . esc_attr( wp_json_encode( $settings ) ) . '"';
 	}
 
 	/**
@@ -944,7 +956,7 @@ final class Gallery_Block {
 	 * @param int $number Position in the gallery, from 1.
 	 * @return string Attribute with a leading space, or empty.
 	 */
-	private static function link_label( $id, $number ) {
+	public static function link_label( $id, $number ) {
 		if ( '' !== trim( (string) get_post_meta( $id, '_wp_attachment_image_alt', true ) ) ) {
 			return '';
 		}
@@ -966,7 +978,7 @@ final class Gallery_Block {
 	 * @param string $kind "none", "caption" or "title".
 	 * @return string HTML, or empty.
 	 */
-	private static function caption( $id, $kind ) {
+	public static function caption( $id, $kind ) {
 		if ( 'none' === $kind ) {
 			return '';
 		}
