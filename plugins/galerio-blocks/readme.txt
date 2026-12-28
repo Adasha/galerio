@@ -4,7 +4,7 @@ Tags: carousel, slider, gallery, exhibition, art
 Requires at least: 6.6
 Tested up to: 7.2
 Requires PHP: 7.4
-Stable tag: 0.15.0-alpha.1
+Stable tag: 0.16.0-alpha.1
 License: GPL-2.0-or-later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -45,7 +45,7 @@ Block spacing sets the space between images, and the corner radius applies to th
 
 A slideshow shows one image at a time, or up to six, and slides or fades. Images are shown whole unless a shape is chosen, up to a maximum height. Below them are dots, thumbnails (with one image at a time) or nothing. A filmstrip is a row of whole images of one height, each as wide as its own shape. Both have optional arrows and autoplay, which work as in the Carousel. Without JavaScript, the images scroll sideways.
 
-Images open in a lightbox with buttons, arrow keys and swiping. Without JavaScript, they link to the full-size file.
+Clicking an image opens a lightbox with buttons, arrow keys and swiping, the page of the work whose definitive or featured image it is (with Galerio Core), or the image file, or does nothing. Without JavaScript, the lightbox's images link to the full-size file. Phones show two columns at most, or one if chosen.
 
 Customisation: the CSS custom properties listed in `src/gallery/style.scss`, the `galerio_gallery_images` filter, and for slideshows and filmstrips the JavaScript hooks `galerio.gallery.options`, `galerio.gallery.plugins` and `galerio.gallery.init`.
 
@@ -68,6 +68,11 @@ The inserter also finds it by the site's names for its content types.
 Galerio is in alpha. Breaking changes are possible.
 
 == Changelog ==
+
+= 0.16.0-alpha.1 =
+* Gallery: "Clicking an image" replaces the lightbox switch. Images can open a lightbox, their work's page or the image file, or do nothing. Existing galleries are unchanged.
+* Gallery: "One column on phones", for all layouts with columns.
+* Fixed: links to images without alt text had no name for screen readers. They use the caption or the image's number.
 
 = 0.15.0-alpha.1 =
 * Gallery: two new layouts. Slideshow shows one or several images at a time, sliding or fading, with dots or thumbnails. Filmstrip is a row of whole images of one height that moves sideways. Both have optional arrows and autoplay.

@@ -26,6 +26,17 @@ final class Gallery_Layouts {
 	 *                 without gaps) and `count` (images in the row).
 	 */
 	public static function tiles( $ratios, $columns ) {
+		if ( 1 === $columns ) {
+			return array_fill(
+				0,
+				count( $ratios ),
+				array(
+					'share' => 1,
+					'count' => 1,
+				)
+			);
+		}
+
 		$count = count( $ratios );
 		$total = array_sum( $ratios );
 		$rows  = max( 1, (int) round( $count / $columns ) );
@@ -66,10 +77,14 @@ final class Gallery_Layouts {
 	 * is on alternate sides. The last images are widened to fill their rows.
 	 *
 	 * @param int $count   Number of images.
-	 * @param int $columns Columns, at least 2.
+	 * @param int $columns Columns.
 	 * @return array[] For each image, the `columns` and `rows` it spans.
 	 */
 	public static function mosaic( $count, $columns ) {
+		if ( 1 === $columns ) {
+			return array_fill( 0, $count, self::tile( 1, 1 ) );
+		}
+
 		$side  = $columns - 2;
 		$size  = $side ? 1 + 2 * $side : 3;
 		$tiles = array();

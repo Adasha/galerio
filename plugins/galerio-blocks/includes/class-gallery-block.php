@@ -16,8 +16,9 @@ defined( 'ABSPATH' ) || exit;
  *
  * Images come from an image-list field of the current item, read through Galerio
  * Core, or from a selection in the block. Layouts are grid, masonry, tiles,
- * mosaic, linear, slideshow and filmstrip, with captions and a lightbox. Images
- * link to the full-size file and slides scroll, so JavaScript is optional.
+ * mosaic, linear, slideshow and filmstrip, with captions and a lightbox. For the
+ * lightbox, images link to the full-size file, and slides scroll, so JavaScript is
+ * optional.
  */
 final class Gallery_Block {
 
@@ -143,6 +144,10 @@ final class Gallery_Block {
 					'works'         => '{Works}',
 					/* translators: Keep {work} as it is: it becomes this site's name for a work. */
 					'worksHelp'     => __( 'The definitive or featured image of each {work}.', 'galerio-blocks' ),
+					/* translators: Keep {work} as it is: it becomes this site's name for a work. */
+					'click'         => __( 'Opens the {work}’s page', 'galerio-blocks' ),
+					/* translators: Keep {works} as it is: it becomes this site's name for works. */
+					'clickHelp'     => __( 'For definitive and featured images of {works}. Other images do nothing.', 'galerio-blocks' ),
 					/* translators: Keep {Collections}, {profiles} and {works} as they are: they become this site's names for collections, profiles and works. */
 					'anyItemHelp'   => __( 'The images of the item being shown. {Collections} and {profiles} include their {works}.', 'galerio-blocks' ),
 				)
@@ -190,20 +195,92 @@ final class Gallery_Block {
 	 * @return int[] Empty for other content types.
 	 */
 	private static function work_images( $post_id ) {
-		$post_type = get_post_type( $post_id );
-
-		if ( ! isset( self::WORKS[ $post_type ] ) || ! function_exists( 'galerio_get_related' ) ) {
-			return array();
-		}
-
 		$ids = array();
 
-		foreach ( galerio_get_related( self::WORKS[ $post_type ], $post_id ) as $work ) {
+		foreach ( self::works( $post_id ) as $work ) {
 			$image = (int) galerio_get_field( 'work.definitive_image', $work );
 			$ids[] = $image && wp_attachment_is_image( $image ) ? $image : (int) get_post_thumbnail_id( $work );
 		}
 
 		return $ids;
+	}
+
+	/**
+	 * Works of a collection or profile.
+	 *
+	 * @param int $post_id Current item.
+	 * @return \WP_Post[] Empty for other content types.
+	 */
+	private static function works( $post_id ) {
+		$post_type = get_post_type( $post_id );
+
+		return isset( self::WORKS[ $post_type ] ) && function_exists( 'galerio_get_related' ) ? galerio_get_related( self::WORKS[ $post_type ], $post_id ) : array();
+	}
+
+	/**
+	 * The work that each image shows, as its definitive or featured image. Works of
+	 * the current item take precedence over others with the same image.
+	 *
+	 * @param int[] $ids     Attachment IDs.
+	 * @param int   $post_id Current item, which is left out.
+	 * @return int[] Work IDs, keyed by attachment ID.
+	 */
+	public static function works_shown( $ids, $post_id ) {
+		if ( ! $ids || ! function_exists( 'galerio_fields' ) ) {
+			return array();
+		}
+
+		$definitive = galerio_fields()->get( 'work.definitive_image' );
+		$clauses    = array( 'relation' => 'OR' );
+
+		foreach ( array( $definitive->source, '_thumbnail_id' ) as $key ) {
+			$clauses[] = array(
+				'key'     => $key,
+				'value'   => $ids,
+				'compare' => 'IN',
+			);
+		}
+
+		$others = get_posts(
+			array(
+				'post_type'        => 'galerio_work',
+				'post_status'      => 'publish',
+				'posts_per_page'   => 2 * count( $ids ),
+				'no_found_rows'    => true,
+				'suppress_filters' => false,
+				'meta_query'       => $clauses, // phpcs:ignore WordPress.DB.SlowDBQuery.slow_db_query_meta_query -- Only for galleries that link to works.
+			)
+		);
+		$shown  = array();
+
+		foreach ( array_merge( self::works( $post_id ), $others ) as $work ) {
+			if ( $post_id === $work->ID ) {
+				continue;
+			}
+
+			foreach ( array( (int) galerio_get_field( 'work.definitive_image', $work ), (int) get_post_thumbnail_id( $work ) ) as $image ) {
+				$shown += array( $image => $work->ID );
+			}
+		}
+
+		return array_intersect_key( $shown, array_flip( $ids ) );
+	}
+
+	/**
+	 * What clicking an image does.
+	 *
+	 * Galleries saved before the setting existed have a `lightbox` switch, which
+	 * left links to the files when off.
+	 *
+	 * @param array $attributes Block attributes.
+	 * @return string "lightbox", "work", "file" or "none".
+	 */
+	private static function click( $attributes ) {
+		if ( in_array( $attributes['click'], array( 'lightbox', 'work', 'file', 'none' ), true ) ) {
+			return $attributes['click'];
+		}
+
+		return $attributes['lightbox'] ? 'lightbox' : 'file';
 	}
 
 	/**
@@ -281,8 +358,14 @@ final class Gallery_Block {
 		$gap     = self::gap( $attributes, 'galerio/gallery' );
 		$gap     = $slides ? preg_replace( '/^([\d.]+)%$/', '$1cqi', $gap ) : $gap;
 		$radius  = self::radius( $attributes );
+		$click   = self::click( $attributes );
+		$small   = $attributes['singleOnPhones'] ? 1 : min( 2, $columns );
 		$classes = array( 'is-layout-' . $layout );
 		$style   = '--galerio-gallery-columns:' . $columns . ';';
+
+		if ( $small < min( 2, $columns ) ) {
+			$style .= '--galerio-gallery-columns-small:1;';
+		}
 
 		if ( 'auto' !== $ratio ) {
 			$classes[] = 'is-cropped';
@@ -299,13 +382,19 @@ final class Gallery_Block {
 			$style    .= '--galerio-gallery-radius:' . $radius . ';';
 		}
 
-		if ( $attributes['lightbox'] ) {
+		if ( 'lightbox' === $click ) {
 			$classes[] = 'has-lightbox';
 		}
 
-		$places = $slides ? self::arrange_slides( $ids, $layout, $attributes ) : self::arrange( $ids, $layout, $columns );
+		$places = $slides ? self::arrange_slides( $ids, $layout, $attributes ) : self::arrange( $ids, $layout, $columns, $small );
+		$works  = 'work' === $click ? self::works_shown( $ids, $post_id ) : array();
+		$number = 0;
 		$items  = '';
 		foreach ( $places as $id => $place ) {
+			$place += array(
+				'number' => ++$number,
+				'work'   => isset( $works[ $id ] ) ? $works[ $id ] : 0,
+			);
 			$items .= self::item( $id, $place, $attributes, $slides ? 'div' : 'li' );
 		}
 
@@ -346,7 +435,7 @@ final class Gallery_Block {
 		return sprintf(
 			'<div %1$s%2$s>%3$s</div>',
 			$wrapper,
-			$attributes['lightbox'] ? ' data-galerio-lightbox="' . esc_attr( wp_json_encode( $labels ) ) . '"' : '',
+			'lightbox' === $click ? ' data-galerio-lightbox="' . esc_attr( wp_json_encode( $labels ) ) . '"' : '',
 			$slides ? self::slides( $items, $ids, $layout, $attributes ) : '<ul class="wp-block-galerio-gallery__items">' . $items . '</ul>'
 		);
 	}
@@ -516,7 +605,7 @@ final class Gallery_Block {
 			'loop'       => (bool) $attributes['loop'],
 			'autoplay'   => (bool) $attributes['autoplay'],
 			'interval'   => max( 2000, min( 30000, (int) $attributes['interval'] ) ),
-			// Images are links, so they can't be told apart from the rest.
+			// The images themselves are often links.
 			'hoverPause' => 'anywhere',
 			'labels'     => array(
 				'role'  => __( 'slide', 'galerio-blocks' ),
@@ -576,21 +665,22 @@ final class Gallery_Block {
 
 	/**
 	 * Each image's place in the layout. Tiles and mosaics have a second
-	 * arrangement for phones, with two columns.
+	 * arrangement for phones.
 	 *
 	 * @param int[]  $ids     Attachment IDs.
 	 * @param string $layout  Layout.
 	 * @param int    $columns Columns.
+	 * @param int    $phone   Columns on phones: 1 or 2.
 	 * @return array[] Keyed by attachment ID: `style` (inline CSS) and `sizes` (the
 	 *                 image's `sizes` attribute).
 	 */
-	private static function arrange( $ids, $layout, $columns ) {
+	private static function arrange( $ids, $layout, $columns, $phone ) {
 		$places = array();
 
 		if ( 'tiles' === $layout ) {
 			$ratios = array_map( array( __CLASS__, 'image_ratio' ), $ids );
 			$wide   = Gallery_Layouts::tiles( $ratios, $columns );
-			$small  = Gallery_Layouts::tiles( $ratios, 2 );
+			$small  = Gallery_Layouts::tiles( $ratios, $phone );
 
 			foreach ( $ids as $i => $id ) {
 				$places[ $id ] = array(
@@ -611,7 +701,7 @@ final class Gallery_Block {
 
 		if ( 'mosaic' === $layout ) {
 			$wide  = Gallery_Layouts::mosaic( count( $ids ), $columns );
-			$small = Gallery_Layouts::mosaic( count( $ids ), 2 );
+			$small = Gallery_Layouts::mosaic( count( $ids ), $phone );
 
 			foreach ( $ids as $i => $id ) {
 				$places[ $id ] = array(
@@ -622,7 +712,7 @@ final class Gallery_Block {
 						$small[ $i ]['columns'],
 						$small[ $i ]['rows']
 					),
-					'sizes' => self::sizes( $wide[ $i ]['columns'] / $columns, $small[ $i ]['columns'] / 2 ),
+					'sizes' => self::sizes( $wide[ $i ]['columns'] / $columns, $small[ $i ]['columns'] / $phone ),
 				);
 			}
 
@@ -633,7 +723,7 @@ final class Gallery_Block {
 			$ids,
 			array(
 				'style' => '',
-				'sizes' => 1 === $columns ? '100vw' : self::sizes( 1 / $columns, 0.5 ),
+				'sizes' => 1 === $columns ? '100vw' : self::sizes( 1 / $columns, 1 / $phone ),
 			)
 		);
 	}
@@ -764,7 +854,8 @@ final class Gallery_Block {
 	 * Render an image.
 	 *
 	 * @param int    $id         Attachment ID.
-	 * @param array  $place      Place in the layout, from arrange() or arrange_slides().
+	 * @param array  $place      Place in the layout, from arrange() or arrange_slides(),
+	 *                           with the image's `number` and `work`.
 	 * @param array  $attributes Block attributes.
 	 * @param string $tag        Element name: "li" or "div".
 	 * @return string
@@ -786,18 +877,8 @@ final class Gallery_Block {
 			return '';
 		}
 
-		$full    = wp_get_attachment_image_src( $id, 'full' );
+		$image   = self::link( $image, $id, $place, self::click( $attributes ) );
 		$caption = self::caption( $id, $attributes['caption'] );
-
-		if ( $full ) {
-			$image = sprintf(
-				'<a class="wp-block-galerio-gallery__link" href="%1$s" data-width="%2$d" data-height="%3$d">%4$s</a>',
-				esc_url( $full[0] ),
-				(int) $full[1],
-				(int) $full[2],
-				$image
-			);
-		}
 
 		return sprintf(
 			'<%4$s class="wp-block-galerio-gallery__item"%3$s><figure class="wp-block-galerio-gallery__figure">%1$s%2$s</figure></%4$s>',
@@ -806,6 +887,64 @@ final class Gallery_Block {
 			$place['style'] ? ' style="' . esc_attr( $place['style'] ) . '"' : '',
 			$tag
 		);
+	}
+
+	/**
+	 * Wrap an image in its link, or in a plain element, which layouts need too.
+	 *
+	 * @param string $image Rendered image.
+	 * @param int    $id    Attachment ID.
+	 * @param array  $place The image's `number` and `work`.
+	 * @param string $click From click().
+	 * @return string
+	 */
+	private static function link( $image, $id, $place, $click ) {
+		if ( 'work' === $click && $place['work'] ) {
+			return sprintf(
+				'<a class="wp-block-galerio-gallery__link" href="%1$s" aria-label="%2$s">%3$s</a>',
+				esc_url( get_permalink( $place['work'] ) ),
+				esc_attr( wp_strip_all_tags( get_the_title( $place['work'] ) ) ),
+				$image
+			);
+		}
+
+		$full = in_array( $click, array( 'lightbox', 'file' ), true ) ? wp_get_attachment_image_src( $id, 'full' ) : false;
+
+		if ( ! $full ) {
+			return '<span class="wp-block-galerio-gallery__link">' . $image . '</span>';
+		}
+
+		return sprintf(
+			'<a class="wp-block-galerio-gallery__link" href="%1$s" data-width="%2$d" data-height="%3$d"%4$s>%5$s</a>',
+			esc_url( $full[0] ),
+			(int) $full[1],
+			(int) $full[2],
+			self::link_label( $id, $place['number'] ),
+			$image
+		);
+	}
+
+	/**
+	 * Accessible name of a link to an image without alt text, which would otherwise
+	 * have none: the caption, or the image's number.
+	 *
+	 * @param int $id     Attachment ID.
+	 * @param int $number Position in the gallery, from 1.
+	 * @return string Attribute with a leading space, or empty.
+	 */
+	private static function link_label( $id, $number ) {
+		if ( '' !== trim( (string) get_post_meta( $id, '_wp_attachment_image_alt', true ) ) ) {
+			return '';
+		}
+
+		$label = wp_trim_words( wp_get_attachment_caption( $id ), 15 );
+
+		if ( '' === $label ) {
+			/* translators: %d: image number. */
+			$label = sprintf( __( 'Image %d', 'galerio-blocks' ), $number );
+		}
+
+		return ' aria-label="' . esc_attr( $label ) . '"';
 	}
 
 	/**

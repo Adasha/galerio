@@ -377,11 +377,11 @@ $contrast: var(--wp--preset--color--contrast, #111);
 
 @media (max-width: 781px) {
 	#{$block}.is-layout-grid #{$block}__items {
-		grid-template-columns: repeat(min(2, var(--galerio-gallery-columns, 3)), minmax(0, 1fr));
+		grid-template-columns: repeat(min(var(--galerio-gallery-columns-small, 2), var(--galerio-gallery-columns, 3)), minmax(0, 1fr));
 	}
 
 	#{$block}.is-layout-masonry #{$block}__items {
-		column-count: min(2, var(--galerio-gallery-columns, 3));
+		column-count: min(var(--galerio-gallery-columns-small, 2), var(--galerio-gallery-columns, 3));
 	}
 
 	#{$block}.is-layout-tiles #{$block}__item {
@@ -390,7 +390,7 @@ $contrast: var(--wp--preset--color--contrast, #111);
 	}
 
 	#{$block}.is-layout-mosaic #{$block}__items {
-		grid-template-columns: repeat(2, minmax(0, 1fr));
+		grid-template-columns: repeat(var(--galerio-gallery-columns-small, 2), minmax(0, 1fr));
 	}
 
 	#{$block}.is-layout-mosaic #{$block}__item {
