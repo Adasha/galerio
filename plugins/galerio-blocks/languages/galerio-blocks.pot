@@ -8,8 +8,8 @@ msgstr ""
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "MIME-Version: 1.0\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
-"POT-Creation-Date: 2026-12-28T19:00:06+00:00\n"
-"Project-Id-Version: Galerio Blocks 0.19.0-alpha.1\n"
+"POT-Creation-Date: 2026-12-28T21:22:03+00:00\n"
+"Project-Id-Version: Galerio Blocks 0.20.0-alpha.1\n"
 "Report-Msgid-Bugs-To: https://wordpress.org/support/plugin/galerio-blocks\n"
 "X-Domain: galerio-blocks\n"
 "X-Generator: WP-CLI 3.0.1\n"
@@ -582,6 +582,16 @@ msgstr ""
 
 #: build/carousel/index.js:4
 msgid "The one whose page the carousel is on."
+msgstr ""
+
+#: build/carousel/index.js:4
+#: build/gallery/index.js:1
+msgid "The preview could not be loaded."
+msgstr ""
+
+#: build/carousel/index.js:4
+#: build/gallery/index.js:1
+msgid "Try again"
 msgstr ""
 
 #: build/carousel/index.js:4

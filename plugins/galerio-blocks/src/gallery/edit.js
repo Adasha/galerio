@@ -11,7 +11,6 @@ import {
 	useBlockProps,
 } from '@wordpress/block-editor';
 import {
-	Disabled,
 	PanelBody,
 	RangeControl,
 	SelectControl,
@@ -19,10 +18,10 @@ import {
 	ToggleControl,
 	ToolbarButton,
 } from '@wordpress/components';
-import ServerSideRender from '@wordpress/server-side-render';
 
 import LayoutControl from './layout-control';
 import SlidesPanel from './slides-panel';
+import Preview from '../shared/preview';
 
 const FIELDS = window.galerioGallery?.fields || [];
 const LABELS = window.galerioGallery?.labels || {};
@@ -513,17 +512,12 @@ export default function Edit( { attributes, setAttributes, context } ) {
 						onSelect={ onSelect }
 					/>
 				) : (
-					<Disabled>
-						<ServerSideRender
-							block="galerio/gallery"
-							attributes={ previewAttributes( attributes ) }
-							urlQueryArgs={
-								context.postId
-									? { post_id: context.postId }
-									: {}
-							}
-						/>
-					</Disabled>
+					<Preview
+						block="galerio/gallery"
+						label={ __( 'Galerio Gallery', 'galerio-blocks' ) }
+						attributes={ previewAttributes( attributes ) }
+						postId={ context.postId }
+					/>
 				) }
 			</div>
 		</>

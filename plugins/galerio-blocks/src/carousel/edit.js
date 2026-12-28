@@ -10,7 +10,6 @@ import {
 	useBlockProps,
 } from '@wordpress/block-editor';
 import {
-	Disabled,
 	PanelBody,
 	RangeControl,
 	SelectControl,
@@ -18,12 +17,12 @@ import {
 	ToggleControl,
 } from '@wordpress/components';
 import { useSelect } from '@wordpress/data';
-import ServerSideRender from '@wordpress/server-side-render';
 
 import { getContent } from './content';
 import { useDesigns } from './designs';
 import ItemsPanel from './items-panel';
 import metadata from './block.json';
+import Preview from '../shared/preview';
 
 /**
  * Height of built-in slides, unless set. Cards set their own.
@@ -497,17 +496,12 @@ export default function Edit( {
 					</p>
 				) }
 				{ ! fromLoop && ! isEmpty && (
-					<Disabled>
-						<ServerSideRender
-							block="galerio/carousel"
-							attributes={ previewAttributes( attributes ) }
-							urlQueryArgs={
-								context.postId
-									? { post_id: context.postId }
-									: {}
-							}
-						/>
-					</Disabled>
+					<Preview
+						block="galerio/carousel"
+						label={ __( 'Galerio Carousel', 'galerio-blocks' ) }
+						attributes={ previewAttributes( attributes ) }
+						postId={ context.postId }
+					/>
 				) }
 			</div>
 		</>

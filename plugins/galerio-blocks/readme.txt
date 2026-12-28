@@ -4,7 +4,7 @@ Tags: carousel, slider, gallery, exhibition, art
 Requires at least: 6.6
 Tested up to: 7.2
 Requires PHP: 7.4
-Stable tag: 0.19.0-alpha.1
+Stable tag: 0.20.0-alpha.1
 License: GPL-2.0-or-later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -70,6 +70,9 @@ The inserter also finds it by the site's names for its content types.
 Galerio is in alpha. Breaking changes are possible.
 
 == Changelog ==
+
+= 0.20.0-alpha.1 =
+* The gallery and carousel previews in the editor load again by themselves if the server doesn't answer properly. After three failures they show the error with a Try again button.
 
 = 0.19.0-alpha.1 =
 * Gallery lightbox: the theme sets its colours, in `theme.json`. With the Galerio theme (3.0.0-alpha.27) it has the site's background and text colours. Other themes keep the dark one.
