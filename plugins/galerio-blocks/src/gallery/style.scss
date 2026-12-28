@@ -3,12 +3,22 @@
  *
  * Custom properties for theming:
  *
- * --galerio-gallery-gap           Space between images; blocks can override.
- * --galerio-lightbox-background   Lightbox background.
- * --galerio-lightbox-color        Lightbox text and buttons.
+ * --galerio-gallery-gap                 Space between images; blocks can
+ *                                       override.
+ * --galerio-gallery-height              Height of a filmstrip, or maximum of a
+ *                                       slideshow (block setting).
+ * --galerio-gallery-control-background  Arrows, dots and pause button.
+ * --galerio-gallery-control-color       Control icons.
+ * --galerio-lightbox-background         Lightbox background.
+ * --galerio-lightbox-color              Lightbox text and buttons.
  */
 
+@use "../shared/slider";
+
 $block: ".wp-block-galerio-gallery";
+$slides: "#{$block}:is(.is-layout-slideshow, .is-layout-filmstrip)";
+$base: var(--wp--preset--color--base, #fff);
+$contrast: var(--wp--preset--color--contrast, #111);
 
 #{$block} {
 	--galerio-gallery-gap: var(--wp--preset--spacing--30, 1rem);
@@ -146,6 +156,223 @@ $block: ".wp-block-galerio-gallery";
 
 #{$block}.is-layout-linear.has-gap #{$block}__items {
 	gap: var(--galerio-gallery-gap);
+}
+
+/*
+ * Slideshow and filmstrip: a row that scrolls sideways, which Embla takes over
+ * once slides.js is ready. The gap is before each image, and the first one's is
+ * outside the viewport.
+ *
+ * --frame is the height of the images, without captions. `cqi` units are
+ * relative to the block's width.
+ */
+#{$slides} {
+	container-type: inline-size;
+	// Size containment ignores the images, so a flex row would collapse the block.
+	flex-grow: 1;
+	min-width: min(100%, 20rem);
+
+	#{$block}__stage {
+		position: relative;
+	}
+
+	#{$block}__viewport {
+		overflow-x: auto;
+		overscroll-behavior-x: contain;
+		scroll-snap-type: x mandatory;
+	}
+
+	&.is-ready #{$block}__viewport {
+		overflow: hidden;
+		scroll-snap-type: none;
+	}
+
+	#{$block}__items {
+		display: flex;
+		align-items: flex-start;
+		// Constrained layouts centre their children with !important.
+		margin-inline-start: calc(-1 * var(--galerio-gallery-gap)) !important;
+		touch-action: pan-y pinch-zoom;
+	}
+
+	#{$block}__item {
+		box-sizing: border-box;
+		min-width: 0;
+		padding-inline-start: var(--galerio-gallery-gap);
+		scroll-margin-inline-start: calc(-1 * var(--galerio-gallery-gap));
+		scroll-snap-align: start;
+	}
+
+	#{$block}__link {
+		display: flex;
+		align-items: center;
+		justify-content: center;
+		height: var(--frame);
+
+		// The viewport cuts off outlines outside the image.
+		&:focus-visible {
+			outline-offset: -2px;
+		}
+	}
+
+	#{$block}__image {
+		width: min(100%, var(--frame) * var(--galerio-tile-ratio, 1));
+		aspect-ratio: var(--galerio-tile-ratio, 1);
+		object-fit: cover;
+	}
+
+	#{$block}__nav {
+		position: absolute;
+		z-index: 1;
+		inset-inline: 0;
+		top: 0;
+		display: flex;
+		align-items: center;
+		justify-content: space-between;
+		height: var(--frame);
+		padding-inline: 0.75rem;
+		pointer-events: none;
+
+		button {
+			pointer-events: auto;
+		}
+	}
+
+	#{$block}__pause {
+		position: absolute;
+		z-index: 1;
+		top: 0.75rem;
+		left: 0.75rem;
+
+		@include slider.pause-icon;
+	}
+
+	#{$block}__dots {
+		display: flex;
+		flex-wrap: wrap;
+		justify-content: center;
+		gap: 0.5rem;
+		min-height: 0.75rem;
+		margin-top: 1rem;
+	}
+
+	/* Hidden until slides.js is ready, and with nothing to move to. */
+	&:not(.is-ready) :is(#{$block}__nav, #{$block}__pause, #{$block}__thumbs) {
+		visibility: hidden;
+	}
+
+	&.is-single :is(#{$block}__nav, #{$block}__pause, #{$block}__dots, #{$block}__thumbs) {
+		display: none;
+	}
+}
+
+#{$block}.is-layout-slideshow {
+	--in-view: var(--galerio-gallery-in-view, var(--galerio-gallery-per-view, 1));
+
+	:is(#{$block}__items, #{$block}__nav) {
+		--slide: calc((100cqi + var(--galerio-gallery-gap)) / var(--in-view) - var(--galerio-gallery-gap));
+		--frame: min(var(--slide) / (var(--galerio-gallery-ratio, 1.5)), var(--galerio-gallery-height, 80vh));
+	}
+
+	#{$block}__item {
+		flex: 0 0 calc(100% / var(--in-view));
+	}
+
+	&:not(.is-cropped) #{$block}__caption {
+		text-align: center;
+	}
+
+	&.is-cropped #{$block}__image {
+		width: 100%;
+		height: 100%;
+		aspect-ratio: auto;
+	}
+}
+
+/* Images as wide as their shape makes them, up to the block's width. */
+#{$block}.is-layout-filmstrip {
+
+	:is(#{$block}__items, #{$block}__nav) {
+		// Narrow blocks lower the strip, so that landscape images fit.
+		--frame: min(var(--galerio-gallery-height, 20rem), 60cqi);
+	}
+
+	#{$block}__item {
+		flex: 0 0 calc(min(100cqi, var(--frame) * var(--galerio-tile-ratio, 1)) + var(--galerio-gallery-gap));
+	}
+}
+
+@include slider.buttons($block, "gallery", $base, $contrast, 2.75rem);
+@include slider.dot($block, $base);
+
+/* Thumbnails, in a row that scrolls. */
+#{$block}__thumbs {
+	position: relative;
+	display: flex;
+	justify-content: safe center;
+	gap: 0.5rem;
+	margin-top: 1rem;
+	// Room for focus outlines.
+	padding: 0.25rem;
+	overflow-x: auto;
+	overscroll-behavior-x: contain;
+}
+
+#{$block}__thumb {
+	flex: none;
+	box-sizing: border-box;
+	margin: 0;
+	padding: 0 0 0.25rem;
+	border: 0;
+	border-bottom: 3px solid transparent;
+	border-radius: 0;
+	background: none;
+	cursor: pointer;
+
+	img {
+		display: block;
+		width: auto;
+		height: 4rem;
+		max-width: 8rem;
+		object-fit: cover;
+		opacity: 0.6;
+	}
+
+	&[aria-current="true"] {
+		border-bottom-color: $contrast;
+	}
+
+	&:is(:hover, [aria-current="true"]) img {
+		opacity: 1;
+	}
+
+	&:focus-visible {
+		outline: 2px solid $contrast;
+		outline-offset: 1px;
+	}
+}
+
+@media (scripting: none) {
+
+	:is(#{$block}__dots, #{$block}__thumbs) {
+		display: none !important;
+	}
+}
+
+/* Several images in view: two on tablets, and on phones one and the edge of the
+   next. */
+@media (max-width: 1024px) {
+
+	#{$block}.has-several-in-view {
+		--galerio-gallery-in-view: 2;
+	}
+}
+
+@media (max-width: 599px) {
+
+	#{$block}.has-several-in-view {
+		--galerio-gallery-in-view: 1.15;
+	}
 }
 
 @media (max-width: 781px) {

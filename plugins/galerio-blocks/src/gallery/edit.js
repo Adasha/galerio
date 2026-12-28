@@ -11,13 +11,18 @@ import {
 	useBlockProps,
 } from '@wordpress/block-editor';
 import {
+	Disabled,
 	PanelBody,
 	RangeControl,
 	SelectControl,
+	TextControl,
 	ToggleControl,
 	ToolbarButton,
 } from '@wordpress/components';
 import ServerSideRender from '@wordpress/server-side-render';
+
+import LayoutControl from './layout-control';
+import SlidesPanel from './slides-panel';
 
 const FIELDS = window.galerioGallery?.fields || [];
 const LABELS = window.galerioGallery?.labels || {};
@@ -79,7 +84,12 @@ const RATIOS = [
 /**
  * Default shape of the layouts that can crop.
  */
-const CROPPED = { grid: '1', mosaic: '1', linear: 'auto' };
+const CROPPED = { grid: '1', mosaic: '1', linear: 'auto', slideshow: 'auto' };
+
+/**
+ * Layouts that move sideways.
+ */
+const SLIDES = [ 'slideshow', 'filmstrip' ];
 
 /**
  * Attributes for the preview. Of the block supports, only spacing and radius are
@@ -116,6 +126,7 @@ export default function Edit( { attributes, setAttributes, context } ) {
 		caption,
 		lightbox,
 		imageSize,
+		height,
 	} = attributes;
 	const blockProps = useBlockProps();
 	const chosen = source === 'media';
@@ -127,6 +138,7 @@ export default function Edit( { attributes, setAttributes, context } ) {
 		}[ context.postType ] || [];
 	const tiles = layout === 'tiles';
 	const mosaic = layout === 'mosaic';
+	const slides = SLIDES.includes( layout );
 	const minColumns = tiles || mosaic ? 2 : 1;
 	const shape = aspectRatio || CROPPED[ layout ];
 	let fieldHelp;
@@ -243,50 +255,13 @@ export default function Edit( { attributes, setAttributes, context } ) {
 					/>
 				</PanelBody>
 				<PanelBody title={ __( 'Layout', 'galerio-blocks' ) }>
-					<SelectControl
-						__next40pxDefaultSize
-						__nextHasNoMarginBottom
-						label={ __( 'Layout', 'galerio-blocks' ) }
+					<LayoutControl
 						value={ layout }
-						options={ [
-							{
-								label: __( 'Grid', 'galerio-blocks' ),
-								value: 'grid',
-							},
-							{
-								label: __(
-									'Masonry (each image’s own shape)',
-									'galerio-blocks'
-								),
-								value: 'masonry',
-							},
-							{
-								label: __(
-									'Tiles (even rows, each image’s own shape)',
-									'galerio-blocks'
-								),
-								value: 'tiles',
-							},
-							{
-								label: __(
-									'Mosaic (large and small images)',
-									'galerio-blocks'
-								),
-								value: 'mosaic',
-							},
-							{
-								label: __(
-									'One after another, full width',
-									'galerio-blocks'
-								),
-								value: 'linear',
-							},
-						] }
 						onChange={ ( value ) =>
 							setAttributes( { layout: value } )
 						}
 					/>
-					{ layout !== 'linear' && (
+					{ layout !== 'linear' && ! slides && (
 						<RangeControl
 							__next40pxDefaultSize
 							__nextHasNoMarginBottom
@@ -344,6 +319,32 @@ export default function Edit( { attributes, setAttributes, context } ) {
 							}
 							onChange={ ( value ) =>
 								setAttributes( { aspectRatio: value } )
+							}
+						/>
+					) }
+					{ slides && (
+						<TextControl
+							__next40pxDefaultSize
+							__nextHasNoMarginBottom
+							label={
+								layout === 'slideshow'
+									? __( 'Maximum height', 'galerio-blocks' )
+									: __( 'Height', 'galerio-blocks' )
+							}
+							help={
+								layout === 'slideshow'
+									? __(
+											'For example 500px or 30rem. Defaults to 80vh (80% of the window’s height).',
+											'galerio-blocks'
+										)
+									: __(
+											'For example 300px or 40vh. Defaults to 20rem. Less on narrow screens.',
+											'galerio-blocks'
+										)
+							}
+							value={ height }
+							onChange={ ( value ) =>
+								setAttributes( { height: value.trim() } )
 							}
 						/>
 					) }
@@ -415,6 +416,12 @@ export default function Edit( { attributes, setAttributes, context } ) {
 						}
 					/>
 				</PanelBody>
+				{ slides && (
+					<SlidesPanel
+						attributes={ attributes }
+						setAttributes={ setAttributes }
+					/>
+				) }
 			</InspectorControls>
 			<div { ...blockProps }>
 				{ chosen && ! ids.length ? (
@@ -434,13 +441,17 @@ export default function Edit( { attributes, setAttributes, context } ) {
 						onSelect={ onSelect }
 					/>
 				) : (
-					<ServerSideRender
-						block="galerio/gallery"
-						attributes={ previewAttributes( attributes ) }
-						urlQueryArgs={
-							context.postId ? { post_id: context.postId } : {}
-						}
-					/>
+					<Disabled>
+						<ServerSideRender
+							block="galerio/gallery"
+							attributes={ previewAttributes( attributes ) }
+							urlQueryArgs={
+								context.postId
+									? { post_id: context.postId }
+									: {}
+							}
+						/>
+					</Disabled>
 				) }
 			</div>
 		</>

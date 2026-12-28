@@ -1,34 +1,51 @@
 /**
- * Gallery block: editor preview and lightbox.
+ * Gallery block: editor preview, lightbox, slideshow and filmstrip.
  */
 const { test, expect } = require( '@wordpress/e2e-test-utils-playwright' );
 
 test.describe( 'Gallery block', () => {
+	const pages = [];
 	let page;
 
-	test.beforeAll( async ( { requestUtils } ) => {
+	/**
+	 * Publish a page with a gallery of the latest images.
+	 *
+	 * @param {Object} requestUtils Request utilities.
+	 * @param {number} count        Number of images.
+	 * @param {Object} attributes   Block attributes.
+	 * @return {Promise<Object>} The page.
+	 */
+	async function publish( requestUtils, count, attributes = {} ) {
 		const images = await requestUtils.rest( {
 			path: '/wp/v2/media',
-			params: { media_type: 'image', per_page: 3, orderby: 'id' },
+			params: { media_type: 'image', per_page: count, orderby: 'id' },
 		} );
-
-		page = await requestUtils.createPage( {
+		const created = await requestUtils.createPage( {
 			title: 'Gallery',
 			status: 'publish',
 			content: `<!-- wp:galerio/gallery ${ JSON.stringify( {
 				source: 'media',
 				ids: images.map( ( image ) => image.id ),
 				order: 'saved',
+				...attributes,
 			} ) } /-->`,
 		} );
+		pages.push( created.id );
+		return created;
+	}
+
+	test.beforeAll( async ( { requestUtils } ) => {
+		page = await publish( requestUtils, 3 );
 	} );
 
 	test.afterAll( async ( { requestUtils } ) => {
-		await requestUtils.rest( {
-			method: 'DELETE',
-			path: `/wp/v2/pages/${ page.id }`,
-			params: { force: true },
-		} );
+		for ( const id of pages ) {
+			await requestUtils.rest( {
+				method: 'DELETE',
+				path: `/wp/v2/pages/${ id }`,
+				params: { force: true },
+			} );
+		}
 	} );
 
 	test( 'previews a collection’s own images in the editor', async ( {
@@ -174,12 +191,15 @@ test.describe( 'Gallery block', () => {
 		await editor.selectBlocks( block );
 		await editor.openDocumentSettingsSidebar();
 
-		const layout = browser.getByRole( 'combobox', { name: 'Layout' } );
+		const layout = ( name ) =>
+			browser
+				.getByRole( 'radiogroup', { name: 'Layout' } )
+				.getByRole( 'radio', { name } );
 		const shape = browser.getByRole( 'combobox', { name: 'Shape' } );
 		const box = ( index ) => links.nth( index ).boundingBox();
 
 		// One row of equal heights, filling the width.
-		await layout.selectOption( 'tiles' );
+		await layout( 'Tiles' ).check();
 		await expect( shape ).toBeHidden();
 		await expect( block.locator( '.is-layout-tiles' ) ).toBeVisible();
 		const row = [ await box( 0 ), await box( 1 ), await box( 2 ) ];
@@ -193,7 +213,7 @@ test.describe( 'Gallery block', () => {
 		).toBeLessThan( 1 );
 
 		// A large image with two small ones beside it.
-		await layout.selectOption( 'mosaic' );
+		await layout( 'Mosaic' ).check();
 		await expect( shape ).toHaveValue( '1' );
 		await expect( block.locator( '.is-layout-mosaic' ) ).toBeVisible();
 		const large = await box( 0 );
@@ -227,5 +247,179 @@ test.describe( 'Gallery block', () => {
 		await browser.keyboard.press( 'Escape' );
 		await expect( lightbox ).toBeHidden();
 		await expect( links.first() ).toBeFocused();
+	} );
+
+	test( 'offers slideshow settings and previews the controls', async ( {
+		admin,
+		editor,
+		page: browser,
+	} ) => {
+		await admin.editPost( page.id );
+		const block = editor.canvas.locator( '[data-type="galerio/gallery"]' );
+		await expect( block.locator( 'img' ).first() ).toBeVisible();
+		await editor.selectBlocks( block );
+		await editor.openDocumentSettingsSidebar();
+
+		const setting = ( role, name ) => browser.getByRole( role, { name } );
+		const layout = ( name ) =>
+			setting( 'radiogroup', 'Layout' ).getByRole( 'radio', { name } );
+		const below = setting( 'combobox', 'Below the images' );
+
+		await expect( layout( 'Grid' ) ).toBeChecked();
+		await expect( below ).toBeHidden();
+		await layout( 'Slideshow' ).check();
+		await expect( setting( 'slider', 'Columns' ) ).toBeHidden();
+		await expect( setting( 'combobox', 'Shape' ) ).toHaveValue( 'auto' );
+		await expect(
+			block.locator( '.wp-block-galerio-gallery__next' )
+		).toBeVisible();
+
+		await below.selectOption( 'thumbnails' );
+		await expect(
+			block.locator( '.wp-block-galerio-gallery__thumb' )
+		).toHaveCount( 3 );
+
+		// Several images in view leave out thumbnails.
+		await setting( 'spinbutton', 'Images in view' ).fill( '2' );
+		await expect( below ).toHaveValue( 'dots' );
+		await setting( 'combobox', 'Transition' ).selectOption( 'fade' );
+		await expect( setting( 'spinbutton', 'Images in view' ) ).toBeHidden();
+
+		await layout( 'Filmstrip' ).check();
+		await expect( block.locator( '.is-layout-filmstrip' ) ).toBeVisible();
+		await expect( setting( 'combobox', 'Transition' ) ).toBeHidden();
+		await expect( setting( 'combobox', 'Shape' ) ).toBeHidden();
+	} );
+
+	test( 'moves through a slideshow with arrows and thumbnails', async ( {
+		page: browser,
+		requestUtils,
+	} ) => {
+		const { link } = await publish( requestUtils, 3, {
+			layout: 'slideshow',
+			navigation: 'thumbnails',
+		} );
+		await browser.goto( link );
+
+		const slide = ( number ) =>
+			browser.locator( '.wp-block-galerio-gallery__item' ).nth( number );
+		const thumb = ( number ) =>
+			browser.getByRole( 'button', { name: `Go to image ${ number }` } );
+
+		await expect( slide( 0 ) ).toBeInViewport( { ratio: 0.5 } );
+		await expect( slide( 1 ) ).not.toBeInViewport();
+		await expect( slide( 1 ) ).toHaveJSProperty( 'inert', true );
+		await expect( thumb( 1 ) ).toHaveAttribute( 'aria-current', 'true' );
+
+		await browser.getByRole( 'button', { name: 'Next image' } ).click();
+		await expect( slide( 1 ) ).toBeInViewport( { ratio: 0.5 } );
+		await expect( slide( 1 ) ).toHaveJSProperty( 'inert', false );
+		await expect( thumb( 2 ) ).toHaveAttribute( 'aria-current', 'true' );
+
+		await thumb( 3 ).click();
+		await expect( slide( 2 ) ).toBeInViewport( { ratio: 0.5 } );
+
+		// On to the first image again.
+		await browser.keyboard.press( 'ArrowRight' );
+		await expect( slide( 0 ) ).toBeInViewport( { ratio: 0.5 } );
+	} );
+
+	for ( const transition of [ 'slide', 'fade' ] ) {
+		test( `shows the image last seen in the lightbox (${ transition })`, async ( {
+			page: browser,
+			requestUtils,
+		} ) => {
+			const { link } = await publish( requestUtils, 3, {
+				layout: 'slideshow',
+				transition,
+			} );
+			await browser.goto( link );
+
+			const links = browser.locator( '.wp-block-galerio-gallery__link' );
+			await expect(
+				browser.locator( '.wp-block-galerio-gallery.is-ready' )
+			).toBeVisible();
+			await links.first().click();
+
+			const lightbox = browser.getByRole( 'dialog', {
+				name: 'Image viewer',
+			} );
+			await browser.keyboard.press( 'ArrowRight' );
+			await browser.keyboard.press( 'ArrowRight' );
+			await expect( lightbox.getByText( '3 of 3' ) ).toBeVisible();
+			await browser.keyboard.press( 'Escape' );
+
+			await expect( links.nth( 2 ) ).toBeFocused();
+			await expect( links.nth( 2 ) ).toBeInViewport( { ratio: 0.5 } );
+			await expect(
+				browser.getByRole( 'button', { name: 'Go to image 3' } )
+			).toHaveAttribute( 'aria-current', 'true' );
+		} );
+	}
+
+	test( 'plays automatically until paused', async ( {
+		page: browser,
+		requestUtils,
+	} ) => {
+		const { link } = await publish( requestUtils, 3, {
+			layout: 'slideshow',
+			autoplay: true,
+			interval: 2000,
+		} );
+		await browser.goto( link );
+
+		const dot = ( number ) =>
+			browser.getByRole( 'button', { name: `Go to image ${ number }` } );
+		await expect( dot( 2 ) ).toHaveAttribute( 'aria-current', 'true' );
+
+		await browser
+			.getByRole( 'button', { name: 'Pause the slideshow' } )
+			.click();
+		await expect(
+			browser.getByRole( 'button', { name: 'Play the slideshow' } )
+		).toBeVisible();
+	} );
+
+	test( 'shows a filmstrip of whole images at one height', async ( {
+		page: browser,
+		requestUtils,
+	} ) => {
+		const { link } = await publish( requestUtils, 8, {
+			layout: 'filmstrip',
+			height: '300px',
+		} );
+		await browser.goto( link );
+		await expect(
+			browser.locator( '.wp-block-galerio-gallery.is-ready' )
+		).toBeVisible();
+
+		const images = browser.locator( '.wp-block-galerio-gallery__image' );
+		const boxes = await images.evaluateAll( ( all ) =>
+			all.map( ( image ) => ( {
+				width: image.offsetWidth,
+				height: image.offsetHeight,
+				shape:
+					image.getAttribute( 'width' ) /
+					image.getAttribute( 'height' ),
+			} ) )
+		);
+		expect( boxes ).toHaveLength( 8 );
+		for ( const { width, height, shape } of boxes ) {
+			expect( Math.abs( height - 300 ) ).toBeLessThanOrEqual( 1 );
+			expect( width / height ).toBeCloseTo( shape, 1 );
+		}
+
+		await expect( images.first() ).toBeInViewport();
+		await browser.getByRole( 'button', { name: 'Next image' } ).click();
+		await expect( images.first() ).not.toBeInViewport();
+
+		// The page itself doesn't scroll sideways.
+		expect(
+			await browser.evaluate(
+				() =>
+					document.documentElement.scrollWidth <=
+					document.documentElement.clientWidth
+			)
+		).toBe( true );
 	} );
 } );

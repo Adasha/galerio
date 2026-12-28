@@ -142,7 +142,13 @@ function lightbox( labels ) {
 	// Return focus to the image that opened the lightbox.
 	element.addEventListener( 'close', () => {
 		document.documentElement.classList.remove( 'has-galerio-lightbox' );
-		dialog.links[ dialog.index ]?.focus();
+
+		const link = dialog.links[ dialog.index ];
+		// Slides out of view can't be focused until slides.js moves to them.
+		link?.dispatchEvent(
+			new CustomEvent( 'galerio-lightbox-close', { bubbles: true } )
+		);
+		link?.focus();
 	} );
 
 	return dialog;

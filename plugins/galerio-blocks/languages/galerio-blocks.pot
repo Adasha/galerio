@@ -8,8 +8,8 @@ msgstr ""
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "MIME-Version: 1.0\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
-"POT-Creation-Date: 2026-12-27T19:06:25+00:00\n"
-"Project-Id-Version: Galerio Blocks 0.14.1-alpha.1\n"
+"POT-Creation-Date: 2026-12-28T16:16:19+00:00\n"
+"Project-Id-Version: Galerio Blocks 0.15.0-alpha.1\n"
 "Report-Msgid-Bugs-To: https://wordpress.org/support/plugin/galerio-blocks\n"
 "X-Domain: galerio-blocks\n"
 "X-Generator: WP-CLI 3.0.1\n"
@@ -41,11 +41,13 @@ msgstr ""
 
 #: includes/class-carousel-block.php:104
 #: build/carousel/index.js:4
+#: build/gallery/index.js:1
 msgid "Slide"
 msgstr ""
 
 #: includes/class-carousel-block.php:108
 #: build/carousel/index.js:4
+#: build/gallery/index.js:1
 msgid "Fade"
 msgstr ""
 
@@ -58,6 +60,7 @@ msgid "No items to show yet. Choose other content types or change their filters.
 msgstr ""
 
 #: includes/class-carousel-block.php:181
+#: includes/class-gallery-block.php:328
 msgid "carousel"
 msgstr ""
 
@@ -65,42 +68,44 @@ msgstr ""
 msgid "Carousel"
 msgstr ""
 
-#: includes/class-carousel-block.php:193
-#: includes/class-carousel-block.php:775
+#: includes/class-carousel-block.php:191
+#: includes/class-carousel-block.php:761
 msgid "Pause the carousel"
 msgstr ""
 
-#: includes/class-carousel-block.php:205
+#: includes/class-carousel-block.php:200
 msgid "Choose a slide"
 msgstr ""
 
-#: includes/class-carousel-block.php:691
+#: includes/class-carousel-block.php:681
 msgid "Previous slide"
 msgstr ""
 
-#: includes/class-carousel-block.php:693
+#: includes/class-carousel-block.php:681
 msgid "Next slide"
 msgstr ""
 
-#: includes/class-carousel-block.php:770
+#: includes/class-carousel-block.php:756
+#: includes/class-gallery-block.php:522
 msgid "slide"
 msgstr ""
 
 #. translators: %d: slide number.
-#: includes/class-carousel-block.php:772
+#: includes/class-carousel-block.php:758
 #, php-format
 msgid "Go to slide %d"
 msgstr ""
 
 #. translators: 1: slide number, 2: number of slides.
 #. translators: 1: image number, 2: number of images.
-#: includes/class-carousel-block.php:774
-#: includes/class-gallery-block.php:295
+#: includes/class-carousel-block.php:760
+#: includes/class-gallery-block.php:343
+#: includes/class-gallery-block.php:525
 #, php-format
 msgid "%1$d of %2$d"
 msgstr ""
 
-#: includes/class-carousel-block.php:776
+#: includes/class-carousel-block.php:762
 msgid "Play the carousel"
 msgstr ""
 
@@ -169,43 +174,77 @@ msgid "Past"
 msgstr ""
 
 #. translators: Keep {works} as it is: it becomes this site's name for works.
-#: includes/class-gallery-block.php:113
+#: includes/class-gallery-block.php:140
 msgid "Images and {works}"
 msgstr ""
 
 #. translators: Keep {collection} and {work} as they are: they become this site's names for a collection and a work.
-#: includes/class-gallery-block.php:115
+#: includes/class-gallery-block.php:142
 msgid "The {collection}’s images, then the definitive or featured image of each {work}."
 msgstr ""
 
 #. translators: Keep {work} as it is: it becomes this site's name for a work.
-#: includes/class-gallery-block.php:118
+#: includes/class-gallery-block.php:145
 msgid "The definitive or featured image of each {work}."
 msgstr ""
 
 #. translators: Keep {Collections}, {profiles} and {works} as they are: they become this site's names for collections, profiles and works.
-#: includes/class-gallery-block.php:120
+#: includes/class-gallery-block.php:147
 msgid "The images of the item being shown. {Collections} and {profiles} include their {works}."
 msgstr ""
 
-#: includes/class-gallery-block.php:247
+#: includes/class-gallery-block.php:274
 msgid "No images to show yet."
 msgstr ""
 
-#: includes/class-gallery-block.php:290
+#: includes/class-gallery-block.php:329
+#: build/gallery/index.js:2
+msgid "Images"
+msgstr ""
+
+#: includes/class-gallery-block.php:338
 msgid "Image viewer"
 msgstr ""
 
-#: includes/class-gallery-block.php:291
+#: includes/class-gallery-block.php:339
 msgid "Close"
 msgstr ""
 
-#: includes/class-gallery-block.php:292
+#: includes/class-gallery-block.php:340
+#: includes/class-gallery-block.php:373
 msgid "Previous image"
 msgstr ""
 
-#: includes/class-gallery-block.php:293
+#: includes/class-gallery-block.php:341
+#: includes/class-gallery-block.php:373
 msgid "Next image"
+msgstr ""
+
+#: includes/class-gallery-block.php:370
+#: includes/class-gallery-block.php:526
+msgid "Pause the slideshow"
+msgstr ""
+
+#: includes/class-gallery-block.php:380
+#: includes/class-gallery-block.php:422
+msgid "Choose an image"
+msgstr ""
+
+#. translators: %d: image number.
+#: includes/class-gallery-block.php:406
+#: includes/class-gallery-block.php:510
+#, php-format
+msgid "Go to image %d"
+msgstr ""
+
+#. translators: %d: number of a group of images.
+#: includes/class-gallery-block.php:507
+#, php-format
+msgid "Go to group %d"
+msgstr ""
+
+#: includes/class-gallery-block.php:527
+msgid "Play the slideshow"
 msgstr ""
 
 #: assets/js/query-rows.js:83
@@ -587,6 +626,7 @@ msgid "Minimum height"
 msgstr ""
 
 #: build/carousel/index.js:4
+#: build/gallery/index.js:3
 msgid "Height"
 msgstr ""
 
@@ -651,6 +691,7 @@ msgid "Motion"
 msgstr ""
 
 #: build/carousel/index.js:4
+#: build/gallery/index.js:1
 msgid "Transition"
 msgstr ""
 
@@ -659,6 +700,7 @@ msgid "Slides in view"
 msgstr ""
 
 #: build/carousel/index.js:4
+#: build/gallery/index.js:1
 msgid "Tablets show two. Phones show one and the edge of the next."
 msgstr ""
 
@@ -675,6 +717,7 @@ msgid "Go back to the start after the last slide"
 msgstr ""
 
 #: build/carousel/index.js:4
+#: build/gallery/index.js:1
 msgid "Play automatically"
 msgstr ""
 
@@ -711,6 +754,7 @@ msgid "Navigation"
 msgstr ""
 
 #: build/carousel/index.js:4
+#: build/gallery/index.js:1
 msgid "Show arrows"
 msgstr ""
 
@@ -723,6 +767,7 @@ msgid "Show dots"
 msgstr ""
 
 #: build/carousel/index.js:4
+#: build/gallery/index.js:1
 msgid "Name for screen readers"
 msgstr ""
 
@@ -752,6 +797,103 @@ msgstr ""
 
 #: build/exhibition-dates/index.js:5
 msgid "Exhibition dates show here when the collection has them."
+msgstr ""
+
+#: build/gallery/index.js:1
+msgid "Grid"
+msgstr ""
+
+#: build/gallery/index.js:1
+msgid "One shape, in columns"
+msgstr ""
+
+#: build/gallery/index.js:1
+msgid "Masonry"
+msgstr ""
+
+#: build/gallery/index.js:1
+msgid "Whole images, in columns"
+msgstr ""
+
+#: build/gallery/index.js:1
+msgid "Tiles"
+msgstr ""
+
+#: build/gallery/index.js:1
+msgid "Whole images, in even rows"
+msgstr ""
+
+#: build/gallery/index.js:1
+msgid "Mosaic"
+msgstr ""
+
+#: build/gallery/index.js:1
+msgid "Large and small images"
+msgstr ""
+
+#: build/gallery/index.js:1
+msgid "One after another"
+msgstr ""
+
+#: build/gallery/index.js:1
+msgid "Full width, down the page"
+msgstr ""
+
+#: build/gallery/index.js:1
+msgid "Slideshow"
+msgstr ""
+
+#: build/gallery/index.js:1
+msgid "One or several at a time"
+msgstr ""
+
+#: build/gallery/index.js:1
+msgid "Filmstrip"
+msgstr ""
+
+#: build/gallery/index.js:1
+msgid "A row that moves sideways"
+msgstr ""
+
+#: build/gallery/index.js:1
+#: build/gallery/index.js:3
+msgid "Layout"
+msgstr ""
+
+#: build/gallery/index.js:1
+msgid "Images in view"
+msgstr ""
+
+#: build/gallery/index.js:1
+msgid "Go back to the start after the last image"
+msgstr ""
+
+#: build/gallery/index.js:1
+msgid "Visitors get a pause button. Waits while the pointer is over the images, and starts paused for visitors who prefer less motion."
+msgstr ""
+
+#: build/gallery/index.js:1
+msgid "Seconds between moves"
+msgstr ""
+
+#: build/gallery/index.js:1
+msgid "Below the images"
+msgstr ""
+
+#: build/gallery/index.js:1
+msgid "Dots"
+msgstr ""
+
+#: build/gallery/index.js:1
+msgid "Thumbnails"
+msgstr ""
+
+#: build/gallery/index.js:1
+msgid "Nothing"
+msgstr ""
+
+#: build/gallery/index.js:1
+msgid "For example “Installation views”. Leave empty for “Images”."
 msgstr ""
 
 #: build/gallery/index.js:2
@@ -799,10 +941,6 @@ msgid "Choose images"
 msgstr ""
 
 #: build/gallery/index.js:2
-msgid "Images"
-msgstr ""
-
-#: build/gallery/index.js:2
 msgid "Images come from"
 msgstr ""
 
@@ -835,30 +973,6 @@ msgid "Random on every visit"
 msgstr ""
 
 #: build/gallery/index.js:3
-msgid "Layout"
-msgstr ""
-
-#: build/gallery/index.js:3
-msgid "Grid"
-msgstr ""
-
-#: build/gallery/index.js:3
-msgid "Masonry (each image’s own shape)"
-msgstr ""
-
-#: build/gallery/index.js:3
-msgid "Tiles (even rows, each image’s own shape)"
-msgstr ""
-
-#: build/gallery/index.js:3
-msgid "Mosaic (large and small images)"
-msgstr ""
-
-#: build/gallery/index.js:3
-msgid "One after another, full width"
-msgstr ""
-
-#: build/gallery/index.js:3
 msgid "Images per row"
 msgstr ""
 
@@ -884,6 +998,18 @@ msgstr ""
 
 #: build/gallery/index.js:3
 msgid "Crops images to one shape."
+msgstr ""
+
+#: build/gallery/index.js:3
+msgid "Maximum height"
+msgstr ""
+
+#: build/gallery/index.js:3
+msgid "For example 500px or 30rem. Defaults to 80vh (80% of the window’s height)."
+msgstr ""
+
+#: build/gallery/index.js:3
+msgid "For example 300px or 40vh. Defaults to 20rem. Less on narrow screens."
 msgstr ""
 
 #: build/gallery/index.js:3
@@ -950,11 +1076,13 @@ msgid "carousel"
 msgstr ""
 
 #: build/carousel/block.json
+#: build/gallery/block.json
 msgctxt "block keyword"
 msgid "slider"
 msgstr ""
 
 #: build/carousel/block.json
+#: build/gallery/block.json
 msgctxt "block keyword"
 msgid "slideshow"
 msgstr ""
@@ -1008,7 +1136,7 @@ msgstr ""
 
 #: build/gallery/block.json
 msgctxt "block description"
-msgid "Shows the images of the current work, collection or other item, or images you choose, as a grid, masonry, tiles, a mosaic or full width down the page, with an optional lightbox."
+msgid "Shows the images of the current work, collection or other item, or images you choose, as a grid, masonry, tiles, a mosaic, full width down the page, a slideshow or a filmstrip, with an optional lightbox."
 msgstr ""
 
 #: build/gallery/block.json
@@ -1039,4 +1167,9 @@ msgstr ""
 #: build/gallery/block.json
 msgctxt "block keyword"
 msgid "mosaic"
+msgstr ""
+
+#: build/gallery/block.json
+msgctxt "block keyword"
+msgid "filmstrip"
 msgstr ""

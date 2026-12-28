@@ -1,0 +1,89 @@
+/**
+ * Slider controls shared by the Carousel and Gallery blocks.
+ */
+
+/* Arrows, pause button and dots. `$name` is part of the custom properties'
+   names. */
+@mixin buttons($block, $name, $base, $contrast, $size) {
+	#{$block}__prev,
+	#{$block}__next,
+	#{$block}__pause,
+	#{$block}__dot {
+		display: inline-flex;
+		align-items: center;
+		justify-content: center;
+		margin: 0;
+		padding: 0;
+		border: 0;
+		border-radius: 0;
+		background-color: var(--galerio-#{$name}-control-background, #{$contrast});
+		color: var(--galerio-#{$name}-control-color, #{$base});
+		cursor: pointer;
+
+		&:focus-visible {
+			outline: 2px solid #{$contrast};
+			outline-offset: 2px;
+			box-shadow: 0 0 0 2px #{$base};
+		}
+	}
+
+	#{$block}__prev,
+	#{$block}__next,
+	#{$block}__pause {
+		width: $size;
+		height: $size;
+
+		&:hover {
+			opacity: 0.85;
+		}
+
+		&:disabled {
+			opacity: 0.4;
+			cursor: default;
+		}
+	}
+}
+
+/* Dots with an enlarged hit area. */
+@mixin dot($block, $base) {
+	#{$block}__dot {
+		position: relative;
+		width: 0.75rem;
+		height: 0.75rem;
+		border-radius: 50%;
+		box-shadow: 0 0 0 2px #{$base};
+		opacity: 0.5;
+		pointer-events: auto;
+
+		// Enlarge the hit area.
+		&::after {
+			content: "";
+			position: absolute;
+			inset: -0.5rem;
+		}
+
+		&[aria-current="true"] {
+			opacity: 1;
+		}
+	}
+}
+
+/* Pause and play icons. */
+@mixin pause-icon {
+
+	span {
+		width: 0.75rem;
+		height: 0.875rem;
+		border-inline: 0.25rem solid currentcolor;
+		box-sizing: border-box;
+	}
+
+	&.is-paused span {
+		width: 0;
+		height: 0;
+		border-block: 0.4375rem solid transparent;
+		border-inline: 0.75rem solid currentcolor;
+		border-inline-end-width: 0;
+		margin-inline-start: 0.2rem;
+	}
+}

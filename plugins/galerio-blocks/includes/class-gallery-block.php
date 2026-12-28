@@ -16,8 +16,8 @@ defined( 'ABSPATH' ) || exit;
  *
  * Images come from an image-list field of the current item, read through Galerio
  * Core, or from a selection in the block. Layouts are grid, masonry, tiles,
- * mosaic and linear, with captions and a lightbox. Images link to the full-size file, so JavaScript
- * is optional.
+ * mosaic, linear, slideshow and filmstrip, with captions and a lightbox. Images
+ * link to the full-size file and slides scroll, so JavaScript is optional.
  */
 final class Gallery_Block {
 
@@ -37,15 +37,36 @@ final class Gallery_Block {
 	/**
 	 * Layouts.
 	 */
-	const LAYOUTS = array( 'grid', 'masonry', 'tiles', 'mosaic', 'linear' );
+	const LAYOUTS = array( 'grid', 'masonry', 'tiles', 'mosaic', 'linear', 'slideshow', 'filmstrip' );
+
+	/**
+	 * Layouts that move sideways, with the default height of their images: at most
+	 * for slideshows, exact for filmstrips. Same as in style.scss.
+	 */
+	const SLIDES = array(
+		'slideshow' => '80vh',
+		'filmstrip' => '20rem',
+	);
+
+	/**
+	 * Handle of slides.js, the second view script in block.json.
+	 */
+	const SLIDES_SCRIPT = 'galerio-gallery-view-script-2';
+
+	/**
+	 * Widest shape of a slideshow of uncropped images. Wider images get space above
+	 * and below, so that a panorama doesn't make the others small.
+	 */
+	const WIDEST_FRAME = 16 / 9;
 
 	/**
 	 * Layouts that can crop, with their default aspect ratio.
 	 */
 	const CROPPED = array(
-		'grid'   => '1',
-		'mosaic' => '1',
-		'linear' => 'auto',
+		'grid'      => '1',
+		'mosaic'    => '1',
+		'linear'    => 'auto',
+		'slideshow' => 'auto',
 	);
 
 	/**
@@ -66,7 +87,13 @@ final class Gallery_Block {
 			return;
 		}
 
-		register_block_type( $dir, array( 'render_callback' => array( __CLASS__, 'render' ) ) );
+		$type = register_block_type( $dir, array( 'render_callback' => array( __CLASS__, 'render' ) ) );
+
+		if ( $type ) {
+			// Without slides.js, which render() adds for the layouts that need it.
+			$type->view_script_handles = array_values( array_diff( $type->view_script_handles, array( self::SLIDES_SCRIPT ) ) );
+		}
+
 		wp_set_script_translations( 'galerio-gallery-editor-script', 'galerio-blocks', GALERIO_BLOCKS_DIR . 'languages' );
 	}
 
@@ -248,9 +275,11 @@ final class Gallery_Block {
 		}
 
 		$layout  = in_array( $attributes['layout'], self::LAYOUTS, true ) ? $attributes['layout'] : 'grid';
-		$columns = 'linear' === $layout ? 1 : max( self::min_columns( $layout ), min( 8, (int) $attributes['columns'] ) );
+		$slides  = isset( self::SLIDES[ $layout ] );
+		$columns = $slides || 'linear' === $layout ? 1 : max( self::min_columns( $layout ), min( 8, (int) $attributes['columns'] ) );
 		$ratio   = self::ratio( $attributes['aspectRatio'], $layout );
 		$gap     = self::gap( $attributes, 'galerio/gallery' );
+		$gap     = $slides ? preg_replace( '/^([\d.]+)%$/', '$1cqi', $gap ) : $gap;
 		$radius  = self::radius( $attributes );
 		$classes = array( 'is-layout-' . $layout );
 		$style   = '--galerio-gallery-columns:' . $columns . ';';
@@ -274,17 +303,36 @@ final class Gallery_Block {
 			$classes[] = 'has-lightbox';
 		}
 
-		$items = '';
-		foreach ( self::arrange( $ids, $layout, $columns ) as $id => $place ) {
-			$items .= self::item( $id, $place, $attributes );
+		$places = $slides ? self::arrange_slides( $ids, $layout, $attributes ) : self::arrange( $ids, $layout, $columns );
+		$items  = '';
+		foreach ( $places as $id => $place ) {
+			$items .= self::item( $id, $place, $attributes, $slides ? 'div' : 'li' );
 		}
 
-		$wrapper = get_block_wrapper_attributes(
-			array(
-				'class' => implode( ' ', $classes ),
-				'style' => $style,
-			)
+		if ( $slides ) {
+			$style .= self::slides_style( $ids, $layout, $ratio, $attributes );
+
+			if ( self::per_view( $attributes, $layout ) > 1 ) {
+				$classes[] = 'has-several-in-view';
+			}
+		}
+
+		$extra = array(
+			'class' => implode( ' ', $classes ),
+			'style' => $style,
 		);
+
+		if ( $slides && count( $ids ) > 1 ) {
+			$extra += array(
+				'role'                 => 'region',
+				'aria-roledescription' => __( 'carousel', 'galerio-blocks' ),
+				'aria-label'           => '' !== trim( $attributes['label'] ) ? $attributes['label'] : __( 'Images', 'galerio-blocks' ),
+				'data-galerio-slides'  => wp_json_encode( self::slides_settings( $layout, $attributes ) ),
+			);
+			wp_enqueue_script( self::SLIDES_SCRIPT );
+		}
+
+		$wrapper = get_block_wrapper_attributes( $extra );
 
 		$labels = array(
 			'dialog' => __( 'Image viewer', 'galerio-blocks' ),
@@ -296,11 +344,224 @@ final class Gallery_Block {
 		);
 
 		return sprintf(
-			'<div %1$s%2$s><ul class="wp-block-galerio-gallery__items">%3$s</ul></div>',
+			'<div %1$s%2$s>%3$s</div>',
 			$wrapper,
 			$attributes['lightbox'] ? ' data-galerio-lightbox="' . esc_attr( wp_json_encode( $labels ) ) . '"' : '',
-			$items
+			$slides ? self::slides( $items, $ids, $layout, $attributes ) : '<ul class="wp-block-galerio-gallery__items">' . $items . '</ul>'
 		);
+	}
+
+	/**
+	 * Slides and their controls.
+	 *
+	 * @param string $items      Rendered images.
+	 * @param int[]  $ids        Attachment IDs.
+	 * @param string $layout     Layout.
+	 * @param array  $attributes Block attributes.
+	 * @return string
+	 */
+	private static function slides( $items, $ids, $layout, $attributes ) {
+		$block    = 'wp-block-galerio-gallery';
+		$controls = '';
+		$below    = '';
+
+		if ( count( $ids ) > 1 ) {
+			if ( $attributes['autoplay'] ) {
+				$controls .= Slider_Controls::pause( $block, __( 'Pause the slideshow', 'galerio-blocks' ) );
+			}
+			if ( $attributes['showArrows'] ) {
+				$controls .= Slider_Controls::arrows( $block, __( 'Previous image', 'galerio-blocks' ), __( 'Next image', 'galerio-blocks' ) );
+			}
+
+			$navigation = self::navigation( $attributes, $layout );
+			if ( 'thumbnails' === $navigation ) {
+				$below = self::thumbnails( $ids );
+			} elseif ( 'dots' === $navigation ) {
+				$below = Slider_Controls::dots( $block, __( 'Choose an image', 'galerio-blocks' ) );
+			}
+		}
+
+		return sprintf(
+			'<div class="%1$s__stage">%2$s<div class="%1$s__viewport"><div class="%1$s__items">%3$s</div></div></div>%4$s',
+			$block,
+			$controls,
+			$items,
+			$below
+		);
+	}
+
+	/**
+	 * A button with a small picture for each image.
+	 *
+	 * @param int[] $ids Attachment IDs.
+	 * @return string
+	 */
+	private static function thumbnails( $ids ) {
+		$buttons = '';
+
+		foreach ( $ids as $i => $id ) {
+			$buttons .= sprintf(
+				'<button type="button" class="wp-block-galerio-gallery__thumb" aria-label="%1$s">%2$s</button>',
+				/* translators: %d: image number. */
+				esc_attr( sprintf( __( 'Go to image %d', 'galerio-blocks' ), $i + 1 ) ),
+				wp_get_attachment_image(
+					$id,
+					'medium',
+					false,
+					array(
+						'alt'     => '',
+						'loading' => 'lazy',
+						'sizes'   => '8rem',
+					)
+				)
+			);
+		}
+
+		return sprintf(
+			'<div class="wp-block-galerio-gallery__thumbs" role="group" aria-label="%1$s">%2$s</div>',
+			esc_attr__( 'Choose an image', 'galerio-blocks' ),
+			$buttons
+		);
+	}
+
+	/**
+	 * What is shown below the slides. Thumbnails need one image at a time.
+	 *
+	 * @param array  $attributes Block attributes.
+	 * @param string $layout     Layout.
+	 * @return string "dots", "thumbnails" or "none".
+	 */
+	private static function navigation( $attributes, $layout ) {
+		if ( 'thumbnails' === $attributes['navigation'] ) {
+			return 'slideshow' === $layout && 1 === self::per_view( $attributes, $layout ) ? 'thumbnails' : 'dots';
+		}
+
+		return 'none' === $attributes['navigation'] ? 'none' : 'dots';
+	}
+
+	/**
+	 * Images in view at once. Always 1 for fades and filmstrips, whose images have
+	 * their own widths.
+	 *
+	 * @param array  $attributes Block attributes.
+	 * @param string $layout     Layout.
+	 * @return int
+	 */
+	private static function per_view( $attributes, $layout ) {
+		return 'slideshow' !== $layout || 'fade' === $attributes['transition'] ? 1 : max( 1, min( 6, (int) $attributes['perView'] ) );
+	}
+
+	/**
+	 * Height set for the slides, if valid.
+	 *
+	 * @param array $attributes Block attributes.
+	 * @return string CSS length, or empty.
+	 */
+	private static function height( $attributes ) {
+		$height = trim( $attributes['height'] );
+
+		return preg_match( '/^\d+(\.\d+)?(px|em|rem|vh|svh|lvh|dvh|vw)$/', $height ) ? $height : '';
+	}
+
+	/**
+	 * Custom properties of a layout with slides.
+	 *
+	 * @param int[]  $ids        Attachment IDs.
+	 * @param string $layout     Layout.
+	 * @param string $ratio      Aspect ratio that images are cropped to, or "auto".
+	 * @param array  $attributes Block attributes.
+	 * @return string
+	 */
+	private static function slides_style( $ids, $layout, $ratio, $attributes ) {
+		$style  = '';
+		$height = self::height( $attributes );
+
+		if ( '' !== $height ) {
+			$style .= '--galerio-gallery-height:' . $height . ';';
+		}
+
+		if ( 'slideshow' === $layout ) {
+			$style .= '--galerio-gallery-per-view:' . self::per_view( $attributes, $layout ) . ';';
+
+			if ( 'auto' === $ratio ) {
+				$widest = max( array_map( array( __CLASS__, 'image_ratio' ), $ids ) );
+				$style .= '--galerio-gallery-ratio:' . self::number( min( self::WIDEST_FRAME, $widest ) ) . ';';
+			}
+		}
+
+		return $style;
+	}
+
+	/**
+	 * Motion settings and translated labels for slides.js.
+	 *
+	 * @param string $layout     Layout.
+	 * @param array  $attributes Block attributes.
+	 * @return array
+	 */
+	private static function slides_settings( $layout, $attributes ) {
+		$filmstrip = 'filmstrip' === $layout;
+
+		if ( $filmstrip ) {
+			/* translators: %d: number of a group of images. */
+			$go_to = __( 'Go to group %d', 'galerio-blocks' );
+		} else {
+			/* translators: %d: image number. */
+			$go_to = __( 'Go to image %d', 'galerio-blocks' );
+		}
+
+		return array(
+			'layout'     => $layout,
+			'transition' => ! $filmstrip && 'fade' === $attributes['transition'] ? 'fade' : 'slide',
+			'loop'       => (bool) $attributes['loop'],
+			'autoplay'   => (bool) $attributes['autoplay'],
+			'interval'   => max( 2000, min( 30000, (int) $attributes['interval'] ) ),
+			// Images are links, so they can't be told apart from the rest.
+			'hoverPause' => 'anywhere',
+			'labels'     => array(
+				'role'  => __( 'slide', 'galerio-blocks' ),
+				'goTo'  => $go_to,
+				/* translators: 1: image number, 2: number of images. */
+				'slide' => __( '%1$d of %2$d', 'galerio-blocks' ),
+				'pause' => __( 'Pause the slideshow', 'galerio-blocks' ),
+				'play'  => __( 'Play the slideshow', 'galerio-blocks' ),
+			),
+		);
+	}
+
+	/**
+	 * Each image's shape and `sizes` attribute in a layout with slides.
+	 *
+	 * @param int[]  $ids        Attachment IDs.
+	 * @param string $layout     Layout.
+	 * @param array  $attributes Block attributes.
+	 * @return array[] As from arrange(). All but the first image have `hidden` set
+	 *                 when one shows at a time.
+	 */
+	private static function arrange_slides( $ids, $layout, $attributes ) {
+		$places   = array();
+		$height   = self::height( $attributes );
+		$height   = '' === $height ? self::SLIDES[ $layout ] : $height;
+		$per_view = self::per_view( $attributes, $layout );
+		$cropped  = 'slideshow' === $layout && 'auto' !== self::ratio( $attributes['aspectRatio'], $layout );
+
+		foreach ( $ids as $i => $id ) {
+			$ratio = self::number( self::image_ratio( $id ) );
+
+			if ( $per_view > 1 ) {
+				$sizes = sprintf( '(max-width: 599px) 87vw, (max-width: 1024px) 50vw, %dvw', ceil( 100 / $per_view ) );
+			} else {
+				$sizes = $cropped ? '100vw' : sprintf( 'min(100vw, calc(%s * %s))', $height, $ratio );
+			}
+
+			$places[ $id ] = array(
+				'style'  => '--galerio-tile-ratio:' . $ratio,
+				'sizes'  => $sizes,
+				'hidden' => $i > 0 && 'slideshow' === $layout && 1 === $per_view,
+			);
+		}
+
+		return $places;
 	}
 
 	/**
@@ -502,21 +763,24 @@ final class Gallery_Block {
 	/**
 	 * Render an image.
 	 *
-	 * @param int   $id         Attachment ID.
-	 * @param array $place      Place in the layout, from arrange().
-	 * @param array $attributes Block attributes.
+	 * @param int    $id         Attachment ID.
+	 * @param array  $place      Place in the layout, from arrange() or arrange_slides().
+	 * @param array  $attributes Block attributes.
+	 * @param string $tag        Element name: "li" or "div".
 	 * @return string
 	 */
-	private static function item( $id, $place, $attributes ) {
-		$image = wp_get_attachment_image(
-			$id,
-			$attributes['imageSize'],
-			false,
-			array(
-				'class' => 'wp-block-galerio-gallery__image',
-				'sizes' => $place['sizes'],
-			)
+	private static function item( $id, $place, $attributes, $tag ) {
+		$attr = array(
+			'class' => 'wp-block-galerio-gallery__image',
+			'sizes' => $place['sizes'],
 		);
+
+		if ( ! empty( $place['hidden'] ) ) {
+			$attr['loading']       = 'lazy';
+			$attr['fetchpriority'] = 'low';
+		}
+
+		$image = wp_get_attachment_image( $id, $attributes['imageSize'], false, $attr );
 
 		if ( ! $image ) {
 			return '';
@@ -536,10 +800,11 @@ final class Gallery_Block {
 		}
 
 		return sprintf(
-			'<li class="wp-block-galerio-gallery__item"%3$s><figure class="wp-block-galerio-gallery__figure">%1$s%2$s</figure></li>',
+			'<%4$s class="wp-block-galerio-gallery__item"%3$s><figure class="wp-block-galerio-gallery__figure">%1$s%2$s</figure></%4$s>',
 			$image,
 			$caption ? '<figcaption class="wp-block-galerio-gallery__caption">' . $caption . '</figcaption>' : '',
-			$place['style'] ? ' style="' . esc_attr( $place['style'] ) . '"' : ''
+			$place['style'] ? ' style="' . esc_attr( $place['style'] ) . '"' : '',
+			$tag
 		);
 	}
 
