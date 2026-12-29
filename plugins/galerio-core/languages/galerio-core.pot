@@ -8,8 +8,8 @@ msgstr ""
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "MIME-Version: 1.0\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
-"POT-Creation-Date: 2026-12-29T09:22:17+00:00\n"
-"Project-Id-Version: Galerio Core 0.31.0-alpha.1\n"
+"POT-Creation-Date: 2026-12-29T12:15:58+00:00\n"
+"Project-Id-Version: Galerio Core 0.32.0-alpha.1\n"
 "Report-Msgid-Bugs-To: https://wordpress.org/support/plugin/galerio-core\n"
 "X-Domain: galerio-core\n"
 "X-Generator: WP-CLI 3.0.1\n"
@@ -37,6 +37,159 @@ msgstr ""
 #. Author URI of the plugin
 #: galerio-core.php:10
 msgid "https://adasha.com"
+msgstr ""
+
+#: includes/abilities/class-abilities.php:58
+#: includes/settings/class-settings-page.php:174
+msgid "Galerio"
+msgstr ""
+
+#: includes/abilities/class-abilities.php:59
+msgid "Abilities that find and read works, profiles, collections and articles with their Galerio fields."
+msgstr ""
+
+#. translators: %d: number of items.
+#: includes/abilities/class-item-get.php:32
+#, php-format
+msgid "Gets a work, profile, collection or article with its fields, images, terms and related items, as visitors see them. Private fields, such as valuations, are never included. Lists hold up to %d entries."
+msgstr ""
+
+#: includes/abilities/class-item-get.php:36
+msgid "The main text is not included: use core/content-query for it."
+msgstr ""
+
+#: includes/abilities/class-item-get.php:40
+msgid "Get a Galerio item"
+msgstr ""
+
+#: includes/abilities/class-item-get.php:50
+msgid "The item’s ID, as galerio/items-query returns it."
+msgstr ""
+
+#: includes/abilities/class-item-get.php:60
+msgid "Whether a password hides the details."
+msgstr ""
+
+#: includes/abilities/class-item-get.php:64
+msgid "Last change, in ISO 8601 format."
+msgstr ""
+
+#: includes/abilities/class-item-get.php:77
+msgid "Terms by taxonomy."
+msgstr ""
+
+#: includes/abilities/class-item-get.php:92
+msgid "Fields by name. Empty ones are left out. Related items have an id, type, title and link."
+msgstr ""
+
+#: includes/abilities/class-item-get.php:113
+msgid "There is no such item, or you can’t read it."
+msgstr ""
+
+#: includes/abilities/class-items-query.php:58
+msgid "Find Galerio items"
+msgstr ""
+
+#: includes/abilities/class-items-query.php:59
+msgid "Finds published works, profiles, collections or articles by text, terms and details such as creator, year or exhibition status. Returns a page of short results. Use galerio/item-get for all the details of one. To find a creator’s works, first find their profile’s ID."
+msgstr ""
+
+#: includes/abilities/class-items-query.php:72
+msgid "The main fields of the type. Empty ones are left out."
+msgstr ""
+
+#. translators: %s: list of types with the site's names for them.
+#: includes/abilities/class-items-query.php:116
+#, php-format
+msgid "Content type. This site’s names: %s."
+msgstr ""
+
+#: includes/abilities/class-items-query.php:122
+msgid "Words to find in the title, text, fields, terms and names of related profiles. Every word must match. A leading minus excludes a word."
+msgstr ""
+
+#: includes/abilities/class-items-query.php:128
+msgid "Terms by taxonomy, each as a slug or name. Includes the items of child terms. An unknown term returns an error that lists the available ones."
+msgstr ""
+
+#: includes/abilities/class-items-query.php:133
+msgid "Works only: ID of the creator’s galerio_profile item."
+msgstr ""
+
+#: includes/abilities/class-items-query.php:137
+msgid "Works only: made in this year or later. Negative for BCE."
+msgstr ""
+
+#: includes/abilities/class-items-query.php:141
+msgid "Works only: made in this year or earlier. Negative for BCE."
+msgstr ""
+
+#: includes/abilities/class-items-query.php:146
+msgid "Collections only: status today, by start and end date."
+msgstr ""
+
+#: includes/abilities/class-items-query.php:154
+msgid "Works only: availability."
+msgstr ""
+
+#: includes/abilities/class-items-query.php:168
+msgid "The items to find. They must match every filter given."
+msgstr ""
+
+#: includes/abilities/class-items-query.php:180
+msgid "Order. Defaults to best match when searching, otherwise newest, by date added. The year orders are for works, by year made, and the start orders for collections, by start date."
+msgstr ""
+
+#. translators: %d: number of items.
+#: includes/abilities/class-items-query.php:195
+#, php-format
+msgid "Items per page. Defaults to %d."
+msgstr ""
+
+#: includes/abilities/class-items-query.php:217
+msgid "Unknown content type."
+msgstr ""
+
+#. translators: 1: filter name, 2: post type.
+#: includes/abilities/class-items-query.php:223
+#, php-format
+msgid "The filter %1$s only applies to %2$s."
+msgstr ""
+
+#. translators: 1: sort order, 2: post type.
+#: includes/abilities/class-items-query.php:231
+#, php-format
+msgid "The order %1$s does not apply to %2$s."
+msgstr ""
+
+#: includes/abilities/class-items-query.php:269
+msgid "There is no such page of results."
+msgstr ""
+
+#. translators: 1: taxonomy, 2: post type.
+#: includes/abilities/class-items-query.php:303
+#, php-format
+msgid "The taxonomy %1$s does not apply to %2$s."
+msgstr ""
+
+#. translators: 1: term, 2: taxonomy, 3: list of terms.
+#: includes/abilities/class-items-query.php:323
+#, php-format
+msgid "There is no term “%1$s” in %2$s. Most used: %3$s."
+msgstr ""
+
+#. translators: %d: ID.
+#: includes/abilities/class-items-query.php:356
+#, php-format
+msgid "There is no published galerio_profile with the ID %d."
+msgstr ""
+
+#: includes/abilities/class-items-query.php:369
+msgid "Unknown availability."
+msgstr ""
+
+#: includes/abilities/class-items-query.php:385
+msgid "The filter year_from is later than year_to."
 msgstr ""
 
 #: includes/aliases/class-names.php:53
@@ -491,135 +644,135 @@ msgstr ""
 msgid "Visitors can’t see the page “%1$s”: the %2$s list has the same address, %3$s. Change the page’s slug or the list’s archive address."
 msgstr ""
 
-#: includes/archives/class-archives.php:195
+#: includes/archives/class-archives.php:196
 msgid "Individuals"
 msgstr ""
 
-#: includes/archives/class-archives.php:196
+#: includes/archives/class-archives.php:197
 msgid "Collectives"
-msgstr ""
-
-#: includes/archives/class-archives.php:271
-msgctxt "exhibition status"
-msgid "On now"
 msgstr ""
 
 #: includes/archives/class-archives.php:272
 msgctxt "exhibition status"
-msgid "Upcoming"
+msgid "On now"
 msgstr ""
 
 #: includes/archives/class-archives.php:273
 msgctxt "exhibition status"
-msgid "Past"
+msgid "Upcoming"
 msgstr ""
 
 #: includes/archives/class-archives.php:274
 msgctxt "exhibition status"
+msgid "Past"
+msgstr ""
+
+#: includes/archives/class-archives.php:275
+msgctxt "exhibition status"
 msgid "Undated"
 msgstr ""
 
-#: includes/archives/class-archives.php:385
+#: includes/archives/class-archives.php:386
 msgid "Best match"
 msgstr ""
 
-#: includes/archives/class-archives.php:391
+#: includes/archives/class-archives.php:392
 msgid "Newest first"
 msgstr ""
 
-#: includes/archives/class-archives.php:392
+#: includes/archives/class-archives.php:393
 msgid "Oldest first"
 msgstr ""
 
-#: includes/archives/class-archives.php:395
+#: includes/archives/class-archives.php:396
 #: blocks/archive-filters/index.js:148
 msgid "Recently added"
 msgstr ""
 
-#: includes/archives/class-archives.php:396
+#: includes/archives/class-archives.php:397
 msgid "First added"
 msgstr ""
 
-#: includes/archives/class-archives.php:400
+#: includes/archives/class-archives.php:401
 msgid "Name, A to Z"
 msgstr ""
 
-#: includes/archives/class-archives.php:401
+#: includes/archives/class-archives.php:402
 msgid "Title, A to Z"
 msgstr ""
 
-#: includes/archives/class-archives.php:404
+#: includes/archives/class-archives.php:405
 msgid "Year made, oldest to newest"
 msgstr ""
 
-#: includes/archives/class-archives.php:405
+#: includes/archives/class-archives.php:406
 msgid "Year made, newest to oldest"
 msgstr ""
 
-#: includes/archives/class-archives.php:409
+#: includes/archives/class-archives.php:410
 msgid "Start date, oldest to newest"
 msgstr ""
 
-#: includes/archives/class-archives.php:410
+#: includes/archives/class-archives.php:411
 msgid "Start date, newest to oldest"
 msgstr ""
 
-#: includes/archives/class-archives.php:849
+#: includes/archives/class-archives.php:910
 msgid "Nothing matches your search."
 msgstr ""
 
-#: includes/archives/class-archives.php:850
+#: includes/archives/class-archives.php:911
 msgid "Nothing matches these filters."
 msgstr ""
 
-#: includes/archives/class-archives.php:852
+#: includes/archives/class-archives.php:913
 msgid "Show everything"
 msgstr ""
 
-#: includes/archives/class-archives.php:885
+#: includes/archives/class-archives.php:946
 #: blocks/archive-filters/index.js:56
 #: blocks/archive-filters/index.js:137
 msgid "Search"
 msgstr ""
 
-#: includes/archives/class-archives.php:895
+#: includes/archives/class-archives.php:956
 msgid "All types"
 msgstr ""
 
-#: includes/archives/class-archives.php:896
+#: includes/archives/class-archives.php:957
 msgid "Type"
 msgstr ""
 
-#: includes/archives/class-archives.php:905
+#: includes/archives/class-archives.php:966
 msgid "All dates"
 msgstr ""
 
-#: includes/archives/class-archives.php:906
+#: includes/archives/class-archives.php:967
 #: includes/feeds/class-feeds.php:369
 #: includes/fields/class-registry.php:197
 msgid "Dates"
 msgstr ""
 
-#: includes/archives/class-archives.php:931
+#: includes/archives/class-archives.php:992
 #: blocks/archive-filters/index.js:78
 #: blocks/archive-filters/index.js:147
 msgid "Sort"
 msgstr ""
 
-#: includes/archives/class-archives.php:939
+#: includes/archives/class-archives.php:1000
 #: includes/media/class-focal-point-field.php:69
 msgid "Clear"
 msgstr ""
 
-#: includes/archives/class-archives.php:947
+#: includes/archives/class-archives.php:1008
 msgid "Filter and sort"
 msgstr ""
 
-#: includes/archives/class-archives.php:949
+#: includes/archives/class-archives.php:1010
 msgid "Apply"
 msgstr ""
 
-#: includes/archives/class-archives.php:955
+#: includes/archives/class-archives.php:1016
 #: blocks/archive-filters/index.js:67
 #: blocks/archive-filters/index.js:99
 #: blocks/archive-filters/index.js:118
@@ -627,18 +780,18 @@ msgid "Filters"
 msgstr ""
 
 #. translators: %s: how many filters, searches and sorts are in use.
-#: includes/archives/class-archives.php:960
+#: includes/archives/class-archives.php:1021
 #, php-format
 msgid "(%s in use)"
 msgid_plural "(%s in use)"
 msgstr[0] ""
 msgstr[1] ""
 
-#: includes/archives/class-archives.php:1129
+#: includes/archives/class-archives.php:1190
 msgid "Galerio archives show at most"
 msgstr ""
 
-#: includes/archives/class-archives.php:1181
+#: includes/archives/class-archives.php:1242
 msgid "Items per page on each archive. Defaults to “Blog pages show at most”. Multiples of the column count fill grid rows."
 msgstr ""
 
@@ -1079,70 +1232,70 @@ msgid "Galerio field values."
 msgstr ""
 
 #. translators: %s: field name.
-#: includes/fields/class-rest.php:263
+#: includes/fields/class-rest.php:264
 #, php-format
 msgid "The field %s doesn't exist or can't be saved."
 msgstr ""
 
 #. translators: %s: field name.
-#: includes/fields/class-rest.php:272
+#: includes/fields/class-rest.php:273
 #, php-format
 msgid "You can't edit the field %s."
 msgstr ""
 
 #. translators: 1: title of a collection, 2: field name.
-#: includes/fields/class-rest.php:284
+#: includes/fields/class-rest.php:285
 #, php-format
 msgid "“%1$s” can’t be added to or removed from %2$s: you can’t edit it."
 msgstr ""
 
 #. translators: 1: title of an item, 2: field name.
-#: includes/fields/class-rest.php:299
+#: includes/fields/class-rest.php:300
 #, php-format
 msgid "“%1$s” can’t be added to %2$s: it belongs to another item, and you can’t edit it."
 msgstr ""
 
 #. translators: %s: field name.
-#: includes/fields/class-rest.php:359
+#: includes/fields/class-rest.php:360
 #, php-format
 msgid "The field %s could not be saved."
 msgstr ""
 
 #. translators: %s: field key, such as profile.works.
-#: includes/fields/class-rest.php:451
+#: includes/fields/class-rest.php:452
 #, php-format
 msgid "Two-way: saving also updates %s."
 msgstr ""
 
-#: includes/fields/class-rest.php:473
+#: includes/fields/class-rest.php:474
 msgid "Attachment IDs."
 msgstr ""
 
-#: includes/fields/class-rest.php:474
+#: includes/fields/class-rest.php:475
 msgid "Attachment ID, or 0 for none."
 msgstr ""
 
 #. translators: %s: post type, such as galerio_profile.
-#: includes/fields/class-rest.php:480
+#: includes/fields/class-rest.php:481
 #, php-format
 msgid "Post IDs of type %s."
 msgstr ""
 
 #. translators: %s: post type, such as galerio_profile.
-#: includes/fields/class-rest.php:484
+#: includes/fields/class-rest.php:485
 #, php-format
 msgid "Post ID of type %s, or 0 for none."
 msgstr ""
 
-#: includes/fields/class-rest.php:486
+#: includes/fields/class-rest.php:487
 msgid "Format: YYYY-MM-DD."
 msgstr ""
 
-#: includes/fields/class-rest.php:488
+#: includes/fields/class-rest.php:489
 msgid "Whole number, negative for BCE."
 msgstr ""
 
-#: includes/fields/class-rest.php:490
+#: includes/fields/class-rest.php:491
 msgid "Accepts HTML."
 msgstr ""
 
@@ -1949,10 +2102,6 @@ msgstr ""
 
 #: includes/settings/class-settings-page.php:173
 msgid "Galerio settings"
-msgstr ""
-
-#: includes/settings/class-settings-page.php:174
-msgid "Galerio"
 msgstr ""
 
 #: includes/settings/class-settings-page.php:197

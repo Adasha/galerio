@@ -22,7 +22,30 @@ add_filter( 'galerio_curator_can_edit', '__return_false' );
 
 ## AI agents
 
-From WordPress 7.2, works, profiles, collections and articles are available to WordPress's `core/content-query` ability, which is read-only and needs a signed-in user. It returns an item's title, text, excerpt, dates and author, not its Galerio fields; those are in the [REST API](fields.md#rest-api). Users get only items they can read. To leave a type out:
+From WordPress 7.2, works, profiles, collections and articles are available to WordPress's `core/content-query` ability, which is read-only and needs a signed-in user. It returns an item's title, text, excerpt, dates and author. Users get only items they can read.
+
+From WordPress 6.9, Galerio adds two read-only abilities of its own, also for signed-in users:
+
+| Ability | Returns |
+| --- | --- |
+| `galerio/items-query` | Published items of a type, by search, terms, creator, year made, availability (with the catalogue on) or an exhibition's status. Each has its main fields. Items with a password are left out. |
+| `galerio/item-get` | One item the user can read, with its fields, featured image, terms, and the titles and links of related items. |
+
+Both return fields as visitors see them, whoever asks: private fields, such as valuations, and details switched off on a profile are never included. Agents that connect with the MCP Adapter plugin get them too.
+
+To remove an ability:
+
+```php
+add_action(
+	'wp_abilities_api_init',
+	function () {
+		wp_unregister_ability( 'galerio/items-query' );
+	},
+	20
+);
+```
+
+To leave a type out of `core/content-query`:
 
 ```php
 add_filter(

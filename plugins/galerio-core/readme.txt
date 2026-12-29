@@ -4,7 +4,7 @@ Tags: gallery, art, artist, exhibition, portfolio
 Requires at least: 6.6
 Tested up to: 7.2
 Requires PHP: 7.4
-Stable tag: 0.31.0-alpha.1
+Stable tag: 0.32.0-alpha.1
 License: GPL-2.0-or-later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -21,6 +21,9 @@ Documentation: https://github.com/Adasha/galerio/tree/main/docs
 Galerio is in alpha. Breaking changes are possible.
 
 == Changelog ==
+
+= 0.32.0-alpha.1 =
+* AI agents can search for works, profiles, collections and articles by their Galerio details, such as creator, year, medium or availability, and get an item with its fields, images and related items. They only get what visitors see. Needs WordPress 6.9.
 
 = 0.31.0-alpha.1 =
 * AI agents can find and read works, profiles, collections and articles through WordPress's own abilities, within what their user can read. Needs WordPress 7.2.

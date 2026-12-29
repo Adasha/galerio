@@ -83,6 +83,7 @@ final class Archives {
 		add_filter( 'posts_orderby', array( __CLASS__, 'year_order' ), 11, 2 );
 		add_filter( 'posts_orderby', array( __CLASS__, 'start_order' ), 11, 2 );
 		add_filter( 'posts_where', array( __CLASS__, 'when_sql' ), 10, 2 );
+		add_filter( 'posts_where', array( __CLASS__, 'years_sql' ), 10, 2 );
 		add_filter( 'wp_robots', array( __CLASS__, 'robots' ) );
 		add_filter( 'render_block_core/query-no-results', array( __CLASS__, 'no_results' ), 10, 3 );
 		add_action( 'admin_init', array( __CLASS__, 'register_settings' ) );
@@ -557,51 +558,58 @@ final class Archives {
 			$query->set( 'galerio_search', $post_type );
 		}
 
-		switch ( $current['sort'] ) {
-			case 'newest':
-				$query->set( 'orderby', 'date' );
-				$query->set( 'order', 'DESC' );
-				break;
+		$sort = self::sort_args( $current['sort'] );
 
-			case 'oldest':
-				$query->set( 'orderby', 'date' );
-				$query->set( 'order', 'ASC' );
-				break;
-
-			case 'title':
-				$query->set( 'orderby', 'title' );
-				$query->set( 'order', 'ASC' );
-				break;
-
-			case 'year':
-			case 'year_oldest':
-				// Secondary order for works with the same year or none.
-				$query->set( 'orderby', 'date' );
-				$query->set( 'order', 'DESC' );
-				$query->set( 'galerio_year_order', 'year' === $current['sort'] ? 'DESC' : 'ASC' );
-				break;
-
-			case 'start':
-			case 'start_oldest':
-				// Secondary order for collections with the same date or none.
-				$query->set( 'orderby', 'date' );
-				$query->set( 'order', 'DESC' );
-				$query->set( 'galerio_start_order', 'start' === $current['sort'] ? 'DESC' : 'ASC' );
-				break;
-
-			default:
-				if ( '' !== $current['sort'] ) {
-					/**
-					 * Applies a custom sort registered with the
-					 * galerio_archive_sorts filter.
-					 *
-					 * @param WP_Query $query     The archive's main query.
-					 * @param string   $sort      Sort key.
-					 * @param string   $post_type Post type, or empty for a term page.
-					 */
-					do_action( 'galerio_archive_sort', $query, $current['sort'], $post_type );
-				}
+		foreach ( $sort as $key => $value ) {
+			$query->set( $key, $value );
 		}
+
+		if ( ! $sort && '' !== $current['sort'] ) {
+			/**
+			 * Applies a custom sort registered with the
+			 * galerio_archive_sorts filter.
+			 *
+			 * @param WP_Query $query     The archive's main query.
+			 * @param string   $sort      Sort key.
+			 * @param string   $post_type Post type, or empty for a term page.
+			 */
+			do_action( 'galerio_archive_sort', $query, $current['sort'], $post_type );
+		}
+	}
+
+	/**
+	 * Query variables of a built-in sort order.
+	 *
+	 * @param string $sort Key from sorts().
+	 * @return array<string, string> Empty for relevance and custom orders.
+	 */
+	public static function sort_args( $sort ) {
+		$orders = array(
+			'newest'       => array( 'date', 'DESC' ),
+			'oldest'       => array( 'date', 'ASC' ),
+			'title'        => array( 'title', 'ASC' ),
+			// The date is the secondary order for items with the same year or start date, or none.
+			'year'         => array( 'date', 'DESC', 'galerio_year_order', 'DESC' ),
+			'year_oldest'  => array( 'date', 'DESC', 'galerio_year_order', 'ASC' ),
+			'start'        => array( 'date', 'DESC', 'galerio_start_order', 'DESC' ),
+			'start_oldest' => array( 'date', 'DESC', 'galerio_start_order', 'ASC' ),
+		);
+
+		if ( ! isset( $orders[ $sort ] ) ) {
+			return array();
+		}
+
+		$order = $orders[ $sort ];
+		$args  = array(
+			'orderby' => $order[0],
+			'order'   => $order[1],
+		);
+
+		if ( isset( $order[2] ) ) {
+			$args[ $order[2] ] = $order[3];
+		}
+
+		return $args;
 	}
 
 	/**
@@ -627,6 +635,67 @@ final class Archives {
 	}
 
 	/**
+	 * SQL for a work's year: the first of several meta keys with one, or NULL.
+	 *
+	 * @param string[] $keys Meta keys, in order of precedence.
+	 * @return string
+	 */
+	private static function year_sql( array $keys ) {
+		global $wpdb;
+
+		$years = array();
+
+		foreach ( $keys as $key ) {
+			// The year is the first number in the stored value.
+			$years[] = $wpdb->prepare(
+				"(SELECT MAX(NULLIF(CAST(galerio_y.meta_value AS SIGNED), 0)) FROM {$wpdb->postmeta} galerio_y WHERE galerio_y.post_id = {$wpdb->posts}.ID AND galerio_y.meta_key = %s)",
+				$key
+			);
+		}
+
+		return 'COALESCE(' . implode( ', ', $years ) . ')';
+	}
+
+	/**
+	 * Limit a query to works made within a period, set as `galerio_years`: first
+	 * and last year, negative for BCE, either of them null for no limit.
+	 *
+	 * Works with a range match when any of it falls in the period. Works dated
+	 * only in words count from the start of that period (see Date_Words).
+	 *
+	 * @param string   $where WHERE clause.
+	 * @param WP_Query $query Query.
+	 * @return string
+	 */
+	public static function years_sql( $where, $query ) {
+		global $wpdb;
+
+		$years = $query->get( 'galerio_years' );
+
+		if ( ! is_array( $years ) || 2 !== count( $years ) ) {
+			return $where;
+		}
+
+		list( $from, $to ) = array_values( $years );
+
+		$year  = galerio_fields()->get( 'work.year' )->source;
+		$first = self::year_sql( array( $year, Date_Words::META ) );
+		$last  = self::year_sql( array( galerio_fields()->get( 'work.year_to' )->source, $year, Date_Words::META ) );
+
+		// phpcs:disable WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- Prepared in year_sql().
+		if ( null !== $from ) {
+			$where .= $wpdb->prepare( " AND $last >= %d", $from );
+		}
+
+		if ( null !== $to ) {
+			$where .= $wpdb->prepare( " AND $first <= %d", $to );
+		}
+		// phpcs:enable WordPress.DB.PreparedSQL.InterpolatedNotPrepared
+
+		return $where;
+	}
+
+	/**
 	 * Order works by year, with undated works last in either direction.
 	 *
 	 * Years are stored as "1887-01-01", or "-0664-01-01" for 664 BCE, and zeros
@@ -646,15 +715,7 @@ final class Archives {
 			return $orderby;
 		}
 
-		// The year is the first number in the stored value.
-		$year = $wpdb->prepare(
-			"COALESCE(
-				(SELECT MAX(NULLIF(CAST(galerio_y.meta_value AS SIGNED), 0)) FROM {$wpdb->postmeta} galerio_y WHERE galerio_y.post_id = {$wpdb->posts}.ID AND galerio_y.meta_key = %s),
-				(SELECT MAX(NULLIF(CAST(galerio_y.meta_value AS SIGNED), 0)) FROM {$wpdb->postmeta} galerio_y WHERE galerio_y.post_id = {$wpdb->posts}.ID AND galerio_y.meta_key = %s)
-			)",
-			galerio_fields()->get( 'work.year' )->source,
-			Date_Words::META
-		);
+		$year = self::year_sql( array( galerio_fields()->get( 'work.year' )->source, Date_Words::META ) );
 
 		return "$year IS NULL, $year $order" . ( '' === trim( $orderby ) ? '' : ", $orderby" );
 	}
