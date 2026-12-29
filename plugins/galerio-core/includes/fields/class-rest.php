@@ -201,17 +201,18 @@ final class Rest {
 	 * A field's value as visible to the current user. Links to unpublished items
 	 * and values hidden by switches require permission to edit the item.
 	 *
-	 * @param Field $field Field.
-	 * @param mixed $value Normalised value.
-	 * @param int   $id    Item that holds the field.
+	 * @param Field $field      Field.
+	 * @param mixed $value      Normalised value.
+	 * @param int   $id         Item that holds the field.
+	 * @param bool  $as_visitor Whether to hide from users who can edit the item too.
 	 * @return mixed
 	 */
-	public static function visible_value( Field $field, $value, $id ) {
+	public static function visible_value( Field $field, $value, $id, $as_visitor = false ) {
 		if ( ! $field->holds_ids() && ! $field->shown_by ) {
 			return $value;
 		}
 
-		if ( current_user_can( 'edit_post', $id ) ) {
+		if ( ! $as_visitor && current_user_can( 'edit_post', $id ) ) {
 			return $value;
 		}
 
