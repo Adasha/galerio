@@ -419,7 +419,7 @@ final class Rest {
 			)
 			: $item;
 
-		$schema['description'] = $field->label;
+		$schema['description'] = self::describe( $field );
 
 		if ( $field->value_callback ) {
 			$schema['readonly'] = true;
@@ -430,5 +430,66 @@ final class Rest {
 		}
 
 		return $schema;
+	}
+
+	/**
+	 * Description of a field for API clients: label, help text and value format.
+	 *
+	 * @param Field $field Field.
+	 * @return string
+	 */
+	private static function describe( Field $field ) {
+		$parts = array( $field->label, $field->description );
+
+		// Computed fields can't be saved, and may not match the format of their type.
+		if ( ! $field->value_callback ) {
+			$parts[] = self::format_hint( $field );
+		}
+
+		if ( $field->inverse ) {
+			/* translators: %s: field key, such as profile.works. */
+			$parts[] = sprintf( __( 'Two-way: saving also updates %s.', 'galerio-core' ), $field->inverse );
+		}
+
+		$text = '';
+
+		foreach ( array_filter( array_map( 'trim', $parts ) ) as $part ) {
+			$text .= ( $text ? ' ' : '' ) . $part . ( preg_match( '/[.!?…]$/u', $part ) ? '' : '.' );
+		}
+
+		return $text;
+	}
+
+	/**
+	 * What a field's value holds, where its JSON type doesn't tell.
+	 *
+	 * @param Field $field Field.
+	 * @return string Empty when there is nothing to add.
+	 */
+	private static function format_hint( Field $field ) {
+		switch ( $field->type ) {
+			case 'image':
+				return $field->multiple
+					? __( 'Attachment IDs.', 'galerio-core' )
+					: __( 'Attachment ID, or 0 for none.', 'galerio-core' );
+			case 'relation':
+				$type = Registry::OBJECTS[ $field->target ] ?? $field->target;
+
+				if ( $field->multiple ) {
+					/* translators: %s: post type, such as galerio_profile. */
+					return sprintf( __( 'Post IDs of type %s.', 'galerio-core' ), $type );
+				}
+
+				/* translators: %s: post type, such as galerio_profile. */
+				return sprintf( __( 'Post ID of type %s, or 0 for none.', 'galerio-core' ), $type );
+			case 'date':
+				return __( 'Format: YYYY-MM-DD.', 'galerio-core' );
+			case 'year':
+				return __( 'Whole number, negative for BCE.', 'galerio-core' );
+			case 'html':
+				return __( 'Accepts HTML.', 'galerio-core' );
+			default:
+				return '';
+		}
 	}
 }

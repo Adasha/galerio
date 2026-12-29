@@ -110,27 +110,29 @@ final class Content_Types {
 			list( $singular, $plural ) = $type['label'];
 
 			$args[ $post_type ] = array(
-				'label'            => $plural,
-				'labels'           => self::post_type_labels( $singular, $plural ),
-				'description'      => isset( $type['description'] ) ? $type['description'] : '',
-				'public'           => true,
-				'hierarchical'     => isset( $type['hierarchical'] ) ? $type['hierarchical'] : true,
-				'show_in_rest'     => true,
-				'rest_base'        => $post_type,
-				'menu_icon'        => $type['menu_icon'],
-				'capability_type'  => 'page',
-				'map_meta_cap'     => true,
-				'supports'         => $type['supports'],
-				'taxonomies'       => $type['taxonomies'],
-				'has_archive'      => $type['archive'],
-				'rewrite'          => array(
+				'label'             => $plural,
+				'labels'            => self::post_type_labels( $singular, $plural ),
+				'description'       => isset( $type['description'] ) ? $type['description'] : '',
+				'public'            => true,
+				'hierarchical'      => isset( $type['hierarchical'] ) ? $type['hierarchical'] : true,
+				'show_in_rest'      => true,
+				// Lets AI agents read items through WordPress's abilities. WordPress 7.2+.
+				'show_in_abilities' => true,
+				'rest_base'         => $post_type,
+				'menu_icon'         => $type['menu_icon'],
+				'capability_type'   => 'page',
+				'map_meta_cap'      => true,
+				'supports'          => $type['supports'],
+				'taxonomies'        => $type['taxonomies'],
+				'has_archive'       => $type['archive'],
+				'rewrite'           => array(
 					'slug'       => $type['slug'],
 					'with_front' => false,
 					'feeds'      => true,
 					'pages'      => true,
 				),
-				'query_var'        => $post_type,
-				'delete_with_user' => isset( $type['delete_with_user'] ) ? $type['delete_with_user'] : false,
+				'query_var'         => $post_type,
+				'delete_with_user'  => isset( $type['delete_with_user'] ) ? $type['delete_with_user'] : false,
 			);
 		}
 

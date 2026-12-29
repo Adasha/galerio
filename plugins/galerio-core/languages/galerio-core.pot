@@ -8,8 +8,8 @@ msgstr ""
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "MIME-Version: 1.0\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
-"POT-Creation-Date: 2026-12-28T20:49:30+00:00\n"
-"Project-Id-Version: Galerio Core 0.30.1-alpha.1\n"
+"POT-Creation-Date: 2026-12-29T09:22:17+00:00\n"
+"Project-Id-Version: Galerio Core 0.31.0-alpha.1\n"
 "Report-Msgid-Bugs-To: https://wordpress.org/support/plugin/galerio-core\n"
 "X-Domain: galerio-core\n"
 "X-Generator: WP-CLI 3.0.1\n"
@@ -85,48 +85,48 @@ msgstr ""
 
 #: includes/aliases/class-names.php:57
 #: includes/fields/default-fields.php:63
-#: includes/types/class-content-types.php:176
+#: includes/types/class-content-types.php:178
 #: blocks/archive-filters/index.js:142
 msgid "Medium"
 msgstr ""
 
 #: includes/aliases/class-names.php:57
 #: includes/aliases/class-settings-page.php:215
-#: includes/types/class-content-types.php:176
+#: includes/types/class-content-types.php:178
 msgid "Mediums"
 msgstr ""
 
 #: includes/aliases/class-names.php:58
-#: includes/types/class-content-types.php:169
+#: includes/types/class-content-types.php:171
 msgid "Label"
 msgstr ""
 
 #: includes/aliases/class-names.php:58
 #: includes/aliases/class-settings-page.php:216
-#: includes/types/class-content-types.php:169
+#: includes/types/class-content-types.php:171
 msgid "Labels"
 msgstr ""
 
 #: includes/aliases/class-names.php:59
-#: includes/types/class-content-types.php:162
+#: includes/types/class-content-types.php:164
 msgid "Group"
 msgstr ""
 
 #: includes/aliases/class-names.php:59
 #: includes/aliases/class-settings-page.php:217
-#: includes/types/class-content-types.php:162
+#: includes/types/class-content-types.php:164
 msgid "Groups"
 msgstr ""
 
 #: includes/aliases/class-names.php:60
 #: includes/roles/class-access-page.php:184
-#: includes/types/class-content-types.php:182
+#: includes/types/class-content-types.php:184
 msgid "Role"
 msgstr ""
 
 #: includes/aliases/class-names.php:60
 #: includes/aliases/class-settings-page.php:218
-#: includes/types/class-content-types.php:182
+#: includes/types/class-content-types.php:184
 msgid "Roles"
 msgstr ""
 
@@ -152,12 +152,12 @@ msgid "The previous slug was kept."
 msgstr ""
 
 #: includes/aliases/class-settings-page.php:219
-#: includes/types/class-content-types.php:155
+#: includes/types/class-content-types.php:157
 msgid "Collection categories"
 msgstr ""
 
 #: includes/aliases/class-settings-page.php:220
-#: includes/types/class-content-types.php:148
+#: includes/types/class-content-types.php:150
 msgid "Article categories"
 msgstr ""
 
@@ -1108,6 +1108,44 @@ msgstr ""
 msgid "The field %s could not be saved."
 msgstr ""
 
+#. translators: %s: field key, such as profile.works.
+#: includes/fields/class-rest.php:451
+#, php-format
+msgid "Two-way: saving also updates %s."
+msgstr ""
+
+#: includes/fields/class-rest.php:473
+msgid "Attachment IDs."
+msgstr ""
+
+#: includes/fields/class-rest.php:474
+msgid "Attachment ID, or 0 for none."
+msgstr ""
+
+#. translators: %s: post type, such as galerio_profile.
+#: includes/fields/class-rest.php:480
+#, php-format
+msgid "Post IDs of type %s."
+msgstr ""
+
+#. translators: %s: post type, such as galerio_profile.
+#: includes/fields/class-rest.php:484
+#, php-format
+msgid "Post ID of type %s, or 0 for none."
+msgstr ""
+
+#: includes/fields/class-rest.php:486
+msgid "Format: YYYY-MM-DD."
+msgstr ""
+
+#: includes/fields/class-rest.php:488
+msgid "Whole number, negative for BCE."
+msgstr ""
+
+#: includes/fields/class-rest.php:490
+msgid "Accepts HTML."
+msgstr ""
+
 #: includes/fields/default-fields.php:24
 msgid "The definitive name, if there is one. Leave empty to use the title above."
 msgstr ""
@@ -1925,210 +1963,210 @@ msgstr ""
 msgid "Profile page for creators."
 msgstr ""
 
-#: includes/types/class-content-types.php:148
+#: includes/types/class-content-types.php:150
 msgid "Article category"
 msgstr ""
 
-#: includes/types/class-content-types.php:150
+#: includes/types/class-content-types.php:152
 msgid "The kind of article, such as Interview, Review or Opinion."
 msgstr ""
 
-#: includes/types/class-content-types.php:155
+#: includes/types/class-content-types.php:157
 msgid "Collection category"
 msgstr ""
 
-#: includes/types/class-content-types.php:157
+#: includes/types/class-content-types.php:159
 msgid "Category taxonomy for Galerio Collections."
 msgstr ""
 
-#: includes/types/class-content-types.php:164
+#: includes/types/class-content-types.php:166
 msgid "Groups of which the profile owner is a member."
 msgstr ""
 
-#: includes/types/class-content-types.php:171
+#: includes/types/class-content-types.php:173
 msgid "Labels to define and categorise works & collections."
 msgstr ""
 
-#: includes/types/class-content-types.php:178
+#: includes/types/class-content-types.php:180
 msgid "Materials and processes used to create works."
 msgstr ""
 
-#: includes/types/class-content-types.php:237
-#: includes/types/class-content-types.php:238
-#: includes/types/class-content-types.php:288
+#: includes/types/class-content-types.php:239
+#: includes/types/class-content-types.php:240
+#: includes/types/class-content-types.php:290
 #, php-format
 msgid "Add new %s"
 msgstr ""
 
-#: includes/types/class-content-types.php:239
-#: includes/types/class-content-types.php:285
+#: includes/types/class-content-types.php:241
+#: includes/types/class-content-types.php:287
 #, php-format
 msgid "Edit %s"
 msgstr ""
 
-#: includes/types/class-content-types.php:240
+#: includes/types/class-content-types.php:242
 #, php-format
 msgid "New %s"
 msgstr ""
 
-#: includes/types/class-content-types.php:241
-#: includes/types/class-content-types.php:242
-#: includes/types/class-content-types.php:286
+#: includes/types/class-content-types.php:243
+#: includes/types/class-content-types.php:244
+#: includes/types/class-content-types.php:288
 #, php-format
 msgid "View %s"
 msgstr ""
 
-#: includes/types/class-content-types.php:243
-#: includes/types/class-content-types.php:280
+#: includes/types/class-content-types.php:245
+#: includes/types/class-content-types.php:282
 #, php-format
 msgid "Search %s"
 msgstr ""
 
-#: includes/types/class-content-types.php:244
+#: includes/types/class-content-types.php:246
 #, php-format
 msgid "No %s found"
 msgstr ""
 
-#: includes/types/class-content-types.php:245
+#: includes/types/class-content-types.php:247
 #, php-format
 msgid "No %s found in Trash"
 msgstr ""
 
-#: includes/types/class-content-types.php:246
-#: includes/types/class-content-types.php:284
+#: includes/types/class-content-types.php:248
+#: includes/types/class-content-types.php:286
 #, php-format
 msgid "Parent %s:"
 msgstr ""
 
-#: includes/types/class-content-types.php:247
-#: includes/types/class-content-types.php:282
+#: includes/types/class-content-types.php:249
+#: includes/types/class-content-types.php:284
 #, php-format
 msgid "All %s"
 msgstr ""
 
-#: includes/types/class-content-types.php:248
+#: includes/types/class-content-types.php:250
 #, php-format
 msgid "%s archives"
 msgstr ""
 
-#: includes/types/class-content-types.php:249
+#: includes/types/class-content-types.php:251
 #, php-format
 msgid "%s attributes"
 msgstr ""
 
-#: includes/types/class-content-types.php:250
+#: includes/types/class-content-types.php:252
 #, php-format
 msgid "Insert into %s"
 msgstr ""
 
-#: includes/types/class-content-types.php:251
+#: includes/types/class-content-types.php:253
 #, php-format
 msgid "Uploaded to this %s"
 msgstr ""
 
-#: includes/types/class-content-types.php:252
+#: includes/types/class-content-types.php:254
 #, php-format
 msgid "Filter %s lists"
 msgstr ""
 
-#: includes/types/class-content-types.php:253
-#: includes/types/class-content-types.php:296
+#: includes/types/class-content-types.php:255
+#: includes/types/class-content-types.php:298
 #, php-format
 msgid "%s navigation"
 msgstr ""
 
-#: includes/types/class-content-types.php:254
-#: includes/types/class-content-types.php:297
+#: includes/types/class-content-types.php:256
+#: includes/types/class-content-types.php:299
 #, php-format
 msgid "%s list"
 msgstr ""
 
-#: includes/types/class-content-types.php:255
+#: includes/types/class-content-types.php:257
 #, php-format
 msgid "%s published"
 msgstr ""
 
-#: includes/types/class-content-types.php:256
+#: includes/types/class-content-types.php:258
 #, php-format
 msgid "%s published privately"
 msgstr ""
 
-#: includes/types/class-content-types.php:257
+#: includes/types/class-content-types.php:259
 #, php-format
 msgid "%s reverted to draft"
 msgstr ""
 
-#: includes/types/class-content-types.php:258
+#: includes/types/class-content-types.php:260
 #, php-format
 msgid "%s trashed."
 msgstr ""
 
-#: includes/types/class-content-types.php:259
+#: includes/types/class-content-types.php:261
 #, php-format
 msgid "%s scheduled"
 msgstr ""
 
-#: includes/types/class-content-types.php:260
+#: includes/types/class-content-types.php:262
 #, php-format
 msgid "%s updated"
 msgstr ""
 
-#: includes/types/class-content-types.php:261
+#: includes/types/class-content-types.php:263
 #, php-format
 msgid "%s link"
 msgstr ""
 
-#: includes/types/class-content-types.php:262
+#: includes/types/class-content-types.php:264
 #, php-format
 msgid "A link to a %s."
 msgstr ""
 
-#: includes/types/class-content-types.php:281
+#: includes/types/class-content-types.php:283
 #, php-format
 msgid "Popular %s"
 msgstr ""
 
-#: includes/types/class-content-types.php:283
+#: includes/types/class-content-types.php:285
 #, php-format
 msgid "Parent %s"
 msgstr ""
 
-#: includes/types/class-content-types.php:287
+#: includes/types/class-content-types.php:289
 #, php-format
 msgid "Update %s"
 msgstr ""
 
-#: includes/types/class-content-types.php:289
+#: includes/types/class-content-types.php:291
 #, php-format
 msgid "New %s name"
 msgstr ""
 
-#: includes/types/class-content-types.php:290
+#: includes/types/class-content-types.php:292
 #, php-format
 msgid "Separate %s with commas"
 msgstr ""
 
-#: includes/types/class-content-types.php:291
+#: includes/types/class-content-types.php:293
 #, php-format
 msgid "Add or remove %s"
 msgstr ""
 
-#: includes/types/class-content-types.php:292
+#: includes/types/class-content-types.php:294
 #, php-format
 msgid "Choose from the most used %s"
 msgstr ""
 
-#: includes/types/class-content-types.php:293
+#: includes/types/class-content-types.php:295
 #, php-format
 msgid "No %s found."
 msgstr ""
 
-#: includes/types/class-content-types.php:294
+#: includes/types/class-content-types.php:296
 #, php-format
 msgid "No %s"
 msgstr ""
 
-#: includes/types/class-content-types.php:295
+#: includes/types/class-content-types.php:297
 #, php-format
 msgid "Filter by %s"
 msgstr ""
