@@ -68,4 +68,52 @@ class Test_Content_Types extends Galerio_TestCase {
 
 		$this->assertSame( 'edit_galerio_profiles', $type->cap->edit_posts );
 	}
+
+	/**
+	 * Core's content ability returns published items, and drafts only to users
+	 * who can read them.
+	 */
+	public function test_content_ability() {
+		if ( ! class_exists( 'WP_Abilities_Content' ) ) {
+			$this->markTestSkipped( 'Needs WordPress 7.2.' );
+		}
+
+		// The test library leaves out core's abilities, which can only be registered on their actions.
+		if ( ! wp_has_ability( 'core/content-query' ) ) {
+			// phpcs:disable WordPress.WP.GlobalVariablesOverride.Prohibited
+			$GLOBALS['wp_current_filter'][] = 'wp_abilities_api_categories_init';
+			wp_has_ability_category( 'content' ) || wp_register_core_ability_categories();
+			$GLOBALS['wp_current_filter'][] = 'wp_abilities_api_init';
+			( new WP_Abilities_Content() )->register();
+			array_splice( $GLOBALS['wp_current_filter'], -2 );
+			// phpcs:enable
+		}
+
+		$ability = wp_get_ability( 'core/content-query' );
+
+		foreach ( array_keys( Content_Types::post_types() ) as $type ) {
+			$item  = self::factory()->post->create( array( 'post_type' => $type ) );
+			$draft = self::factory()->post->create(
+				array(
+					'post_type'   => $type,
+					'post_status' => 'draft',
+				)
+			);
+			$input = array(
+				'where' => array(
+					'type' => $type,
+					'ids'  => array( $item, $draft ),
+				),
+			);
+
+			wp_set_current_user( self::factory()->user->create( array( 'role' => 'subscriber' ) ) );
+			$this->assertSame( array( $item ), wp_list_pluck( $ability->execute( $input )['items'], 'id' ), $type );
+
+			wp_set_current_user( self::factory()->user->create( array( 'role' => 'administrator' ) ) );
+			$this->assertEqualSets( array( $item, $draft ), wp_list_pluck( $ability->execute( $input )['items'], 'id' ), $type );
+
+			wp_set_current_user( 0 );
+			$this->assertWPError( $ability->execute( $input ), $type );
+		}
+	}
 }

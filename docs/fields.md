@@ -33,6 +33,8 @@ Fields are declared in [`default-fields.php`](../plugins/galerio-core/includes/f
 
 Responses for each content type include its public fields under `galerio_fields`. A profile's portrait, nationality, years and links are empty while its `show_` switch, or the site's, is off, except to people who can edit the profile. Custom fields can do the same with `shown_by`, naming the on/off field.
 
+The schema (`OPTIONS /wp/v2/galerio_work`) describes each field: its label, help text, value format, the content type a relationship links to, and the other side of a two-way relationship. Custom fields get the same from their definition.
+
 ## Field behaviour
 
 - **Links:** display text is optional. Without it, recognised services, such as Instagram, show their name and other links show their address. Filter `galerio_link_services` to add services.

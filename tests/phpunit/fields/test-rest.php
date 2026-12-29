@@ -373,4 +373,23 @@ class Test_Rest extends Galerio_TestCase {
 		$this->assertEqualSets( $all, $list( array() ) );
 		$this->assertEqualSets( $all, $list( array( 'galerio_offers_for' => 'profile.members' ) ) );
 	}
+
+	/**
+	 * The schema describes a field's purpose, value format and relationships.
+	 */
+	public function test_schema_descriptions() {
+		$GLOBALS['wp_rest_server'] = null; // phpcs:ignore WordPress.WP.GlobalVariablesOverride.Prohibited -- Rebuilt with its hooks.
+
+		$response = rest_do_request( new WP_REST_Request( 'OPTIONS', '/wp/v2/galerio_work' ) );
+		$schema   = $response->get_data()['schema']['properties']['galerio_fields']['properties'];
+
+		$this->assertStringStartsWith( 'Creator. Who made it.', $schema['creator']['description'] );
+		$this->assertStringContainsString( 'Post ID of type galerio_profile, or 0 for none.', $schema['creator']['description'] );
+		$this->assertStringContainsString( 'saving also updates profile.works.', $schema['creator']['description'] );
+		$this->assertStringContainsString( 'Post IDs of type galerio_collection.', $schema['collections']['description'] );
+		$this->assertStringContainsString( 'Attachment IDs.', $schema['images']['description'] );
+		$this->assertStringContainsString( 'negative for BCE.', $schema['year']['description'] );
+		$this->assertStringContainsString( 'Format: YYYY-MM-DD.', $schema['valuation_date']['description'] );
+		$this->assertSame( 'Price as shown.', $schema['price_label']['description'] );
+	}
 }

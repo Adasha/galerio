@@ -20,6 +20,24 @@ A collection's curators can edit it as if it were their own, within what their r
 add_filter( 'galerio_curator_can_edit', '__return_false' );
 ```
 
+## AI agents
+
+From WordPress 7.2, works, profiles, collections and articles are available to WordPress's `core/content-query` ability, which is read-only and needs a signed-in user. It returns an item's title, text, excerpt, dates and author, not its Galerio fields; those are in the [REST API](fields.md#rest-api). Users get only items they can read. To leave a type out:
+
+```php
+add_filter(
+	'register_post_type_args',
+	function ( $args, $post_type ) {
+		if ( 'galerio_profile' === $post_type ) {
+			$args['show_in_abilities'] = false;
+		}
+		return $args;
+	},
+	10,
+	2
+);
+```
+
 ## Names and addresses
 
 Settings → Galerio content types sets a site's own names and slugs, for example Collections → Exhibitions at `/exhibitions/`. An empty box keeps the default. The Gallery, Record label and Publisher presets fill in the form; filter `galerio_alias_presets` to add or change presets.
